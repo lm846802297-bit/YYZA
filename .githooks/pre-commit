@@ -1,0 +1,252 @@
+#!/bin/sh
+# ============================================================================
+# .githooks/pre-commit —— 提交前安检门（《有翼之暗》项目）
+#
+# 触发条件：当本次提交**涉及 AGENTS.md 或 MEMORY.md** 时运行校验；
+#           其他提交直接放行，零开销。
+#           （另有两条独立门控，见下文：暂存含 *.rpy ⇒ 档1 行数基线/档2 lint；
+#             暂存含 YYZA/game/audio/ 或系数表本体 audio_levels.rpy
+#             ⇒ 门控 C 资产↔音量系数表，2026-10-25 加 / 2026-10-27 扩到表模式）
+#   · AGENTS.md  ＝ DSH **每会话自动注入**的记忆入口（出错 ⇒ 每个会话从错前提开始）
+#   · MEMORY.md  ＝ AGENTS.md 指定的**每会话必读**判据索引（出错 ⇒ 同样带偏）
+#
+# 拦截力度（主人 2026-10-10 裁定）：
+#   FAIL（硬错：引用路径不存在 / 数字断言与实测对不上 / 编码损坏）
+#        ⇒ 中止提交，必须修好再提交
+#   WARN（建议：体积超单次 read 上限等）⇒ 仅打印警告，不阻断
+#
+# 🔴 三条安全/可靠性约束（都踩过）：
+#   ① 校验的是「暂存区快照」，⛔ 绝不覆写工作区文件 —— 本项目多 agent 并行，
+#      覆写会让其他会话读到错误内容，比不校验更危险。
+#   ② ⛔ 不用 `mktemp` —— 本机 git 是 MinGit，它返回 MSYS 路径 `/tmp/…`，
+#      原生 Windows Python 读不到 ⇒ 校验失败 ⇒ **静默放行**（假安全，比没钩子更糟）。
+#   ③ ⛔ 不在 bash 里做管道/临时文件搬运 —— 交 `--staged` 让 Python 自己调
+#      `git show :<path>`，路径处理一次性收进 Python。
+#
+# 安装（每个新克隆跑一次）：
+#   git config core.hooksPath .githooks
+# ============================================================================
+
+CHANGED=$(git diff --cached --name-only --diff-filter=ACMR)
+
+# ---- 门控 A2（暂存范围自查）----
+# 判据 35zt·补3。连发两次破坏性夹带（删 d1b 15 行剧情／删 ctrl 17 行兜底），
+# 根因＝read-tree 的快照不含并行会话刚写入的内容。原有 check_staged_hunks
+# 要人工传 --expect，忘了传就形同虚设 ⇒ 本档由工具自己看删除量。
+# 逻辑在 tools/check_staged_scope.py（自检 8/8 ＋ 真实事故复现 4/4）。
+PY_S=""
+for _c in "$(command -v python 2>/dev/null)" "$(command -v python3 2>/dev/null)"; do
+    if [ -n "$_c" ] && [ -x "$_c" ]; then PY_S="$_c"; break; fi
+done
+if [ -n "$PY_S" ] && [ -f tools/check_staged_scope.py ]; then
+    # ── 第一道：三态哈希比对（2026-10-30 补）────────────────────────────
+    # 判据：索引里的 blob 既 ≠ HEAD 版、也 ≠ 当前工作区版 ⇒ 铁证「基于过时 HEAD 建索引」。
+    # 🔴 这条**不看行数**，所以 +2/-2 的等量改写夹带也拦得住
+    #    ——那正是「等量改写不报」留下的盲区（d6790beb 事故形态）。
+    if ! PYTHONIOENCODING=utf-8 "$PY_S" tools/check_staged_scope.py --stale; then
+        echo ""
+        echo "╔══════════════════════════════════════════════════════════════╗"
+        echo "║  ⛔ 提交被拦下：暂存里有「旧版 blob」（三态皆不同）            ║"
+        echo "╚══════════════════════════════════════════════════════════════╝"
+        echo "  索引里的版本既不是 HEAD 版、也不是你当前工作区的版本 ⇒"
+        echo "  说明索引是基于**过时的 HEAD** 建的（并行会话在你之后改过文件）。"
+        echo "  提交会把它「回退」成旧版。"
+        echo ""
+        echo "  修法：git restore --staged <file> && git add <file>"
+        echo "  确认要保留索引版本：git commit --no-verify（须说明原因）"
+        echo ""
+        exit 1
+    fi
+
+    # ── 第二道：行数级扫描（兜底）────────────────────────────────────────
+    if ! PYTHONIOENCODING=utf-8 "$PY_S" tools/check_staged_scope.py; then
+        echo ""
+        echo "╔══════════════════════════════════════════════════════════════╗"
+        echo "║  ⛔ 提交被拦下：暂存里有大段删除或净删除（拿旧版覆盖新版的形态） ║"
+        echo "╚══════════════════════════════════════════════════════════════╝"
+        echo "  修法：git restore --staged <file> 撤销该文件的暂存，确认后再 add。"
+        echo "  确认无误要放行：git commit --no-verify（须在提交信息里说明原因）。"
+        echo ""
+        exit 1
+    fi
+fi
+
+
+# ---- 兜底提示（主人 2026-10-10 准做）：改了代码/脚本，却没动记忆 ⇒ 提醒 ----
+# ⚠️ 只**提示**、不阻断（避免误伤正常提交）；判据＝35ac「文档已同步」。
+if echo "$CHANGED" | grep -qE '^(YYZA/|tools/|脚本/)' \
+   && ! echo "$CHANGED" | grep -qE '^\.workbuddy/memory/'; then
+    echo ""
+    echo "──────────────────────────────────────────────────────────────────────"
+    echo "  ⚠️ 提示（不阻断）：本次提交含 代码/脚本 改动，但**未见记忆同步**"
+    echo "     判据 MEMORY.md 32b / MEMORY_DETAIL.md 35ac："
+    echo "       任务完成 ＝ 回归全绿 ＋ 文档已同步 ＋ 证据包完整（三者缺一不算完成）"
+    echo "     若本任务已收尾，请补写：MEMORY.md（判据名）+ .workbuddy/memory/<日期>.md（过程）"
+    echo "     若只是中途提交（任务未收尾），可忽略本提示。"
+    echo "──────────────────────────────────────────────────────────────────────"
+fi
+
+# ---- 门控 B（2026-10-14 新增，两档）：改了 .rpy 就要过安检 ----
+# 判据 35z/35hg 机制化（档1：行数基线）＋ 判据 8（档2：lint 语法/引用）。
+#   · 档1 只对**已进基线**的 5 个文件跑 verify，且「漂移 ∩ 本次暂存」才拦
+#     （⛔ 并行会话造成的漂移不挡本次提交，判据 35gf）
+#   · 档2 对**任何** .rpy 跑 renpy lint——行数护栏管「改了多少」，
+#     lint 管「改完还是不是合法 Ren'Py」，覆盖面互补
+#   · 另有一个零维护的净删除 WARN（>100 行），只吼不拦
+if echo "$CHANGED" | grep -qE '\.rpy$'; then
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "  暂存含 .rpy → 提交前安检（档1 行数基线 ／ 档2 lint）"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    PYB=""
+    for cand in \
+        "C:/Users/84680/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/python.exe" \
+        "$(command -v python 2>/dev/null)" \
+        "$(command -v python3 2>/dev/null)"
+    do
+        if [ -n "$cand" ] && [ -x "$cand" ]; then PYB="$cand"; break; fi
+    done
+    if [ -z "$PYB" ]; then
+        echo "  [SKIP] 找不到 Python —— 跳过安检（不阻断提交）"
+        echo "         建议手动运行: python tools/_verify_progress_doc.py"
+        echo "                     renpy.exe \"YYZA\" lint"
+    else
+        PYTHONIOENCODING=utf-8 "$PYB" .githooks/check_staged_baseline.py
+        RCB=$?
+        if [ $RCB -ne 0 ]; then
+            echo ""
+            echo "╔════════════════════════════════════════════════════════════════════╗"
+            echo "║  ⛔ 提交被拦下（详见上方档1/档2 输出）                             ║"
+            echo "╚════════════════════════════════════════════════════════════════════╝"
+            echo "  档1：改了基线覆盖文件却没同步行数基线 ⇒ 改 tools/_verify_progress_doc.py"
+            echo "        （判据 35hg：先实跑再写数）后 git add 一起提交。"
+            echo "  档2：lint 未过 ⇒ 修语法/引用错误。"
+            echo "  若确认是误报：git commit --no-verify（须在提交信息里说明原因）。"
+            echo ""
+            exit 1
+        fi
+    fi
+fi
+
+# ---- 门控 C（2026-10-25 新增）：暂存含音频资产 ⇒ 核「资产 ↔ 音量系数表」----
+# 判据：新资产漏进 YYZA/game/data/audio_levels.rpy ⇒ 该曲按原音量播、同族响度不齐，
+#       而这种缺陷没有任何语法/引用类检查器抓得到；此前只在收尾全量回归才红。
+# ⚠️ 只判**本次暂存**里的那几个音频路径（判据 35gf：并行会话的在途资产⛔ 不挡本次提交），
+#    ⇒ 判定逻辑在 .githooks/check_staged_audio.py，本钩子只负责调用与拦停。
+# 2026-10-27 加：暂存里出现**系数表本体**时也触发（表模式）——手改表能过资产门，
+#    所以反过来查「需覆盖族每一条都必须带测量注释」；仍在脚本内判，⛔ 不读磁盘。
+if git diff --cached --name-only | grep -qE '^YYZA/game/audio/|^YYZA/game/data/audio_levels\.rpy$'; then
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "  暂存含音频资产／系数表 → 提交前核「资产 ↔ 音量系数表」（门控 C）"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    PYA=""
+    for cand in \
+        "C:/Users/84680/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/python.exe" \
+        "$(command -v python 2>/dev/null)" \
+        "$(command -v python3 2>/dev/null)"
+    do
+        if [ -n "$cand" ] && [ -x "$cand" ]; then PYA="$cand"; break; fi
+    done
+    if [ -z "$PYA" ]; then
+        echo "  [SKIP] 找不到 Python —— 跳过音频门（不阻断提交）"
+        echo "         建议手动运行: python .githooks/check_staged_audio.py"
+    else
+        PYTHONIOENCODING=utf-8 "$PYA" .githooks/check_staged_audio.py
+        RCA=$?
+        if [ $RCA -ne 0 ]; then
+            echo ""
+            echo "╔════════════════════════════════════════════════════════════════════╗"
+            echo "║  ⛔ 提交被拦下：音频资产与音量系数表不同步（详见上方输出）         ║"
+            echo "╚════════════════════════════════════════════════════════════════════╝"
+            echo "  修法：重跑生成器并把表一起提交（上方已打印三条命令）。"
+            echo "  若确认是误报：git commit --no-verify（须在提交信息里说明原因）。"
+            echo ""
+            exit 1
+        fi
+    fi
+fi
+
+# ---- 门控 D（2026-10-25 新增）：暂存含「生成物」⇒ 现场重跑生成器核对是否过期 ----
+# 判据：源改了、忘了重跑生成器 ⇒ 产物带旧数据被提交；此前只有收尾全量回归
+#       （tools/check_gen_drift.py）才发现，而那时可能已被别的会话重跑覆盖。
+# ⚠️ 只判**本次暂存**里的产物（判据 35gf）；判定逻辑在 .githooks/check_staged_generated.py。
+# 开销：没动受管产物时脚本立即 rc=0 且不打印，实测 <0.4s。
+PYD=""
+for cand in     "C:/Users/84680/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/python.exe"     "$(command -v python 2>/dev/null)"     "$(command -v python3 2>/dev/null)"
+do
+    if [ -n "$cand" ] && [ -x "$cand" ]; then PYD="$cand"; break; fi
+done
+if [ -z "$PYD" ]; then
+    echo "  [SKIP] 找不到 Python —— 跳过生成物门（不阻断提交）"
+else
+    GOUT="$(PYTHONIOENCODING=utf-8 "$PYD" .githooks/check_staged_generated.py 2>&1)"
+    RCD=$?
+    if [ $RCD -ne 0 ]; then
+        echo ""
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "  暂存含生成物 → 提交前重跑生成器核对（门控 D）"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "$GOUT"
+        echo ""
+        echo "╔════════════════════════════════════════════════════════════════════╗"
+        echo "║  ⛔ 提交被拦下：生成物与生成器现在跑出来的不一致（产物过期）       ║"
+        echo "╚════════════════════════════════════════════════════════════════════╝"
+        echo "  修法：重跑上方点名的生成器，把产物一起 git add 后再提交。"
+        echo "  若确认是误报：git commit --no-verify（须在提交信息里说明原因）。"
+        echo ""
+        exit 1
+    fi
+    case "$RCD$GOUT" in
+        0) : ;;                            # 没动受管产物：静默放行
+        *) echo "$GOUT" ;;                 # 动了且一致：打印核对结果
+    esac
+fi
+
+# 本次提交是否触及 AGENTS.md 或 MEMORY.md？（作用于校验门控）
+if ! echo "$CHANGED" | grep -qE '(^|/)(AGENTS\.md|MEMORY\.md)$'; then
+    exit 0
+fi
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "  记忆文件有改动（AGENTS.md / MEMORY.md）→ 自动运行注入链校验"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# ---- 找 Python：优先 DSH 运行时，其次 PATH ----
+PY=""
+for cand in \
+    "C:/Users/84680/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/python.exe" \
+    "$(command -v python 2>/dev/null)" \
+    "$(command -v python3 2>/dev/null)"
+do
+    if [ -n "$cand" ] && [ -x "$cand" ]; then PY="$cand"; break; fi
+done
+
+if [ -z "$PY" ]; then
+    echo "  [SKIP] 找不到 Python —— 跳过校验（不阻断提交）"
+    echo "         建议手动运行: python tools/verify_agents_inject.py"
+    exit 0
+fi
+
+# ---- 由 Python 自取暂存区快照校验（--staged）----
+# ⚠️ 校验器自身崩溃也必须算 FAIL（⛔ 不可因为看不懂输出就放行）
+PYTHONIOENCODING=utf-8 "$PY" tools/verify_agents_inject.py --staged
+RC=$?
+
+if [ $RC -ne 0 ]; then
+    echo ""
+    echo "╔════════════════════════════════════════════════════════════════════╗"
+    echo "║  ⛔ 提交被拦下：记忆文件未通过注入链校验                            ║"
+    echo "╚════════════════════════════════════════════════════════════════════╝"
+    echo "  AGENTS.md 是每会话自动注入的记忆入口、MEMORY.md 是每会话必读的判据索引"
+    echo "  ——带着错误提交，等于让之后每个会话都从错误前提开始工作。"
+    echo ""
+    echo "  修复后重新提交；若确认是校验器误报，可跳过本次："
+    echo "      git commit --no-verify"
+    echo ""
+    exit 1
+fi
+
+echo "  ✅ 通过 —— 提交继续"
+exit 0

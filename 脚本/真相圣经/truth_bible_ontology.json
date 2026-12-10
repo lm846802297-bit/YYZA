@@ -1,0 +1,1425 @@
+{
+ "meta": {
+  "version": "1.2",
+  "generated_by": "tools/gen_truth_bible_json.py",
+  "source": "脚本/真相圣经/真相圣经_形式化规范.md",
+  "authority": "脚本/真相圣经/有翼之暗_真相圣经_开发版.md",
+  "note": "单向生成：md→JSON。⛔ 勿手改本文件；md 更新后重跑生成器。",
+  "date": "2026-10-09"
+ },
+ "signature": {
+  "sorts": [
+   "Person",
+   "Unit",
+   "Solution",
+   "Layer",
+   "Ending",
+   "Flag",
+   "Fact",
+   "Role",
+   "Motive",
+   "Relation"
+  ],
+  "predicates_source": "规范 §1.3（谓词表）＋ v1.1 新增谓词表"
+ },
+ "constitution": {
+  "constraints": [
+   {
+    "id": "C-1",
+    "formal": "∀p,u: DiesIn(p,u) ∧ DiesIn(p,u') → u = u'",
+    "natural": "死者身份与死亡顺序不可更改"
+   },
+   {
+    "id": "C-2",
+    "formal": "∀e,u: EvidenceAt(e,u) ∧ State(e,st) → ¬∃s: Explains(s, ¬State(e,st))",
+    "natural": "物证的物理状态不可更改"
+   },
+   {
+    "id": "C-3",
+    "formal": "∀q: Quin(q) → ¬∃s: Assign'(s, q) ≠ Assign₀(s, q)",
+    "natural": "比拟对应关系不可更改（变的只是\"谁布置的\"）"
+   },
+   {
+    "id": "C-4",
+    "formal": "Narrator = 香月 ∧ Detective = 木更津 ∧ Appears(麦卡托, U-5)",
+    "natural": "三条坐标轴不可移动"
+   },
+   {
+    "id": "C-5",
+    "formal": "∀稿 g: ¬∃s ∈ g: ViolatesOrder(s)",
+    "natural": "宪法适用于**每一稿之内**"
+   }
+  ],
+  "facts_source": "脚本/真相圣经/有翼之暗_解答总索引_全编号体系.md（H 族 60；本 JSON 不复制事实体）"
+ },
+ "entities": {
+  "persons": [
+   "香月实朝",
+   "木更津",
+   "麦卡托鲇",
+   "多侍摩",
+   "御诸",
+   "夕颜",
+   "雾绘",
+   "日纱（身份位）",
+   "椎月",
+   "中野欣子",
+   "菅彦",
+   "宫古",
+   "伊都",
+   "有马",
+   "畝傍",
+   "静马",
+   "双胞胎（加奈绘·万里绘）"
+  ],
+  "units": [
+   "U-1",
+   "U-2",
+   "U-3",
+   "U-4",
+   "U-5",
+   "U-6",
+   "U-7"
+  ],
+  "solutions": [
+   {
+    "id": "L1",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [
+     "is_step"
+    ],
+    "eliminated": false,
+    "proof_kind": "refuted",
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "L3",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [
+     "is_step"
+    ],
+    "eliminated": false,
+    "proof_kind": "refuted",
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "L2",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [
+     "is_step",
+     "falsification_pending"
+    ],
+    "eliminated": false,
+    "proof_kind": "open",
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "L4",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [
+     "falsification_pending"
+    ],
+    "eliminated": false,
+    "proof_kind": "open",
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "L4.5",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "L5",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "L6",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": [
+     "anti"
+    ]
+   },
+   {
+    "id": "P1",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": null
+   },
+   {
+    "id": "P2",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": null
+   },
+   {
+    "id": "P3",
+    "title": null,
+    "pool": "A",
+    "status": "trap",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "solution": false,
+    "note": "D-20 外植型陷阱；呈现＝C.3b 手帐批注，非解非终点"
+   },
+   {
+    "id": "P4",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": null
+   },
+   {
+    "id": "P5",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": null
+   },
+   {
+    "id": "P5-b",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": null
+   },
+   {
+    "id": "P7",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": [
+     "anti"
+    ]
+   },
+   {
+    "id": "P8",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": [
+     "method"
+    ]
+   },
+   {
+    "id": "P9",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": [
+     "method"
+    ]
+   },
+   {
+    "id": "P10",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [
+     "pending_verification"
+    ],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": [
+     "method"
+    ],
+    "note": "待核——不得据其开发"
+   },
+   {
+    "id": "P11",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": [
+     "anti"
+    ]
+   },
+   {
+    "id": "P12",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [
+     "retired"
+    ],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "note": "回退（2026-09-29）——A-25 禁复活，卡片仅存档"
+   },
+   {
+    "id": "Q5",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "dual_tags": null
+   },
+   {
+    "id": "Q1",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "Q2",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "Q3",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "Q4",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "Q6",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "Q7",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "Q8",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "Q9",
+    "title": "夕颜独谋（＝E7 镇魂曲）",
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "note": "游戏 e7_yugao_mastermind 对应键"
+   },
+   {
+    "id": "Q10",
+    "title": null,
+    "pool": "A",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null,
+    "void": true,
+    "note": "D-20 连带作废——登记留痕，禁作任何叠加/竞争解；主线下毒者＝Q11"
+   },
+   {
+    "id": "Q11",
+    "title": null,
+    "pool": "A",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": null,
+    "reasoning": null,
+    "refutation": null
+   },
+   {
+    "id": "H1",
+    "title": "香月单独主谋",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "预知身世（F23）→ 编造第四层栽赃 → 咖啡馆制造不在场证明",
+    "refutation": "`eliminated`（四项独立否证全部满足：砒霜早于抵达／27 日前斩首／Day7 无窗口／置棺室自白）",
+    "solution": true
+   },
+   {
+    "id": "H2",
+    "title": "香月·椎月共谋",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "母子相认 → 共谋复仇",
+    "refutation": "`eliminated`（椎月被幽禁二十余年无行动力，L8368）",
+    "solution": true
+   },
+   {
+    "id": "H3",
+    "title": "夕颜真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "唯一幸存者 → 继承动机",
+    "refutation": "`eliminated`（黑影以第三人称谈夕颜 L8582；Day7 与香月同在咖啡馆）",
+    "solution": true
+   },
+   {
+    "id": "H4",
+    "title": "第二层未被推翻",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "fact_claim"
+    ],
+    "eliminated": false,
+    "proof_kind": "fact",
+    "reasoning": "陈述事实：无人正面反驳 L2",
+    "refutation": "`classified(fact_claim)`·**∉ eliminated**（事实陈述非解；游戏侧对应「乙型-5 对质」素材）",
+    "solution": true
+   },
+   {
+    "id": "H5",
+    "title": "木更津布局",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "先到场 → 可预设机关",
+    "refutation": "`eliminated`（砒霜早于其抵达；委托信系伪造 L8394）",
+    "solution": true
+   },
+   {
+    "id": "H6",
+    "title": "椎月／日纱真凶",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [],
+    "eliminated": false,
+    "proof_kind": "trap",
+    "reasoning": "SHIITSUKI 戒指指向「日纱＝椎月」",
+    "refutation": "**`Trap`**·**∉ eliminated**（外植型，A-23；L8374/L8368＝绢代设计的误导；总集计甲·呈现走 C.3b 批注）",
+    "solution": false
+   },
+   {
+    "id": "H7",
+    "title": "叙述者不可靠",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": "香月是第一人称叙述者；F23 证其全程隐瞒已知信息",
+    "refutation": "`classified(unfalsifiable)`（丙型·元假说；⛔ 元层结论禁直接搬，圣经 §27.4 禁吸 3）",
+    "solution": true
+   },
+   {
+    "id": "H8",
+    "title": "无限循环阶梯",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": "层级无限递归、无绝对顶点",
+    "refutation": "`classified(unfalsifiable)`（丙型；支撑全在作者自述 → 隔离附 B）",
+    "solution": true
+   },
+   {
+    "id": "H9",
+    "title": "清原被收买",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "调查报告未查出香月与今镜家的联系",
+    "refutation": "`eliminated`（调查对象是麦卡托 L7542）·F 级",
+    "solution": true
+   },
+   {
+    "id": "H10",
+    "title": "挑战读者隐藏",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "falsification_pending"
+    ],
+    "eliminated": false,
+    "proof_kind": "open",
+    "reasoning": "香月读昆恩 → 作者在玩互文",
+    "refutation": "`classified(falsification_pending)`（乙型·弱证伪；机制不同已被指出）",
+    "solution": true
+   },
+   {
+    "id": "H11",
+    "title": "比拟由香月所设",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "香月对昆恩极熟 → 比拟是他的设计",
+    "refutation": "`eliminated`（27 日前斩首＋砒霜早于其抵达）",
+    "solution": true
+   },
+   {
+    "id": "H12",
+    "title": "绢代主谋·他人执行",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "falsification_pending"
+    ],
+    "eliminated": false,
+    "proof_kind": "open",
+    "reasoning": "90 岁老人难以独自斩十人 → 需执行者",
+    "refutation": "`classified(falsification_pending)`（乙型·无收益；与 A-P-B5 同旨合并）",
+    "solution": true
+   },
+   {
+    "id": "H13",
+    "title": "有马案再还原",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "pending_attribution"
+    ],
+    "eliminated": false,
+    "proof_kind": "pending",
+    "reasoning": "苍鸦＝死神化身 → 重解首案",
+    "refutation": "`classified(pending_attribution)`（覆盖率型否证·总集计甲·归因挂起）",
+    "solution": true
+   },
+   {
+    "id": "H14",
+    "title": "香月操纵木更津",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "木更津是香月的棋子",
+    "refutation": "`eliminated`（L8398 明说是绢代在操纵）",
+    "solution": true
+   },
+   {
+    "id": "H15",
+    "title": "绢代＝安娜斯塔西娅外传",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "把绢代直接等同安娜斯塔西娅（外传式脑补）",
+    "refutation": "`eliminated`（溢出文本——不得引入文本外人物／设定，A-P-A10 边界）",
+    "solution": true
+   },
+   {
+    "id": "H16",
+    "title": "彻底无解",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": "四层皆不完备 → 无答案",
+    "refutation": "`classified(unfalsifiable)`（丙型）",
+    "solution": true
+   },
+   {
+    "id": "H17",
+    "title": "香月·夕颜共谋",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "二人同行 → 可互为证言",
+    "refutation": "`eliminated`（F7 不在场证明闭环：返馆后全程有人 L7508–L7574）",
+    "solution": true
+   },
+   {
+    "id": "H18",
+    "title": "静马局部参与",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "敌视侦探、扛包上楼 → 寄恐吓信",
+    "refutation": "`eliminated`（死于第 3 案其后 5 案；「没看到脸」＝被偷袭 L4717）·D 级（非真凶说）",
+    "solution": true
+   },
+   {
+    "id": "H19",
+    "title": "麦卡托布局",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "全知、行为反常 → 提前布局",
+    "refutation": "`eliminated`（死于第 9 案其后 2 案；砒霜早于其 Day3 抵达）·D 级",
+    "solution": true
+   },
+   {
+    "id": "H20",
+    "title": "伊都自导",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "书桌有糨糊（L7918）→ 是他寄的恐吓信",
+    "refutation": "`eliminated`（第 1 案死者；信内容空白 L7826）·D+（缺口标记）",
+    "solution": true
+   },
+   {
+    "id": "A-P-A1",
+    "title": "双胞胎（加奈绘·万里绘）为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "影形不离＋「精神感应」默契（L2285）可互为不在场证明；有马之女有家族动机 → 共占《暹罗连体人》作品位，若凶手利用「自己是双胞胎」，作品位即签名而非嘲弄",
+    "refutation": "第 6·7 案死者，其后仍有三案；心智幼稚不警戒（L2343）"
+   },
+   {
+    "id": "A-P-A2",
+    "title": "宫古（伙房女佣）为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "发现畝傍躯体者（L3565）控制第一印象 → 可预先布置；用人身份不引人注目",
+    "refutation": "行动受「十二点必去储藏室」规律约束——该规律是被凶手算准的（L3571）"
+   },
+   {
+    "id": "A-P-A3",
+    "title": "佐野（大厨）为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "掌管厨房＝掌管食物 → 砒霜须经口摄入、三餐制备在厨房 → 厨师有机会",
+    "refutation": "送餐权在日纱（L5598），佐野无下毒路径"
+   },
+   {
+    "id": "A-P-A4",
+    "title": "山部（长工）为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "唯一被凶手主动拉进来的旁人（L8420–8426）、面孔不被熟记 →「最佳证人」→ 反问：他能否反过来作案",
+    "refutation": "一周只来两次无法覆盖全程；槌声无分钟级中断（L3669）"
+   },
+   {
+    "id": "A-P-A5",
+    "title": "欣子（乳母）为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "唯一知悉全部秘密者（L8626）→ 把秘密写进护身符交香月（L8628）＝主动引爆 → 全知者最有动机与机会",
+    "refutation": "不在苍鸦城，无任何到场记录、无作案窗口"
+   },
+   {
+    "id": "A-P-A6",
+    "title": "主治医生为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "把砒霜中毒误诊为病故（L5598「得过且过」）→ 若误诊是有意的，则医生即医学共谋",
+    "refutation": "误诊被明确归因于「得过且过」，无任何线索"
+   },
+   {
+    "id": "A-P-A7",
+    "title": "辻村警部为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "警方掌握鉴识信息可操纵调查方向 → 辻村每天往返、是唯一能进出不被怀疑者",
+    "refutation": "每天往返 1.5 小时、夜间不在馆（L4725）——夜间是全部命案时段"
+   },
+   {
+    "id": "A-P-A8",
+    "title": "堀井刑警为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "第一案之言被香月终章引为「唯一事实」（L435→L8402）→ 被终局引用者＝关键者 → 他是否知情",
+    "refutation": "其言为一般执法常识（L435），非本案判断"
+   },
+   {
+    "id": "A-P-A9",
+    "title": "中森刑警为真凶",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "传达鉴识报告者可篡改报告 → 砒霜结论若伪则 S1 时间锚崩塌",
+    "refutation": "鉴识独立机构结论、警部当场报告（L5596），无篡改环节"
+   },
+   {
+    "id": "A-P-A10",
+    "title": "御诸之妻／未出场者为真凶",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "boundary"
+    ],
+    "eliminated": false,
+    "proof_kind": "boundary",
+    "reasoning": "排除法只能排除在场者 → 名录之外的未出场者完全自由",
+    "refutation": "⛔ 无证伪条件——引入文本外人物则穷举永不收敛（边界条款·非经验证伪）"
+   },
+   {
+    "id": "A-P-B1",
+    "title": "T6 接力型",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "静马被目击上楼、无不在场、后被偷袭杀（L4663–L4717）＝参与者被灭口 → 每案凶手是下一案死者，绕开「凶手中途死亡」",
+    "refutation": "砒霜起点早于所有接力可能；静马死于第 3 案其后仍有五案"
+   },
+   {
+    "id": "A-P-B2",
+    "title": "T7 独立复数凶手",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "十一案手法各异不像出自一人 → 各自独立作案、只是被比拟系统统一收纳",
+    "refutation": "与「十部总数须预知」冲突（对应严整性，L7992）"
+   },
+   {
+    "id": "A-P-B3",
+    "title": "T8 被害人配合",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "雾绘自刎表情安详（L8208/L8218）像主动赴死 → 若死者配合，杀人＝协助自杀",
+    "refutation": "伊都·有马**活着**被送上断头台（L1745），配合无法推广全案"
+   },
+   {
+    "id": "A-P-B4",
+    "title": "T9 无凶手",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "若斩首、砒霜、十字架皆事故或自取 → 比拟只是事后归纳、无解答",
+    "refutation": "与斩首、砒霜等物理事实直接冲突"
+   },
+   {
+    "id": "A-P-B5",
+    "title": "T13 雇凶",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "falsification_pending"
+    ],
+    "eliminated": false,
+    "proof_kind": "open",
+    "reasoning": "90 岁老人难以独自斩十人 → 设计者与执行者分离、雇凶执行",
+    "refutation": "文本无外部执行者提示（乙型·弱·无收益假设）；与 H12 同旨"
+   },
+   {
+    "id": "A-P-C1",
+    "title": "B2 部分附会",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "pending_attribution"
+    ],
+    "eliminated": false,
+    "proof_kind": "pending",
+    "reasoning": "比拟是木更津 Day7 归纳的（L7730–7742）→「十部」或为侦探建构 → 凶手不必预知总数、C-2 失效",
+    "refutation": "总集计甲型（对应过严整＋L8048 预设分配表）；⚠️ 否证为**概率型**——归因挂起"
+   },
+   {
+    "id": "A-P-C2",
+    "title": "B3 纯侦探建构",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "凶手只斩首、意义全部由侦探赋予（连装饰都是巧合）",
+    "refutation": "L8048「计划用在其他场合」＝预设计自白"
+   },
+   {
+    "id": "A-P-D1",
+    "title": "雾绘他杀（第 11 案性质）",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "falsification_pending"
+    ],
+    "eliminated": false,
+    "proof_kind": "open",
+    "reasoning": "断头台被拖至中央（L8208）、尸体右手握刀、地狱之门密室 → 刀为死后塞入、密室无法内锁 → 他杀",
+    "refutation": "**乙型·强**：三处正面物理疑点未被排除——37 条中唯一有正面疑点者；只改第 11 案**方式**、不改凶手"
+   },
+   {
+    "id": "A-P-E1",
+    "title": "E2 两人轮流扮日纱",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "第三层「椎月显老」与第四层「绢代显嫩」各解释一半 → 轮流扮演则两解释同时成立、填补 C4 缺口",
+    "refutation": "SHIITSUKI 戒指存在（F32）⟹ 轮流扮演不必要"
+   },
+   {
+    "id": "A-P-E2",
+    "title": "E3 双胞胎互换",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "异卵双胞胎可互换登场 →「麦卡托」的预言与推理可由香月一人完成 → H1 复活",
+    "refutation": "麦卡托尸体已确认（L8618）＋香月持十字架自证（L8636–L8638）"
+   },
+   {
+    "id": "A-P-E3",
+    "title": "E4 人格分裂",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "把「扮演」读作「分裂」→ 凶手不知自己在犯罪、可解释动机矛盾",
+    "refutation": "L8364 明说「扮演」而非「分裂」；布局二十五年非无意识"
+   },
+   {
+    "id": "A-P-F1",
+    "title": "M1 机械装置自锁",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "线／弹簧／冰使门自锁 → 凶手离开后门自动锁上、无须人在室内",
+    "refutation": "密室已被消解（L8408），装置无必要、现场无装置痕迹"
+   },
+   {
+    "id": "A-P-F2",
+    "title": "M2 从箭眼操作",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "门扉有贯穿小孔 → 可穿线投射或牵引门闩",
+    "refutation": "箭眼仅数厘米、七八米高（L1637）；已被用于投橘核（L8054）"
+   },
+   {
+    "id": "A-P-F3",
+    "title": "M3 密道进出",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "肖像画后有暗门（L8268–8312）→ 暗门可能不止一条、另一条通「地狱之门」",
+    "refutation": "暗门通地下监狱→置棺室，不通「地狱之门」；已被 L4 用来证明香月是探索者"
+   },
+   {
+    "id": "A-P-F4",
+    "title": "M4 钥匙调包／复制",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "复制第三把钥匙 → 有钥匙即可自由进出",
+    "refutation": "第三把钥匙之说已被开棺证伪（L1 试过）；原配在伊都、备用在日纱（L1639）"
+   },
+   {
+    "id": "A-P-F5",
+    "title": "M5 藏于室内后脱出",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "密室若非伪造则凶手必在室内 → 藏匿后次日混入发现者离开",
+    "refutation": "室内三面厚石壁、无窗（L1637）；L4 已消解密室"
+   },
+   {
+    "id": "A-P-F6",
+    "title": "M6 被害者自己锁门",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "falsification_pending"
+    ],
+    "eliminated": false,
+    "proof_kind": "open",
+    "reasoning": "伊都「半夜独自待着、钥匙自管」（L1297–1305）→ 他有锁门习惯、门是自己锁的",
+    "refutation": "两说并存（乙型·弱）；支撑 F29「有马＝介入者」"
+   },
+   {
+    "id": "A-P-F7",
+    "title": "G1 双胞胎假死／替身",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "双胞胎未死以替身顶替 → 若未死则可成为后续案件凶手",
+    "refutation": "第 6·7 案死者其后仍有三案；「死者复活」已被开棺否证过一次"
+   },
+   {
+    "id": "A-P-F8",
+    "title": "G2 静马假死",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "静马「没看到凶手的脸」（L4717）→ 死亡未经充分确认 → 未死者继续作案",
+    "refutation": "第 3 案死者其后五案无法归属；「没看到脸」恰证明是被偷袭受害者"
+   },
+   {
+    "id": "A-P-F9",
+    "title": "G3 延时装置",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "香月＋夕颜在咖啡馆（L7318/L7342）→ 若三案由延时／远程装置完成 → 不在场证明失效、H1 复活",
+    "refutation": "**最重要**：三案物理不可能（抬上三米十字架／断头台）；外出 ≥2h vs 遇害 <1h（L7620）"
+   },
+   {
+    "id": "A-P-F10",
+    "title": "G10 时间错觉",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "不在场证明依赖时间记录 → 拨动时钟即可篡改",
+    "refutation": "死亡时间由鉴识判定（L7620），不以馆内时钟为凭；返馆后全程有人"
+   },
+   {
+    "id": "A-P-F11",
+    "title": "G7 催眠／共感",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "「精神感应」式描写（L2285）→ 若属实可远程操控他人行凶",
+    "refutation": "L2285 是形容非设定；本书无架空规则（T-24 不挂）"
+   },
+   {
+    "id": "A-P-F12",
+    "title": "G4 毒杀伪装成斩首后",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "若斩首是死后加工 → 凶手无须具备斩首能力",
+    "refutation": "活着上断头台（L1745）；创口有生活反应"
+   },
+   {
+    "id": "A-P-F13",
+    "title": "G8 香月↔麦卡托互换",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "同 A-P-E2（异卵双胞胎互换登场）",
+    "refutation": "同 A-P-E2（尸体确认＋十字架自证）"
+   },
+   {
+    "id": "A-P-G1",
+    "title": "k=2 日纱位＋X",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "绢代与某人 X 共谋分担 → 90 岁难独任、X 可为任何活到 Day7 者",
+    "refutation": "无收益冗余；与 L8440 备用替罪羊冲突；Day7 后无被灭口幸存者"
+   },
+   {
+    "id": "A-P-G2",
+    "title": "k ≥ 3",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "三人以上共谋 → 人数越多分工越细",
+    "refutation": "死者不能是共犯；C-2 设计者唯一（共犯可增执行者、不能增设计者）"
+   },
+   {
+    "id": "A-P-G3",
+    "title": "共犯摧毁排除法",
+    "pool": "B",
+    "status": "eliminated",
+    "classified": [],
+    "eliminated": true,
+    "proof_kind": "refuted",
+    "reasoning": "麦卡托排除法（L6194「上过二楼的只有雾绘」）仅在单人作案下成立 → 共犯可在楼下接应、制造不在场 → 排除法被摧毁",
+    "refutation": "排除法本身已不稳定（L6190→L6194→改指菅彦）——摧毁力不能反强共犯说"
+   },
+   {
+    "id": "A-X1",
+    "title": "绢代之棺为空棺（X1）",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": null,
+    "refutation": "证伪条件＝开棺——⛔ **文本从未开**；⛔ U14 悬置，不得坐实",
+    "never_adjudicated": true
+   },
+   {
+    "id": "A-X2",
+    "title": "棺中第三人（X2）",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": null,
+    "refutation": "同上（开棺即可证伪而未执行）",
+    "never_adjudicated": true
+   },
+   {
+    "id": "A-X3",
+    "title": "不拆信＝路标（X3）",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": null,
+    "refutation": "信的内容**始终空白**，无可观察条件",
+    "never_adjudicated": true
+   },
+   {
+    "id": "A-X4",
+    "title": "伊都察觉毒杀＝第一案灭口（X4）",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": null,
+    "refutation": "基于沉默，无可观察条件",
+    "never_adjudicated": true
+   },
+   {
+    "id": "A-X5",
+    "title": "静马包中调查资料（X5）",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": null,
+    "refutation": "包被问及但**拒绝说明**（F10，L3855）；⛔ U14 悬置，不得坐实",
+    "never_adjudicated": true
+   },
+   {
+    "id": "A-X6",
+    "title": "麦卡托主动介入（X6）",
+    "pool": "B",
+    "status": "qualified",
+    "classified": [
+     "unfalsifiable"
+    ],
+    "eliminated": false,
+    "proof_kind": "unfalsifiable",
+    "reasoning": null,
+    "refutation": "其知情程度不可观察",
+    "never_adjudicated": true
+   }
+  ],
+  "runtime_key_map": [
+   {
+    "keys": [
+     "l5_p1_twin",
+     "l5_p2_yugao",
+     "l5_p2_yugao_superseded",
+     "l5_p5_writer"
+    ],
+    "maps_to": "池 A P1 / P2 / P5",
+    "note": "直接映射；P2 覆盖态＝`superseded_by(Q9)`"
+   },
+   {
+    "keys": [
+     "l5_p7_unresolved",
+     "l5_p8_body_swap",
+     "l5_p9_unopened_letter"
+    ],
+    "maps_to": "池 A P7 / P8 / P9",
+    "note": "直接映射"
+   },
+   {
+    "keys": [
+     "e7_yugao_mastermind"
+    ],
+    "maps_to": "池 A **Q9**（＝E7 镇魂曲）",
+    "note": "槽位外终局（§8.2）"
+   },
+   {
+    "keys": [
+     "l5_p11_innocent"
+    ],
+    "maps_to": "池 A P11（反解）？",
+    "note": "⚠️ **映射待核**（内容相近，须权威确认后回填）"
+   },
+   {
+    "keys": [
+     "l5_narrator"
+    ],
+    "maps_to": "关联池 B **H1**（甲型已证伪）＋ 圣经 L5 读法",
+    "note": "⚠️ 运行时是**读法变体**，⛔ 不得据此断言 H1 成立；受 **L5-Z1~Z5** 约束"
+   },
+   {
+    "keys": [
+     "l5_kiyohara"
+    ],
+    "maps_to": "**游戏原创读法**（结局矩阵登记）",
+    "note": "⛔ 与池 B H9（清原被收买·已证伪）**不是同解**，勿混"
+   },
+   {
+    "keys": [
+     "l5_p13"
+    ],
+    "maps_to": "**游戏原创元层纹章**",
+    "note": "非归因解"
+   },
+   {
+    "keys": [
+     "l5_p14_deep_diver",
+     "l5_p15_awakened",
+     "l5_p16_sacrificer",
+     "l6_p17_complicit"
+    ],
+    "maps_to": "**游戏元层觉醒键**（成就/反思门控；键名用游戏精确全称，勿缩写）",
+    "note": "`Attribution(s) = none`——只标记玩家推理面貌，不改归因"
+   }
+  ]
+ },
+ "rules": [
+  {
+   "id": "A-1",
+   "text": "现象恒定        ∀b: H(b) = H₀"
+  },
+  {
+   "id": "A-2",
+   "text": "宪法一致        Consistent(s) ⟺ ¬∃φ∈Φ: Contradicts(s,φ)"
+  },
+  {
+   "id": "A-3",
+   "text": "淘汰（X1）      Violates(s,c) → eliminated(s)"
+  },
+  {
+   "id": "A-4",
+   "text": "淘汰（X2）      SelfContradictory(s) → eliminated(s)"
+  },
+  {
+   "id": "A-5",
+   "text": "淘汰（X4）      MissingPremise(s) → eliminated(s)"
+  },
+  {
+   "id": "A-6",
+   "text": "不淘汰（X3撤销） NotFalsifiable(s) → classified(s,unfalsif.)"
+  },
+  {
+   "id": "A-7",
+   "text": "准入            qualified(s) ⟺ ¬eliminated(s) ∧ fulcra≥2"
+  },
+  {
+   "id": "A-8",
+   "text": "排序无否决      Score(s) 只影响顺序，不影响 Status"
+  },
+  {
+   "id": "A-9",
+   "text": "槽位恒定        |ℰ| = 6"
+  },
+  {
+   "id": "A-10",
+   "text": "接力域          Dom(X_u) = {p | ¬∃u'≤u: DiesIn(p,u')}"
+  },
+  {
+   "id": "A-11",
+   "text": "可行性          Feasible ≔ Present ∧ ¬Alibi ∧ Capable"
+  },
+  {
+   "id": "A-12",
+   "text": "接力可行性(R-1) Relay型看设计者，不看执行者机会项"
+  },
+  {
+   "id": "A-13",
+   "text": "层门            CanReach(l) ⟺ Gate(l) ⊆ Holds"
+  },
+  {
+   "id": "A-14",
+   "text": "无全能解        ¬∃p: SingletonCover(p)"
+  },
+  {
+   "id": "A-15",
+   "text": "留白            ¬∃s: Terminal(s, L6)   【公理，非缺失】"
+  },
+  {
+   "id": "A-16",
+   "text": "成本方向        Ascend ⟹ 成本向元层转移"
+  },
+  {
+   "id": "A-17",
+   "text": "同源度          MotiveFormFit(s) 见 8.8.2（1★牵强／4★贴合）"
+  },
+  {
+   "id": "A-18",
+   "text": "不告知缺失      submit 失败时输出 actual 层，不输出 missing"
+  },
+  {
+   "id": "A-19′",
+   "text": "团伙上限        |Party(s)| ≤ 4【cap＝岗位数＝4，附岗位检验】"
+  },
+  {
+   "id": "A-20",
+   "text": "三人必要性      |Party|=3 须过必要性检验，否则不入库"
+  },
+  {
+   "id": "A-21",
+   "text": "岗位检验        ∀p∈T ∃专属岗位 g(p)，无岗者＝纯冗余不入库"
+  },
+  {
+   "id": "A-22",
+   "text": "叙述者格固定    narrator=香月（C-4）→ 角色四分型必含香月"
+  },
+  {
+   "id": "A-23",
+   "text": "陷阱非解(v1.1)  Trap(x) → ¬Solution(x)；呈现=C.3b/选项反噬"
+  },
+  {
+   "id": "A-24",
+   "text": "乙型不判(v1.1)  classified(s,falsification_pending) → ¬eliminated(s) ∧ ¬Terminal(s)"
+  },
+  {
+   "id": "A-25",
+   "text": "回退禁复活(v1.1) retired(s) → 禁止任何规则重新准入（P12）"
+  },
+  {
+   "id": "A-26",
+   "text": "撞名元规则(v1.1) 跨文档按内容比对不按编号；L1–L4 唯一锚点； A-P-/A-X- 前缀；三套 P 先分池（v1.1 头注）"
+  }
+ ],
+ "gates": {
+  "L3": [
+   "R06",
+   "R07",
+   "R25"
+  ],
+  "L1": [
+   "R01",
+   "R02"
+  ],
+  "L2": [
+   "R05",
+   "R26"
+  ],
+  "L4": [
+   "R08",
+   "R09",
+   "R10"
+  ],
+  "L5": [
+   "R11",
+   "R12",
+   "R13"
+  ]
+ },
+ "counts": {
+  "solutions_distinct": 93,
+  "pool_a_registered_units": 37,
+  "pool_a_distinct": 30,
+  "pool_a_convention": "37 计数单位（规范 §3.5.1 口径）＝ 30 去重实例（含 Q5 横轴/组合双列）＋ 6 双属单元（手法 P8/P9/P10、反解 P7/P11/L6，以 dual_tags 标注）＋ 1 计数差（Q5 双列）；对应「解 35＋Trap 1＋作废 1」同口径",
+  "pool_b": 63,
+  "eliminated": 45,
+  "proofs": 67,
+  "rules": 26,
+  "gates": 5,
+  "runtime_keys": 8
+ }
+}

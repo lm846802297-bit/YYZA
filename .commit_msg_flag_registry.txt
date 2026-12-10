@@ -1,0 +1,12 @@
+fix(flag): 注销 ebisu_dead/kuzuya_dead 死 flag 写者（四 flag 无外部读者处置）
+
+- YYZA/game/script/nohu_ch20.rpy：移除第20章 A 段末尾的 `$ nohu_set_flag("kuzuya_dead")` 唯一写者，改为注销注释；章段头注释同步说明已按 ebisu_dead 先例注销。
+- YYZA/game/data/nohu_chapters.rpy：ch20 条 kuzuya_dead 说明注释同步更新。
+
+四 flag 终态（2026-10-17，主人裁定 m05006，35lk 家族）：
+- palace_open：NOHU_EVENTS 表内 + ch25 performed=["palace_open"] + nohu_ev_palace_main 写者 → 有外部读者，保留（注释已注明）。
+- cornered：NOHU_EVENTS 表内 + ch21 performed=["cornered"] + nohu_ev_cornered/ch21 双写者 → 有外部读者，保留。
+- ebisu_dead：不在 NOHU_EVENTS，全库零代码出现（仅注销注释），无外部读者，已注销（并行会话 b11d8978 先例）。
+- kuzuya_dead：不在 NOHU_EVENTS，全库零代码出现（仅注销注释），无外部读者，已注销（本提交移除 nohu_ch20.rpy 唯一写者）。
+
+门禁：check_nohu_dlc PASS=82/FAIL=0；check_my_text_style PASS=16/FAIL=0；check_ai_slop_style 零命中；renpy lint rc=0 零 error/warning。
