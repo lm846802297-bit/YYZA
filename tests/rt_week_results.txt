@@ -1,0 +1,17 @@
+PASS | S01 week_ever_reached 默认=1
+PASS | S01 locked_features 两键存在且 False
+PASS | S02 w1 check_week2=False
+PASS | S02 w1 check_week3=False
+PASS | S02 E6@3 week_ever_reached=3
+PASS | S02 E6@3 achieved_endings 含 E6
+PASS | S02 E6@3 both locked True
+PASS | S02 w3 check_week2=True
+PASS | S02 w3 check_week3=True
+PASS | S02 幂等（ending 不重复）
+PASS | S02 week_ever_reached 只升不降(=3)
+PASS | S03 record_ending(2,2) max_layer_ever=2
+PASS | S03 record_ending(2,2) achieved 含 2
+PASS | S03 record_ending(2,2) dual=True
+PASS | S03 record_ending(5,2) max_layer_ever=5
+PASS | S03 record_ending 幂等（无重复）
+PASS | S03 缺省 week=store.week_count(3)

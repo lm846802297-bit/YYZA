@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>通用按钮射程对照 · 有翼之暗</title>
+<style>
+  :root{
+    --bg:#0a0908; --panel:#12100d; --line:#3a3126;
+    --gold:#c9a45e; --gold-hi:#dcb87c; --gold-dim:#8a6f3c;
+    --text:#ece7dd; --muted:#a89f8f; --red:#b06a5a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",serif;
+    line-height:1.8;
+  }
+  .wrap{max-width:1520px;margin:0 auto;padding:46px 36px 80px;}
+  h1{font-size:26px;font-weight:400;letter-spacing:.12em;margin:0 0 6px;}
+  h1::before{content:"";display:inline-block;width:3px;height:22px;background:var(--gold-hi);margin-right:14px;vertical-align:-3px;}
+  .sub{color:var(--muted);font-size:13px;letter-spacing:.06em;margin-bottom:30px;}
+  h2{font-size:17px;font-weight:400;letter-spacing:.1em;color:var(--gold);margin:42px 0 14px;
+     padding-bottom:8px;border-bottom:1px solid var(--line);}
+  h3{font-size:14px;font-weight:400;color:var(--gold-dim);letter-spacing:.06em;margin:22px 0 8px;}
+  p{margin:8px 0;color:var(--muted);font-size:14px;}
+  .lead{color:var(--text);font-size:14.5px;}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  figure{margin:0;background:var(--panel);border:1px solid var(--line);padding:8px;}
+  figure img{display:block;width:100%;height:auto;}
+  figcaption{color:var(--muted);font-size:12px;letter-spacing:.04em;padding:7px 3px 1px;}
+  .crop{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+  .crop figure img{width:100%;}
+  .crop-1to1{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px;}
+  .crop-1to1 figure{width:fit-content;max-width:100%;}
+  .crop-1to1 img{width:auto;max-width:100%;}
+  .spec td,.spec th{padding:8px 6px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;}
+  th,td{text-align:left;padding:12px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{color:var(--gold-dim);font-weight:400;letter-spacing:.08em;white-space:nowrap;}
+  td.k{color:var(--muted);white-space:nowrap;width:110px;}
+  .swatch{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 0;color:var(--muted);font-size:12.5px;}
+  .swatch span{display:inline-flex;align-items:center;gap:7px;}
+  .swatch i{display:inline-block;width:28px;height:12px;border:1px solid #4a3d2a;}
+  code{color:#d8c49a;font-family:Consolas,"Courier New",monospace;font-size:12.5px;}
+  .note{border-left:2px solid var(--gold-dim);padding:3px 0 3px 14px;color:var(--muted);font-size:13.5px;margin:14px 0;}
+  .warn{border-left:2px solid var(--red);padding:3px 0 3px 14px;color:#c9b1a8;font-size:13.5px;margin:14px 0;}
+  ul,ol{margin:8px 0 0;padding-left:24px;color:var(--muted);font-size:14px;}
+  li{margin:7px 0;}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--gold);
+       border:1px solid var(--gold-dim);padding:1px 7px;margin-left:8px;vertical-align:2px;}
+  .foot{margin-top:46px;padding-top:14px;border-top:1px solid var(--line);
+        color:#6f675a;font-size:11.5px;letter-spacing:.06em;}
+  @media (max-width:1000px){.compare,.crop{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>通用按钮射程对照</h1>
+  <div class="sub">《有翼之暗》1920×1080 ｜ Ren'Py 8.5.3 ｜ 2026-11-23 只读真机预览 ｜ 未改工程</div>
+
+  <p class="lead">结论先说：<strong>“全库统一 C 案”不能靠替换一张通用切片完成。</strong>
+  把 450×49 的 <code>idle_background.png</code> / <code>hover_background.png</code> 直接换成 C 案后，存档页码条和设置页单选/复选项会被做成一张张带左金脊的小卡——形状统一了，层级反而变重。C 案适合 320×61 的导航行；小按钮推荐只统一 hover 金色，不换形。本轮已把 generic/quick 的仅换色 hover 做真机验收（见 §五），只变金成立，仍未实装。</p>
+
+  <h2>一、存档页：页码条是第一个反例<span class="tag">真机 1:1 裁切</span></h2>
+  <div class="compare">
+    <figure><img src="assets/save_before.png" alt="存档页现状整屏"><figcaption>现状整屏（50% 缩放，仅看层级）</figcaption></figure>
+    <figure><img src="assets/save_c.png" alt="存档页通用 C 变体整屏"><figcaption>C 变体整屏（50% 缩放，仅看层级）</figcaption></figure>
+  </div>
+  <div class="crop-1to1">
+    <figure><img src="assets/save_pages_before.png" width="985" alt="存档页码条现状 1:1"><figcaption>现状页码条 · 原始像素 985×82</figcaption></figure>
+    <figure><img src="assets/save_pages_c.png" width="985" alt="存档页码条 C 变体 1:1"><figcaption>C 变体页码条 · 原始像素 985×82</figcaption></figure>
+  </div>
+  <p>现状页码是紧凑的圆角小格；C 变体让 <strong>每一格</strong> 都长出 3px 左脊和直角框。十个页码并排后读作十张“小档案卡”，页码从附属控件变成了页面上的第二层导航。</p>
+
+  <h2>二、设置页：单选/复选项被拉平成导航行<span class="tag">真机 1:1 裁切</span></h2>
+  <div class="compare">
+    <figure><img src="assets/prefs_before.png" alt="设置页现状整屏"><figcaption>现状整屏（50% 缩放）</figcaption></figure>
+    <figure><img src="assets/prefs_c.png" alt="设置页通用 C 变体整屏"><figcaption>C 变体整屏（50% 缩放）</figcaption></figure>
+  </div>
+  <div class="crop-1to1">
+    <figure><img src="assets/prefs_options_before.png" width="790" alt="设置选项现状 1:1"><figcaption>现状选项 · 原始像素 790×355</figcaption></figure>
+    <figure><img src="assets/prefs_options_c.png" width="790" alt="设置选项 C 变体 1:1"><figcaption>C 变体选项 · 原始像素 790×355</figcaption></figure>
+  </div>
+  <p>现状是紧凑的圆角胶囊，选项文字与勾选/单选标记是主角；C 变体把“窗口 / 全屏 / 未读文本 / 选项后继续 / 小 / 中 / 大 / 特大 / 最大”每一项都做成直角小卡，和左侧导航同形。结果不是“统一”，而是<strong>把选项层提到了导航层</strong>。</p>
+
+  <h2>三、前文页：内容区没有通用按钮<span class="tag">射程校正</span></h2>
+  <div class="compare">
+    <figure><img src="assets/history_before.png" alt="前文页现状整屏"><figcaption>前文页现状（50% 缩放）</figcaption></figure>
+    <figure><img src="assets/history_c.png" alt="前文页通用 C 变体整屏"><figcaption>前文页 C 变体（50% 缩放）</figcaption></figure>
+  </div>
+  <p>前文页内容区只有文本；左侧导航与底部“返回”本来就已经是 C 案（<code>return_button is navigation_button</code>）。这次替换没有改变它——真正被波及的是存档页码与设置选项，而不是历史页。之前“把历史页层级做平”的担心，方向需要校正。</p>
+
+  <h2 id="specimen">四、按钮切片 1:1：现状 / 仅换色 / C 变体</h2>
+  <table class="spec">
+    <tr><th>族</th><th>现状</th><th>仅换色（保留形状）</th><th>C 变体（换形）</th></tr>
+    <tr>
+      <td class="k">通用 450×49</td>
+      <td><img src="assets/generic_idle_old.png" width="450" height="49" alt="通用现状"></td>
+      <td><img src="assets/generic_hover_color.png" width="450" height="49" alt="通用仅换色"></td>
+      <td><img src="assets/generic_hover_c.png" width="450" height="49" alt="通用 C 变体"></td>
+    </tr>
+    <tr>
+      <td class="k">快捷 150×45</td>
+      <td><img src="assets/quick_idle_old.png" width="150" height="45" alt="快捷现状"></td>
+      <td><img src="assets/quick_hover_color.png" width="150" height="45" alt="快捷仅换色"></td>
+      <td><img src="assets/quick_hover_c.png" width="150" height="45" alt="快捷 C 变体"></td>
+    </tr>
+    <tr>
+      <td class="k">导航 320×61</td>
+      <td><img src="assets/nav_idle_c.png" width="320" height="61" alt="导航 C 默认"></td>
+      <td><img src="assets/nav_hover_c.png" width="320" height="61" alt="导航 C 焦点"></td>
+      <td><span style="color:var(--muted);font-size:12.5px;">已实装，作为形状基准</span></td>
+    </tr>
+  </table>
+  <p>切片均为原始像素；表中的“仅换色”只改 hover 金，不改变圆角、边框与尺寸。</p>
+  <div class="swatch">
+    <span><i style="background:#e8cf9a"></i>旧外金 #e8cf9a</span>
+    <span><i style="background:#d9b86a"></i>旧内金 #d9b86a</span>
+    <span><i style="background:#dcb87c"></i>新亮金 #dcb87c</span>
+    <span><i style="background:#c9a45e"></i>新框线 #c9a45e</span>
+    <span><i style="background:#121009"></i>暗底 #121009</span>
+    <span><i style="background:#b8924a"></i>默认脊 #b8924a</span>
+  </div>
+
+  <h2>五、仅换色真机验收<span class="tag">只换色</span></h2>
+  <p>临时副本 <code>C:\Renpy\ui_shot_probe_color</code>：只替换 generic / quick 的 hover 切片；形状、尺寸、idle 背景、文字位置全不动。工程目录未改。</p>
+  <div class="crop-1to1">
+    <figure>
+      <img src="assets/prefs_hover_compare.png" width="616" height="290" alt="设置页窗口按钮 现状 vs 仅换色">
+      <figcaption>设置页「窗口」按钮，1:1 裁切（原像素 150×145）。左＝现状：边框 <code>#b8924a</code>；右＝仅换色：边框 <code>#dcb87c</code>，圆角、内暗底、文字位置均未动。</figcaption>
+    </figure>
+  </div>
+  <div class="crop-1to1">
+    <figure>
+      <img src="assets/quick_hover_crop.png" width="392" height="168" alt="快捷栏三键样本 hover">
+      <figcaption>快捷栏三键样本，4× 放大（原像素 98×42，坐标为屏幕底部右侧）。「全屏」为焦点态：边框 <code>#dcb87c</code>；「设置」idle 仍为 <code>#b8924a</code>。实际 <code>quick_menu</code> 在非游戏上下文不实例化子控件，故用同一 <code>quick_button</code> style 的三键样本取证。</figcaption>
+    </figure>
+  </div>
+  <p>像素读数：generic 页「窗口」焦点态出现 <code>(220,184,124)</code> = <code>#dcb87c</code> 共 224 px；quick 三键样本「全屏」同色 78 px。旧 idle 边框 <code>#b8924a</code> 未变。形状、边框粗细、尺寸、文字基线均未变。</p>
+  <div class="warn">结论：<strong>仅换色在真机成立</strong>；generic 与 quick 的 hover 都只变金，没有位移或变形。本轮仍未实装，切片只存在临时副本；待您点头后再替换工程的两张 hover 资产。</div>
+
+  <h2>六、快捷栏六个工具词：定稿为“全保留”<span class="tag">零改动</span></h2>
+  <table>
+    <tr><th>词</th><th>实际动作</th><th>结论</th></tr>
+    <tr><td class="k">回退</td><td><code>Rollback()</code></td><td>保留。与“回到选择点”（读档）必须保持语义区分。</td></tr>
+    <tr><td class="k">自动</td><td><code>Preference("auto-forward", "toggle")</code></td><td>保留。是持续播放开关，不是叙事动作。</td></tr>
+    <tr><td class="k">快进</td><td><code>Skip()</code> / fast alternate</td><td>保留。改成“略过”会被误读为跳过剧情。</td></tr>
+    <tr><td class="k">设置</td><td><code>ShowMenu('preferences')</code></td><td>保留。系统面板总称，叙事化不会增加沉浸。</td></tr>
+    <tr><td class="k">隐藏</td><td><code>HideInterface()</code></td><td>保留。唯一候选“收起界面”会从 2 字变 4 字，需重测 18 键单行宽度；暂不动。</td></tr>
+    <tr><td class="k">全屏</td><td><code>Preference("display", "toggle")</code></td><td>保留。显示模式，不是叙事词。</td></tr>
+  </table>
+  <p>P0 已把“历史 / 存档 / 标题”这类<strong>位置词</strong>改成“前文 / 留底 / 回到卷首”；这六个是<strong>工具动作词</strong>，不适用同一规则。六个全保留，零改动。</p>
+
+  <h2>七、建议与边界</h2>
+  <ol>
+    <li><strong>全局 C 形：不做。</strong> 已用真机证明会把存档页码和设置选项做成第二层导航；这正是“层级做平”。</li>
+    <li><strong>仅换色：推荐先做。</strong> 只把通用/快捷的 hover 金从 <code>#e8cf9a/#d9b86a</code> 统一到 <code>#dcb87c/#c9a45e</code>，形状、尺寸、边框全部不动；风险最低，收益是消除两处冷暖金差。</li>
+    <li><strong>大按钮 C 变体：若要做，必须新建专用 style。</strong> 只对确认框、单行大按钮这类“独立动作”做 450×49 的 C 切片，<strong>不要替换 generic 资产</strong>；否则会连带页码与设置选项。</li>
+    <li><strong>导航/返回：保持现状。</strong> <code>navigation_button</code> 与 <code>return_button</code> 已经是 C 案，本轮不需要再动。</li>
+  </ol>
+  <div class="warn">本轮所有 C 变体都只在 <code>C:\Renpy\ui_shot_probe_c</code> 的临时副本里替换，工程目录的 <code>gui/button/*.png</code> 未改动；截图由 <code>renpy.screenshot()</code> 落盘。</div>
+
+  <div class="foot">真机截图 1738×977 ｜ 1:1 裁切为原始像素 ｜ 采样时点 2026-11-23 ｜ HEAD cf0c6783 ｜ 仅读预览，未提交代码</div>
+</div>
+</body>
+</html>

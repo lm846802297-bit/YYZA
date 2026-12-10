@@ -1,0 +1,13 @@
+[A] 基线（未做任何事）
+    unlocked_tips = ['tip1', 'tip5', 'tip6', 'tip7', 'tip8', 'tip9']
+    tip2/3/4 均未解锁 = True  PASS
+[B] tip_mark_seen('alibi') + refresh
+    unlocked_tips = ['tip1', 'tip2', 'tip5', 'tip6', 'tip7', 'tip8', 'tip9']
+    含 tip2 = True  PASS
+    仍不含 tip3/tip4 = True  PASS
+[C] 给 H06 后再 refresh ×2
+    unlocked_tips = ['tip1', 'tip2', 'tip3', 'tip5', 'tip6', 'tip7', 'tip8', 'tip9']
+    含 tip3 = True  PASS
+    幂等（两次结果相同）= True  PASS
+
+TOTAL: ALL PASS

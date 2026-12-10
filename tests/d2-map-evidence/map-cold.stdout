@@ -1,0 +1,57 @@
+[rpytest] [log] Running 1 test(s) marked with 'only' flag.
+[rpytest] [log] - global.dot_day2_map::cold_rewind
+
+[rpytest] Starting test run
+[rpytest] Platform:      Windows-11-10.0.26300-SP0
+[rpytest] Python:        3.12.7
+[rpytest] Ren'Py:        Ren'Py 8.5.3.26051504
+[rpytest] Game Version:  0.1.0
+
+[rpytest] [exc] + global
+[rpytest] [exc]   + dot_day2_map
+[rpytest] [exc]     - cold_rewind
+File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-mfd088rr\game\zz_dot_d2_map.rpy", line 80, in global.dot_day2_map::cold_rewind
+AssertionError: assert eval get_window_visits(2) == ["arima_room", "hellgate", "ito_room"] and in_investigation_window()
+
+Full traceback:
+  File "renpy/test/testexecution.py", line 549, in update
+    node_executor.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "renpy/test/testexecution.py", line 471, in execute
+    self.node_state = self.node.execute(self.node_state, elapsed)
+                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/test/testast.py", line 1458, in execute
+    renpy.test.testreporter.reporter.log_assert(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "renpy/test/testreporter.py", line 888, in log_assert
+    raise RenpyTestAssertionError(f"{status.value}: {assert_node}")
+renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/zz_dot_d2_map.rpy:80)>
+
+While running game code:
+renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/zz_dot_d2_map.rpy:80)>
+File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-mfd088rr\game\script\d1_arrival.rpy", line 1019, in script
+  $ start_investigation_phase("d" + str(int(ai_config.get("current_day", 1))))
+
+During testcase execution:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-mfd088rr\game\testcases_inv.rpy", line 25, in None
+    testsuite global:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-mfd088rr\game\zz_dot_d2_map.rpy", line 2, in testsuite global
+    testsuite dot_day2_map:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-mfd088rr\game\zz_dot_d2_map.rpy", line 68, in testsuite dot_day2_map
+    testcase cold_rewind:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-mfd088rr\game\zz_dot_d2_map.rpy", line 80, in testcase cold_rewind
+    assert eval get_window_visits(2) == ["arima_room", "hellgate", "ito_room"] and in_investigation_window()
+
+====================
+[rpytest] [exc]     - cold_rewind (0.629 s)
+[rpytest] [exc]     - cold_rewind (0.629 s)
+
+[rpytest] Test outcomes (Summary)
+[rpytest] Test suites:     7 |     0 passed |     0 xfailed |     2 failed |     0 xpassed |     5 skipped |     0 not run
+[rpytest] Test cases :    34 |     0 passed |     0 xfailed |     1 failed |     0 xpassed |    33 skipped |     0 not run
+[rpytest] Test hooks :     2 |     2 passed |     0 xfailed |     0 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Assertions :     4 |     3 passed |     0 xfailed |     1 failed |     0 xpassed | 
+
+[rpytest] Time: 1.788 s
+[rpytest] Status: FAILED 
+

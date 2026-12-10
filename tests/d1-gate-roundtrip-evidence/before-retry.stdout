@@ -1,0 +1,57 @@
+[rpytest] [log] Running 1 test(s) marked with 'only' flag.
+[rpytest] [log] - global.dot_d1_gate_roundtrip::cold_wrong_retry
+
+[rpytest] Starting test run
+[rpytest] Platform:      Windows-11-10.0.26300-SP0
+[rpytest] Python:        3.12.7
+[rpytest] Ren'Py:        Ren'Py 8.5.3.26051504
+[rpytest] Game Version:  0.1.0
+
+[rpytest] [exc] + global
+[rpytest] [exc]   + dot_d1_gate_roundtrip
+[rpytest] [exc]     - cold_wrong_retry
+File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-9h3v_kas\game\zz_dot_d1_gate.rpy", line 104, in global.dot_d1_gate_roundtrip::cold_wrong_retry
+AssertionError: assert eval renpy.showing("cg_arima_death") and not renpy.showing("black")
+
+Full traceback:
+  File "renpy/test/testexecution.py", line 549, in update
+    node_executor.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "renpy/test/testexecution.py", line 471, in execute
+    self.node_state = self.node.execute(self.node_state, elapsed)
+                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/test/testast.py", line 1458, in execute
+    renpy.test.testreporter.reporter.log_assert(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "renpy/test/testreporter.py", line 888, in log_assert
+    raise RenpyTestAssertionError(f"{status.value}: {assert_node}")
+renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/zz_dot_d1_gate.rpy:104)>
+
+While running game code:
+renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/zz_dot_d1_gate.rpy:104)>
+File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-9h3v_kas\game\script\d1b_ch3.rpy", line 131, in script
+  menu:
+
+During testcase execution:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-9h3v_kas\game\testcases_inv.rpy", line 25, in None
+    testsuite global:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-9h3v_kas\game\zz_dot_d1_gate.rpy", line 2, in testsuite global
+    testsuite dot_d1_gate_roundtrip:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-9h3v_kas\game\zz_dot_d1_gate.rpy", line 88, in testsuite dot_d1_gate_roundtrip
+    testcase cold_wrong_retry:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-9h3v_kas\game\zz_dot_d1_gate.rpy", line 104, in testcase cold_wrong_retry
+    assert eval renpy.showing("cg_arima_death") and not renpy.showing("black")
+
+====================
+[rpytest] [exc]     - cold_wrong_retry (1.031 s)
+[rpytest] [exc]     - cold_wrong_retry (1.031 s)
+
+[rpytest] Test outcomes (Summary)
+[rpytest] Test suites:     5 |     0 passed |     0 xfailed |     2 failed |     0 xpassed |     3 skipped |     0 not run
+[rpytest] Test cases :    30 |     0 passed |     0 xfailed |     1 failed |     0 xpassed |    29 skipped |     0 not run
+[rpytest] Test hooks :     2 |     2 passed |     0 xfailed |     0 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Assertions :     3 |     2 passed |     0 xfailed |     1 failed |     0 xpassed | 
+
+[rpytest] Time: 2.208 s
+[rpytest] Status: FAILED 
+

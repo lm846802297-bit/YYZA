@@ -1,0 +1,13 @@
+⚠️ 缺 Pillow 且未找到可用辅助解释器 ⇒ 相关器将以 ENV(rc=3) 跳过，本轮读数按**盲区**对待，⛔ 不得宣称该维度已验
+✅ PASS 1   🔍 REVIEW 0   🟡 ENV 0   ❌ FAIL 0   总耗时 0.1s   （1 个检查器 · 定向 check_probe_save_isolation｜--quiet 摘要模式）
+🗂 归档区：`tools/_archive_bak_*/` 共 **1289** 项（已搬走的备份存量，⛔ 不是新违规；超期判定归 `check_archive_expiry.py`）
+🔴 MEMORY.md 余量告急：8654 字符／余量 746 < 800 ⇒ 建议先下沉再取号
+   ----------------------------------------------------------------------
+     35yo        44→ 18（省  26）｜DETAIL 有 §35yo 正文
+   ----------------------------------------------------------------------
+   合计省 26 字符 ⇒ 写后 8628 字符（余量 772 ≥ 600 ⇒ ✅ 够）
+   ℹ️ 当前余量 746 已 ≥ 下限 ⇒ 本次挑的是「收益最大的几条」，要更激进可加 --auto-max
+   💾 草案已写到 C:\Users\84680\AppData\Local\Temp\mem_sink_autoplan_22704.json ⇒ 复核：`python tools/mem_sink.py --spec C:\Users\84680\AppData\Local\Temp\mem_sin
+   ⇒ 定稿后：python tools/mem_sink.py --auto-plan --plan-out <spec.json> → --spec <spec.json> --dry → --spec（并发窗口内可用 --retry 4）
+
+✅ 全部门禁 PASS

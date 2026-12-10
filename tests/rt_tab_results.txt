@@ -1,0 +1,11 @@
+PASS | T1 rt_has_any=True（二周目+前置齐）
+PASS | T1 rt_available_ids 含 RT_d1_sequence
+PASS | T2 重审页存在（title=重审）
+PASS | T2 kicker=RETRIAL
+PASS | T2 side=front
+PASS | T2 content[0].type=rt_retrial_list
+PASS | T3 一周目无重审页签（零吸引）
+PASS | T4 notebook_3d_screen 渲染成功（二周目态）
+PASS | T5 rt_viewing=RT_d1_sequence
+PASS | T5 retrial_panel 渲染成功
+PASS | T6 call rt_trigger_dlc → rt_pending_notify=True

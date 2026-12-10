@@ -1,0 +1,36 @@
+Total deleted: 0 files
+执行序列: _style_reset
+缺失环节: ['prologue', 'prologue_look', 'prologue_background', 'ch1_arrive']
+判定: FAIL
+
+=== Ren'Py 输出尾部 ===
+  File "renpy/ast.py", line 1193, in execute
+    renpy.python.py_exec_bytecode(self.code.bytecode, self.hide, store=self.store)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/python.py", line 1276, in py_exec_bytecode
+    exec(bytecode, globals, locals)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "game/gui.rpy", line 12, in <module>
+    gui.init(1920, 1080)
+    ~~~~~~~~^^^^^^^^^^^^
+  File "renpy/common/00gui.rpy", line 60, in init
+    renpy.call_in_new_context("_style_reset")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "renpy/game.py", line 346, in call_in_new_context
+    return renpy.execution.run_context(False)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "renpy/execution.py", line 1050, in run_context
+    context.run()
+    ~~~~~~~~~~~^^
+  File "renpy/execution.py", line 729, in run
+    renpy.game.persistent._seen_ever[seen_key] = True  # type: ignore
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^                       
+IndexError: cannot fit 'int' into an index-sized integer
+
+While running game code:
+  File "game/gui.rpy", line 11, in script
+    init python:
+  File "game/gui.rpy", line 12, in <module>
+    gui.init(1920, 1080)
+    ~~~~~~~~^^^^^^^^^^^^
+IndexError: cannot fit 'int' into an index-sized integer

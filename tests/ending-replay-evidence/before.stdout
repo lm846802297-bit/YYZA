@@ -1,0 +1,52 @@
+[rpytest] [log] Running 1 test(s) marked with 'only' flag.
+[rpytest] [log] - global.dot_ending_replay::cold_missing_higher
+
+[rpytest] Starting test run
+[rpytest] Platform:      Windows-11-10.0.26300-SP0
+[rpytest] Python:        3.12.7
+[rpytest] Ren'Py:        Ren'Py 8.5.3.26051504
+[rpytest] Game Version:  0.1.0
+
+[rpytest] [exc] + global
+[rpytest] [exc]   + dot_ending_replay
+[rpytest] [exc]     - cold_missing_higher
+
+Full traceback:
+  File "renpy/test/testexecution.py", line 549, in update
+    node_executor.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "renpy/test/testexecution.py", line 462, in execute
+    self.check_for_timeout(now)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "renpy/test/testexecution.py", line 508, in check_for_timeout
+    raise RenpyTestTimeoutError(f"TestCase timed out after {_test.timeout} seconds.")
+renpy.test.types.RenpyTestTimeoutError: TestCase timed out after 5.0 seconds.
+
+While running game code:
+renpy.test.types.RenpyTestTimeoutError: TestCase timed out after 5.0 seconds.
+File "C:\Renpy\renpy-8.5.3-sdk\renpy\common\_layout\screen_main_menu.rpym", line 28, in script
+  python hide:
+
+During testcase execution:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-0q1e7o14\game\testcases_inv.rpy", line 25, in None
+    testsuite global:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-0q1e7o14\game\zz_dot_ending_replay.rpy", line 7, in testsuite global
+    testsuite dot_ending_replay:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-0q1e7o14\game\zz_dot_ending_replay.rpy", line 8, in testsuite dot_ending_replay
+    testcase cold_missing_higher:
+  File "C:\Users\84680\AppData\Local\Temp\yyza-n2-save-0q1e7o14\game\zz_dot_ending_replay.rpy", line 14, in testcase cold_missing_higher
+    click "回到结局"
+
+====================
+[rpytest] [exc]     - cold_missing_higher (5.035 s)
+[rpytest] [exc]     - cold_missing_higher (5.035 s)
+
+[rpytest] Test outcomes (Summary)
+[rpytest] Test suites:     6 |     0 passed |     0 xfailed |     2 failed |     0 xpassed |     4 skipped |     0 not run
+[rpytest] Test cases :    40 |     0 passed |     0 xfailed |     1 failed |     0 xpassed |    39 skipped |     0 not run
+[rpytest] Test hooks :     2 |     2 passed |     0 xfailed |     0 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Assertions :     1 |     1 passed |     0 xfailed |     0 failed |     0 xpassed | 
+
+[rpytest] Time: 6.206 s
+[rpytest] Status: FAILED 
+

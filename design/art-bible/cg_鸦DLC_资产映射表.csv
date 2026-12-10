@@ -1,0 +1,97 @@
+卡号,卡片标题,依据L,资产名,状态,上屏挂点,备注
+CG-01,鸦群袭击,L87/L91/L93/L103,cg_nohu_crows,✅已回图,nohu_ch00-01.rpy:66,鸦群素材另有一张 cg_nohu_massacre（村民奔逃）同事件
+CG-02,鹭之池畔的尸体 🔴,L2495,cg_nohu_yuki_body_at_pond,✅已回图,nohu_ch08.rpy:143,2026-10-29 正名（原 `cg_nohu_body`，提交 a98eef18「图名正名 + 老存档兼容」）；挂点 nohu_ch08.rpy:140 与 ending_main、ch24 复用；老存档 id 经 gallery.rpy `CG_ID_ALIASES` 映射回本名
+CG-03,阁楼里端坐的等身人偶 🔴🟡,L2405/L2441/L2407,cg_nohu_attic_doll,✅已回图,nohu_ch07.rpy:873,
+CG-04,地板上缺了无名指的右手血手印,L5493/L5497,cg_nohu_bloody_handprint,✅已回图,nohu_ch15.rpy:849,同场景另有 cg_nohu_fourfinger_hand（右手特写）已回图；W-D42 野长濑家血手印专用图 cg_nohu_handprint_naganase_wall 已于 2026-10-22 回图（此前拟复用本图）
+CG-05,井底横穴里抱着帝加的白衣年轻女子,L8483/L8487/L8491,cg_nohu_well_woman,✅已回图,nohu_ch24.rpy:546,
+CG-06,帘幕后无脸、右手四指的人偶被弃置角落,L8759/L8761,cg_nohu_faceless,✅已回图,nohu_ch16.rpy:475,ch26:129 另用 cg_nohu_fourfinger_hand（右手四指）
+CG-07,千本家客房（墙上挂着伤痕累累的红夹克）🟢 前期,L123/L137/L167/L177,cg_nohu_room_jacket,✅已回图,nohu_ch00-01.rpy:196,
+CG-08,蝉子抱兔登场 🟢 前期,L341/L343/L349,cg_nohu_semiko_rabbit,✅已回图,nohu_ch00-01.rpy:490,盘上另有 cg_nohu_semiko_pale（蝉子特写）无独立卡
+CG-09,头仪登场（瓦片屋顶般的脸）🟢 前期,L209/L225,cg_nohu_toi_entry,✅已回图,nohu_ch05.rpy:166,
+CG-10,山上的钟开始报时,L1535,cg_nohu_bell,✅已回图,nohu_ch19.rpy:322,
+CG-11,村庄夜景,L5165,cg_nohu_village_night_cg,✅已回图,nohu_ch14.rpy:962,
+CG-12,后院月夜,L2361,cg_nohu_backyard_cg,✅已回图,nohu_ch14.rpy:753,
+CG-13,仓库门没有上锁,L2387,cg_nohu_storehouse_door,✅已回图,nohu_ch17.rpy:321,
+CG-14,白天看人偶,L2707,cg_nohu_doll_daylight,✅已回图,nohu_ch07.rpy:945,同图兼 CG-71 人偶的肉色布料、CG-89 触到僵硬肩膀
+CG-15,人偶像「五年后的蝉子」,L2711,cg_nohu_doll_vs_semiko,✅已回图,,
+CG-16,青竹色底布·红白梅花的袖子,L2717,cg_nohu_kimono_sleeve,✅已回图,,同图兼 CG-71
+CG-17,烛光下的人偶,L2947,cg_nohu_doll_candle,✅已回图,nohu_ch09.rpy:336,
+CG-18,阁楼那间「幽禁结核病人」的小室,L2937,cg_nohu_attic_cell,✅已回图,nohu_ch09.rpy:301,
+CG-19,像即将熄灭的蜡烛,L2759,cg_nohu_doll_fading_candle,✅已回图,nohu_ch08.rpy:801,拟命名·非投喂单指定
+CG-20,「出嫁的替身」——人偶留在家里,L4011,cg_nohu_doll_bridal,✅已回图,nohu_ch17.rpy:533,
+CG-21,千原之丘,L4539,cg_nohu_kasumi_cg,✅已回图,nohu_ch13.rpy:260,
+CG-22,「连一条小径都没有」,L4733,cg_nohu_no_path,✅已回图,nohu_ch13.rpy:665,
+CG-23,废屋外观,L5449,cg_nohu_ruin_exterior,✅已回图,nohu_ch15.rpy:672,
+CG-24,废屋内几乎一尘不染,L5451,cg_nohu_ruin_clean,✅已回图,nohu_ch15.rpy:677,
+CG-25,地板上的小孩脚印,L5453,cg_nohu_footprints,✅已回图,nohu_ch02.rpy:384,序章坑洞暂代用此图，专用图为 CG-61
+CG-26,三色房间,L5457,cg_nohu_threecolor,✅已回图,nohu_ch15.rpy:738,
+CG-27,厨房没有地板／两只窑,L5501/L5503,cg_nohu_ruin_kitchen_cg,✅已回图,nohu_ch03.rpy:354,千本家厨房同图复用
+CG-28,巨大水瓶与屋檐下的井,L5507,cg_nohu_jar_well,✅已回图,nohu_ch15.rpy:921,
+CG-29,「鬼子服药之后就会被埋葬」,L6633/L6636,cg_nohu_burial_well,✅已回图,nohu_ch17.rpy:558,
+CG-30,火祭,L6753,cg_nohu_firefestival,✅已回图,nohu_ch18.rpy:131,
+CG-31,石阶尽头「类似鸟居却不是鸟居」,L1567,cg_nohu_stairs_top,✅已回图,nohu_ch04.rpy:746,
+CG-32,宫殿庭院俯瞰村庄,L1573,cg_nohu_courtyard_view,✅已回图,nohu_ch00-01.rpy:454,
+CG-33,能剧舞台与四色菱纹,L2151/L2153,cg_nohu_noh_stage,✅已回图,nohu_ch07.rpy:504,四色菱纹标志另用 cg_nohu_gate_crest（= CG-42）
+CG-34,宫殿走廊,L4243,cg_nohu_corridor_sun,✅已回图,nohu_ch12.rpy:144,
+CG-35,松虫月下夜访,L6369/L6372,cg_nohu_matsumushi_moon,✅已回图,nohu_ch15.rpy:139,
+CG-36,那个吻,L6413/L6415,cg_nohu_kiss,✅已回图,nohu_ch17.rpy:187,
+CG-37,被斧头劈碎的人偶,L8451,cg_nohu_doll_broken,✅已回图,nohu_ch24.rpy:463,
+CG-38,地板上的暗门与钥匙孔,L8463,cg_nohu_hidden_door,✅已回图,nohu_ch24.rpy:498,
+CG-39,竖穴·绳梯,L8469,cg_nohu_shaft,✅已回图,nohu_ch24.rpy:507,
+CG-40,横穴,L8477,cg_nohu_tunnel,✅已回图,nohu_ch24.rpy:527,
+CG-41,镜川泥泞湿地,L8555,cg_nohu_marsh,✅已回图,nohu_ch25.rpy:135,
+CG-42,刻着巨大四格菱纹的大门,L8571,cg_nohu_gate_crest,✅已回图,nohu_ch07.rpy:97,同图兼 CG-33 能剧舞台四色菱纹标志
+CG-43,本殿·帘幕与后面的人影,L8583,cg_nohu_faceless,✅已回图,nohu_ch16.rpy:475,同图兼 CG-06 帘幕后无脸人偶
+CG-44,「简直就像是模型屋一般」,L8579,cg_nohu_model_room,✅已回图,nohu_ch25.rpy:264,
+CG-45,绿地板上的血手印,L8635/L8638,cg_nohu_red_green,✅已回图,nohu_ch25.rpy:414,
+CG-46,红叶道路,L8237/L8243,cg_nohu_maple_road,✅已回图,nohu_ch24.rpy:134,
+CG-47,麦卡托坐在宝座上鼓掌,L8731/L8725,cg_nohu_mercator,✅已回图,nohu_ch25.rpy:668,
+CG-48,千本家灭门,L8325/L8335,bg_nohu_senbon_living_ruin,➖不出CG,nohu_ch24.rpy:255,⛔ 不出 CG：惨案现场由 `bg_nohu_senbon_living_ruin`（血染的房内）＋ 旁白承担——裁定见 `YYZA/game/script/nohu_ch24.rpy` 文件头 2026-10-18 段，接线见同文件 :222 `scene bg_nohu_senbon_living_ruin with dissolve`。⚠️ 建表（2026-10-24）时误挂 `cg_nohu_body`——那张图是「鹭之池畔俯卧的躯体」，与本卡的「墙上血迹·纸门割角·榻榻米鲜红·只露一双脚」不是同一画面；同段注释亦已否掉 `cg_nohu_massacre`（那是 ch07 村民奔逃，非室内惨案）。
+CG-49,最后的满足·河床开始流水,L9009/L9051/L9053,cg_nohu_riverbed,✅已回图,nohu_ch14.rpy:417,终局河底专用图为 CG-60（cg_nohu_riverbed_end）
+CG-50,帘幕点火,L8771/L8725/L8759,cg_nohu_fire,✅已回图,nohu_ch26.rpy:153,
+CG-51,指尖血迹与无血刀柄,L1106,cg_nohu_knife_no_blood,✅已回图,nohu_ch03.rpy:506,命名沿用 P0 投喂单（W-D09）
+CG-52,六十四年前凶手的前臂斑纹,L3326,cg_nohu_mottled_arm,✅已回图,nohu_ch09.rpy:1102,命名沿用 P0 投喂单（W-D23）
+CG-53,樱花无意识伸向弟弟喉咙的手,L7238,cg_nohu_hand_reach_throat,✅已回图,nohu_ch19.rpy:483,命名沿用 P0 投喂单（W-D50）
+CG-54,缠着布条、无法活动的右手,L7244,cg_nohu_bandaged_hand,✅已回图,nohu_ch20.rpy:73,拟命名·非投喂单指定
+CG-55,绷带下被指控为「斑纹」的右手,L7584/L7586,cg_nohu_bandaged_marked_hand,✅已回图,nohu_ch21.rpy:273,拟命名·非投喂单指定
+CG-56,樱花从背后掐住弟弟的脖子,L8154/L8160,cg_nohu_strangle_from_behind,✅已回图,nohu_ch23.rpy:281,命名沿用 P0 投喂单（W-D59）
+CG-57,大镜宫殿陷入火海,L8780,cg_nohu_palace_fire,✅已回图,nohu_ch26.rpy:193,拟命名·非投喂单指定
+CG-58,野长濑切断右手手指,L8834,cg_nohu_severed_fingers,✅已回图,nohu_ch26.rpy:328,拟命名·非投喂单指定
+CG-59,反转画面：珂允与「弟弟」是同一人,L8986,cg_nohu_riverside_identity_reveal,✅已回图,nohu_ch26.rpy:605,命名沿用 P0 投喂单（W-D64）
+CG-60,终局：滑入溪流，弟弟在苍白河底微笑,L9054,cg_nohu_riverbed_end,✅已回图,nohu_ch26.rpy:718,命名沿用 P0 投喂单（W-D65）
+CG-61,土路上的坑洞,L104,cg_nohu_road_pothole,✅已回图,nohu_ch00-01.rpy:91,命名沿用 P0 投喂单（W-D01）；专用图已于 2026-10-22 回图（此前由 cg_nohu_footprints 代用）
+CG-62,御帘后的大镜人影,L2248,cg_nohu_mirror_shadow,✅已回图,nohu_ch07.rpy:436,命名沿用 P0 投喂单（W-D14）
+CG-63,伪造的字条,L5156,cg_nohu_forged_note,✅已回图,nohu_ch14.rpy:926,命名沿用 P0 投喂单（W-D37）
+CG-64,打火机微光照出的尸体,L5192/L5194,cg_nohu_ebisu_body_by_lighter,✅已回图,nohu_ch14.rpy:1071,2026-10-31 正名（原 `cg_nohu_body_lighter`，提交 c2c4a561「cg_nohu_body_lighter 正名」）；命名源自 P0 投喂单 W-D38；挂点 nohu_ch14.rpy；老存档 id 经 gallery.rpy `CG_ID_ALIASES` 映射回本名
+CG-65,地板上缺了无名指的血痕,L5498/L5500,cg_nohu_handprint_missing_ringfinger,✅已回图,nohu_ch15.rpy:884,命名沿用 P0 投喂单（W-D40）；专用图已于 2026-10-22 回图（此前由 cg_nohu_fourfinger_hand 代用）
+CG-66,斑纹课题,L7818,cg_nohu_makkato_mark_deduction,✅已回图,nohu_ch22.rpy:273,命名沿用 P0 投喂单（W-D55）
+CG-67,帝加藏在草丛里的粉红立耳,L449/L452,cg_nohu_toi_pink_ears,✅已回图,nohu_ch00-01.rpy:631,拟命名·非投喂单指定
+CG-68,幽暗小屋内低头削木的男子,L1275/L1278/L1280/L1288,cg_nohu_otsukuni_workshop,✅已回图,nohu_ch04.rpy:263,拟命名·非投喂单指定
+CG-69,青年闯进千本家怒骂,L1959/L1960/L1962,cg_nohu_youth_burst_in,✅已回图,nohu_ch06.rpy:105,拟命名·非投喂单指定 ＝ 缺口 W-D12 青年闯进千本家怒骂
+CG-70,笃郎握拳逼近、眼中藏杀机,L2035/L2022/L2024/L2050,cg_nohu_tokuro_fist,✅已回图,nohu_ch06.rpy:305,拟命名·非投喂单指定 ＝ 缺口 W-D13 笃郎握拳逼近
+CG-71,人偶的肉色布料,L2709/L2710,cg_nohu_doll_daylight,✅已回图,nohu_ch07.rpy:945,同图兼 CG-14 / CG-16
+CG-72,雨中葬礼,L2885/L2888/L2994/L3014,cg_nohu_rain_funeral,✅已回图,nohu_ch09.rpy:136,拟命名·非投喂单指定
+CG-73,珂允握住人偶冰冷的手,L2959/L2960/L2962,cg_nohu_doll_cold_hand,✅已回图,nohu_ch09.rpy:391,拟命名·非投喂单指定
+CG-74,中庭里像石头一样的白发老人,L3945/L3948,cg_nohu_white_hair_man,✅已回图,nohu_ch11.rpy:117,拟命名·非投喂单指定
+CG-75,说服失败的蓑绪屋,L4047/L4050,cg_nohu_minookiya_shake_head,✅已回图,nohu_ch11.rpy:254,拟命名·非投喂单指定
+CG-76,持统院端坐和室,L4265/L4268,cg_nohu_naiden_cg,✅已回图,nohu_ch07.rpy:409,
+CG-77,纸门上的小洞与包纸的小石头,L4775/L4778,cg_nohu_shoji_hole_stone,✅已回图,nohu_ch13.rpy:768,拟命名·非投喂单指定
+CG-78,与远臣一模一样的等身人偶走夜路,L4841/L4848,cg_nohu_doll_double_night,✅已回图,nohu_ch14.rpy:212,拟命名·非投喂单指定
+CG-79,隔间门后伸出的、泛着月光的一只手,L5107/L5110,cg_nohu_hand_behind_door,✅已回图,nohu_ch14.rpy:809,拟命名·非投喂单指定
+CG-80,藤蔓笼里叠放的洁白的武士服与乌帽,L6819/L6822,cg_nohu_armor_in_vines,✅已回图,nohu_ch18.rpy:192,拟命名·非投喂单指定
+CG-81,桌上留给弟弟的一人份生鱼片与蒸鸡,L7203/L7206,cg_nohu_sashimi_chicken,✅已回图,nohu_ch19.rpy:427,拟命名·非投喂单指定
+CG-82,母亲贴近脸说出阿啄的死讯,L7333/L7332/L7334/L7344,cg_nohu_mother_death_news,✅已回图,nohu_ch20.rpy:275,拟命名·非投喂单指定
+CG-83,少年激动喊出「叔叔是被人杀死的」,L7995/L7998,cg_nohu_boy_cries_murder,✅已回图,nohu_ch22.rpy:550,拟命名·非投喂单指定
+CG-84,樱花站在家门口等着弟弟,L8075/L8076/L8078,cg_nohu_sakura_at_door,✅已回图,nohu_ch23.rpy:146,拟命名·非投喂单指定
+CG-85,蝉子掏出十五公分的木柄钥匙,L8403/L8406/L8446,cg_nohu_wooden_key,✅已回图,nohu_ch24.rpy:389,拟命名·非投喂单指定
+CG-86,珂允少年期回想,L503/L523/L506/L512/L520,cg_nohu_childhood_flashback,✅已回图,nohu_ch02.rpy:129,拟命名·非投喂单指定
+CG-87,高中时期的逆转,L537/L540/L544,cg_nohu_highschool_reversal,✅已回图,nohu_ch02.rpy:211,拟命名·非投喂单指定
+CG-88,樱花古木下走出的白衣乌帽禁卫,L1581/L1584,cg_nohu_white_robe_guard,✅已回图,nohu_ch04.rpy:783,拟命名·非投喂单指定
+CG-89,触到冰冷僵硬的肩膀，才发现是人偶,L2437/L2440,cg_nohu_doll_daylight,✅已回图,nohu_ch07.rpy:945,同图兼 CG-14 / CG-71
+CG-90,闪回・外界书店卖场与收银台的茅子,L3919/L3922,cg_nohu_bookstore_kayoko,✅已回图,nohu_ch11.rpy:41,拟命名·非投喂单指定
+CG-91,想剃发／想得到翅膀,L3937/L3940/L3942,cg_nohu_beyond_fence,✅已回图,nohu_ch11.rpy:94,拟命名·非投喂单指定
+CG-92,地板下的溪流与圣地水声,L4299/L4302,cg_nohu_underfloor_stream,✅已回图,nohu_ch12.rpy:264,拟命名·非投喂单指定
+CG-93,镜山胎内孕育黄金九千两百一十六年,L4361/L4364,cg_nohu_mirror_gold,✅已回图,nohu_ch12.rpy:409,拟命名·非投喂单指定
+CG-94,头仪递出的十个扁平三角形饭团,L7677/L7680,cg_nohu_ten_triangle_riceballs,✅已回图,nohu_ch21.rpy:535,拟命名·非投喂单指定
+CG-95,珂允屏息躲进壁橱,L7849/L7852,cg_nohu_hiding_closet,✅已回图,nohu_ch22.rpy:330,拟命名·非投喂单指定
+CG-96,鹭之池畔的木桩粗绳与白沙,L3739,cg_nohu_lakeside_rope_site,✅已回图,nohu_ch10.rpy:561,补卡（2026-10-24 新出·母本无此卡）＝ 缺口 W-D24

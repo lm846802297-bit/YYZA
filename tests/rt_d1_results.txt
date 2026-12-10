@@ -1,0 +1,58 @@
+PASS | B1 MR_L1_001 存在
+PASS | B1 name=九点前后
+PASS | B1 layer=1
+PASS | B1 week_lock=1
+PASS | B1 requires=[H01,H03]
+PASS | B1 fragments 数量=4
+PASS | B1 fragments ids=[F1,F2,F3,F4]
+PASS | B1 fragments line 非空
+PASS | B1 fragments line 互不重复
+PASS | B1 canonical_orders 含 [F1,F2,F3,F4]
+PASS | B1 书写序 concordance=0.333 非 exact
+PASS | B1 reward_clue=C_九点的发现
+PASS | B1 reward_exp=45
+PASS | B2 RT_d1_sequence 存在
+PASS | B2 name=九点的发现
+PASS | B2 week_lock=2
+PASS | B2 requires=[C_九点的发现]
+PASS | B2 evidence_sid=MR_d1_retrial
+PASS | B2 targets 恰1条且含『偶然』
+PASS | B2 overturn_points=3
+PASS | B2 恰1 correct 且为 OP1
+PASS | B2 reconclusion=『不是偶然。』
+PASS | B2 reward_clue=C_重审_d1
+PASS | B2 reward_exp=60
+PASS | B2 rt_is_reserved=False
+PASS | B2 rt_display_name=九点的发现
+PASS | B3 一周目 rt_requirements_met=False
+PASS | B3 二周目无前置 rt_requirements_met=False
+PASS | B3 二周目无前置 rt_available_ids 不含 RT_d1_sequence
+PASS | B3 二周目+前置 rt_requirements_met=True
+PASS | B3 rt_is_available=True
+PASS | B3 rt_available_ids 含 RT_d1_sequence
+PASS | B3 rt_has_any=True
+PASS | B3 has(C_九点的发现)=True
+PASS | B4 mr_requirements_met=True
+PASS | B4 书写序→failed
+PASS | B4 正确序→exact
+PASS | B4 exact 发 C_九点的发现
+PASS | B4 exact 发 exp45
+PASS | B4 completed_memory_scenarios 含 MR_L1_001
+PASS | B4 mr_is_completed=True
+PASS | B4 幂等→invalid
+PASS | B5 rt_requirements_met=True
+PASS | B5 证据碎片=3
+PASS | B5 evidence_sid=MR_d1_retrial
+PASS | B5 书写序→failed
+PASS | B5 正确序+错击穿→partial
+PASS | B5 正确序+对击穿→exact
+PASS | B5 exact 发 C_重审_d1
+PASS | B5 exact 发 exp60
+PASS | B5 total_retrials_completed+1
+PASS | B5 completed_retrials 含 RT_d1_sequence
+PASS | B5 rt_is_completed=True
+PASS | B5 rt_is_available=False
+PASS | B5 重结文本=『不是偶然。』
+PASS | B5 击穿选项=3
+PASS | B5 幂等→invalid
+PASS | B6 call rt_trigger_dlc → rt_pending_notify=True

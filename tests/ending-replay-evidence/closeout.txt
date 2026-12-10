@@ -1,0 +1,103 @@
+⚠️ 缺 Pillow 且未找到可用辅助解释器 ⇒ 相关器将以 ENV(rc=3) 跳过，本轮读数按**盲区**对待，⛔ 不得宣称该维度已验
+   ⏱ 全量档：按口径**只在交付/收尾跑一次**；任务内循环请用 `--only <file|用途片段>` 或 `--gate-only`。
+✅ PASS 211   🔍 REVIEW 11   🟡 ENV 12   ❌ FAIL 8   总耗时 122.6s   （242 个检查器 · 含收尾档｜--quiet 摘要模式）  📝 备注 4 条
+⏱ 最慢 8 个（本轮实测；⛔ 仅读数，不影响判定）:
+   122.6 s  check_zero_denominator.py              tier=default  rc=0
+    88.6 s  check_state_deadwrite.py               tier=default  rc=0
+    32.6 s  check_scale_claims.py                  tier=default  rc=0
+    22.5 s  check_tier_parity.py                   tier=default  rc=0
+    18.9 s  check_big_files.py                     tier=default  rc=0
+    15.7 s  check_art_hotspot_runtime_probe.py     tier=closeout  rc=1
+    11.5 s  check_branch_downstream.py             tier=default  rc=0
+     9.1 s  check_lessons_compliance.py            tier=closeout  rc=1
+   └ 收尾/慢档串行和 38.5 s ｜ 全部器串行和 479.4 s ｜ 墙钟 122.6 s（并行多进程重叠 ⇒ 串行和 > 墙钟属正常，⛔ 勿当异常）
+🗂 归档区：`tools/_archive_bak_*/` 共 **1289** 项（已搬走的备份存量，⛔ 不是新违规；超期判定归 `check_archive_expiry.py`）
+
+📝 备注（检查器自报的事实，⛔ 不计入 PASS/REVIEW/FAIL、⛔ 不拦退出码）：
+   镜像普查 173 对｜已裁定无害 31｜待查 0   [check_ctrl_mirror_census.py]
+   镜像结案体检 32 条｜过期提示 0 条（阈值 90 天）   [check_mirror_review_stale.py]
+   口头结论普查 1569 个文件｜已豁免 56 处｜政策/引用语境 64 处｜候选 0 处｜强档（本批次新增 md）0 处   [check_verbal_conclusion.py]
+   守住了「目录束 SKILL.md 存在 ＋ kebab-case name ＋ description 非空 ＋ 双解析器一致」   [check_skill_bundle.py]
+
+🔍 需人工复核（退出码语义＝「有候选」，⛔ 不算失败）：
+   rc=1  check_deps.py
+          ⇒ 查全部辅助解释器：python tools/env_doctor.py 的【5】段。 | ⇒ SVG→PNG 由仓库内置 `tools/bin/resvg.exe` 承担（静态
+   rc=1  check_zero_denominator.py
+          宽面阳性对照: ✅ 抓到 3 种形态（含裸台词／字典值两类形态） | 宽面阴性对照: ✅ 6 条噪声（探针自检／内部字段／惯用法／世界内频率）全部被挡住
+   rc=1  check_lessons_compliance.py
+          · 35kl append 型 wb_io 写盘必须带幂等守卫（防误重跑叠写） —— append 型 read_norm+write_checked 无幂等守卫（误重跑会叠写）4
+   rc=1  check_output_contract.py
+          结论：未登记候选 3 ／ 豁免失效 0 ⇒ rc=1 | 豁免表 tools/output_contract_allowlist.json（键＝相对 tools/ 的路径；登记制：
+   rc=2  check_staged_hunks.py
+          ❌ 射程不成立：不在 git 仓库内
+   rc=1  check_asset_migrate_template.py
+          模板 rc=1 | ❌ 模板自检失败 —— 别用它迁移素材，先修模板
+   rc=1  check_archive_expiry.py
+          ✅ 无超期项（阈值 14 天）：tools/_archive_products_20261119 | ✅ 无超期项（阈值 14 天）：tools/_archive_products
+   rc=1  check_tmp_script_lifetime.py
+          · 6709-7ffc-4e4b-6697-5f00-53d1-9879-76ee-ff08-526f-672c-ff09 ×35：_tmp_rp3fix_verify_20261
+   rc=1  check_art_hotspot_runtime_probe.py
+          check_art_hotspot_runtime_probe：§八 5 现场/10 热点 + ossuary 隐性矛盾 | 探针：tests/_art_hotspot_runti
+   rc=1  scan_undeclared_art.py
+          - images/ui/ui_name_box_fill.png  (241 B) | 候选合计 2（UNDECLARED 2 ＋ SIBLING 0）｜退出码 1
+   rc=1  check_clue_id_ref.py
+          $ add_flag("seen_ring_inscription") | （同 ID 同调用形态只列首次出现；共 1 处原始命中）
+
+🟡 环境不满足（判据 35st：缺依赖 ⇒ rc=3，⛔ 不计 FAIL、⛔ 不拦退出码）：
+   rc=3  check_watermark_game.py
+          [水印门禁] ENV：本机无 cv2（WorkBuddy env 已不存在；⛔ 未装库，须主人批准）
+   rc=3  check_bg_layout.py
+          说明：⛔ 这不是布局违规 —— 旧版会把它报成 N 条「图无法解码」，再用射程自检兜底，等于把环境问题伪装成内容问题（2026-10-22 实证） | 结论：环境不满足（ENV r
+   rc=3  check_spr_tone_consistency.py
+          环境不满足：缺少 cv2/numpy/Pillow（No module named 'cv2'） | 本机请用装了 requirements.txt 的解释器：见 tools/ch
+   rc=3  check_spr_alpha_present.py
+          环境不满足：缺少 numpy/Pillow（No module named 'numpy'）
+   rc=3  check_cg_white_frame.py
+          环境不满足：缺少 numpy/Pillow（No module named 'numpy'）
+   rc=3  crop_white_frame.py
+          环境不满足：缺少 numpy/Pillow（No module named 'numpy'）
+   rc=2  check_art_backup_dirs.py
+          [ENV] 复用导入器 SKIP 判据失败：No module named 'PIL' | ⇒ 环境不满足（缺依赖），非布局违规；换带该库的解释器复跑即可
+   rc=3  check_cg_fit_table.py
+          (无输出)
+   rc=3  check_untracked_abandon.py
+          ⚠️ ENV（判据 35st）：取不到 git 未跟踪清单（无 git 或不在仓库里）
+   rc=3  check_inflight_declaration.py
+          ENV: 不在 git 工作区内
+   rc=3  check_hotspot_pixel.py
+          ENV：缺 numpy/PIL（No module named 'numpy'）
+   rc=3  check_blood_quality.py
+          ENV：缺 numpy（No module named 'numpy'）
+   ⇒ 这些不是违规。换装了 requirements.txt 的解释器即可复跑；先 python tools/env_doctor.py【5】／tools/check_deps.py 看哪个 python 有库。
+
+❌ 必须修复：
+   rc=1  check_gen_drift.py
+          ↳ 最近改动（⛔ 非责任人）tools/gen_doc_map.py：（取不到归属：git rc=128） | ⇒ 修复：`python tools/check_gen_drift
+   rc=3  _verify_progress_doc.py
+          ❌ 核对未通过：3 处漂移/缺失（详见上方 ⚠ / ⛔ 行；本进程退出码＝3）。请改看板或改基线后重跑。 | ===================================
+   rc=1  check_my_text_style.py
+          汇总: PASS=14 FAIL=4 | ⇒ 🔴 这是**内容问题**（剧本／文案本身）：请该剧本的作者改后重跑；⛔ 别为了让本条变绿去加白名单、⛔ 别改判据。
+   rc=1  check_eol_drift.py
+          FAIL ②不是 git 工作树（本器以 HEAD 为基线，⛔ 无法判定）：C:\Users\84680\Desktop\有翼之暗开发项目（副本） | RESULT: FAIL
+   rc=2  check_registry_tracked.py
+          FAIL 扫描面异常：git ls-files 失败（非仓库？） | SUMMARY: ENTRIES=289 UNTRACKED=0 SCAN-SURFACE-ERROR=1
+   rc=2  check_registry_commit.py
+          ⚠️ 非 git 仓库或 git 不可用（rc=128）⇒ 仅提示，不判红
+   rc=2  check_checkers_structure.py
+          🟡 不可判：取不到 HEAD 基线（	git config --global --add safe.directory 'C:/Users/84680/Desktop/有翼之暗开发
+   rc=2  check_staged_scope.py
+          扫描面不成立：不是 git 仓库
+   💡 行尾漂移的修法：python tools/check_eol_drift.py --fix-stale 6 --apply（只修 ≥6 小时没再动的；窗口内视作在途，⛔ 不碰）
+🔴 MEMORY.md 余量告急：8654 字符／余量 746 < 800 ⇒ 建议先下沉再取号
+   ----------------------------------------------------------------------
+     35yo        44→ 18（省  26）｜DETAIL 有 §35yo 正文
+   ----------------------------------------------------------------------
+   合计省 26 字符 ⇒ 写后 8628 字符（余量 772 ≥ 600 ⇒ ✅ 够）
+   ℹ️ 当前余量 746 已 ≥ 下限 ⇒ 本次挑的是「收益最大的几条」，要更激进可加 --auto-max
+   💾 草案已写到 C:\Users\84680\AppData\Local\Temp\mem_sink_autoplan_31124.json ⇒ 复核：`python tools/mem_sink.py --spec C:\Users\84680\AppData\Local\Temp\mem_sin
+   ⇒ 定稿后：python tools/mem_sink.py --auto-plan --plan-out <spec.json> → --spec <spec.json> --dry → --spec（并发窗口内可用 --retry 4）
+🔔 软提醒（--quiet）：93 个 `.bak*` 已可归档 ⇒ `python tools/archive_baks.py`（干跑）→ `--apply`。
+📋 白名单（--quiet）：36 条 · 失效 0 · 超期 32（>30 天）｜最早 checked 2026-10-29（32 天前）
+📋 放行表（--quiet·收尾档 strict）：放行表 11 张 ｜ 条目 110 ｜ 有 checked 110 ｜ 超期 0 ｜ 失效 0 ｜ 未登记 0 ｜ 缺 owner 0 ｜ 解析失败 0
+
+⛔ 回归未通过（8 个门禁 FAIL）——按 35ac「任务完成判据」，⛔ 不可带着红灯进下一项。
