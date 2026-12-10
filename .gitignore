@@ -1,0 +1,317 @@
+# Ren'Py compiled output
+outputs/
+*.rpyc
+
+# Game saves
+saves/
+
+# Screenshots
+screenshots/
+
+# Ren'Py log
+log.txt
+lint_out*.txt
+lint_output.txt
+errors.txt
+
+# Backup files
+*.bak
+*.bak_*
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Workbuddy —— 2026-10-09 调整：核心记忆入 git（多 agent / 跨机器共享单一事实源），其余仍忽略
+#   被跟踪：MEMORY.md（约定索引）· MEMORY_DETAIL.md（细则全文）· 2026-*.md（每日日志）· handover/latest.md
+#   仍忽略：所有 .bak_* / .corrupt_* 备份、_tmp_cg/、handover 历史快照、skills/（skill 另迁 .dsh/skills/）
+.workbuddy/*
+!.workbuddy/memory/
+!.workbuddy/handover/
+!.workbuddy/skills/
+.workbuddy/memory/*
+!.workbuddy/memory/MEMORY.md
+!.workbuddy/memory/MEMORY_DETAIL.md
+!.workbuddy/memory/2026-*.md
+.workbuddy/handover/*
+!.workbuddy/handover/latest.md
+.workbuddy/skills/*
+
+# Generated images
+generated-images/
+
+# System artifacts
+%SystemDrive%/
+renpy.lnk
+
+# Temp files
+zz_marker.txt
+zz_selfcheck_out.txt
+
+# Probe output files
+tools/_lead_*.txt
+tools/_lead_err_*.txt
+tools/_guard_out_*.txt
+tools/_guard_run_*.txt
+tools/_guard_*.py
+tools/_lead_*.py
+tools/_reach_*.txt
+tools/_scan_*.py
+tools/_*.log
+
+# Probe scripts in game directory
+YYZA/game/_*.rpy
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Git temp
+.git/
+
+# Session probe/tooling artifacts (2026-10-08 清理：探针脚本/生成美术/备份/日志，不进版本库)
+YYZA/tools/_*
+YYZA/game/**/*_probe.rpy
+# 2026-10-14 例外：_voice_probe.rpy 定义 `label splashscreen`（全项目唯一 boot 期
+#   确定执行入口）＝功能性代码而非一次性探针，必须进版本库；否则新鲜克隆缺它，
+#   boot 链改变、依赖 splashscreen 的真机探针入口全失效。⛔只放这一个文件。
+!YYZA/game/_voice_probe.rpy
+YYZA/game/movie/i2v/
+# 2026-10-09 修正：YYZA/game/images/cg/ 是游戏运行时资产（26 个 .rpy 引用 cg_），
+#   不再整目录忽略 —— 否则新增真实 CG 不入库，新鲜克隆会缺图。该目录必须正常跟踪。
+#   AI 生成草稿 / 探针图 / 备份图 改放到「美术/CG草稿_AI生成未采用/」，该目录忽略。
+美术/CG草稿_AI生成未采用/
+YYZA/_bak*/
+YYZA/_archived_bak/
+YYZA/lint_*.txt
+YYZA/log_*.txt
+
+# Session probe/tooling artifacts — narrow rules (2026-10-08 wave 2)
+# Verified: 0 matches against currently-tracked files.
+# NOTE: tools/probes_archive/ (7 tracked), tools/_img_gen_kisarazu/ (81 tracked),
+#   tools/_bu_boot_opt_20260916/ (5 tracked) are ALREADY tracked -> left untouched.
+
+# Probe outputs outside tools/
+**/_probe/
+**/*_probe_*.png
+**/*_wm_probe.py
+**/_verify_probe_*.py
+分析报告_*.md
+系统屏健康检查.md
+暗调哥特*.md
+
+# Stray 0-byte placeholder/marker files at repo root
+包含：外包需求文档
+生成日期：2026-10-04
+用途：一键分享给AI视频生成服务
+用途：外包给
+
+# Single probe log at tools root
+tools/_a4_inspect.txt
+
+# 2026-10-09 仓库止损：纯归档/备份目录移出仓库（不再跟踪）
+#   实体已移到仓库外：<项目同级>/有翼之暗开发项目_归档备份_20261009/
+#   游戏运行时不加载这两个目录（游戏资产在 YYZA/game/images/ 下），移出不影响运行。
+#   注：游戏 .rpy 注释里提到的「旧图可从此拷回」是说明性文字，非运行时路径。
+_archive/
+assets_archive/
+# 2026-10-18 m00835 补：`tools/_archive_bak_<日期>/` 未被上面 `_archive/` 命中（git 的
+#   `_archive/` 只匹配路径分量恰为 `_archive` 的目录）⇒ 目录里的 manifest TSV 会裸露成 `??`
+#   实测：`git check-ignore -v --no-index tools/_archive_bak_20261018/x.tsv` rc=1（未忽略）。
+#   目录内 `.bak_*` 本体仍被 L19 忽略，但非 .bak 的台账文件必须显式补规则。
+tools/_archive_bak_*/
+# 2026-10-31 主人裁定：运行产物归档区同理补显式规则（56.44 MB 探针产物归档，
+#   含 _probe_sandbox_cleanup_list.txt 等；区内文件多数非 .bak ⇒ L19 挡不住）。
+# 2026-11-01 扩为通配：`_archive_products_<日期>/` 有 19 个目录，只有 20261030 被单列忽略
+#   ⇒ 其余 18 个一旦含未跟踪文件就裸露成 `??`（本轮实测 3 个目录即此）。
+#   ⚠️ 通配「不误吞已跟踪文件」——gitignore 只作用于未跟踪文件，已跟踪文件保持跟踪不变：
+#     实测 20261013（353 个已跟踪）／20261021（6 个已跟踪）的跟踪文件不受影响，
+#     只有它们各自的少量未跟踪文件（.retire_log.tsv 等）会被忽略。这正是期望行为。
+tools/_archive_products_*/
+# 2026-11-06 收口：`_archive_*` 家族其余归档目录未被上面两条单列通配命中 ⇒ 裸露成 `??`
+#   git check-ignore 实证 5 个 EXPOSED：_archive_legacy_checkers_20261017（4 个已跟踪文件，
+#   gitignore 不影响已跟踪件，仅挡未跟踪件）/ _archive_nohu_synth_20261025（4.2MB）/
+#   _archive_nohu_wav_20261025（147.5MB）/ _archive_pregenerate_20261026（10.2MB）/
+#   _archive_scripts_20261024（0MB）。用家族通配收口（含并上面两行，旧行保留作文档）。
+#   ⚠️ 通配同样「不误吞已跟踪文件」——已跟踪文件保持跟踪不变（同上 2026-11-01 实测语义）。
+tools/_archive_*/
+# 2026-11-06 补：KIS 系列本地归档/备份/参考/交换区，4 个目录 0 tracked、合计 87.3MB
+#   （_kis_archive 40.8MB／_kis_bak 18.3MB／_kis_ref 16.9MB／_kis_swap 11.3MB），
+#   此前未被任何规则命中 ⇒ git status 长期带 4 个 `??`，误 git add -A 会整包提交。
+tools/_kis_*/
+/nul
+
+# 2026-10-09 仓库瘦身：tools/ 和 docs/_work/ 归档
+# 探针产物、验证副本、中间文件已移出仓库到归档目录
+# 游戏运行时不依赖这些目录，移出不影响运行
+
+tools/_verify/
+tools/_verify_sheets/
+tools/vfx_shots/
+tools/_scene_thumbs/
+tools/_gen_arima/raw/
+tools/_gen_jingma/raw/
+tools/_gen_wuhui/raw/
+tools/_tmp/
+tools/_scratch_*/
+tools/_f7_sc/
+tools/_padfix_backup_*/
+tools/_bugcheck_cleanup_backup_*/
+tools/_spr_pilot_saves_backup/
+docs/_work/
+
+# 2026-10-09 新增：探针/中间文件规范
+# 探针产物（以 _ 开头的临时文件）
+tools/_*.png
+tools/_*.log
+tools/_*.txt
+tools/_*.json
+tools/_*.assert
+
+# 验证副本（不再需要）
+tools/_verify/
+tools/_verify_sheets/
+tools/vfx_shots/
+
+# 中间产物
+tools/_tmp/
+tools/_scratch_*/
+tools/_f7_sc/
+tools/_padfix_backup_*/
+tools/_bugcheck_cleanup_backup_*/
+tools/_spr_pilot_saves_backup/
+
+# 生成 raw 图（不在仓库中）
+tools/_gen_arima/raw/
+tools/_gen_jingma/raw/
+tools/_gen_wuhui/raw/
+
+# 工具输出文档
+docs/_work/
+
+# DSH 项目级 skill（2026-10-10 主人裁定：入 git，跨 agent / 跨机器共享）
+# 原 `.dsh/` 整目录忽略 → 改为只放行 skills；其余 DSH 本地态仍忽略
+.dsh/*
+!.dsh/skills/
+.dsh/skills/*
+!.dsh/skills/*/
+!.dsh/skills/*/**
+# ⛔ 运行时状态不入 git（每人/每台机不同，避免互相覆盖）
+.dsh/skills/*/state/
+# ⛔ 临时探针与备份不入 git（含 skill 自身的 .bak_ 留档）
+.dsh/skills/**/*.bak_*
+.dsh/skills/**/*.tmp*
+.dsh/skills/**/*.corrupt_*
+# ⛔ 导入工具产生的丢弃副本（.trash 是隐藏目录，上面的 * 规则抓不到）
+.dsh/skills/**/.trash/
+# 🔴 2026-10-12 m01331 补：**仓库根 `.trash/`**（探针/脚本的可逆退役区，
+#   `windows-recycle-delete` 的替代；把东西搬进去 ≠ 删除，可随时搬回）
+#   ——此前只忽略了 `.dsh/skills/**/.trash/`，仓库根这条**没有**，导致
+#   `git status` 长期带 `?? .trash/`（`git check-ignore` rc=1 实证）⇒ 误以为
+#   AGENTS.md「`.trash/` 等本地态仍排除」已覆盖，其实**不符**。
+#   注：`.` 开头的目录 `*` 规则匹配不到 ⇒ 必须显式写目录名。
+.trash/
+tools/_*.py
+# 2026-10-27 例外：`_probe_scope.py` 是**被登记检查器的依赖库**（`check_probe_assert_stale.py`
+#   顶部 `import _probe_scope`），非一次性探针脚本。⛔ 若被忽略，新克隆缺它 ⇒ 该门禁 import 失败。
+#   判定依据：`python -c` 扫 checkers.json 的已登记文件，只有它一个落在 `tools/_*.py` 规则内。
+#   ⛔ 只放这一个文件，别把整类 `_*.py` 放行。
+!tools/_probe_scope.py
+# 🔴 2026-10-30 追加两个例外（判据 35zr）：`_verify_mem_sink_idempotent.py` 与
+#   `_verify_occupancy_boundary.py` 都是 **checkers.json 里 kind=gate 的已登记门禁**，
+#   且各有 `ctrl_*.py` 阳性对照 —— 不是一次性脚本。
+#   ⛔ 唯一后果（已实测）：新克隆缺它们 ⇒ `check_registry_tracked` 报
+#   「登记但 git 未跟踪」17 件中的 2 件，且门禁 import/调用链断裂。
+#   ⚠️ 判定依据必须可复算：`python tools/check_registry_tracked.py` 报 UNTRACKED=0 才算齐。
+#   ⛔ 仍只放行这两个具体文件，别把整类 `_*.py` 放行（一次性脚本默认不入库是刻意设计）。
+!tools/_verify_mem_sink_idempotent.py
+!tools/_verify_occupancy_boundary.py
+# 🔴 2026-12-10 追加例外：`_nm_scan.py` 是已登记 gate `check_namemap_write.py` 的**扫描内核**
+#   （顶部 `import _nm_scan` 并调用 scan_ast/scan_regex）。它自 2026-11-06 重建后一直只在
+#   工作区存在 ⇒ 新克隆 `ModuleNotFoundError`，该 gate 从未在干净克隆生效。
+#   实测：`check_head_clone_green.py` 克隆内 rc=1；本机因文件在盘而假绿。
+#   ⛔ 仍只放行这一个具体文件，别把整类 `_*.py` 放行。
+!tools/_nm_scan.py
+
+# AI 生成草稿 / 工作附件
+.loomy-attachments/
+# 外部工具工作目录标记（WorkBuddy project-id；本项目零消费）——2026-10-15 加
+.freebuff/
+美术/CG/cg_e6_*.png
+docs/check_rpy_report.md
+
+# 未跟踪工具脚本（按主人偏好不入库）
+tools/insert_warn_audit.py
+
+# ===== 大文件防护（2026-10-14 · 主人 m02578「按你建议」· 判据 35ba）=====
+# 背景：`tools/check_big_files.py` 长期报「10 个 >10MB 已入库文件须裁定」。
+# 处置＝① 本节规则防未来再入库；② 已入库的 6 件 `git rm --cached`（本地留存，
+#   PDF/版权书移入 `assets_archive/`，需求包原地保留 ⇒ ⛔ 不改写历史，见 35ba ③）。
+# ⚠️ 规则精确度已实测（`git ls-files` ＋ fnmatch，全量含 <10MB 文件）：
+#   每条命中数 = 1/1/1/3，**全部正是目标件，零误伤**。
+# ⛔ 不可用检查器旧建议里的 `*外发包*.md` —— 会误伤 12KB 的
+#   `design/art-bible/案发现场CG_外发包_v3_20260919.md`（非大文件、须保留跟踪）。
+#   故此处一律写**精确路径**，⛔ 不用宽通配。
+# 外发分享包（base64 内联素材 83 处；源＝design/视频过场外包需求说明_20261004.md，可按需重生成）
+design/视频过场需求包_修复版_*.md
+# 生成的大 PDF 画册（可重生成：美术/有翼之暗_人物cg/make_pdf.py ／ tools/make_scene_artbook.py）
+美术/*设定集*.pdf
+美术/*美术集*.pdf
+# 外部版权参考书（仅本地阅读，⛔ 不入库）
+脚本/原作/借鉴作品/*.pdf
+# 🔴 2026-10-14 补两处忽略漏洞（主人 m01255 授权；实证＝`git status --porcelain -uall`）：
+#   ① 上面 L174 的 `!.dsh/skills/*/**` 是为「让 skill 入 git」开的洞，但它把 **L22 的
+#      `__pycache__/`** 一并反排除 ⇒ skill 的 `scripts/__pycache__/*.pyc` 长期以 `??` 现形
+#      （⚠️ 注意：`git check-ignore` 对这种「命中否定规则」的路径 **rc 也是 0**，
+#      判据只能用 `git status --porcelain -uall`——见判据 35gs／35ih④）。
+.dsh/skills/**/__pycache__/
+#   ② L178 的 `.bak_*` 单下划线口径覆盖不到 `.bak2_20261014_013015` 这类命名 ⇒ 放宽成 `.bak*`
+#      （仓库内没有任何 `.bak` 命名的 skill 文件被跟踪，实测 `git ls-files` 零命中）。
+.dsh/skills/**/*.bak*
+#   ③ 同理，L174 把 L2 的 `outputs/` 一并反排除 ⇒ skill 运行产物（实测
+#      `watermark-remover/outputs/hem_regress/`＝regress_hem 回归落点）长期以 `??` 现形
+#      （2026-10-17 `git check-ignore -v` 实证命中 `!.dsh/skills/*/**`；判据同 ①：
+#      复核用 `git status --porcelain -uall`，⛔ 别信 check-ignore 的 rc）。⛔ 别动 L174。
+.dsh/skills/*/outputs/
+
+# 探针副本沙箱（2026-10-15 补）：RT ＝ tests/_xxx，真值由各 tests/*_probe.py 的
+#   `RT = os.path.join(HERE, "_xxx")` 决定（⛔ 不在此枚举文件名，避免第二事实源）。
+#   tools/run_probes.py --runtime 每轮重建；此前未被任何规则命中 ⇒ `git status -uall -- tests`
+#   报 27564 行噪声、磁盘留 ≈8.6 GB。若将来确需跟踪 tests/_xxx/ 目录，须在其后加 `!tests/_xxx/`。
+# Verified: 在当前已跟踪文件中 0 命中（git ls-files tests 全在 tests/results/ 与 tests/ 根）。
+tests/_*/
+
+# 立绘总览（硬链接汇总，源文件已各自入库；git 不支持硬链接会重复存内容）
+# 只忽略角色图（全部角色），保留 _ 前缀的拼贴与清单
+美术/透明底人物立绘/★全部立绘总览_20261023/*_表情_*.png
+美术/透明底人物立绘/★全部立绘总览_20261023/*_主图_*.png
+美术/透明底人物立绘/★全部立绘总览_20261023/*_服装_*.png
+
+# 姿势图总览（硬链接汇总，源在 YYZA/game/images/spr/ 已入库）
+美术/★姿势图总览_20261023/*_姿势.png
+美术/★姿势图总览_20261023/*_姿势.jpg
+
+# 甲9 test DSL 运行产物（截图基线/差异图；本机像素基线不稳定，不入门禁）
+YYZA/tests/screenshots/
+YYZA/tests/
+
+# agent 临时草稿区（判据 35hz 现场：clraw.txt 出现 \r\r 双重转换污染）
+.box-agent-scratch/
+
+# 2026-10-27（判据 35ut）：文档地图的本机未入库附录——主表只收 git 已跟踪文件，此附录只在本机生成，⛔ 不入库
+docs/00_看板与总览/文档地图_本机额外.md
+
+# 2026-10-29 加（主人 m02087 第②条）：`tools/_rollback_fringefix_src_20261025/`
+#   93 件／117.9 MB，超 §六.6「<10 MB 才入库」门槛 ⇒ 本地保留、不入库。
+#   ⛔ 只忽略这一个目录：其它 `_rollback_*` 仍按 §六.6 入库（体量小，跨机器要得着）。
+tools/_rollback_fringefix_src_20261025/
+
+# 2026-11-07 加（主人口头裁定「全做」）：`tools/_rollback_bak_20261021/`（88 件／9.77 MB）
+#   = 2026-11-06 退役归档区时抢救出的「全仓最后一份」（89 件唯一，git 对象库取不回），
+#   按文件存放规范 §六.6「体量 <10 MB 就直接入库」。⛔ 其本体多为 `.bak_*`（被 L19 挡）
+#   ＋ `generated-images/`（被 L41 挡）⇒ 加针对性白名单，⚠️ 只豁免这一个目录，不写成 `tools/_rollback_*/`。
+!tools/_rollback_bak_20261021/
+!tools/_rollback_bak_20261021/**
+
+# 2026-12-10 加：ctrl_bak_rotate_safe.py 自愈生成的阳性/阴性样本（运行期夹具，⛔ 不入库）
+tools/_ctrl_samples/

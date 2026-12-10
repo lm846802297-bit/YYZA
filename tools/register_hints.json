@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "purpose": "story-engine-for-creator `dialogue_registry` 语域审计的 register_hints 输入档案（P2-2）",
+    "generated": "2026-09-16",
+    "source": "逐章台词扫描（tools/_mine_register_hints.py 挖掘）+ 上下文人工核验（淘掉 ngram 碎屑/主题词/旁白污染词）",
+    "rule": "每词须满足「台词侧独占（只在该角色台词出现，其余角色合计 0 次）＋ 旁白/内心独白零出现——引擎把「」文本当台词并挂给前一个说话人，旁白含 hint 词会误报」。",
+    "excluded": {
+      "ngram 碎屑": "托君的/卡托君的/津君的/更津君的/次广播/的喇叭/尸体被/伊都伯/都伯父/井君——滑动窗口切出的半截词，非真实用语",
+      "主题词": "广播·耶稣·棺材·密室·地狱之门——场景名词非语域特征",
+      "跨角色称呼": "香月君（makkato/kisarazu/tsujimura 多人用）·麦卡托君（kisarazu/kozuki 多人用）",
+      "旁白污染词": "哥哥·叔父——正文旁白大量出现，会被误挂到前一个说话人",
+      "混合归属": "指环（horii 3 + tsujimura 1）·死因/痉挛（nakamori + 多人）"
+    },
+    "known_limits": "子串匹配非语义：若新增台词让其他角色说出这些词（如辻村以外的角色叫『堀井君』），会报语域漂移——这正是审计目的，命中回原作核验。",
+    "excluded_speaker_note": "kagetsu_vo（『我在写』）已排除——Character(None) 无名角色，load_char_map 不收录其 identifier，注入无效"
+  },
+  "register_hints": {
+    "sugihiko": ["伊都伯父", "伯父"],
+    "tsujimura": ["堀井君", "知道啦"],
+    "unebi": ["老朽"]
+  }
+}

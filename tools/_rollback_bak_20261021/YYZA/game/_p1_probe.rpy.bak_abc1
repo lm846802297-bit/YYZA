@@ -1,0 +1,63 @@
+# _p1_probe.rpy —— P1 试点① 验证：d1_gate_wrong_outro 可达性 ＋ 合规
+# 门控：YYZA_P1_PROBE=1 ｜ 启动：renpy.exe <项目> run --warp "_p1_probe.rpy:<行号>"
+# 结果：tools/_p1_probe_result.txt ｜ ⚠️ 验证后删 .rpy + .rpyc
+init 999 python:
+    import os as _p1_os
+    import re as _p1_re
+    _p1_log = []
+
+    def _p1_rec(tag, ok, d=""):
+        _p1_log.append("%s\t%s\t%s" % ("PASS" if ok else "FAIL", tag, d))
+
+    def _p1_dump():
+        p = _p1_os.path.join(renpy.config.basedir, "..", "tools", "_p1_probe_result.txt")
+        try:
+            with open(_p1_os.path.normpath(p), "w", encoding="utf-8") as f:
+                f.write("\n".join(_p1_log) + "\n")
+        except Exception:
+            pass
+
+
+label _p1_probe_entry:
+    python:
+        _p1_log[:] = []
+        _g = renpy.config.basedir
+        _src = open(_p1_os.path.join(_g, "game", "script", "d1b_ch3.rpy"),
+                    encoding="utf-8", errors="replace").read()
+        # ① label 在场 + 可达（menu 有 jump）
+        _p1_rec("①label 在场 d1_gate_wrong_outro", renpy.has_label("d1_gate_wrong_outro"))
+        _p1_rec("①menu 有 jump 指向", "jump d1_gate_wrong_outro" in _src)
+        # ② 归属现有层（record_ending(1)，不新开 E 槽位）
+        _p1_rec("②record_ending(1) 在场", "record_ending(1)" in _src)
+        # ③ 记录键（独立命名空间，不污染 l4_variants）
+        _p1_rec("③记录键 e_bad_ends 在场", "persistent.e_bad_ends" in _src)
+        _p1_rec("③未污染 l4_variants", "l4_variants" not in _src.split("d1_gate_wrong_outro")[1]
+                if "d1_gate_wrong_outro" in _src else False)
+        # ④ 零分母（该段无 x/N、未解锁）
+        _seg = _src.split("label d1_gate_wrong_outro:")[-1] if "label d1_gate_wrong_outro:" in _src else ""
+        _seg2 = _p1_re.sub(r"#[^\n]*", "", _seg)
+        _den = _p1_re.findall(r"\d+\s*/\s*\d+", _seg2) + _p1_re.findall("未解锁", _seg2)
+        _p1_rec("④零分母（该段）", not _den, ",".join(_den[:3]))
+        # ⑤ 四不：无开发者术语
+        _terms = [t for t in ("layer", "persistent", "flag", "verified", "hs_results")
+                  if t in _seg2]
+        _p1_rec("⑤无开发者术语", not _terms, ",".join(_terms))
+        # ⑥ BGM 键在场
+        _am = open(_p1_os.path.join(_g, "game", "data", "audio_map.rpy"),
+                   encoding="utf-8", errors="replace").read()
+        _p1_rec("⑥BGM 键 d1_gate_wrong 在场", '"d1_gate_wrong"' in _am)
+        # ⑦ 素材存在（bg/cg 已声明）
+        _names = set()
+        try:
+            from renpy.display.image import images as _im
+            for _k in _im:
+                if isinstance(_k, tuple) and _k:
+                    _names.add(_k[0])
+        except Exception:
+            pass
+        for _a in ("bg_hall", "bg_corridor", "cg_gate", "cg_ev_orange_pips"):
+            _p1_rec("⑦素材 " + _a, _a in _names)
+        _p1_dump()
+        _n = sum(1 for x in _p1_log if x.startswith("PASS"))
+        _f = sum(1 for x in _p1_log if x.startswith("FAIL"))
+    $ renpy.quit(status=0)

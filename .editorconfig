@@ -1,0 +1,61 @@
+# 《有翼之暗》编辑器统一配置（2026-10-10 建）
+#
+# 🔴 为什么需要它：
+#   本项目对**行尾**有硬红线（AGENTS.md / MEMORY.md 反复强调）：
+#     「改中文 .md：⛔ 禁 PowerShell → Python `newline=""` ＋ **按原行尾回写**」
+#   实测教训：2026-10-10 一天内**踩了 2 次行尾损坏** ——
+#     · 给 26 个工具加标注时，把 3 个**纯 LF** 文件写成了 CRLF（CRLF=0 → 92/190/220）；
+#     · `gen_doc_map.py` 硬编码 `newline="\r\n"`，把纯 LF 的文档地图写成 CRLF=623。
+#
+# ⚠️⚠️ **本项目的行尾并不统一**（实测 2026-10-10）：
+#     · `**/*.md`      374 个：纯 LF 292 / 纯 CRLF 81 / 混合 1
+#     · `tools/*.py`   400 个：纯 LF 395 / 纯 CRLF 5
+#     · `**/*.rpy`     313 个：纯 LF 258 / 纯 CRLF 54 / 混合 1
+#     · `**/*.json`     20 个：纯 LF 9 / 纯 CRLF 9
+#   ⇒ ⛔ **因此本文件不能强制 `end_of_line`** —— 强制任一种都会与大量既有文件冲突。
+#   ⇒ ✅ 真正纪律是「**按原文件行尾回写**」（写盘时探测），本文件只固定**编码/缩进/末尾换行**。
+#   ⇒ 需要「新文件默认行尾」时，编辑器会取 `end_of_line = lf`（下方全局默认），
+#      但对**已存在的文件**，请遵守「探测原行尾」的写盘纪律，⛔ 不要靠本文件统一。
+
+root = true
+
+# ── 全局默认（仅对**新文件**生效）───────────────────────────────────────
+[*]
+charset = utf-8
+end_of_line = lf              # ⚠️ 仅新文件默认；既有文件请按原行尾回写
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# ── Markdown（中文文档为主）─────────────────────────────────────────────
+[*.md]
+trim_trailing_whitespace = false   # Markdown 行尾两空格＝硬换行，不可删
+
+# ── Python（工具脚本）────────────────────────────────────────────────────
+[*.py]
+indent_size = 4
+
+# ── Ren'Py 脚本 ─────────────────────────────────────────────────────────
+# ⚠️ Ren'Py 对缩进敏感（tab 会报错）⇒ 强制空格
+[*.rpy]
+indent_style = space
+indent_size = 4
+
+# ── JSON / 配置 ─────────────────────────────────────────────────────────
+[*.{json,yaml,yml,toml}]
+indent_size = 2
+
+# ── Shell 脚本（git hooks 等）────────────────────────────────────────────
+# ⚠️ hooks **必须** LF —— CRLF 会让 MinGit 的 sh 解析失败（本项目踩过）
+[{*.sh,pre-commit}]
+end_of_line = lf
+
+# ── 批处理（Windows 原生要求 CRLF）──────────────────────────────────────
+[*.bat]
+end_of_line = crlf
+
+# ── 二进制/生成物：不要碰 ────────────────────────────────────────────────
+[*.{png,jpg,jpeg,webp,gif,ico,pdf,ttf,otf,woff,woff2}]
+insert_final_newline = false
+trim_trailing_whitespace = false

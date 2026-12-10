@@ -1,0 +1,60 @@
+# 《有翼之暗》工具链依赖（Python）
+#
+# 🔴 为什么有这个文件（2026-10-10 建 · 主人裁定「只记录，不装」）：
+#   本项目 tools/ 下有 178 个常驻工具，用到 12 个第三方包，
+#   但**从未记录过依赖** ⇒ 实测两个 Python 环境（DSH 运行时 / WorkBuddy）
+#   **都缺同样 7 个包**，其中 `cv2` 被 10 个「当前版本」工具使用 ⇒ 这些工具会直接崩。
+#   ⇒ 本文件只做**记录**（声明需要什么、谁需要），⛔ 不自动安装。
+#
+# 安装（按需，⛔ 不是必须全装——很多工具是一次性美术脚本）：
+#   <python> -m pip install -r requirements.txt
+#
+# 体检（列出缺哪些 + 影响哪些工具）：
+#   python tools/check_deps.py
+#
+# ⚠️ 版本未锁定（本项目未做依赖版本管理）；如需复现环境请自行补 `==x.y.z`。
+
+# ── 已装且可用（5 个）─────────────────────────────────────────────────
+# 大量工具在用，实测当前环境可 import ✅
+Pillow              # PIL —— 82 个工具在用（图像处理主力）
+                    # 🔴 2026-10-23 补：`tools/check_bg_layout.py`（BG 布局一致性门禁）
+                    #   强依赖 Pillow（PIL）做梯度相关，缺 PIL 时自判 **rc=3 环境不满足**
+                    #   （⛔ 非布局违规，避免把环境问题伪装成内容问题——判据 35pd 族）。
+                    #   run_checks.py 以 `sys.executable` spawn 各门禁 ⇒ 你跑 `python tools/run_checks.py`
+                    #   用的那个解释器必须装了 Pillow。本机 managed Python 3.13.12（即默认 `python`）
+                    #   已装 Pillow 13.0.0 ✅；换机器/换解释器前，先跑
+                    #   `python -c "import PIL; print(PIL.__version__)"` 自检，缺则
+                    #   `<python> -m pip install Pillow`。
+numpy               # 60 个工具在用（数组/矩阵运算）
+openpyxl            # Excel 读写（bg_catalog_v2.py）
+reportlab           # PDF 生成（make_scene_artbook.py 等）
+# ⛔ 2026-10-19 移除 svglib（判据 35nc 族，主人授权）：它只是 `convert_svg_to_png.py` 的
+#   best-effort 回退，**本机实测跑不通**（reportlab 5.0.1 的 renderPM 需要 rlPyCairo 后端：
+#   `RenderPMError: cannot import desired renderPM backend rlPyCairo`；装 rlPyCairo 后又被
+#   原生 cairo 缺失挡住）⇒ 留着只会让人误以为「回退可用」。真后端＝仓库内置静态二进制
+#   `tools/bin/resvg.exe`（零依赖，见 tools/bin/resvg.SOURCE.txt）。
+#   ⚠️ 只删 svglib，⛔ 不动 reportlab —— 它另有用户 tools/make_scene_artbook.py（PDF 生成主力）。
+#   需要回退时自行 `pip install svglib` 并接受「本机可能仍不通」。
+
+# ── 缺失（7 个 · 实测**主解释器**都没有）────────────────────────────────
+# ⚠️ 下面这些**当前主解释器不可用**，用到它们的工具会 ImportError。
+#    装了才能跑；不装则相关工具不可用（不影响游戏本体运行）。
+# 🔴 2026-10-14 更正（判据 35hx）：**「主解释器没有」≠「本机没装」**——
+#    cv2/numpy 其实早就装好了，只是装在 **WorkBuddy 的 env** 里（当初做去水印时装的那个）。
+opencv-python       # cv2 —— 10 个当前版本工具在用（BG 导入 / 去水印 / 画册生成）
+                    #   ✅ 本机已就位（不在主解释器）：
+                    #     C:\Users\84680\.workbuddy\binaries\python\envs\wm\Scripts\python.exe
+                    #     → python 3.13.14 / numpy 2.5.3 / cv2 5.0.0 / PIL 12.3.0 / reportlab
+                    #   同款另有 default / imgproc / ocr 三个 env（四个 env 的 python.exe 同一 md5）。
+                    #   ⇒ 正确动作＝**用 wm env 跑脚本**：`& "<上面的路径>" tools\xxx.py`
+                    #     ⛔ 不是往 C:\Python314 重复装一份（装了也白装＝运行时不对）。
+                    #   已烟测：`cv2.inpaint(img, mask, 6, cv2.INPAINT_TELEA)` 可用（去水印管线依赖）。
+                    #   查全部候选：`python tools/env_doctor.py` 的【5】段。
+scipy               # 4 个当前版本工具在用（repair_alpha / 缺陷扫描等）
+av                  # PyAV —— gen_sfx_variants.py（音效变体）
+# ⛔ 2026-10-18 移除 CairoSVG（判据 35nc）：仓内零 `import cairosvg` 用户，
+#   SVG→PNG 已由 vendored `tools/bin/resvg.exe` 承担（svglib/reportlab 见上方登记）
+#   ⇒ check_deps.py「CairoSVG 装了也用不了」候选随之消失。
+PyAutoGUI           # yuanbao_cg_auto.py（GUI 自动化）
+PyGetWindow         # yuanbao_cg_auto.py
+pywin32             # win32clipboard —— yuanbao_cg_auto.py（剪贴板）

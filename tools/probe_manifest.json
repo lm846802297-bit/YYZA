@@ -1,0 +1,1061 @@
+{
+  "schema": 1,
+  "generated": "2026-11-06",
+  "purpose": "探针登记表：防无序堆积；check_probe_mount 可据此报「未登记」。",
+  "lifecycle_meaning": {
+    "active": "有入口或仍在使用",
+    "retired_zero": "已退役且零运行定义 → 可迁出 game/ 归档",
+    "retired_inplace": "标退役但仍有 init/label/screen 定义 → 原位保留，迁出属行为变更",
+    "onetime": "一次性断言件，_ 前缀 gitignore，无入口是设计",
+    "protected": "splashscreen 门控，永不动"
+  },
+  "move_out_plan": [
+    "_nohu_ch03menu_probe.rpy",
+    "_nohu_ch03menu_probe2.rpy",
+    "_nohu_ch03menu_probe3.rpy",
+    "_nohu_indoor_probe.rpy",
+    "_nohu_p0p1_probe.rpy",
+    "_p1_probe.rpy",
+    "_probe_d1b_trigger.rpy",
+    "_steps_playerize_probe.rpy"
+  ],
+  "count": {
+    "active": 46,
+    "retired_inplace": 20,
+    "retired_zero": 8,
+    "protected": 1,
+    "onetime": 2
+  },
+  "probes": [
+    {
+      "file": "_apx_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_art_probe.rpy",
+      "mtime": "2026-10-29",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "已验收"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_audio_space_probe.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_bird_hint_probe.rpy",
+      "mtime": "2026-10-19",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_bird_playthrough_probe.rpy",
+      "mtime": "2026-10-19",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_bird_probe_shot.rpy",
+      "mtime": "2026-10-18",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_bird_ux_probe.rpy",
+      "mtime": "2026-10-18",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "归档"
+      ],
+      "once_kw": [
+        "一次性",
+        "跑完归档"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_builde_probe.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_corridor_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_cut_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_denom_probe.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_drive_gap_probe.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_estate_walk_probe.rpy",
+      "mtime": "2026-10-29",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_fade_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_fontchain_probe.rpy",
+      "mtime": "2026-11-04",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "归档"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_fontcmp_probe.rpy",
+      "mtime": "2026-11-04",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_fontdiag2_probe.rpy",
+      "mtime": "2026-11-04",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_fontdiag_probe.rpy",
+      "mtime": "2026-11-04",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "诊断"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_genre5_probe.rpy",
+      "mtime": "2026-11-02",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_graph_probe.rpy",
+      "mtime": "2026-10-17",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "诊断"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_j11_probe.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_l5_hardcore_probe.rpy",
+      "mtime": "2026-10-16",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_manor_proxy_probe.rpy",
+      "mtime": "2026-10-27",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_mr_probe.rpy",
+      "mtime": "2026-10-16",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_nohat_probe.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_nohu_audio_probe.rpy",
+      "mtime": "2026-10-26",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_nohu_card_probe.rpy",
+      "mtime": "2026-12-10",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_nohu_card_probe"
+      ],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": "2026-12-10 新建：无号入场卡真机截图/计时；入口 --warp _nohu_card_probe.rpy:56（YYZA_CARD_SHOT=1）"
+    },
+    {
+      "file": "_nohu_ch03menu_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "retired_zero",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "归档"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_nohu_ch03menu_probe2.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "retired_zero",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "归档"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_nohu_ch03menu_probe3.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "retired_zero",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "归档"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_nohu_gate5_probe.rpy",
+      "mtime": "2026-10-18",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_nohu_indoor_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "retired_zero",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "归档"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_nohu_p0p1_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "retired_zero",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "归档"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_p1_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "retired_zero",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "归档"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_plate_change_probe.rpy",
+      "mtime": "2026-11-02",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_ap_cards.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_ap_gate.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_ap_notes.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_ap_visible.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_audio_r08.rpy",
+      "mtime": "2026-11-03",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_c9_identify.rpy",
+      "mtime": "2026-11-02",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_probe_cg13.rpy",
+      "mtime": "2026-10-27",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_cgfit.rpy",
+      "mtime": "2026-11-06",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_d1b_trigger.rpy",
+      "mtime": "2026-10-31",
+      "lifecycle": "retired_zero",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "停用"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_d3_stair.rpy",
+      "mtime": "2026-10-27",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "临时"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_probe_manor_compare.rpy",
+      "mtime": "2026-11-01",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_newclues.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_notify_len.rpy",
+      "mtime": "2026-10-31",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_scene_replay.rpy",
+      "mtime": "2026-11-02",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_probe_spr_expr.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_spr_wire.rpy",
+      "mtime": "2026-10-22",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_probe_sprbbox.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_twoview.rpy",
+      "mtime": "2026-11-04",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "已完成"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_probe_walkthrough.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_pw_probe.rpy",
+      "mtime": "2026-11-01",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_savefix_probe.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_savepolish_probe.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_search_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_seraki_probe.rpy",
+      "mtime": "2026-10-29",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "已完成"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_sg_unlock_probe.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_si_probe.rpy",
+      "mtime": "2026-10-26",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "已废弃"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_snow_cg_probe.rpy",
+      "mtime": "2026-10-31",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "停用"
+      ],
+      "once_kw": [
+        "临时"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_solution_gallery_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_steps_playerize_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "retired_zero",
+      "has_entry": false,
+      "has_runtime_def": false,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [
+        "退役",
+        "归档"
+      ],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_u2_deploy_probe.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_u_reach_probe.rpy",
+      "mtime": "2026-10-08",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_view_c_probe.rpy",
+      "mtime": "2026-10-28",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_voice_pos_probe.rpy",
+      "mtime": "2026-10-27",
+      "lifecycle": "retired_inplace",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性"
+      ],
+      "note": ""
+    },
+    {
+      "file": "_voice_probe.rpy",
+      "mtime": "2026-11-05",
+      "lifecycle": "protected",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "cg_bench_probe.rpy",
+      "mtime": "2026-10-04",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "cg_bench_gold_probe"
+      ],
+      "referenced_by": [
+        "main.rpy->cg_bench_gold_probe"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "zz_lint_probe.rpy",
+      "mtime": "2026-11-02",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "zz_lint_probe"
+      ],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": ""
+    },
+    {
+      "file": "_tmp_pc_persist_probe.rpy",
+      "mtime": "2026-11-07",
+      "lifecycle": "onetime",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "YYZA_PERSIST_PROBE"
+      ],
+      "note": "读档时序真机探针（config.start_callbacks 读 persistent.week_ever_reached／store.week_count 分裂；2026-11-07 已跑，结论=口径分裂不构成玩家可见 bug，见日志）。用后可删。"
+    },
+    {
+      "file": "_w_series_probe.rpy",
+      "mtime": "2026-11-08",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_w_series_probe_entry"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "文件22.5 W系列 P7-b 门控（证伪一环全链倒）·2026-11-08 双通道门控（env OR flag），入口自清 flag"
+    },
+    {
+      "file": "_matrix_shots_probe.rpy",
+      "mtime": "2026-11-08",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_matrix_shots_entry"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "22.2/11.3/22.4 三矩阵 UI 截图（2026-11-08 重建，合并单探针出 6 PNG）·splashscreen 首位双通道门控（env OR flag），入口自清 flag"
+    },
+    {
+      "file": "_ch24_probe.rpy",
+      "mtime": "2026-11-10",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_ch24_probe_gate"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "ch24 雨接线真机探针（函数级·零 pause）：显式接线／状态驱动／静音回退三条链路；挂 _voice_probe 门控，env YYZA_CH24_PROBE。"
+    },
+    {
+      "file": "_nohu_ending_probe.rpy",
+      "mtime": "2026-11-15",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_nep_probe_entry",
+        "_nep_goto_current",
+        "_nep_direct"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "《鸦》DLC 19 条独立收束可达性（HASLABEL／SCREEN_OK／RESULT 三判据）；挂 _voice_probe 门控，env YYZA_NOHU_ENDING_PROBE。"
+    },
+    {
+      "file": "_tmp_ch25_tagprobe.rpy",
+      "mtime": "2026-11-15",
+      "lifecycle": "onetime",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [
+        "_ct_tagprobe_label"
+      ],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性",
+        "跑完即删"
+      ],
+      "note": "ch25 标签渲染一次性验件（{fact}/{claim} 嵌入 say）；env YYZA_CH25_TAGPROBE，未设则零副作用；用后可删。"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "_README": "《有翼之暗》生成器登记表 —— tools/check_gen_drift.py 的事实源。",
+  "_why": "凡「源 → 生成物」链路都可能悄悄漂移（源改了、产物没重跑）。实测 2026-10-10：gen_doc_map.py 幂等可重跑，但没人跑 ⇒ 文档地图漏 4 份新文档、多 1 份已删文档、计数 489→492。",
+  "_fields": {
+    "gen": "生成器脚本（tools/ 下）",
+    "out": "生成的产物",
+    "desc": "用途",
+    "idempotent": "是否幂等（同源必得同产物）。⛔ 非幂等者会被跳过——「重跑比对」法对其无效。",
+    "check_flag": "可选：生成器自带的只读自检开关（如 `--check`）。登记后 check_gen_drift 优先走它（退出码 0=一致／1=漂移／2=不可比），⛔ 届时不再「写盘式探测」。缺省＝老行为（裸 argv 重跑 + md5 比对）。"
+  },
+  "_method": "登记了 `check_flag` 的生成器：只跑 `<gen> <check_flag>` 读退出码（⛔ 不写盘）；其余：直接重跑生成器到原地 → 比对产物 md5 → 无论结果都还原（除非 --fix）。⛔ 不靠 mtime 猜（mtime 会被 touch 干扰）。",
+  "generators": [
+    {
+      "gen": "tools/gen_doc_map.py",
+      "out": "docs/00_看板与总览/文档地图_20260918.md",
+      "desc": "文档导航中心（新文档自动入图）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_truth_bible_json.py",
+      "out": "脚本/真相圣经/truth_bible_ontology.json",
+      "desc": "真相圣经 → JSON 本体（供程序消费）",
+      "idempotent": true
+    },
+    {
+      "gen": "tools/gen_solution_cards_rpy.py",
+      "out": "YYZA/game/data/solution_cards.rpy",
+      "desc": "解答卡库（脚本/真相圣经/*.md）→ 游戏 .rpy",
+      "idempotent": true
+    },
+    {
+      "gen": "tools/gen_kanban_index.py",
+      "out": "docs/00_看板与总览/开发进度.md",
+      "desc": "看板全量章节索引（写入文末 AUTO-INDEX 区）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_memory_index.py",
+      "out": ".workbuddy/memory/MEMORY_DETAIL.md",
+      "desc": "MEMORY_DETAIL 节索引（写入头部 AUTO-INDEX 区）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_supplement_counts.py",
+      "out": "docs/02_系统设计/鸦DLC_全篇施工图_20261014.md",
+      "desc": "施工图 §七 补图清单：计数＋`L`→章 映射（写入 §7.1 AUTO 块，替代手抄合计）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_art_counts.py",
+      "out": "docs/06_美术需求/鸦DLC_野户村篇_外发AI绘图说明包_20261013.md",
+      "desc": "外发包 §十 计数（BG/CG/立绘/覆盖对账，写入文末 AUTO 块，替代手抄合计）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_art_counts.py",
+      "out": "docs/06_美术需求/美术缺口立项表_20261018.md",
+      "desc": "美术缺口立项表 §八 计数（W-D/W-M 分档，写入 AUTO 块）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_cg_map.py",
+      "out": "design/art-bible/cg_鸦DLC_资产映射表.csv",
+      "desc": "鸦包 CG 卡（CG-01~CG-95）→ `cg_` 资产名映射表（逐卡核盘的唯一事实源，被 gen_art_ledger 读取）",
+      "idempotent": true,
+      "auto_regen": true,
+      "auto_regen_why": "母本 CG 卡 24h 内改了两次、产物没跟上 ⇒ 手工补必复发（主人 m01476 裁定）；本器幂等、崩溃时 gen_drift 仍报红",
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_art_ledger.py",
+      "out": "docs/06_美术需求/美术需求与外发包总台账_20261020.md",
+      "desc": "美术总台账（三包条目登记＋盘上在位状态现算，全量生成；§四 逐卡核盘读 cg_鸦DLC_资产映射表.csv）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_bg_stock_index.py",
+      "out": "design/art-bible/背景库存索引_20261021.md",
+      "desc": "背景库存索引全量版（零引用 bg 388 张分族登记：A 备用差分／B 整族未写进剧本；含别名链解析＋跳过声明行两条口径）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_unit_2d_matrices.py",
+      "out": "YYZA/game/data/unit_2d_matrices.rpy",
+      "desc": "真相圣经 22.3 逐单元二维矩阵（U-1~U-7）→ rpy",
+      "idempotent": true
+    },
+    {
+      "gen": "tools/gen_presence_matrix.py",
+      "out": "YYZA/game/data/presence_matrix.rpy",
+      "desc": "真相圣经 22.2 在场者总表 → rpy（含漂移检查）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_co_conspiracy.py",
+      "out": "YYZA/game/data/co_conspiracy.rpy",
+      "desc": "真相圣经 11.3 解答潜力矩阵（上三角）→ rpy（含漂移检查）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_dead_relay.py",
+      "out": "YYZA/game/data/dead_relay.rpy",
+      "desc": "真相圣经 22.4 死者接力矩阵 → rpy（含漂移检查）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_unit_combinations.py",
+      "out": "YYZA/game/data/unit_combinations.rpy",
+      "desc": "真相圣经 22.8/22.9 穷举组合数据 → rpy",
+      "idempotent": true
+    },
+    {
+      "gen": "tools/gen_coverage.py",
+      "out": "YYZA/game/data/coverage_matrix.rpy",
+      "desc": "覆盖矩阵（由真相圣经生成）",
+      "idempotent": true
+    },
+    {
+      "gen": "tools/gen_u_index_table.py",
+      "out": "docs/00_看板与总览/解答总索引_20260929.md",
+      "desc": "解答总索引表（U 系列 → 答案入口）",
+      "idempotent": true
+    },
+    {
+      "gen": "tools/gen_solution_map.py",
+      "out": "docs/_work/solution_map.json",
+      "desc": "解答卡实装地图（中间产物，供派生统计）",
+      "idempotent": true
+    },
+    {
+      "gen": "tools/gen_w_series.py",
+      "out": "YYZA/game/data/w_series.rpy",
+      "desc": "W 系列四常量（不同案不同凶手）→ rpy；--check 比对运行时常量与生成器",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_clue_days.py",
+      "out": "YYZA/game/data/clue_days.rpy",
+      "desc": "派生 H 线索按天分派 → rpy；--check 与磁盘 clue_days.rpy 比对（漂移 return 1）",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_estate_plan.py",
+      "out": "YYZA/game/images/bg/bg_estate_plan.png",
+      "desc": "庄园平面图 1920x1080；--check 逐像素对位断言（房间中心 == estate_map_x/y）＋几何断言",
+      "idempotent": true,
+      "check_flag": "--check"
+    },
+    {
+      "gen": "tools/gen_audio_levels.py",
+      "out": "YYZA/game/data/audio_levels.rpy",
+      "desc": "磁盘音频 → 音量表 rpy；--check 覆盖门禁（磁盘 <-> 表 一一对应）",
+      "idempotent": true,
+      "check_flag": "--check"
+    }
+  ],
+  "_not_registered": {
+    "tools/gen_metrics_snapshot.py": "⚠️ 刻意**不**登记：它度量 AGENTS.md 的体量快照块，而度量对象（看板/日志）由并行会话**持续追加**（实测一次观测窗口内 954,755→956,202 字符）⇒ md5 级「重跑比对」会恒红，并已被实证**招来并行会话反复改写 AGENTS.md**。改走 ±5% 容差带门禁＝tools/verify_agents_inject.py 第 7h 段（精确复核仍可 `python tools/gen_metrics_snapshot.py --check`）。",
+    "tools/gen_investigation_tests.py": "⚠️ 显式豁免（2026-11-03 · 主人 m03988 授权②）：自带 `--check` 但**只校验 investigation_sites.rpy 可解析**（`if \"--check\" in sys.argv: return`，见 L156-157），**不与产物 testcases_inv.rpy 比对** ⇒ 登记进去会让 check_gen_drift 恒绿（正是本轮要堵的假绿类）。",
+    "tools/gen_estate_icons.py": "⚠️ 显式豁免（2026-11-03 · 主人 m03988 授权②）：脚本 docstring 明确「自己画＝确定性产物：md5 与坐标都复现得出，⛔ **不引入** AI 产物登记/漂移门禁」（L8）⇒ 不登记是**作者意图**。其 `--check` 只核对 14 个图标产物齐全／尺寸正确（L247-248），不比对源。"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "probe": "T13_persist",
+  "total": 5,
+  "pass": 5,
+  "records": [
+    {
+      "t": "T13_a_reflux",
+      "pass": true,
+      "detail": "applied=31 order 0->31"
+    },
+    {
+      "t": "T13_b_u_category",
+      "pass": true,
+      "detail": "U_count=31 all_category_U=True"
+    },
+    {
+      "t": "T13_c_save",
+      "pass": true,
+      "detail": "slot=t13_slot"
+    },
+    {
+      "t": "T13_d_vars_serialized",
+      "pass": true,
+      "detail": "slot=['t13_slot-LT1.save'] log_bytes=22291 clue_order_in_save=True clue_meta_in_save=True"
+    },
+    {
+      "t": "T13_e_clues_in_save",
+      "pass": true,
+      "detail": "applied=31 missing_in_log=[]"
+    }
+  ]
+}

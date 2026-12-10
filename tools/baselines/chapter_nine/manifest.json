@@ -1,0 +1,46 @@
+{
+ "generated": "2026-11-18",
+ "probe": "run_chapter_bg_shot.py --variant nine",
+ "band": [
+  380,
+  700
+ ],
+ "files": [
+  {
+   "file": "01_prologue.png",
+   "bright": 7488
+  },
+  {
+   "file": "02_d1_arrival.png",
+   "bright": 5551
+  },
+  {
+   "file": "03_d2_encounter.png",
+   "bright": 5938
+  },
+  {
+   "file": "04_d3_amine.png",
+   "bright": 5976
+  },
+  {
+   "file": "05_d4_sizuma.png",
+   "bright": 6297
+  },
+  {
+   "file": "06_d5_makkato.png",
+   "bright": 6287
+  },
+  {
+   "file": "07_d6_kagamigi.png",
+   "bright": 5813
+  },
+  {
+   "file": "08_d7_church.png",
+   "bright": 5873
+  },
+  {
+   "file": "09_epilogue.png",
+   "bright": 5670
+  }
+ ]
+}

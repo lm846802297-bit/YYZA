@@ -1,0 +1,236 @@
+{
+  "_note": "口头结论普查白名单（判据 35vp 措辞面 · 2026-10-27 立）。每条＝(文件, 措辞) 精确匹配；⛔ 不是按文件放行。新增豁免须写 why 且逐条判读。",
+  "version": 1,
+  "waive": [
+    {
+      "file": ".workbuddy/memory/2026-09-10.md",
+      "phrase": "无需处理",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-07.md",
+      "phrase": "已确认无害",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-10.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-11.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-12.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-15.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-16.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-16.md",
+      "phrase": "无需处理",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-17.md",
+      "phrase": "无需处理",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-18.md",
+      "phrase": "无需处理",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-21.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-23.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-24.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-25.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-27.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-27.md",
+      "phrase": "已确认无害",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-27.md",
+      "phrase": "无需处理",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/2026-10-27.md",
+      "phrase": "确认不会",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/MEMORY.md",
+      "phrase": "已确认无害",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": ".workbuddy/memory/MEMORY_DETAIL.md",
+      "phrase": "不代改",
+      "why": "历史日志记录（过程叙述，不是待办结论）"
+    },
+    {
+      "file": "docs/00_看板与总览/多agent协作规范.md",
+      "phrase": "不代改",
+      "why": "政策声明：并行会话在途的文件不代改（多 agent 协作纪律，判据 35ky 族）"
+    },
+    {
+      "file": "docs/00_看板与总览/开发进度.md",
+      "phrase": "不代改",
+      "why": "政策声明：并行会话在途的文件不代改（多 agent 协作纪律，判据 35ky 族）"
+    },
+    {
+      "file": "docs/00_看板与总览/开发进度.md",
+      "phrase": "已确认无害",
+      "why": "调查结论：已逐条判读并登记证据（判据 35vp 的字段或等价记录）"
+    },
+    {
+      "file": "docs/00_看板与总览/开发进度.md",
+      "phrase": "无需处理",
+      "why": "设计性说明：审计表/清单里的「无需处理」指该项按设计不处理，不是待办"
+    },
+    {
+      "file": "docs/00_看板与总览/开发进度.md",
+      "phrase": "确认不会",
+      "why": "调查结论：条件推演后的结论（「这种情况不会发生」），非悬空待办"
+    },
+    {
+      "file": "docs/00_看板与总览/批次4收口与P1裁定建议_20261001.md",
+      "phrase": "不代改",
+      "why": "政策声明：并行会话在途的文件不代改（多 agent 协作纪律，判据 35ky 族）"
+    },
+    {
+      "file": "docs/02_系统设计/伪解答零件回收表_20261003.md",
+      "phrase": "确认不会",
+      "why": "调查结论：条件推演后的结论（「这种情况不会发生」），非悬空待办"
+    },
+    {
+      "file": "docs/02_系统设计/方案_客户端专家团九席_20261025.md",
+      "phrase": "不代改",
+      "why": "政策声明：并行会话在途的文件不代改（多 agent 协作纪律，判据 35ky 族）"
+    },
+    {
+      "file": "docs/03_质检与审计/全库BGM音乐画廊覆盖盘点_20261014.md",
+      "phrase": "无需处理",
+      "why": "设计性说明：审计表/清单里的「无需处理」指该项按设计不处理，不是待办"
+    },
+    {
+      "file": "docs/03_质检与审计/剧情场景覆盖审计_20260915.md",
+      "phrase": "无需处理",
+      "why": "设计性说明：审计表/清单里的「无需处理」指该项按设计不处理，不是待办"
+    },
+    {
+      "file": "docs/03_质检与审计/阶段8_反推验证报告_20260922.md",
+      "phrase": "确认不会",
+      "why": "调查结论：条件推演后的结论（「这种情况不会发生」），非悬空待办"
+    },
+    {
+      "file": "docs/06_美术需求/R05_源库带水印清单_20261020.md",
+      "phrase": "无需处理",
+      "why": "设计性说明：审计表/清单里的「无需处理」指该项按设计不处理，不是待办"
+    },
+    {
+      "file": "docs/06_美术需求/鸦DLC_野户村篇_外发AI绘图说明包_20261013.md",
+      "phrase": "已确认无需",
+      "why": "调查结论：已核对确认无需动作"
+    },
+    {
+      "file": "tools/_kb_clothing_diff_wiring_20261024.md",
+      "phrase": "不代改",
+      "why": "政策声明：并行会话在途的文件不代改（多 agent 协作纪律，判据 35ky 族）"
+    },
+    {
+      "file": "tools/check_ctrl_mirror_census.py",
+      "phrase": "不代改",
+      "why": "政策声明：并行会话在途的文件不代改（多 agent 协作纪律，判据 35ky 族）"
+    },
+    {
+      "file": "tools/check_doc_status.py",
+      "phrase": "无需处理",
+      "why": "设计性说明：审计表/清单里的「无需处理」指该项按设计不处理，不是待办"
+    },
+    {
+      "file": "tools/check_estate_map.py",
+      "phrase": "无需处理",
+      "why": "设计性说明：审计表/清单里的「无需处理」指该项按设计不处理，不是待办"
+    },
+    {
+      "file": "tools/deback_whitebg.py",
+      "phrase": "无需处理",
+      "why": "设计性说明：审计表/清单里的「无需处理」指该项按设计不处理，不是待办"
+    },
+    {
+      "file": "docs/_kanban_e_f_batch.md",
+      "phrase": "不代改",
+      "why": "政策声明：并行会话在途的文件不代改、不代提交（多 agent 协作纪律，判据 35ky 族）"
+    },
+    {
+      "file": "tools/_kanban_d_batch.md",
+      "phrase": "不代改",
+      "why": "政策声明：并行会话在途的文件不代改（多 agent 协作纪律，判据 35ky 族）"
+    },
+    {
+      "file": "tools/_closeout_list_20261118.txt",
+      "phrase": "无需处理",
+      "why": "报告引用：closeout 清单转述检查器既有口径（未落地 ⇒ 无需处理），非悬空待办"
+    },
+    {
+      "file": "tools/_closeout_list2_20261118.txt",
+      "phrase": "无需处理",
+      "why": "报告引用：closeout 清单转述检查器既有口径（未落地 ⇒ 无需处理），非悬空待办"
+    },
+    {
+      "file": "tools/_closeout_list3_20261118.txt",
+      "phrase": "无需处理",
+      "why": "报告引用：closeout 清单转述检查器既有口径（未落地 ⇒ 无需处理），非悬空待办"
+    },
+    {
+      "file": ".workbuddy/memory/2026-11-08.md",
+      "phrase": "不代改",
+      "why": "历史日志记录：并行会话在途文件不代改的过程叙述，不是悬空待办"
+    },
+    {
+      "file": ".workbuddy/memory/2026-11-12.md",
+      "phrase": "不代改",
+      "why": "历史日志记录：并行会话在途文件不代改的过程叙述，不是悬空待办"
+    },
+    {
+      "file": ".workbuddy/memory/2026-11-13.md",
+      "phrase": "不代改",
+      "why": "历史日志记录：并行会话在途文件不代改的过程叙述，不是悬空待办"
+    }
+  ]
+}

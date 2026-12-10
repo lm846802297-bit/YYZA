@@ -1,0 +1,79 @@
+==== 证据卡 / 解答卡 / 角色特写 覆盖审计 ====
+SOLUTION_CARDS 键数=387；EVIDENCE_CARDS 键数=10；PORTRAIT_ORDER 角色数=20
+images/cg 下 jpg 总数=544；匹配特写正则=376；非规范命名=168（多为场景CG，设计内排除）；纯特写错位命名=0
+
+【阳性对照】 通过
+  SOLUTION_CARDS 含 U1-A4(已知投放) -> True
+  SOLUTION_CARDS 含 AP-A1(AP系归因卡) -> True
+  EVIDENCE_CARDS 含 H16(断头台) -> True
+  不存在的 U9-ZZ9 不在 dict -> True
+  PORTRAIT_ORDER 含 kisarazu -> True
+
+【解答卡：字面量直取下标且不在 SOLUTION_CARDS（0 个，会 KeyError）】
+  （无 — 所有字面量直取下标均存在于字典）
+
+【物证卡：字面量直取下标且不在 EVIDENCE_CARDS（0 个）】
+  （无 — 物证袋 .get() 静默跳过，设计内安全）
+
+【特写：本应是特写却命名错位（纯 cg_<role>_<digits>.jpg 且位数!=2 → 永远进不了画廊，0 个）】
+  （无 — 168 个非规范文件经细分均为场景CG：含描述性后缀如 _death/_scene/_nohu_*/_silhouette_*，正确排除）
+
+【特写：像特写但不匹配注册正则（168 个，全为场景CG，设计内排除，仅留前30作明细）】
+  cg_arima_18_snow_night_return.jpg
+  cg_arima_death.jpg
+  cg_arima_hellgate.jpg
+  cg_arima_scene.jpg
+  cg_arima_seed_closeup.jpg
+  cg_arima_twins_17_with_daughters.jpg
+  cg_arrival_wide.jpg
+  cg_church_final.jpg
+  cg_church_truth.jpg
+  cg_dawn_wide.jpg
+  cg_e6_accusation_ten.jpg
+  cg_ev_arima_photos.jpg
+  cg_ev_brocade_note.jpg
+  cg_ev_cleaver_weapon.jpg
+  cg_ev_orange_pips.jpg
+  cg_ev_queen_book.jpg
+  cg_ev_ring_shiitsuki.jpg
+  cg_ev_two_letters.jpg
+  cg_gate.jpg
+  cg_hall.jpg
+  cg_hiasa_death.jpg
+  cg_hisae_02_corridor_moonlight.jpg
+  cg_hisae_09_snow_window.jpg
+  cg_horii_kisarazu_03_confrontation.jpg
+  cg_ito_06_night_corridor.jpg
+  cg_ito_room_scene.jpg
+  cg_ito_unebi_14_argument.jpg
+  cg_kane_16_darkroom_kneel.jpg
+  cg_kazuki_yugao_13_stair_hand.jpg
+  cg_kirie_gallows_scene.jpg
+  ...(其余 138 个略，详见 tests/results 文件)
+
+【特写：已注册但磁盘图片缺失（0 个 → 画廊破图）】
+  （无）
+
+【特写：role 不在 PORTRAIT_ORDER（0 个 → 标题退化为裸 role 名，一致性问题）】
+  （无）
+
+【解答卡 status 分布（信息性；hs_visible 已对 ⛔/pending 卡设 False，正确封存不显示）】
+  预设⏸（手帐 only·设计有意不投剧本） : 105
+  已实装(随案陈词·2026-09-29 初筛) : 60
+  已投放(未逐条审计——正向解答多已随 L 层陈词呈现，待逐条核实) : 47
+  已实装(独白投放·2026-10-09) : 37
+  已实装(2026-09-29 审计) : 28
+  已实装(2026-10-09·AP补齐) : 28
+  已实装(2026-09-29) : 26
+  ⛔不投放 : 15
+  已实装(2026-10-10 启用·玩家面玩家化) : 15
+  已实装(勘验闪念·2026-09-29) : 11
+  已实装(随案陈词·2026-09-29 调查) : 10
+  背景— : 2
+  已实装(2026-09-29)　🔴 2026-10-12 **m03683 形态订正**：原「木更津台词＋香月驳回」两行合并为香月内心一行（m01429 主线 ⛔ 自造人物台词；原作第六章第2节 L4771→L4773 之间本无对话）。 : 1
+  已实装(2026-09-29，2026-10-12 m03683 同批改内心) : 1
+  已实装(2026-09-29)。⛔ 时序纪律：置于「是我让船漂到那里去的」之前，不泄露放船者。 : 1
+  已实装(2026-09-29)。「秘密」疑点按卡保留、不坐实。 : 1
+  已实装(2026-09-29)。纪律：不触及「身世」（在其后方揭露）与 U7-E7 正向读法。 : 1
+  pending_not_implemented : 1
+  ⛔已回退(2026-09-29) : 1

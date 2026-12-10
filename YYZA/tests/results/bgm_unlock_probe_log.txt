@@ -1,0 +1,12 @@
+bgm_piano_horror in_cat=True unlocked=True file=bgm_piano_horror.mp3 file_ok=True playable=True
+bgm_gentle_morning in_cat=True unlocked=True file=bgm_gentle_morning.mp3 file_ok=True playable=True
+bgm_dark_shadows in_cat=True unlocked=True file=bgm_dark_shadows.mp3 file_ok=True playable=True
+bgm_mystery_escape in_cat=True unlocked=True file=bgm_mystery_escape.mp3 file_ok=True playable=True
+bgm_sad_waltz in_cat=True unlocked=True file=bgm_sad_waltz.mp3 file_ok=True playable=True
+bgm_valse_gymnopedie in_cat=True unlocked=True file=bgm_valse_gymnopedie.mp3 file_ok=True playable=True
+bgm_warm_waltz in_cat=True unlocked=True file=bgm_warm_waltz.mp3 file_ok=True playable=True
+bgm_dark_waltz in_cat=True unlocked=True file=bgm_dark_waltz.mp3 file_ok=True playable=True
+bgm_ed in_cat=True unlocked=True file=bgm_ed.mp3 file_ok=True playable=True
+bgm_dvorak_american in_cat=True unlocked=True file=bgm_dvorak_american.flac file_ok=True playable=True
+bgm_hall_gothic_v2 in_cat=True unlocked=True file=bgm_hall_gothic_v2.mp3 file_ok=True playable=True
+OVERALL_OK=True

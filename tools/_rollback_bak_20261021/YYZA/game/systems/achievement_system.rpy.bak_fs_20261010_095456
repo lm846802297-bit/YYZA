@@ -1,0 +1,69 @@
+# ============================================================================
+# systems/achievement_system.rpy —— 成就系统
+# 收集R钥匙、解锁周目、完成谜题都会解锁成就
+# ============================================================================
+init offset = -3
+
+# 成就列表
+define ACHIEVEMENTS = [
+    {"id": "first_clue", "name": "初来乍到", "desc": "收集第一条线索", "unlocked": False},
+    {"id": "five_rkeys", "name": "小有斩获", "desc": "收集5条R推理钥匙", "unlocked": False},
+    {"id": "ten_rkeys", "name": "推理专家", "desc": "收集10条R推理钥匙", "unlocked": False},
+    {"id": "first_week2", "name": "二周目玩家", "desc": "解锁二周目", "unlocked": False},
+    {"id": "first_week3", "name": "三周目玩家", "desc": "解锁三周目", "unlocked": False},
+    {"id": "finish_l1", "name": "第一层通关", "desc": "完成L1的所有谜题", "unlocked": False},
+    {"id": "finish_l3", "name": "第三层通关", "desc": "完成L3的所有谜题", "unlocked": False},
+    {"id": "triple_verify", "name": "三人成组", "desc": "完成第一次三人成组验证", "unlocked": False},
+    {"id": "bookmark_added", "name": "标记狂人", "desc": "添加第一个书签", "unlocked": False},
+    {"id": "graduated", "name": "毕业啦", "desc": "通过毕业考试", "unlocked": False},
+]
+
+default persistent.unlocked_achievements = []
+
+init python:
+    def unlock_achievement(achievement_id):
+        """解锁成就（幂等；persistent 跨周目/重开保留）。"""
+        # 找到对应成就
+        for ach in ACHIEVEMENTS:
+            if ach["id"] == achievement_id:
+                if achievement_id not in persistent.unlocked_achievements:
+                    persistent.unlocked_achievements.append(achievement_id)
+                    renpy.notify("🏆 成就解锁：" + ach["name"])
+                return
+
+
+screen achievement_system_screen():
+    modal True
+    zorder 100
+    add Solid("#1a1a1a", xysize=(1280, 720))
+
+    text "🏆 成就系统":
+        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
+    add "#b8924a" xalign 0.5 yalign 0.085 xsize 200 ysize 1
+    # 🔴 2026-10-10 修（宪法 C3 零分母）：原写
+    #   `"已解锁 [len(persistent.unlocked_achievements)] / [len(ACHIEVEMENTS)] 个成就"`
+    #   —— x/N 计数上玩家面，违「不暴露计数与缺口」。
+    #   ⇒ 改为不带计数的陈述句：拿到多少就列多少，⛔ 不暗示"还有几个没拿到"。
+    text "🏆 成就——你在这座宅子里留下的痕迹":
+        xalign 0.5 yalign 0.115 size 14 color "#888"
+
+    # 成就列表
+    frame:
+        xalign 0.5 yalign 0.2 xsize 900 ysize 650 background "#2a2520" padding (25, 25, 25, 25)
+        vbox spacing 15:
+            for ach in ACHIEVEMENTS:
+                frame:
+                    xfill True background "#3a3530" padding (12, 12, 12, 12)
+                    hbox spacing 15:
+                        if ach["id"] in persistent.unlocked_achievements:
+                            text "✅" size 20
+                        else:
+                            text "🔒" size 20
+                        vbox spacing 3:
+                            text ach["name"]:
+                                size 16 color "#f3e2bc" bold True
+                            text ach["desc"]:
+                                size 13 color "#888"
+
+    textbutton "关闭":
+        action Return() xalign 0.5 yalign 0.94 text_color "#888" text_size 14

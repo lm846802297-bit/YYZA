@@ -1,0 +1,34 @@
+{
+  "_README": "立绘副本「已知像素差」登记表（配合 tools/check_spr_pixel_ledger.py · 判据 35up）。⛔ 本文件只能手写：不存在任何「把当前差异自动写成登记值」的开关——那等于把红灯洗成绿灯（判据 35nh／35vw）。字段：px＝不同像素数上限；max_delta＝单通道差上限；where＝坐标白名单 [[y,x],…]（给了就必须是同一批坐标，换个像素差照样报候选）；note／evidence＝为什么认定这是「已取证的已知差异」而不是缺陷；verdict＝裁定状态层结论。空白或缺失文件＝一律按候选处理。",
+  "known": {
+    "spr_kisarazu_01_an.png": {
+      "px": 661297,
+      "max_delta": 255,
+      "note": "游戏侧为 2026-11-08 主包 32 张外发新交付的木更津 an（交付源 assets/generated/delivered/spr_kisarazu_01_an.png，md5 88D89AF5…；入库时仅做过 721 个像素的 RGBA 颜色修正、alpha 未变），与旧定稿目录 表情差分_20261023重出 的上一代 an 不是同一张图；661,297 像素差为有意更换表情差分，⛔ 不是压槽/白边残留。若游戏侧或定稿侧再次变化，仍应按历史账复核。【裁定 2026-11-19 · 状态层】numpy 复核：game vs delivered 仅 721 px 颜色差（alpha 0 差），game vs old_final 661,297 px（alpha 138,353）＝整幅级别差异，缩略对照 tools/_pixledger_su_evidence/an_new_vs_oldfinal_thumb.png 佐证属「有意更换表情差分」而非缺陷 ⇒ 认定 status=ok。【处置层·无需统一】新旧是两代不同图，游戏侧即 2026-11-08 交付版，不回退到旧定稿；定稿目录属旧一代存档，是否同步新交付版交美术侧裁定。",
+      "verdict": "status=ok（有意更换表情差分）",
+      "evidence": ".workbuddy/memory/2026-11-08.md §「主包 32 张出图交付收口」；实测 game vs delivered 仅 721 px 颜色差、alpha 0 差；game vs old final 661297 px/alpha 138353；md5 game 125C806A…、delivered 88D89AF5…、old final D523E5B3…；缩略对照 tools/_pixledger_su_evidence/an_new_vs_oldfinal_thumb.png",
+      "date": "2026-11-18",
+      "verdict_date": "2026-11-19"
+    }
+  },
+  "_known_blindspots": {
+    "unpaired": "本表只覆盖「游戏侧 images/spr/expr ↔ 定稿侧 02_定稿成品_*」同名副本对。fe（spr_kisarazu_01_fe）曾于 2026-11-18 接线入游戏侧但定稿无对应件，属 blindspot；▶ 2026-11-20 主人「你来出图」授权补出定稿件，已按保真路径落位（见 _resolved.spr_kisarazu_01_fe.png）⇒ 已移出 blindspot、转为正常 same_file 配对。当前无未配对副本。",
+    "src": "tools/check_spr_pixel_ledger.py collect_pairs() 仅 glob 定稿侧 *.png；2026-11-20 fe 补入定稿后实测配对 9 对（md5 同 8／known 仅剩 an）。"
+  },
+  "_resolved": {
+    "spr_kisarazu_01_fe.png": {
+      "resolution": "已补定稿件（保真路径）",
+      "resolved_date": "2026-11-20",
+      "action": "定稿目录原本缺 fe 对应件（blindspot）。主人「你来出图」授权补出 ⇒ 评估两条路径：图生图重出（会与已接线 fe 产生整幅级不一致，破坏台账对账）vs 保真复制游戏侧（与其余 6 张木更津 same_file 约定一致）⇒ 选保真：cp game/spr/expr/spr_kisarazu_01_fe.png → 02_定稿成品_1024x1400/。md5 双侧全同 D6201A5C＝same_file。",
+      "reason": "台账目的是游戏侧↔定稿逐像素可对账；fe 游戏侧已接线且过审（源自 11-08 交付，game vs delivered 仅 741px 颜色修正、alpha 0 差），重画反而制造 66 万级新差异 ⇒ 保真复制是唯一不引入新缺陷的出图方式",
+      "note": "补出后 fe 由 blindspot 转正常 same_file 配对（配对 9/ md5同8/ known 剩 an/ 候选0/ PASS）。⚠️ 中途曾误放交付源（741px 差），已纠正为游戏侧。"
+    },
+    "spr_kisarazu_01_su.png": {
+      "resolution": "已统一",
+      "resolved_date": "2026-11-19",
+      "action": "游戏侧整体复制定稿覆盖（cp 02_定稿成品…/spr_kisarazu_01_su.png → game spr_kisarazu_01_su.png），md5 由 77d5c2f5→c1c46721＝same_file；体积 1275289→1275383B（+94B，优于 PIL 重存 +86KB）",
+      "reason": "主人 2026-11-19「按你建议做」授权内容变更（35up③）；那 1 像素差（y=225,x=179 RGB 各25）在大衣褶皱半透明轮廓，虽无害但可零成本统一",
+      "note": "原 known 条目判为 status=ok 无害差异；统一后不再入 known，移此留痕"
+    }
+  }
+}

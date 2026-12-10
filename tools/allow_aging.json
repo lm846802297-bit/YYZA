@@ -1,0 +1,81 @@
+{
+  "_README": "放行表（allowlist／exempt／waive）的**判定日期 sidecar**（判据 35wu 的推广）。本文件只登记「这张表在什么时候被谁复核过」，⛔ 不复制表内容、⛔ 不替代各表自己的 _README/_rules。度量器＝tools/check_allow_aging.py：读本文件算超期（>30 天）、再逐条验条目指向的文件是否仍存在（失效）。新增放行表必须在此登记，否则筛查器报「未登记」（rc=1）。",
+  "_form": {
+    "checked": "YYYY-MM-DD，判定/复核日期（必填）",
+    "why": "一句话：这张表由哪个器消费、判定基准是什么",
+    "owner": "可选：登记会话号/负责人"
+  },
+  "_rules": [
+    "① 只有「表还在、判定基准没变」才能刷新 checked——⛔ 别为消红而改日期（那正是本 sidecar 要防的恒绿）。",
+    "② 表内容发生实质变更（加减条目/改判定基准）⇒ 必须同时刷新 checked。",
+    "③ 超过 30 天未复核 ⇒ 本器报「超期」，提示重新判一遍。"
+  ],
+  "tables": {
+    "tools/archive_refs_exempt.json": {
+      "checked": "2026-11-03",
+      "why": "check_archive_refs 的叙述性引用豁免（键＝历史一次性脚本名，说明它在哪个器里被当历史叙述而非活依赖）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/bg_layout_allowlist.json": {
+      "checked": "2026-11-03",
+      "why": "check_bg_layout 的布局豁免（美术图位按人眼裁定，非机器可判）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/bg_namemap_allowlist.json": {
+      "checked": "2026-11-03",
+      "why": "bg 命名映射豁免（历史文件名不统一，人工裁定映射关系）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/flow_coverage_allowlist.json": {
+      "checked": "2026-11-03",
+      "why": "流程覆盖度门禁的分支豁免（剧情结构上确实不可达/有意悬置）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/head_clone_exempt.json": {
+      "checked": "2026-11-03",
+      "why": "check_head_clone 的重复头注豁免（同一段头注在多章重复出现属有意）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/mainline_dialogue_allowlist.json": {
+      "checked": "2026-11-03",
+      "why": "主线自造台词允许清单（逐条跟源码文件/行/文案比对，陈旧会由该器自己报）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/mainline_narration_allowlist.json": {
+      "checked": "2026-11-03",
+      "why": "主线旁白允许清单（同上，与该器逐条比对）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/output_contract_allowlist.json": {
+      "checked": "2026-11-03",
+      "why": "输出契约（OC-1 stdout 抓管道）登记制豁免，键＝文件名",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/py_static_allowlist.json": {
+      "checked": "2026-11-03",
+      "why": "check_py_static 的 F821/F811/F601 豁免（按 (file, code) 匹配，⛔ 不锁行号）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/verbal_conclusion_allowlist.json": {
+      "checked": "2026-11-03",
+      "why": "「口头结论」类筛查的豁免（waive 列表，44 处已人判合规的叙述）",
+      "owner": "lead m00732 轮",
+      "reviewed_by_session": "unknown"
+    },
+    "tools/cg_dark_corner_allowlist.json": {
+      "checked": "2026-11-06",
+      "why": "check_cg_white_frame.py「贴边纯黑残块」判据（36ar）的存量豁免——判据上线时检出 3 张同批加工残块（mtime 同为 2026-10-31 09:24），当轮主人裁定只重画先前发现的 4 张，这 3 张未获授权 ⇒ 点名登记、带 due 2026-12-06，过期即回红。⛔ 只许减不许增。",
+      "owner": "lead 2026-11-06 轮",
+      "reviewed_by_session": "unknown"
+    }
+  }
+}

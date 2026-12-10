@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "purpose": "story-engine-for-creator prose 层审计的中译本白名单（P2-1 降噪）",
+    "generated": "2026-09-16",
+    "source": "docs/剧本审计与原作拆解_20260916.md §2.2 逐类核验结论（回 脚本/原作/有翼之暗.md 逐字对照）",
+    "rule": "双层结构：① patterns = 类型级规则（整类常态误报，无需逐条列）② exact = 精确条目级（个别已核验的碎片/词形）。驱动过滤逻辑：对每个 check 的 hits，先按 patterns 整类过滤，再按 exact 逐条过滤；过滤掉的计入 prose_whitelisted（known_noise），n_hits 显示过滤后真信号。",
+    "whitelist_semantics": "白名单 = 已核验的中译本固有表达。改剧本后若某条命中不再被白名单覆盖（句子变了/索引漂移），会重新出现在真信号里——这是故意的：文本变了就要重新核验。",
+    "status": "全部 176 处命中（83/70/21/2）已按类别核验定性；逐句级全量核验仍为独立任务（P3-1），白名单不替代它，只是让重跑输出只剩真信号。"
+  },
+  "patterns": {
+    "pov_head_hop": {
+      "mode": "limited",
+      "rule": "第一人称限知叙事下『我/他』『我/她』的视角交替是结构固有，引擎阈值按第三人称全知设计必然高频误报",
+      "whitelist_all": true
+    },
+    "tense_drift": {
+      "mode": "limited",
+      "rule": "中译本时间跨度叙述（如今/曾经/当时/那年）被引擎 past/present 判别误判为时态漂移",
+      "whitelist_all": true
+    },
+    "register_drift": {
+      "match": [
+        {
+          "type": "classical_pileup",
+          "rule": "文言虚字堆积（281–477 字/章）是桐野醉译本固有笔法，非语域失序"
+        },
+        {
+          "type": "modern_intrusion",
+          "token": "好吧",
+          "rule": "『好吧』为正常口语，现代题材豁免词"
+        },
+        {
+          "type": "modern_intrusion",
+          "token": "绝了",
+          "rule": "核验：d2_encounter:369『陈腐』→ 原作 L2707，桐野译本固有，非改编新增。引擎 modern_intrusion 黑名单对中译本的高频固有语误报"
+        },
+        {
+          "type": "modern_intrusion",
+          "token": "属实",
+          "rule": "核验：d3_amine:731 对应原作 L3975 同词，桐野译本固有"
+        }
+      ]
+    }
+  },
+  "exact": {
+    "d0_detective": {
+      "lexical_repeat": [
+        {
+          "fragment": "木更津侦探社",
+          "count": 2,
+          "near_window": 17,
+          "rule": "intra-scene 正常复现（场景名重复提及），非病句重复"
+        }
+      ]
+    },
+    "d6_kagamigi": {
+      "lexical_repeat": [
+        {
+          "fragment": "美国",
+          "count": 2,
+          "near_window": 39,
+          "rule": "intra-scene 正常复现，非病句重复"
+        }
+      ]
+    }
+  }
+}

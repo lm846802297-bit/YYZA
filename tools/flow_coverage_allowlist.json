@@ -1,0 +1,124 @@
+{
+  "_README": [
+    "check_flow_coverage.py 的「登记制豁免」表：label -> {why, ref, date}。",
+    "语义：这些 label 从 start 出发走不到，但已人工复核为「死包装 / 有意撤线 / 设计待接线」⇒ 不算新候选。",
+    "⛔ 登记后每次运行都会自证：若该项本次已可达、或全库已无此 label ⇒ 报「豁免失效」并 rc=1（⛔ 不允许登记后永不复查）。",
+    "登记依据（2026-10-07/08 三〇七·五 已裁 + 2026-10-14 逐条复核）：docs/00_看板与总览/开发进度.md §三百零七·五（死包装／有意撤／开发用三分法）。",
+    "新增类别（2026-10-15）：D-36 有意停用占位（label 体内 renpy.notify「已停用（不应到达）」）与「校验入口未落挂点」——均经逐行复核，非新死内容。"
+  ],
+  "ossuary_bloodstain_hotspot": {
+    "why": "便捷调用包装 label（真身 l4_contradiction_bloodstain 由勘验屏数据表直接接线）",
+    "ref": "YYZA/game/data/investigation_sites.rpy:258 \"on_click\": \"call l4_contradiction_bloodstain\"",
+    "date": "2026-10-14"
+  },
+  "l4_reveal_motive_check": {
+    "why": "便捷调用包装 label（真身 l4_contradiction_motive；包装层无调用者）",
+    "ref": "YYZA/game/script/d4_contradictions.rpy:122",
+    "date": "2026-10-14"
+  },
+  "check_all_reasoning_chains": {
+    "why": "结业挑战内部函数·dev 批量巡检（2026-10-23 销账：2026-12-19 已裁定『剧情节点不 call 完整流程』，改由 d2_encounter.rpy:852 木更津口播引导『我留了五道题给你——在你手帐里』；本 label 按设计不进玩家面）",
+    "ref": "docs/02_系统设计/剧情挂点与页签宽度详细审查_20261219.md:57；docs/02_系统设计/结业挑战接线与真机验证指南_20261219.md:126",
+    "date": "2026-10-14"
+  },
+  "rc_trigger_graduation": {
+    "why": "结业挑战『入口1 剧情节点』——2026-10-23 销账：2026-12-19 已裁定不接线（在 d3 审讯段插入会打断『下一个是谁』的节奏；替代＝d2_encounter.rpy:852 一句口播；玩家主入口＝讲义末页按钮 rc_graduation_from_notebook）。本 label 保留作备用入口，⛔ 不再列为待接线缺口",
+    "ref": "YYZA/game/script/reasoning_chain_triggers.rpy:81",
+    "date": "2026-10-14"
+  },
+  "week3_identity_reveal": {
+    "why": "有意撤线（注释明写撤 call）；亦为 check_ai_slop_style 的 DEAD_FILES 登记项（信封版死文件）",
+    "ref": "YYZA/game/script/epilogue.rpy:52；tools/check_ai_slop_style.py:207",
+    "date": "2026-10-14"
+  },
+  "week3_reveal_perspective": {
+    "why": "有意撤线（注释明写撤 call）",
+    "ref": "YYZA/game/script/d8_l4_reveal.rpy:1670",
+    "date": "2026-10-14"
+  },
+  "start_courtroom": {
+    "why": "有意撤线（逆转裁判壳与 L4 对象不符）；工具箱按钮只剩注释",
+    "ref": "YYZA/game/script/d8_l4_reveal.rpy:867；YYZA/game/systems/toolbox_menu.rpy:389（注释态）",
+    "date": "2026-10-14"
+  },
+  "show_mansion_2f": {
+    "why": "死包装 label（功能走图解屏直连 show_diagram / diagram_screen）",
+    "ref": "YYZA/game/systems/diagram_system.rpy:530；看板 §三百零七·五",
+    "date": "2026-10-14"
+  },
+  "show_dinner_seating": {
+    "why": "死包装 label（同图解屏直连）",
+    "ref": "YYZA/game/systems/diagram_system.rpy:535；看板 §三百零七·五",
+    "date": "2026-10-14"
+  },
+  "show_bad_end": {
+    "why": "死包装 label（真实路径是 $ renpy.call_screen(\"bad_end_screen\", bad_id=…) 直连屏）",
+    "ref": "YYZA/game/script/d1b_ch3.rpy:1103；d4_branch_snow.rpy:341/366/397；d7_branch_cost.rpy:135",
+    "date": "2026-10-14"
+  },
+  "open_notebook": {
+    "why": "死包装 label（旧账手帐命令行残留；功能走 open_journal_3d 直连屏）",
+    "ref": "YYZA/game/screens.rpy:1131「旧账 label open_notebook 全库无调用者」；看板 §三百零七·五",
+    "date": "2026-10-14"
+  },
+  "show_ending_screen": {
+    "why": "死包装 label（功能走 ending_screen 直连屏）",
+    "ref": "YYZA/game/systems/notebook.rpy:1159；看板 §三百零七·五",
+    "date": "2026-10-14"
+  },
+  "open_journal_3d": {
+    "why": "死包装 label（换线后旧入口已撤；功能走 3D 手帐直连屏）",
+    "ref": "docs/00_看板与总览/待办清单_20260915.md:254（入口换线闭环）；看板 §三百零七·五",
+    "date": "2026-10-14"
+  },
+  "open_private_note": {
+    "why": "死包装 label（private_notes 正经屏走直连屏）",
+    "ref": "YYZA/game/systems/private_notes.rpy:173；看板 §三百零七·五",
+    "date": "2026-10-14"
+  },
+  "truth_layer_update": {
+    "why": "死包装 label（功能走直连屏）",
+    "ref": "YYZA/game/systems/truth_layer_meter.rpy:159；看板 §三百零七·五",
+    "date": "2026-10-14"
+  },
+  "deduce_r01": {
+    "why": "D-36 有意停用占位（label 体内自述 $ renpy.notify(\"D-36：deduce_r01 已停用（不应到达）\")；注释 ⛔ 勿复活）",
+    "ref": "YYZA/game/script/d4_sizuma.rpy:1204（# ⛔ [D-36 已停用]）／:1212（# [PASSAGE] deduce_r01（D-36 停用占位））／:1220 label 定义",
+    "date": "2026-10-15"
+  },
+  "night_lv1": {
+    "why": "D-36 有意停用占位（自述「推理会→作答同日连续，无过夜」，⛔ 勿复活）",
+    "ref": "YYZA/game/script/d4_sizuma.rpy:1254（# ⛔ [D-36 已停用]）／:1260（# [PASSAGE]）／:1268 label 定义",
+    "date": "2026-10-15"
+  },
+  "accept_ending": {
+    "why": "D-36 有意停用占位（原 E0 入口；⛔ 勿复活）",
+    "ref": "YYZA/game/script/d4_sizuma.rpy:1713（# ⛔ [D-36 已停用]）／:1718（# [PASSAGE]）／:1726 label 定义",
+    "date": "2026-10-15"
+  },
+  "show_genealogy": {
+    "why": "死内容：唯一指向来自 accept_ending 体内的 jump，而 accept_ending 本身已 D-36 停用（保留定义防历史引用断链，⛔ 勿复活）",
+    "ref": "YYZA/game/script/d4_sizuma.rpy:1715／:1729（accept_ending 体内 jump）／:1748 label 定义",
+    "date": "2026-10-15"
+  },
+  "check_all_memory_scenarios": {
+    "why": "记忆链全流程校验入口·dev 批量巡检（与 check_all_reasoning_chains 同族）；2026-10-23 销账：按设计不进玩家面，真库引用只有未跟踪开发探针 _mr_probe.rpy",
+    "ref": "YYZA/game/script/memory_triggers.rpy:100（label 定义）；YYZA/game/_mr_probe.rpy:739/761（开发探针，.gitignore:74 未跟踪）",
+    "date": "2026-10-15"
+  },
+  "estate_map_arrive": {
+    "why": "有意保留的兼容入口（第 5 件套改造后『到点』语义已落到 estate_scene_view，本 label 仅剩一行 jump estate_scene_view；注释明写『⑦ 组门禁与既有调用方都按这个名字找入口，⛔ 不删名改义』⇒ 非新死内容，从 start 走不到属预期）",
+    "ref": "YYZA/game/script/estate_map_hub.rpy:69（label 定义＋自述注释）；门禁⑦组见 tools/check_estate_map.py",
+    "date": "2026-10-23"
+  },
+  "scene_replay_d1_hall": {
+    "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
+    "ref": "YYZA/game/data/scene_index.rpy:62 \"replay\": \"scene_replay_d1_hall\"；:255-266 scene_index_trigger 内 rl=entry.get(\"replay\") / renpy.call_in_new_context(rl)",
+    "date": "2026-11-18"
+  },
+  "scene_replay_d7_lecture": {
+    "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
+    "ref": "YYZA/game/data/scene_index.rpy:80 \"replay\": \"scene_replay_d7_lecture\"；:255-266 scene_index_trigger 内 rl=entry.get(\"replay\") / renpy.call_in_new_context(rl)",
+    "date": "2026-11-18"
+  }
+}

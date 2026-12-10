@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有翼之暗・翼的螺旋 · 可交互分支图</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f1420;--panel:#161d2e;--line:#2a3550;--fg:#e8edf7;--dim:#8fa0c0;
+--choice:#ffd166;--real:#ff6b6b;--conv:#4dabf7;--ok:#51cf66;--accent:#7c9cff}
+html,body{height:100%}
+body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+background:var(--bg);color:var(--fg);overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+#bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);
+border-bottom:1px solid var(--line);flex-wrap:wrap;flex:0 0 auto}
+#bar h1{font-size:15px;font-weight:600;margin-right:6px;white-space:nowrap}
+#bar h1 small{font-weight:400;color:var(--dim);font-size:12px;margin-left:6px}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+button,.chip{background:#1f2942;color:var(--fg);border:1px solid var(--line);
+padding:5px 11px;border-radius:7px;cursor:pointer;font-size:13px;transition:.15s;white-space:nowrap}
+button:hover,.chip:hover{background:#2a3558;border-color:#3d4c73}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#0b1020;font-weight:600}
+.spacer{flex:1}
+#main{display:flex;flex:1;min-height:0}
+#stage{flex:1;position:relative;overflow:hidden;background:
+radial-gradient(circle at 30% 20%,#151d30 0%,#0f1420 70%)}
+svg{width:100%;height:100%;display:block;cursor:grab}
+svg.drag{cursor:grabbing}
+#side{width:390px;flex:0 0 390px;background:var(--panel);border-left:1px solid var(--line);
+display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;border-bottom:1px solid var(--line);flex:0 0 auto}
+#tabs div{flex:1;padding:10px 4px;text-align:center;cursor:pointer;font-size:13px;color:var(--dim);
+border-bottom:2px solid transparent}
+#tabs div.on{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+#pane{flex:1;overflow:auto;padding:14px}
+#pane::-webkit-scrollbar{width:8px}#pane::-webkit-scrollbar-thumb{background:#2a3550;border-radius:4px}
+.nd{cursor:pointer}
+.nd rect,.nd polygon,.nd path{transition:.25s}
+.nd .lbl{font:600 12px sans-serif;fill:#0b1020;pointer-events:none;text-anchor:middle}
+.nd .sub{font:10px sans-serif;fill:#0b1020;opacity:.72;pointer-events:none;text-anchor:middle}
+.nd.dim{opacity:.16}
+.nd.sel rect,.nd.sel polygon,.nd.sel path{stroke:#fff;stroke-width:3}
+.edge{fill:none;stroke:#46557d;stroke-width:1.8;transition:.25s}
+.edge.dashed{stroke-dasharray:6 4}
+.edge.gate{stroke:#c0392b;stroke-width:3}
+.edge.dim{opacity:.08}
+.edge.hot{stroke:var(--accent);stroke-width:3.2;opacity:1}
+.elbl{font:10px sans-serif;fill:var(--dim);pointer-events:none}
+.cluster{fill:#ffffff05;stroke:#2a3550;stroke-dasharray:5 5}
+.ctitle{font:600 11px sans-serif;fill:#7c8db3}
+.badge{font:9px sans-serif;fill:#fff}
+h3{font-size:13px;margin:14px 0 7px;color:var(--accent);font-weight:600}
+h3:first-child{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+td,th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#1c2439;color:var(--dim);font-weight:600}
+code{background:#0c1120;padding:1px 5px;border-radius:4px;font-size:11.5px;color:#a9c0ff}
+.mut{color:var(--dim);font-size:12px}
+.empty{color:var(--dim);text-align:center;padding:34px 10px;font-size:13px}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;margin:1px 3px 1px 0}
+.p-real{background:#5c1f1f;color:#ffb3b3}.p-fake{background:#5c4a1f;color:#ffe0a3}
+.p-conv{background:#1f3a5c;color:#a9d4ff}.p-ok{background:#1f5c2e;color:#a9ffc0}
+.sim{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-bottom:1px solid #202942}
+.sim input{margin-top:3px;accent-color:var(--accent);cursor:pointer}
+.sim label{cursor:pointer;font-size:12.5px;flex:1}
+.sim .d{color:var(--dim);font-size:11px;display:block}
+#verdict{margin-top:12px;padding:11px;border-radius:8px;font-size:13px;line-height:1.7}
+.v-ok{background:#12351d;border:1px solid #2d6b3f}
+.v-no{background:#3a1414;border:1px solid #7a2b2b}
+tt{font:11px ui-monospace,Menlo,Consolas,monospace;color:#ffd9a0}
+#tip{position:fixed;pointer-events:none;background:#0a0e18ee;border:1px solid var(--line);
+border-radius:7px;padding:7px 10px;font-size:12px;max-width:290px;display:none;z-index:99;line-height:1.55}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.playing{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+</style></head>
+<body>
+<div id="app">
+  <div id="bar">
+    <h1>有翼之暗・翼的螺旋<small>可交互分支图 · 点击节点看收敛，勾选变量看结局</small></h1>
+    <div class="sep"></div>
+    <span class="chip on" data-m="TB">纵向</span><span class="chip" data-m="LR">横向</span>
+    <div class="sep"></div>
+    <span class="chip on" data-f="all">全部</span>
+    <span class="chip" data-f="choice">选择点</span>
+    <span class="chip" data-f="conv">收敛点</span>
+    <span class="chip" data-f="crit">决定结局的关键链</span>
+    <div class="sep"></div>
+    <button id="bPlay">▶ 走一遍</button>
+    <button id="bFit">适应画布</button>
+    <button id="bIn">＋</button><button id="bOut">－</button>
+    <button id="bReset">重置</button>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:#ffd166"></i>伪选择</span>
+      <span><i style="background:#ff6b6b"></i>真分叉</span>
+      <span><i style="background:#4dabf7"></i>收敛点（蓝框）</span>
+      <span><i style="background:#51cf66"></i>结局</span>
+      <span><i style="background:#c0392b"></i>gate 条件边</span>
+    </div>
+  </div>
+  <div id="main">
+    <div id="stage"></div>
+    <div id="side">
+      <div id="tabs"><div>节点详情</div><div>变量模拟器</div><div>统计</div></div>
+      <div id="pane"></div>
+    </div>
+  </div>
+</div>
+<div id="tip"></div>
+<script>
+
+const D = {"title": "有翼之暗・翼的螺旋", "subtitle": "推理分支图（读者 vs 四层解答）", "nodes": {"N0_01_arrival": {"id": "N0_01_arrival", "quest": "Q0_PROLOGUE", "type": "investigate", "scene": "门厅。一对文艺复兴式甲胄分列楼梯两侧。", "dialogue_ref": null, "entry": "layer == 0", "exit": "flags.f_boots_missing == true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": null, "effects": [], "indeg": 0, "outdeg": 2, "choice": true, "fake": true, "real": false, "conv": false, "out": 2, "uniq": 1}, "N0_02_letters": {"id": "N0_02_letters", "quest": "Q0_PROLOGUE", "type": "investigate", "scene": "事务所。两封信：白色委托信（署名今镜伊都）与牛皮纸恐吓信。", "dialogue_ref": null, "entry": "true", "exit": "flags.f_letters_timing == true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": null, "effects": [], "indeg": 2, "outdeg": 1, "choice": false, "fake": false, "real": false, "conv": true, "out": 1, "uniq": 1}, "N0_03_powder": {"id": "N0_03_powder", "quest": "Q0_PROLOGUE", "type": "choice", "scene": "信封表面残留一层白色粉末——提取指纹的痕迹。全书再无下文。", "dialogue_ref": null, "entry": "flags.f_letters_timing == true", "exit": "true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": null, "effects": [], "indeg": 1, "outdeg": 2, "choice": true, "fake": true, "real": false, "conv": false, "out": 2, "uniq": 1}, "N1_01": {"id": "N1_01", "quest": "Q1_LAYER1", "type": "investigate", "scene": "伊都自室。无头尸，脚穿甲胄铁靴。", "dialogue_ref": null, "entry": "layer == 0", "exit": "flags.f_cut_feet == true && flags.f_head_on_rack == true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "木更津悠也", "effects": [{"set": {"flags.f_cut_feet": true}}, {"add": {"counters.evidence_score": 1}}], "indeg": 2, "outdeg": 1, "choice": false, "fake": false, "real": false, "conv": true, "out": 1, "uniq": 1}, "N1_02": {"id": "N1_02", "quest": "Q1_LAYER1", "type": "deduction", "scene": "头颅挂在最显眼的衣帽架上（爱伦·坡式的心理盲点）。", "dialogue_ref": null, "entry": "flags.f_head_on_rack == true", "exit": "layer >= 1", "claims": ["现场是被刻意布置的演出", "斩首使尸体身份可被替换"], "title": null, "summary": null, "condition": null, "proposer": "木更津悠也", "effects": [], "indeg": 1, "outdeg": 1, "choice": false, "fake": false, "real": false, "conv": false, "out": 1, "uniq": 1}, "N2_01": {"id": "N2_01", "quest": "Q2_LAYER2", "type": "dialogue", "scene": null, "dialogue_ref": "D_MAKATORU_01", "entry": "layer == 1", "exit": "true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "麦卡托鲇", "effects": [], "indeg": 1, "outdeg": 2, "choice": true, "fake": true, "real": false, "conv": false, "out": 2, "uniq": 1}, "N3_01": {"id": "N3_01", "quest": "Q3_LAYER3", "type": "investigate", "scene": "礼拜堂。木更津当众给出解答：凶手＝雾绘。", "dialogue_ref": null, "entry": "layer == 2", "exit": "counters.evidence_score >= 12", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "木更津悠也", "effects": [{"set": {"flags.f_orange_pips": true, "flags.f_white_face": true, "flags.f_nude_bath": true, "flags.f_coffin_head": true, "flags.f_twins_boat": true, "flags.f_record_america": true, "flags.f_top_hat": true, "flags.f_crucifix": true, "flags.f_mute_japanese": true}}, {"add": {"counters.evidence_score": 9}}], "indeg": 2, "outdeg": 1, "choice": false, "fake": false, "real": false, "conv": true, "out": 1, "uniq": 1}, "N3_02": {"id": "N3_02", "quest": "Q3_LAYER3", "type": "choice", "scene": "破绽：《日本樫鸟之谜》战后已改名《生死之门》，不识日语的雾绘不可能据此构思。", "dialogue_ref": null, "entry": "layer == 3", "exit": "true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "木更津悠也", "effects": [], "indeg": 1, "outdeg": 2, "choice": true, "fake": true, "real": false, "conv": false, "out": 2, "uniq": 1}, "N4_01": {"id": "N4_01", "quest": "Q4_LAYER4", "type": "investigate", "scene": "楼梯平台。两幅肖像，其中一幅水平微歪。", "dialogue_ref": null, "entry": "layer == 3", "exit": "flags.f_portrait_smile == true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "香月实朝", "effects": [], "indeg": 2, "outdeg": 1, "choice": false, "fake": false, "real": false, "conv": true, "out": 1, "uniq": 1}, "N4_02": {"id": "N4_02", "quest": "Q4_LAYER4", "type": "dialogue", "scene": "地下通道 → 监狱 → 置棺室。与黑影对质。", "dialogue_ref": "D_KAZUKI_01", "entry": "flags.f_portrait_smile == true", "exit": "true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "香月实朝", "effects": [], "indeg": 1, "outdeg": 1, "choice": false, "fake": false, "real": false, "conv": false, "out": 1, "uniq": 1}, "N4_03": {"id": "N4_03", "quest": "Q4_LAYER4", "type": "choice", "scene": "香月抛出最后一张王牌：中野欣子、护身符、手印与证书。", "dialogue_ref": null, "entry": "layer == 4", "exit": "true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "香月实朝", "effects": [], "indeg": 1, "outdeg": 2, "choice": true, "fake": true, "real": false, "conv": false, "out": 2, "uniq": 1}, "N5_GATE": {"id": "N5_GATE", "quest": "Q5_LAYER5", "type": "gate", "scene": "香月打开石门，举步从来路返回。身后的人是谁？", "dialogue_ref": null, "entry": "layer >= 4", "exit": "true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "读者（你自己）", "effects": [], "indeg": 2, "outdeg": 2, "choice": true, "fake": false, "real": true, "conv": true, "out": 2, "uniq": 2}, "N5_01": {"id": "N5_01", "quest": "Q5_LAYER5", "type": "investigate", "scene": "全书最后一段。", "dialogue_ref": null, "entry": "layer >= 4", "exit": "flags.f_kazuki_no_look_back == true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "读者（你自己）", "effects": [], "indeg": 1, "outdeg": 1, "choice": false, "fake": false, "real": false, "conv": false, "out": 1, "uniq": 1}, "N5_02": {"id": "N5_02", "quest": "Q5_LAYER5", "type": "investigate", "scene": "第九章题词与全书末页。", "dialogue_ref": null, "entry": "flags.f_kazuki_no_look_back == true", "exit": "flags.f_word_is_god == true && flags.f_curtain == true", "claims": null, "title": null, "summary": null, "condition": null, "proposer": "读者（你自己）", "effects": [], "indeg": 1, "outdeg": 1, "choice": false, "fake": false, "real": false, "conv": false, "out": 1, "uniq": 1}, "N5_03": {"id": "N5_03", "quest": "Q5_LAYER5", "type": "deduction", "scene": "收束：第四层的重量压在叙述者的信用上，而信用被他自己拆掉了。", "dialogue_ref": null, "entry": "flags.f_curtain == true", "exit": "layer >= 5", "claims": ["香月不是发现者，是知情者", "被定罪者的身份从未被确认", "定罪是修辞行为，不是发现行为"], "title": null, "summary": null, "condition": null, "proposer": "读者（你自己）", "effects": [], "indeg": 1, "outdeg": 2, "choice": true, "fake": true, "real": false, "conv": false, "out": 2, "uniq": 1}, "E1_LAYER4": {"id": "E1_LAYER4", "quest": "__END__", "type": "ending", "scene": null, "dialogue_ref": null, "entry": null, "exit": null, "claims": null, "title": "停在第四层：绢代定罪", "summary": "与书中世人拿到同一个答案。公平由『同等错误』达成——你没有越过挑战读者那道线。", "condition": "layer == 4", "proposer": null, "effects": [], "indeg": 1, "outdeg": 0, "choice": false, "fake": false, "real": false, "conv": false, "out": 0, "uniq": 0}, "E2_LAYER5": {"id": "E2_LAYER5", "quest": "__END__", "type": "ending", "scene": null, "dialogue_ref": null, "entry": null, "exit": null, "claims": null, "title": "抵达第五层：谁有资格写下闭幕", "summary": "第四层不是真相，是香月写成的结案陈词。你拆掉了叙述者的信用，也接过了笔。", "condition": "layer == 5", "proposer": null, "effects": [], "indeg": 2, "outdeg": 0, "choice": false, "fake": false, "real": false, "conv": true, "out": 0, "uniq": 0}}, "edges": [{"f": "N0_01_arrival", "t": "N0_02_letters", "kind": "choice", "label": "检查右侧甲胄", "eff": [{"set": {"flags.f_boots_missing": true}}, {"add": {"counters.evidence_score": 1}}], "cond": null}, {"f": "N0_01_arrival", "t": "N0_02_letters", "kind": "choice", "label": "径直上楼", "eff": [], "cond": null}, {"f": "N0_02_letters", "t": "N0_03_powder", "kind": "choice", "label": "比对两封信的邮戳与用纸", "eff": [{"set": {"flags.f_letters_timing": true, "flags.f_lily_crest": true, "flags.f_unopened_letter": true}}, {"add": {"counters.evidence_score": 2}}], "cond": null}, {"f": "N0_03_powder", "t": "N1_01", "kind": "choice", "label": "记下这个悬空点（它可能不是疏漏）", "eff": [{"set": {"flags.f_envelope_powder": true}}], "cond": null}, {"f": "N0_03_powder", "t": "N1_01", "kind": "choice", "label": "当作作者笔误，略过", "eff": [], "cond": null}, {"f": "N1_01", "t": "N1_02", "kind": "choice", "label": "追问『为何必须砍脚』——装饰甲胄的鞋小到人穿不下", "eff": [{"set": {"flags.f_head_on_rack": true}}, {"add": {"counters.evidence_score": 1}}], "cond": null}, {"f": "N1_02", "t": "N2_01", "kind": "choice", "label": "接受第一层：现场为演出，斩首用于身份替换", "eff": [{"set": {"counters.layer": 1}}], "cond": null}, {"f": "N2_01", "t": "N3_01", "kind": "choice", "label": "凶手先把自己『请』进了苍鸦城", "eff": [{"set": {"counters.layer": 2}}, {"add": {"counters.evidence_score": 1}}], "cond": null}, {"f": "N2_01", "t": "N3_01", "kind": "choice", "label": "指控木更津本人就是凶手", "eff": [{"add": {"counters.trust_kazuki": -5}}], "cond": null}, {"f": "N3_01", "t": "N3_02", "kind": "choice", "label": "把九个装饰逐一对应到昆恩国名系列", "eff": [{"set": {"counters.layer": 3}}, {"add": {"counters.evidence_score": 2}}], "cond": null}, {"f": "N3_02", "t": "N4_01", "kind": "choice", "label": "抓住破绽：会作此构想的只可能是日本人", "eff": [{"set": {"flags.f_jay_title": true}}, {"add": {"counters.evidence_score": 1}}], "cond": null}, {"f": "N3_02", "t": "N4_01", "kind": "choice", "label": "接受雾绘凶手说", "eff": [{"add": {"counters.trust_kazuki": -10}}], "cond": null}, {"f": "N4_01", "t": "N4_02", "kind": "choice", "label": "沿微歪的画框摸下去——暗门", "eff": [{"set": {"flags.f_portrait_slant": true, "flags.f_portrait_smile": true, "flags.f_maid_bangs": true}}, {"add": {"counters.evidence_score": 3}}], "cond": null}, {"f": "N4_02", "t": "N4_03", "kind": "choice", "label": "摊牌：日纱＝绢代＝安娜斯塔西亚", "eff": [{"set": {"counters.layer": 4}}, {"add": {"counters.evidence_score": 2}}], "cond": null}, {"f": "N4_03", "t": "N5_GATE", "kind": "choice", "label": "只核对身世本身", "eff": [{"set": {"flags.f_nakano": true, "flags.f_omamori": true, "flags.f_makatoru_twin": true}}], "cond": null}, {"f": "N4_03", "t": "N5_GATE", "kind": "choice", "label": "追问：既然二十岁就知情，为何此刻才说？", "eff": [{"set": {"flags.f_nakano": true, "flags.f_omamori": true, "flags.f_makatoru_twin": true, "flags.f_kazuki_knows": true}}, {"add": {"counters.trust_kazuki": -25}}], "cond": null}, {"f": "N5_GATE", "t": "N5_01", "kind": "gate", "label": null, "eff": [], "cond": "flags.f_kazuki_knows == true && flags.f_kazuki_no_look_back == true && (flags.f_word_is_god == true || flags.f_curtain == true)"}, {"f": "N5_GATE", "t": "E1_LAYER4", "kind": "gate", "label": null, "eff": [], "cond": "true"}, {"f": "N5_01", "t": "N5_02", "kind": "choice", "label": "核对最后一章的主词：除一处外，全未明示", "eff": [{"set": {"flags.f_kazuki_no_look_back": true}}, {"add": {"counters.trust_kazuki": -20}}], "cond": null}, {"f": "N5_02", "t": "N5_03", "kind": "choice", "label": "『言就是神』＋『——闭幕。』→ 执笔者登神位", "eff": [{"set": {"flags.f_word_is_god": true, "flags.f_curtain": true, "flags.f_kazuki_novel": true}}, {"add": {"counters.evidence_score": 2}}, {"add": {"counters.trust_kazuki": -20}}], "cond": null}, {"f": "N5_03", "t": "E2_LAYER5", "kind": "choice", "label": "写下第五层：香月既是主谋，也是执笔者", "eff": [{"set": {"counters.layer": 5}}], "cond": null}, {"f": "N5_03", "t": "E2_LAYER5", "kind": "choice", "label": "不写死——承认它一旦被写死，就自动降级为又一尊临时神", "eff": [{"set": {"counters.layer": 5, "flags.f_author_temp_god": true}}], "cond": null}], "pos": {"TB": {"N0_01_arrival": {"x": 520.0, "y": 80}, "N0_02_letters": {"x": 520.0, "y": 198}, "N0_03_powder": {"x": 520.0, "y": 316}, "N1_01": {"x": 520.0, "y": 434}, "N1_02": {"x": 520.0, "y": 552}, "N2_01": {"x": 520.0, "y": 670}, "N3_01": {"x": 520.0, "y": 788}, "N3_02": {"x": 520.0, "y": 906}, "N4_01": {"x": 520.0, "y": 1024}, "N4_02": {"x": 520.0, "y": 1142}, "N4_03": {"x": 520.0, "y": 1260}, "N5_GATE": {"x": 520.0, "y": 1378}, "E1_LAYER4": {"x": 395.0, "y": 1496}, "N5_01": {"x": 645.0, "y": 1496}, "N5_02": {"x": 520.0, "y": 1614}, "N5_03": {"x": 520.0, "y": 1732}, "E2_LAYER5": {"x": 520.0, "y": 1850}}, "LR": {"N0_01_arrival": {"x": 100, "y": 330.0}, "N0_02_letters": {"x": 332, "y": 330.0}, "N0_03_powder": {"x": 564, "y": 330.0}, "N1_01": {"x": 796, "y": 330.0}, "N1_02": {"x": 1028, "y": 330.0}, "N2_01": {"x": 1260, "y": 330.0}, "N3_01": {"x": 1492, "y": 330.0}, "N3_02": {"x": 1724, "y": 330.0}, "N4_01": {"x": 1956, "y": 330.0}, "N4_02": {"x": 2188, "y": 330.0}, "N4_03": {"x": 2420, "y": 330.0}, "N5_GATE": {"x": 2652, "y": 330.0}, "E1_LAYER4": {"x": 2884, "y": 264.0}, "N5_01": {"x": 2884, "y": 396.0}, "N5_02": {"x": 3116, "y": 330.0}, "N5_03": {"x": 3348, "y": 330.0}, "E2_LAYER5": {"x": 3580, "y": 330.0}}}, "crit": ["E1_LAYER4", "E2_LAYER5", "N4_03", "N5_01", "N5_02", "N5_03", "N5_GATE"], "key": ["f_kazuki_knows", "f_kazuki_no_look_back", "f_word_is_god", "f_curtain"], "quests": [{"id": "Q0_PROLOGUE", "title": "发端：被请进苍鸦城", "proposer": null}, {"id": "Q1_LAYER1", "title": "第一层：被演出的现场", "proposer": "木更津悠也"}, {"id": "Q2_LAYER2", "title": "第二层：内部复仇者", "proposer": "麦卡托鲇"}, {"id": "Q3_LAYER3", "title": "第三层：昆恩的骨架", "proposer": "木更津悠也"}, {"id": "Q4_LAYER4", "title": "第四层：安娜斯塔西亚", "proposer": "香月实朝"}, {"id": "Q5_LAYER5", "title": "第五层：谁有资格写下闭幕", "proposer": "读者（你自己）"}], "endings": [{"id": "E1_LAYER4", "title": "停在第四层：绢代定罪", "summary": "与书中世人拿到同一个答案。公平由『同等错误』达成——你没有越过挑战读者那道线。", "condition": "layer == 4", "caveat": null}, {"id": "E2_LAYER5", "title": "抵达第五层：谁有资格写下闭幕", "summary": "第四层不是真相，是香月写成的结案陈词。你拆掉了叙述者的信用，也接过了笔。", "condition": "layer == 5", "caveat": "作者自述：上层仍是临时神。把它写死，它就又变成一尊临时神。"}], "dialogues": [{"dialogue_id": "D_MAKATORU_01", "speaker": "麦卡托鲇", "mood": "玩世不恭", "delivery": "拖长语调，一边用食指转着大礼帽", "text": "他做给你们看的不是推理，他只是在描述自己的犯罪计划罢了——是为了创造一个木更津君的存在并无任何不可思议之处的空间。", "next": "N3_01"}, {"dialogue_id": "D_KAZUKI_01", "speaker": "香月实朝", "mood": "克制而锋利", "delivery": "扶正眼镜，语速放慢", "text": "我一开始就知道你的真实身份，但一直没说，此中原因我还没有提过。", "next": "N4_03"}, {"dialogue_id": "D_KAZUKI_02", "speaker": "香月实朝", "mood": "近乎自语", "delivery": "不回头，声音低下去", "text": "身后的人究竟是以怎样的表情在看着我呢？……但是，我没有回头。", "next": "N5_GATE"}], "variables": {"flags": {"f_boots_missing": "门厅右侧甲胄缺两只铁靴", "f_head_on_rack": "伊都的头挂在门厅衣帽架（最显眼处）", "f_cut_feet": "伊都双脚被砍，方能套上偏小的装饰铁靴", "f_orange_pips": "有马密室内撒有橘核十数粒", "f_door_holes": "地狱之门门板有赤豆大贯穿小孔", "f_key_left_hand": "钥匙握在有马左手中", "f_spasm": "有马左臂痉挛；但其惯用右手", "f_left_handed_ito": "伊都是左撇子", "f_white_face": "畝傍脸被白粉涂白", "f_nude_bath": "静马全裸死于浴室", "f_coffin_head": "多侍摩在石棺中被斩首", "f_twins_boat": "双胞胎在湖心小船一同被杀", "f_record_america": "LP 唱片 B 面为德沃夏克《美国》", "f_top_hat": "麦卡托戴大礼帽而死", "f_crucifix": "菅彦被缚十字架、头供圣坛", "f_queen_paperback": "香月随身带《荷兰鞋之谜》文库本", "f_jay_title": "《日本樫鸟之谜》战后改名为《生死之门》", "f_mute_japanese": "雾绘不识日语，只读英文/拉丁文", "f_maid_bangs": "日纱长期垂额发遮脸", "f_maid_wails": "日纱为双胞胎之死痛哭失态", "f_maid_agile": "日纱身手与其年龄极不相称", "f_portrait_slant": "楼梯平台肖像画水平微歪", "f_portrait_smile": "肖像微笑属于日纱＝椎月（L3表面/D-20陷阱；L4推翻）", "f_letters_timing": "委托信与恐吓信几乎同时寄出", "f_envelope_powder": "信封白色粉末（提取指纹）全书无下文", "f_lily_crest": "信笺右下角百合花纹＝今镜家纹", "f_unopened_letter": "寄给河原町的信未拆", "f_kazuki_knows": "香月自陈：我一开始就知道你的真实身份", "f_kazuki_no_look_back": "香月：我没有回头", "f_kazuki_alibi": "咖啡馆 alibi 的『正好就在』", "f_kazuki_novel": "香月是推理小说家，木更津是其理想主人公", "f_word_is_god": "太初有言，言就是神", "f_curtain": "全书末四字：——闭幕。", "f_makatoru_twin": "麦卡托＝龙树赖家＝香月孪生兄", "f_nakano": "中野欣子＝香月乳母＝椎月乳母＝产院护士", "f_omamori": "护身符＋手印＋证书，二十岁交付", "f_makatoru_benefit": "麦卡托之死的最大受益者是香月", "f_author_temp_god": "自作解说：实朝只是『临时』神"}, "counters": {"trust_kazuki": "对叙述者香月的信任度", "evidence_score": "已确证线索数", "layer": "当前抵达的解答层"}}};
+let mode='TB', sel=null, filter='all', vars={}, playTimer=null;
+
+/* ---------- 工具 ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const norm=k=>k.includes('.')?k.split('.')[1]:k;
+function effList(eff){
+  if(!eff||!eff.length) return '<span class="mut">—</span>';
+  return eff.map(e=>Object.entries(e).flatMap(([op,kv])=>
+    Object.entries(kv).map(([k,v])=>op==='set'
+      ? `<code>${norm(k)}</code>=${v===true?'true':v}`
+      : `<code>${norm(k)}</code> ${v>0?'+':''}${v}`))).flat().join('；');
+}
+function condTxt(c){ if(!c||c==='true') return '<span class="mut">true</span>';
+  return `<tt>${c.replace(/flags\./g,'').replace(/\s*==\s*true/g,'').replace(/&&/g,' 且 ').replace(/\|\|/g,' 或 ')}</tt>`; }
+
+/* ---------- 祖先 / 后代 ---------- */
+function ancestors(n){const s=new Set(),st=[n];while(st.length){const c=st.pop();
+  for(const e of D.edges) if(e.t===c && !s.has(e.f)){s.add(e.f);st.push(e.f);}} return s;}
+function descendants(n){const s=new Set(),st=[n];while(st.length){const c=st.pop();
+  for(const e of D.edges) if(e.f===c && !s.has(e.t)){s.add(e.t);st.push(e.t);}} return s;}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const P=D.pos[mode], N=D.nodes;
+  let xs=[],ys=[];
+  for(const n in N){xs.push(P[n].x);ys.push(P[n].y);}
+  const pad=110, w=Math.max(...xs)-Math.min(...xs)+pad*2, h=Math.max(...ys)-Math.min(...ys)+pad*2;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`${Math.min(...xs)-pad} ${Math.min(...ys)-pad} ${w} ${h}`);
+  svg.id='svg';
+
+  // 边
+  const eg=document.createElementNS('http://www.w3.org/2000/svg','g');
+  for(const e of D.edges){
+    const a=P[e.f],b=P[e.t];
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    let dstr;
+    if(mode==='TB'){const my=(a.y+b.y)/2;dstr=`M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}`;}
+    else{const mx=(a.x+b.x)/2;dstr=`M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}`;}
+    p.setAttribute('d',dstr);
+    p.setAttribute('class','edge'+(e.kind==='gate'?' edge gate':'')+(N[e.f].fake||N[e.f].real?' dashed':''));
+    p.dataset.f=e.f;p.dataset.t=e.t; eg.appendChild(p);
+  }
+  svg.appendChild(eg);
+
+  // 节点
+  const ng=document.createElementNS('http://www.w3.org/2000/svg','g');
+  for(const id in N){
+    const n=N[id], p=P[id];
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','nd'); g.dataset.id=id; g.setAttribute('transform',`translate(${p.x},${p.y})`);
+    const W=168,H=56, fill = n.type==='ending'?'#51cf66'
+      : n.real?'#ff6b6b' : n.choice?'#ffd166'
+      : n.type==='deduction'?'#7bd88f' : n.type==='dialogue'?'#e5a3d0'
+      : n.type==='gate'?'#ff9b9b' : '#8fa8e8';
+    let shp;
+    if(n.type==='ending'){
+      shp=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      shp.setAttribute('x',-W/2-8);shp.setAttribute('y',-H/2-4);
+      shp.setAttribute('width',W+16);shp.setAttribute('height',H+8);
+      shp.setAttribute('rx',18);
+    } else if(n.choice||n.type==='gate'){
+      shp=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      shp.setAttribute('points',`0,${-H/2-7} ${W/2+16},0 0,${H/2+7} ${-W/2-16},0`);
+    } else {
+      shp=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      shp.setAttribute('x',-W/2);shp.setAttribute('y',-H/2);
+      shp.setAttribute('width',W);shp.setAttribute('height',H);shp.setAttribute('rx',9);
+    }
+    shp.setAttribute('fill',fill);
+    if(n.conv) {shp.setAttribute('stroke','#4dabf7');shp.setAttribute('stroke-width','4');}
+    g.appendChild(shp);
+
+    const t1=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t1.setAttribute('class','lbl'); t1.setAttribute('y',-2);
+    t1.textContent = n.type==='ending' ? (n.title||id).slice(0,14) : id;
+    g.appendChild(t1);
+    const t2=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t2.setAttribute('class','sub'); t2.setAttribute('y',13);
+    const tags=[]; if(n.real)tags.push('★真分叉'); else if(n.choice)tags.push('伪选择');
+    if(n.conv)tags.push('▼收敛');
+    t2.textContent = tags.join(' ') || (n.quest||'');
+    g.appendChild(t2);
+
+    ng.appendChild(g);
+  }
+  svg.appendChild(ng);
+  $('#stage').innerHTML=''; $('#stage').appendChild(svg);
+  bind(); applyFilter(); if(sel) select(sel,true);
+}
+
+/* ---------- 交互绑定 ---------- */
+function getVB(){const s=$('#svg');return s?s.getAttribute('viewBox').split(' ').map(Number):[0,0,900,800];}
+function setVB(v){const s=$('#svg');if(s)s.setAttribute('viewBox',v.join(' '));}
+/* 视图自适应：按当前**可见**节点算 bbox，缩放 clamp 到 [0.35,1.2] */
+function fitView(ids){
+  const svg=$('#svg'); if(!svg) return;
+  const N=D.nodes,P=D.pos[mode];
+  let list = ids || Object.keys(N).filter(n=>{
+    const g=$$('.nd').find(x=>x.dataset.id===n); return g && g.style.display!=='none';});
+  if(!list||!list.length) list=Object.keys(N);
+  const xs=list.map(n=>P[n].x), ys=list.map(n=>P[n].y);
+  const mode2=mode;
+  const padX = mode2==='TB'?200:150, padY = mode2==='TB'?95:130;
+  const x0=Math.min(...xs)-padX, x1=Math.max(...xs)+padX;
+  const y0=Math.min(...ys)-padY, y1=Math.max(...ys)+padY;
+  const cw=$('#stage').clientWidth||900, ch=$('#stage').clientHeight||800;
+  let s=Math.min(cw/Math.max(1,x1-x0), ch/Math.max(1,y1-y0));
+  s=Math.max(0.35, Math.min(1.2, s));
+  const vw=cw/s, vh=ch/s, cx=(x0+x1)/2, cy=(y0+y1)/2;
+  setVB([cx-vw/2, cy-vh/2, vw, vh]);
+}
+function zoomBy(f){
+  const vb=getVB(), cw=$('#stage').clientWidth||900, ch=$('#stage').clientHeight||800;
+  const cx=vb[0]+vb[2]/2, cy=vb[1]+vb[3]/2;
+  const w=Math.min(6000,Math.max(320,vb[2]*f)), h=w*ch/cw;
+  setVB([cx-w/2, cy-h/2, w, h]);
+}
+function bind(){
+  const svg=$('#svg');
+  let drag=false,sx,sy,ox,oy;
+  svg.addEventListener('mousedown',e=>{drag=true;sx=e.clientX;sy=e.clientY;
+    const vb=getVB();ox=vb[0];oy=vb[1];svg.classList.add('drag');});
+  window.addEventListener('mouseup',()=>{drag=false;const s=$('#svg');s&&s.classList.remove('drag');});
+  window.addEventListener('mousemove',e=>{ if(!drag)return;
+    const r=svg.getBoundingClientRect(), k=getVB()[2]/r.width;
+    setVB([ox-(e.clientX-sx)*k, oy-(e.clientY-sy)*k, getVB()[2], getVB()[3]]); });
+  svg.addEventListener('wheel',e=>{e.preventDefault();
+    const r=svg.getBoundingClientRect(), vb=getVB(), k=vb[2]/r.width;
+    const f=e.deltaY>0?1.12:0.89, mx=vb[0]+(e.clientX-r.left)*k, my=vb[1]+(e.clientY-r.top)*k;
+    setVB([mx-(mx-vb[0])*f, my-(my-vb[1])*f, vb[2]*f, vb[3]*f]);},{passive:false});
+
+  $$('.nd').forEach(g=>{
+    g.addEventListener('click',e=>{e.stopPropagation();select(g.dataset.id);});
+    g.addEventListener('dblclick',e=>{e.stopPropagation();
+      const id=g.dataset.id; fitView([id,...ancestors(id),...descendants(id)]);});
+    g.addEventListener('mouseenter',e=>{
+      const n=D.nodes[g.dataset.id]; const tp=$('#tip');
+      tp.innerHTML=`<b>${g.dataset.id}</b>${n.type==='ending'?'':'<br>'+(n.scene||'')}`
+        + (n.proposer?`<br><span style="color:#8fa0c0">提出者：${n.proposer}</span>`:'')
+        + `<br><span style="color:#8fa0c0">入边 ${n.indeg} / 出边 ${n.outdeg}</span>`;
+      tp.style.display='block';
+    });
+    g.addEventListener('mousemove',e=>{
+      const tp=$('#tip');
+      tp.style.left=Math.min(e.clientX+14,innerWidth-305)+'px';
+      tp.style.top=(e.clientY+14)+'px';});
+    g.addEventListener('mouseleave',()=>$('#tip').style.display='none');
+  });
+  svg.addEventListener('click',()=>select(null));
+}
+
+/* ---------- 选中 & 高亮 ---------- */
+function select(id,keep){
+  sel=id;
+  $$('.nd').forEach(g=>g.classList.remove('sel','dim'));
+  $$('.edge').forEach(p=>p.classList.remove('dim','hot'));
+  if(!id){ $('#pane').innerHTML= paneEmpty(); return; }
+  const A=ancestors(id), B=descendants(id);
+  $$('.nd').forEach(g=>{const i=g.dataset.id;
+    if(i!==id && !A.has(i) && !B.has(i)) g.classList.add('dim'); else g.classList.add('sel');});
+  $$('.edge').forEach(p=>{
+    const onPath = (p.dataset.t===id&&(A.has(p.dataset.f)||p.dataset.f===id))
+                || (p.dataset.f===id&&B.has(p.dataset.t))
+                || (A.has(p.dataset.f)&&A.has(p.dataset.t))
+                || (B.has(p.dataset.f)&&B.has(p.dataset.t))
+                || (A.has(p.dataset.f)&&p.dataset.t===id);
+    if(onPath) p.classList.add('hot'); else p.classList.add('dim');});
+  if(!keep) showDetail(id);
+}
+
+/* ---------- 筛选 ---------- */
+function applyFilter(){
+  const crit=new Set(D.crit);
+  $$('.nd').forEach(g=>{const n=D.nodes[g.dataset.id];
+    let show=true;
+    if(filter==='choice') show=n.choice;
+    if(filter==='conv') show=n.conv;
+    if(filter==='crit') show=crit.has(g.dataset.id);
+    g.style.display=show?'':'none';});
+  $$('.edge').forEach(p=>{
+    let show=true;
+    if(filter==='choice') show=D.nodes[p.dataset.f].choice;
+    if(filter==='conv') show=D.nodes[p.dataset.t].conv;
+    if(filter==='crit') show=crit.has(p.dataset.f)&&crit.has(p.dataset.t);
+    p.style.display=show?'':'none';});
+  fitView();
+}
+
+/* ---------- 侧栏 ---------- */
+function paneEmpty(){
+  return `<div class="empty">点击任意节点查看详情<br><br>
+  <span style="font-size:12px">· 点节点 → 高亮全部祖先与后代（看收敛最直观）<br>
+  · 双击节点 = 聚焦到它的上下游<br>
+  · 滚轮缩放 / 拖拽平移<br>
+  · 顶部切换布局与筛选</span></div>`;
+}
+function showDetail(id){
+  const n=D.nodes[id];
+  let h=`<h3>${id}</h3>`;
+  h+=`<div style="margin-bottom:9px">`;
+  if(n.real)h+=`<span class="pill p-real">★真分叉</span>`;
+  else if(n.choice)h+=`<span class="pill p-fake">伪选择</span>`;
+  if(n.conv)h+=`<span class="pill p-conv">▼收敛点（${n.indeg} 条汇入）</span>`;
+  if(n.quest&&n.quest!=='__END__')h+=`<span class="pill" style="background:#26314d">${n.quest}</span>`;
+  h+=`</div>`;
+  h+=`<table><tr><th>类型</th><td>${n.type}</td></tr>`;
+  if(n.proposer)h+=`<tr><th>提出者</th><td>${n.proposer}</td></tr>`;
+  h+=`<tr><th>入边 / 出边</th><td>${n.indeg} / ${n.outdeg}（唯一后继 ${n.uniq}）</td></tr>
+  <tr><th>entry</th><td>${condTxt(n.entry)}</td></tr>
+  <tr><th>exit</th><td>${condTxt(n.exit)}</td></tr></table>`;
+  if(n.scene)h+=`<div class="mut" style="margin:8px 0">${n.scene}</div>`;
+  if(n.effects&&n.effects.length)h+=`<h3>进入时写入</h3><div>${effList(n.effects)}</div>`;
+  if(n.claims)h+=`<h3>主张</h3><ul style="padding-left:17px;font-size:12.5px">${n.claims.map(c=>`<li>${c}</li>`).join('')}</ul>`;
+  if(n.summary)h+=`<h3>结局</h3><div>${n.summary}</div>`;
+  const out=D.edges.filter(e=>e.f===id), inn=D.edges.filter(e=>e.t===id);
+  if(inn.length){h+=`<h3>入边（谁汇入）</h3><table><tr><th>来自</th><th>写入</th></tr>`;
+    inn.forEach(e=>h+=`<tr><td><code>${e.f}</code></td><td>${effList(e.eff)}</td></tr>`);h+=`</table>`;}
+  if(out.length){h+=`<h3>出边（可去哪）</h3>`;
+    out.forEach(e=>{h+=`<table><tr><th>${e.kind==='gate'?'条件':'选项'}</th>
+      <td>${e.kind==='gate'?condTxt(e.cond):e.label}</td></tr>
+      <tr><th>→</th><td><code>${e.t}</code></td></tr>
+      <tr><th>写入</th><td>${effList(e.eff)}</td></tr></table>`;});}
+  const dlg = n.dialogue_ref ? D.dialogues.find(x=>x.dialogue_id===n.dialogue_ref) : null;
+  if(dlg){h+=`<h3>对白</h3><div style="background:#0c1120;padding:9px;border-radius:7px;font-size:12.5px">
+    <b>${dlg.speaker}</b>　<span class="mut">${dlg.mood}｜${dlg.delivery}</span><br>
+    <div style="margin-top:5px">「${dlg.text}」</div></div>`;}
+  $('#pane').innerHTML=h; setTab(0);
+}
+
+/* ---------- 模拟器 ---------- */
+function buildSim(){
+  let h=`<div class="mut" style="margin-bottom:9px">勾选变量，实时看 <code>N5_GATE</code> 把你判向哪个结局。<br>
+  真正决定结局的只有这 4 个（其余 34 个只做进度反馈）。</div>`;
+  h+=`<h3>决定结局的 4 个变量</h3>`;
+  D.key.forEach(k=>{h+=`<div class="sim"><input type="checkbox" id="v_${k}" ${vars[k]?'checked':''}>
+    <label for="v_${k}"><code>${k}</code><span class="d">${D.variables.flags[k]||''}</span></label></div>`;});
+  h+=`<h3>隐藏变量</h3>`;
+  h+=`<div class="sim"><span style="font-size:12.5px"><code>trust_kazuki</code>
+    <span class="d">${D.variables.counters.trust_kazuki}</span></span></div>`;
+  h+=`<div id="verdict"></div>`;
+  h+=`<h3>真值表（点击应用）</h3><table><tr><th>V1</th><th>V2</th><th>V3</th><th>去向</th></tr>`;
+  for(let i=0;i<8;i++){
+    const v1=(i>>2)&1,v2=(i>>1)&1,v3=i&1, ok=v1&&v2&&v3;
+    h+=`<tr style="cursor:pointer" onclick="applyTT(${v1},${v2},${v3})">
+      <td>${v1?'✓':'·'}</td><td>${v2?'✓':'·'}</td><td>${v3?'✓':'·'}</td>
+      <td style="color:${ok?'#7ee08a':'#ff9b9b'}">${ok?'E2 第五层':'E1 第四层'}</td></tr>`;
+  }
+  h+=`</table><div class="mut">V1=知情不报　V2=没有回头　V3=言就是神 或 闭幕</div>`;
+  $('#pane').innerHTML=h; setTab(1);
+  $('#pane').querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.onchange=()=>{vars[cb.id.slice(2)]=cb.checked; verdict();};});
+  verdict();
+}
+function applyTT(v1,v2,v3){
+  vars.f_kazuki_knows=!!v1; vars.f_kazuki_no_look_back=!!v2;
+  vars.f_word_is_god=!!v3; vars.f_curtain=!!v3; buildSim();
+}
+function verdict(){
+  const ok = vars.f_kazuki_knows && vars.f_kazuki_no_look_back
+          && (vars.f_word_is_god || vars.f_curtain);
+  const el=$('#verdict');
+  if(!el) return;
+  el.className = ok?'v-ok':'v-no';
+  el.innerHTML= ok
+    ? `<b style="color:#7ee08a">→ E2 抵达第五层</b><br><span style="font-size:12px">三处叙述者自我拆台全部命中。<br>第四层不是真相，是香月写成的结案陈词。</span>`
+    : `<b style="color:#ff9b9b">→ E1 停在第四层</b><br><span style="font-size:12px">缺：${[
+        !vars.f_kazuki_knows&&'知情不报',!vars.f_kazuki_no_look_back&&'没有回头',
+        !(vars.f_word_is_god||vars.f_curtain)&&'言就是神／闭幕'].filter(Boolean).join('、')||'—'}</span>`;
+  $$('.nd').forEach(g=>{g.classList.toggle('playing',
+    (ok&&g.dataset.id==='E2_LAYER5')||(!ok&&g.dataset.id==='E1_LAYER4'));});
+}
+
+/* ---------- Play ---------- */
+/* 纯函数：按当前变量状态算出走一遍的路径（可独立测试） */
+function computePath(v, start){
+  start = start || 'N0_01_arrival';
+  let cur=start, path=[start], guard=0;
+  while(cur && D.nodes[cur].type!=='ending' && guard++ < 60){
+    const outs=D.edges.filter(e=>e.f===cur);
+    if(!outs.length) break;
+    let nx;
+    if(D.nodes[cur].type==='gate'){
+      const gs=D.edges.filter(e=>e.f===cur&&e.kind==='gate');
+      const ok = v.f_kazuki_knows && v.f_kazuki_no_look_back && (v.f_word_is_god||v.f_curtain);
+      nx = ok ? gs[0].t : gs[1].t;
+    } else nx = outs[0].t;
+    path.push(nx); cur=nx;
+  }
+  return path;
+}
+function play(){
+  if(playTimer){clearTimeout(playTimer);playTimer=null;}
+  const path=computePath(vars);
+  let i=0;
+  const step=()=>{
+    $$('.nd').forEach(g=>g.classList.remove('playing'));
+    if(i>=path.length){playTimer=null;return;}
+    const g=$$('.nd').find(x=>x.dataset.id===path[i]);
+    if(g){g.classList.add('playing'); select(path[i],true);}
+    i++; playTimer=setTimeout(step,700);
+  };
+  step();
+}
+
+/* ---------- Tab / 初始化 ---------- */
+function setTab(i){$$('#tabs div').forEach((t,k)=>t.classList.toggle('on',k===i));}
+function showStat(){
+  const N=D.nodes, all=Object.values(N);
+  const ch=all.filter(n=>n.choice).length;
+  const fk=all.filter(n=>n.fake).length;
+  const rl=all.filter(n=>n.real).length;
+  const cv=all.filter(n=>n.conv);
+  const cvNoEnd=cv.filter(n=>n.type!=='ending').length;
+  let h=`<h3>拓扑统计</h3><table>
+   <tr><th>节点 / 边</th><td>${all.length} / ${D.edges.length}</td></tr>
+   <tr><th>选择点</th><td>${ch}（伪选择 ${fk}、真分叉 ${rl}）</td></tr>
+   <tr><th>收敛点</th><td>${cv.length}　<span class="mut">不含结局则 ${cvNoEnd}</span></td></tr>
+   <tr><th>结局</th><td>${D.endings.length}</td></tr></table>
+   <div class="mut">入度按<b>边数</b>计（不去重）——伪选择的本质正是两条不同的边汇入同一点，去重会把它抹掉。<br>
+   结局也计入图，因此 <code>E2</code> 入度 2，同样是收敛点（见下）。</div>
+   <h3>E2 也是收敛点（一个反讽）</h3>
+   <div style="background:#0c1120;padding:9px;border-radius:7px;font-size:12.5px">
+   <code>N5_03</code> 的两个选项——<b>写下第五层</b> 与 <b>不写死</b>——<b>殊途同归，都汇入 E2</b>。<br>
+   <span class="mut">两条哲学上相反的路通向同一个结局：无论写不写死，它都只是一尊临时神。
+   这正是作者自述「上层也是临时神」在图上的形状。</span></div>
+   <h3>纺锤形结构</h3>
+   <pre style="font:11px monospace;background:#0c1120;padding:9px;border-radius:7px;overflow:auto">
+◆─┬─►▼───◆─┬─►▼───◆─┬─►▼───◆─┬─►▼───◆─┬─►▼───◆─┬─►▼
+  └─►     └─►     └─►     └─►     └─►     └─►        │
+                                                    ▼
+                                              ★N5_GATE
+                                              ├─► E2 第五层
+                                              └─► E1 第四层</pre>
+   <div class="mut">6 个伪选择<b>分叉即合并</b>；直到末端才出现唯一一次真分叉。
+   这与原著同构：读者读到第几层是被文本决定的，能动性只存在于末端的判断题。</div>
+   <h3>quest 列表</h3><table><tr><th>id</th><th>标题</th><th>提出者</th></tr>`;
+  D.quests.forEach(q=>h+=`<tr><td><code>${q.id}</code></td><td>${q.title}</td><td>${q.proposer||'—'}</td></tr>`);
+  h+=`</table>`;
+  $('#pane').innerHTML=h; setTab(2);
+}
+
+$$('#tabs div')[0].onclick=()=>{ if(sel)showDetail(sel); else $('#pane').innerHTML=paneEmpty(),setTab(0); };
+$$('#tabs div')[1].onclick=buildSim;
+$$('#tabs div')[2].onclick=showStat;
+$$('#bar .chip[data-f]').forEach(c=>c.onclick=()=>{
+  $$('#bar .chip[data-f]').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); filter=c.dataset.f; applyFilter();});
+$$('#bar .chip[data-m]').forEach(c=>c.onclick=()=>{
+  $$('#bar .chip[data-m]').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); mode=c.dataset.m; sel=null; render();});
+$('#bPlay').onclick=()=>{buildSim();play();};
+$('#bFit').onclick=()=>fitView();
+$('#bIn').onclick=()=>zoomBy(0.82);
+$('#bOut').onclick=()=>zoomBy(1.22);
+$('#bReset').onclick=()=>{sel=null;vars={};filter='all';
+  $$('#bar .chip[data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));
+  render(); fitView(); buildSim();};
+window.addEventListener('resize',()=>fitView());
+
+render(); fitView(); buildSim(); setTab(1);
+
+</script>
+</body></html>

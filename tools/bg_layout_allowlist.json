@@ -1,0 +1,74 @@
+{
+  "_README": "BG 布局一致性门禁（tools/check_bg_layout.py）的豁免债务表。判据 35pi／35mm：只登记**已裁定合理**的族内差异；每条必须写清 reason（≥6 字）与 evidence，能读出来、能删掉。",
+  "_fields": {
+    "family": "族名（35pi 归类口径，如 nohu_palace）",
+    "image": "被豁免的族内图（image 名，不含路径）",
+    "baseline": "当时对照的基准图（读数用，门禁不据此判定）",
+    "corr": "登记时的实测 Pearson（门禁会用实测值点名『豁免已不必要』）",
+    "reason": "为什么这是合法差异（≥6 字）",
+    "evidence": "裁定出处／取证（判据号、日志、看板节）",
+    "since": "登记日期 YYYY-MM-DD"
+  },
+  "_rules": [
+    "⛔ 不许拿它掩盖『布局漂了』——豁免只允许『同一场景的不同视点/机位』这类合法差异",
+    "实测相关 ≥ review_below（默认 0.60）⇒ 门禁打 [WARN] 提示可删除本条（判据 35mm：豁免＝债务）",
+    "条目指向不存在/未解析的图 ⇒ 门禁判 FAIL（防笔误把整条豁免空转）",
+    "删除条目不需要改代码"
+  ],
+  "entries": [
+    {
+      "family": "nohu_palace",
+      "image": "bg_nohu_palace_dusk",
+      "baseline": "bg_nohu_palace",
+      "corr": 0.069,
+      "reason": "同为『能登·神社』但机位不同：基准是屋内/殿内视角，dusk 是门前参道视角——布局本就不同，非漂移",
+      "evidence": "判据 35pi 已裁定（MEMORY_DETAIL §35pi 批 BG 体检结论）；本轮门禁实测 0.069",
+      "since": "2026-10-21"
+    },
+    {
+      "family": "nohu_village",
+      "image": "bg_nohu_village_night",
+      "baseline": "bg_nohu_village",
+      "corr": 0.429,
+      "reason": "同一村落两个机位：日景＝山谷航拍全景（梯田/河/雾），夜景＝街巷屋顶平视（崖上神社为远景）——机位与尺度都不同，非布局漂移",
+      "evidence": "2026-10-21 本轮人眼比对（并排比对已做、缩略图是一次性产物不留库）：日景＝山谷航拍全景，可见梯田/河/雾/远山；夜景＝街巷屋顶平视，近景是木屋瓦顶与布幡、远景是崖上神社 ⇒ 机位与尺度都不同。实测 0.429 属灰区，肉眼确认合法",
+      "since": "2026-10-21"
+    },
+    {
+      "family": "raven_tower",
+      "image": "bg_raven_tower_63b",
+      "baseline": "bg_raven_tower",
+      "corr": 0.531,
+      "reason": "二周目渐进异变的 v1 中间态：同机位同构图（环形石墙/中央鸟笼/地面羽毛骨骼位置一致），差异是笼门大开＋日光洒入＋群鸟飞散＋浮尘的高频纹理，非布局漂移",
+      "evidence": "判据 35pi 口径＋`YYZA/game/systems/week.rpy:144-163` BG_WEEK2_PROGRESSIVE（raven＝v1 63b → v3 63c 是设计，⛔ 不是画错）＋2026-10-22 人眼并排比对（原图＋128×72 梯度图 2×2，一次性产物不留库）；旁证＝同族 `bg_raven_tower_63c` 对基准实测 0.879（机位一致的硬证据）",
+      "since": "2026-10-22"
+    },
+    {
+      "family": "nohu_heron_pond",
+      "image": "bg_nohu_heron_pond_dawn",
+      "baseline": "bg_nohu_heron_pond",
+      "corr": 0.143,
+      "reason": "同一鹭之池（野户·鹭池）不同时段＋机位：基准＝白天·中景·白鹭群飞（绿色林间池），dawn＝清晨·低机位·无鸟（芦苇荡池·暮色薄雾·前景石径）——时段与机位本就不同，非布局漂移",
+      "evidence": "2026-10-23 主人裁定『登记豁免』＋人眼并排比对两张原图（基准 bg_nohu_heron_pond.jpg＝白天林间池多白鹭；dawn＝暮色芦苇荡低机位无鸟石径）⇒ 机位与光线都不同。门禁实测对基准 0.143＜0.40、族内最佳 0.162 对 dusk；同族 dusk/rain 仍连（基准对 0.874），dawn 是『第三种机位＋清晨无鸟』的合法差异。接线＝`YYZA/game/script/nohu_ch08.rpy:135`（鹭之池清晨发现尸体）",
+      "since": "2026-10-23"
+    },
+    {
+      "family": "nohu_ruin",
+      "image": "bg_nohu_ruin_snow",
+      "baseline": "bg_nohu_ruin",
+      "corr": 0.064,
+      "reason": "同一栋野长濑家宅的室外雪原全景机位：基准＝废屋室内视角（蓝墙木框·桌上陶瓶），snow＝宅外雪原全景（屋顶积雪·门前一串脚印通向半开木门），景别与季节本就不同，非布局漂移",
+      "evidence": "2026-10-24 P1/P2 批 BG③ 接线（投喂单卡 BG③ · 缺口 W-D22 · 原作 L3223『雪地上只有一串脚印』）会话内并排读图核验：snow 的木板墙＋深色木框格＋门口斜撑与基准室内图门口构造一致（同一栋宅），全族唯一雪原冷色调外景 ⇒ 实测 0.064 属合法机位差；授权链＝主人 m00080 接线任务＋交接预案（按 bg_nohu_heron_pond_dawn 先例登记豁免）；接线＝YYZA/game/script/nohu_ch09.rpy:854",
+      "since": "2026-10-24"
+    },
+    {
+      "family": "mephisto_prep_room",
+      "image": "bg_mephisto_prep_room_day",
+      "baseline": "bg_mephisto_prep_room",
+      "corr": 0.578,
+      "reason": "同一间魔人准备室的两张时段变体：同机位同构图（左台面＋药瓶架／右窗＋操作台／中门＋门后走廊／墙上钥匙环／后墙黑板五个锚点逐个一致），差异是昼夜光照（暖油灯 vs 斜阳入窗）与场景状态（夜间有尸体与满地纸张、白日是空凳），非布局漂移",
+      "evidence": "2026-11-09 会话人眼并排比对两张原图（bg_mephisto_prep_room.jpg vs bg_mephisto_prep_room_day.jpg），五个结构锚点逐个核对一致；门禁实测 0.578 落灰区，成因＝光照与道具状态差异，非机位/结构变化",
+      "since": "2026-11-09"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+[
+ {
+  "file": "01_普通_去背.png",
+  "top": 0,
+  "ref": 121.2,
+  "trig_off": 303,
+  "shoulder_off": 359,
+  "algo_h": 303,
+  "Wmax": 759,
+  "body": 1400,
+  "wtrig_pct": 32,
+  "headbox": [
+   293,
+   303
+  ],
+  "group": "辻村警部"
+ },
+ {
+  "file": "01_普通_去背.png",
+  "top": 0,
+  "ref": 111.8,
+  "trig_off": 61,
+  "shoulder_off": 268,
+  "algo_h": null,
+  "Wmax": 596,
+  "body": 1400,
+  "wtrig_pct": 38,
+  "headbox": null,
+  "group": "山部民生"
+ },
+ {
+  "file": "01_普通_去背.png",
+  "top": 49,
+  "ref": 168.6,
+  "trig_off": 142,
+  "shoulder_off": 624,
+  "algo_h": null,
+  "Wmax": 899,
+  "body": 1351,
+  "wtrig_pct": 41,
+  "headbox": null,
+  "group": "夕颜"
+ },
+ {
+  "file": "01_普通_去背.png",
+  "top": 0,
+  "ref": 147.8,
+  "trig_off": 312,
+  "shoulder_off": 493,
+  "algo_h": 312,
+  "Wmax": 830,
+  "body": 1400,
+  "wtrig_pct": 36,
+  "headbox": [
+   350,
+   312
+  ],
+  "group": "麦卡托鲇"
+ },
+ {
+  "file": "01_普通_去背.png",
+  "top": 0,
+  "ref": 75.8,
+  "trig_off": 40,
+  "shoulder_off": 234,
+  "algo_h": null,
+  "Wmax": 977,
+  "body": 1400,
+  "wtrig_pct": 18,
+  "headbox": null,
+  "group": "今镜伊都"
+ },
+ {
+  "file": "01_普通_去背.png",
+  "top": 0,
+  "ref": 102.0,
+  "trig_off": 47,
+  "shoulder_off": 327,
+  "algo_h": null,
+  "Wmax": 1205,
+  "body": 1400,
+  "wtrig_pct": 17,
+  "headbox": null,
+  "group": "河原町祗圆"
+ },
+ {
+  "file": "01_普通_去背.png",
+  "top": 5,
+  "ref": 125.5,
+  "trig_off": 83,
+  "shoulder_off": 467,
+  "algo_h": null,
+  "Wmax": 1132,
+  "body": 1395,
+  "wtrig_pct": 22,
+  "headbox": null,
+  "group": "今镜菅彦"
+ },
+ {
+  "file": "spr_yugao_new_ne.png",
+  "top": 50,
+  "ref": 141.3,
+  "trig_off": 98,
+  "shoulder_off": 504,
+  "algo_h": null,
+  "Wmax": 661,
+  "body": 1350,
+  "wtrig_pct": 46,
+  "headbox": null,
+  "group": "夕颜(新版全身)"
+ }
+]

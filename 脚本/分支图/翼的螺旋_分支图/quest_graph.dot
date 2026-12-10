@@ -1,0 +1,72 @@
+digraph G {
+  rankdir=TB;
+  fontname="WenQuanYi Micro Hei";
+  labelloc="t"; label="有翼之暗・翼的螺旋 — 分支图（由 quest_graph.json 自动生成）"; fontsize=18;
+  node [fontname="WenQuanYi Micro Hei", fontsize=10, style="filled,rounded"];
+  edge [fontname="WenQuanYi Micro Hei", fontsize=9];
+  subgraph cluster_Q0_PROLOGUE {
+    label="Q0_PROLOGUE\n发端：被请进苍鸦城";
+    style=filled; color="#CCCCCC"; fillcolor="#FAFAFA"; fontname="WenQuanYi Micro Hei"; fontsize=11;
+    N0_01_arrival [label="门厅。一对文艺复兴式甲胄分列楼梯\n两侧。\n[investigate]", shape=box, fillcolor="#E8EEF7"];
+    N0_02_letters [label="事务所。两封信：白色委托信（署名\n今镜伊都）与牛皮纸恐吓信。\n[investigate]", shape=box, fillcolor="#E8EEF7"];
+    N0_03_powder [label="信封表面残留一层白色粉末——提取\n指纹的痕迹。全书再无下文。\n[choice]", shape=diamond, fillcolor="#FFF4D6"];
+  }
+  subgraph cluster_Q1_LAYER1 {
+    label="Q1_LAYER1\n第一层：被演出的现场";
+    style=filled; color="#CCCCCC"; fillcolor="#FAFAFA"; fontname="WenQuanYi Micro Hei"; fontsize=11;
+    N1_01 [label="伊都自室。无头尸，脚穿甲胄铁靴。\n[investigate]", shape=box, fillcolor="#E8EEF7"];
+    N1_02 [label="头颅挂在最显眼的衣帽架上（爱伦·\n坡式的心理盲点）。\n[deduction]", shape=hexagon, fillcolor="#E4F5E4"];
+  }
+  subgraph cluster_Q2_LAYER2 {
+    label="Q2_LAYER2\n第二层：内部复仇者";
+    style=filled; color="#CCCCCC"; fillcolor="#FAFAFA"; fontname="WenQuanYi Micro Hei"; fontsize=11;
+    N2_01 [label="N2_01\n[dialogue]", shape=note, fillcolor="#F7E6F2"];
+  }
+  subgraph cluster_Q3_LAYER3 {
+    label="Q3_LAYER3\n第三层：昆恩的骨架";
+    style=filled; color="#CCCCCC"; fillcolor="#FAFAFA"; fontname="WenQuanYi Micro Hei"; fontsize=11;
+    N3_01 [label="礼拜堂。木更津当众给出解答：凶手\n＝雾绘。\n[investigate]", shape=box, fillcolor="#E8EEF7"];
+    N3_02 [label="破绽：《日本樫鸟之谜》战后已改名\n《生死之门》，不识日语的雾绘不可\n能据此构思。\n[choice]", shape=diamond, fillcolor="#FFF4D6"];
+  }
+  subgraph cluster_Q4_LAYER4 {
+    label="Q4_LAYER4\n第四层：安娜斯塔西亚";
+    style=filled; color="#CCCCCC"; fillcolor="#FAFAFA"; fontname="WenQuanYi Micro Hei"; fontsize=11;
+    N4_01 [label="楼梯平台。两幅肖像，其中一幅水平\n微歪。\n[investigate]", shape=box, fillcolor="#E8EEF7"];
+    N4_02 [label="地下通道 → 监狱 →\n置棺室。与黑影对质。\n[dialogue]", shape=note, fillcolor="#F7E6F2"];
+    N4_03 [label="香月抛出最后一张王牌：中野欣子、\n护身符、手印与证书。\n[choice]", shape=diamond, fillcolor="#FFF4D6"];
+  }
+  subgraph cluster_Q5_LAYER5 {
+    label="Q5_LAYER5\n第五层：谁有资格写下闭幕";
+    style=filled; color="#CCCCCC"; fillcolor="#FAFAFA"; fontname="WenQuanYi Micro Hei"; fontsize=11;
+    N5_GATE [label="香月打开石门，举步从来路返回。身\n后的人是谁？\n[gate]", shape=diamond, fillcolor="#FFD9D9"];
+    N5_01 [label="全书最后一段。\n[investigate]", shape=box, fillcolor="#E8EEF7"];
+    N5_02 [label="第九章题词与全书末页。\n[investigate]", shape=box, fillcolor="#E8EEF7"];
+    N5_03 [label="收束：第四层的重量压在叙述者的信\n用上，而信用被他自己拆掉了。\n[deduction]", shape=hexagon, fillcolor="#E4F5E4"];
+  }
+  N0_01_arrival -> N0_02_letters [label="检查右侧甲胄"];
+  N0_01_arrival -> N0_02_letters [label="径直上楼"];
+  N0_02_letters -> N0_03_powder [label="比对两封信的邮戳与用纸"];
+  N0_03_powder -> N1_01 [label="记下这个悬空点（它可能不\n是疏漏）"];
+  N0_03_powder -> N1_01 [label="当作作者笔误，略过"];
+  N1_01 -> N1_02 [label="追问『为何必须砍脚』——\n装饰甲胄的鞋小到人穿不下"];
+  N1_02 -> N2_01 [label="接受第一层：现场为演出，\n斩首用于身份替换"];
+  N2_01 -> N3_01 [label="凶手先把自己『请』进了苍\n鸦城"];
+  N2_01 -> N3_01 [label="指控木更津本人就是凶手"];
+  N2_01 [shape=note];
+  N3_01 -> N3_02 [label="把九个装饰逐一对应到昆恩\n国名系列"];
+  N3_02 -> N4_01 [label="抓住破绽：会作此构想的只\n可能是日本人"];
+  N3_02 -> N4_01 [label="接受雾绘凶手说"];
+  N4_01 -> N4_02 [label="沿微歪的画框摸下去——暗\n门"];
+  N4_02 -> N4_03 [label="摊牌：日纱＝绢代＝安娜斯\n塔西亚"];
+  N4_02 [shape=note];
+  N4_03 -> N5_GATE [label="只核对身世本身"];
+  N4_03 -> N5_GATE [label="追问：既然二十岁就知情，\n为何此刻才说？"];
+  N5_GATE -> N5_01 [label="开启", style=dashed];
+  N5_GATE -> E1_LAYER4 [label="默认", style=dashed];
+  N5_01 -> N5_02 [label="核对最后一章的主词：除一\n处外，全未明示"];
+  N5_02 -> N5_03 [label="『言就是神』＋『——闭幕\n。』→ 执笔者登神位"];
+  N5_03 -> E2_LAYER5 [label="写下第五层：香月既是主谋\n，也是执笔者"];
+  N5_03 -> E2_LAYER5 [label="不写死——承认它一旦被写\n死，就自动降级为又一尊临\n时神"];
+  E1_LAYER4 [label="停在第四层：绢代定罪", shape=doubleoctagon, fillcolor="#D9EAD3", fontsize=11];
+  E2_LAYER5 [label="抵达第五层：谁有资格写下闭幕", shape=doubleoctagon, fillcolor="#D9EAD3", fontsize=11];
+}

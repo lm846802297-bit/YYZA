@@ -1,0 +1,436 @@
+{
+  "schema_version": "1.0",
+  "title": "有翼之暗・翼的螺旋",
+  "subtitle": "推理分支图（读者 vs 四层解答）",
+  "design_note": "表达顺序：分支图 → 数据 → 文本。本文件是数据层，文本层（对白）只作为 dialogue_ref 被引用，不在此处展开。",
+
+  "variables": {
+    "flags": {
+      "f_boots_missing":        { "init": false, "desc": "门厅右侧甲胄缺两只铁靴" },
+      "f_head_on_rack":         { "init": false, "desc": "伊都的头挂在门厅衣帽架（最显眼处）" },
+      "f_cut_feet":             { "init": false, "desc": "伊都双脚被砍，方能套上偏小的装饰铁靴" },
+      "f_orange_pips":          { "init": false, "desc": "有马密室内撒有橘核十数粒" },
+      "f_door_holes":           { "init": false, "desc": "地狱之门门板有赤豆大贯穿小孔" },
+      "f_key_left_hand":        { "init": false, "desc": "钥匙握在有马左手中" },
+      "f_spasm":                { "init": false, "desc": "有马左臂痉挛；但其惯用右手" },
+      "f_left_handed_ito":      { "init": false, "desc": "伊都是左撇子" },
+      "f_white_face":           { "init": false, "desc": "畝傍脸被白粉涂白" },
+      "f_nude_bath":            { "init": false, "desc": "静马全裸死于浴室" },
+      "f_coffin_head":          { "init": false, "desc": "多侍摩在石棺中被斩首" },
+      "f_twins_boat":           { "init": false, "desc": "双胞胎在湖心小船一同被杀" },
+      "f_record_america":       { "init": false, "desc": "LP 唱片 B 面为德沃夏克《美国》" },
+      "f_top_hat":              { "init": false, "desc": "麦卡托戴大礼帽而死" },
+      "f_crucifix":             { "init": false, "desc": "菅彦被缚十字架、头供圣坛" },
+      "f_queen_paperback":      { "init": false, "desc": "香月随身带《荷兰鞋之谜》文库本" },
+      "f_jay_title":            { "init": false, "desc": "《日本樫鸟之谜》战后改名为《生死之门》" },
+      "f_mute_japanese":        { "init": false, "desc": "雾绘不识日语，只读英文/拉丁文" },
+      "f_maid_bangs":           { "init": false, "desc": "日纱长期垂额发遮脸" },
+      "f_maid_wails":           { "init": false, "desc": "日纱为双胞胎之死痛哭失态" },
+      "f_maid_agile":           { "init": false, "desc": "日纱身手与其年龄极不相称" },
+      "f_portrait_slant":       { "init": false, "desc": "楼梯平台肖像画水平微歪" },
+      "f_portrait_smile":       { "init": false, "desc": "肖像微笑属于日纱＝椎月（L3表面/D-20陷阱；L4推翻）" },
+      "f_letters_timing":       { "init": false, "desc": "委托信与恐吓信几乎同时寄出" },
+      "f_envelope_powder":      { "init": false, "desc": "信封白色粉末（提取指纹）全书无下文" },
+      "f_lily_crest":           { "init": false, "desc": "信笺右下角百合花纹＝今镜家纹" },
+      "f_unopened_letter":      { "init": false, "desc": "寄给河原町的信未拆" },
+      "f_kazuki_knows":         { "init": false, "desc": "香月自陈：我一开始就知道你的真实身份" },
+      "f_kazuki_no_look_back":  { "init": false, "desc": "香月：我没有回头" },
+      "f_kazuki_alibi":         { "init": false, "desc": "咖啡馆 alibi 的『正好就在』" },
+      "f_kazuki_novel":         { "init": false, "desc": "香月是推理小说家，木更津是其理想主人公" },
+      "f_word_is_god":          { "init": false, "desc": "太初有言，言就是神" },
+      "f_curtain":              { "init": false, "desc": "全书末四字：——闭幕。" },
+      "f_makatoru_twin":        { "init": false, "desc": "麦卡托＝龙树赖家＝香月孪生兄" },
+      "f_nakano":               { "init": false, "desc": "中野欣子＝香月乳母＝椎月乳母＝产院护士" },
+      "f_omamori":              { "init": false, "desc": "护身符＋手印＋证书，二十岁交付" },
+      "f_makatoru_benefit":     { "init": false, "desc": "麦卡托之死的最大受益者是香月" },
+      "f_author_temp_god":      { "init": false, "desc": "自作解说：实朝只是『临时』神" },
+      "f_u11_timeline":         { "init": false, "desc": "U11：笔记本时间轴页上香月动线的空白——玩家主动查看才获得（真相圣经 F.9）" }
+    },
+    "counters": {
+      "trust_kazuki":   { "init": 70, "min": 0, "max": 100, "desc": "对叙述者香月的信任度" },
+      "evidence_score": { "init": 0,  "min": 0, "max": 40, "desc": "已确证线索数" },
+      "layer":          { "init": 0,  "min": 0, "max": 5,  "desc": "当前抵达的解答层" },
+      "u_count":        { "init": 0,  "min": 0, "max": 11, "desc": "已获得的 U 系列条数（U01–U11 汇总，含 U11）——N5_GATE 追加条件（真相圣经 F.9）" }
+    }
+  },
+
+  "quests": [
+    {
+      "quest_id": "Q0_PROLOGUE",
+      "title": "发端：被请进苍鸦城",
+      "entry_condition": "layer == 0",
+      "exit_condition": "layer >= 1",
+      "nodes": [
+        {
+          "node_id": "N0_01_arrival",
+          "type": "investigate",
+          "entry_condition": "layer == 0",
+          "exit_condition": "flags.f_boots_missing == true",
+          "on_enter_effects": [],
+          "scene": "门厅。一对文艺复兴式甲胄分列楼梯两侧。",
+          "choices": [
+            {
+              "text": "检查右侧甲胄",
+              "effects": [ { "set": { "flags.f_boots_missing": true } }, { "add": { "counters.evidence_score": 1 } } ],
+              "next": "N0_02_letters"
+            },
+            { "text": "径直上楼", "effects": [], "next": "N0_02_letters" }
+          ]
+        },
+        {
+          "node_id": "N0_02_letters",
+          "type": "investigate",
+          "entry_condition": "true",
+          "exit_condition": "flags.f_letters_timing == true",
+          "scene": "事务所。两封信：白色委托信（署名今镜伊都）与牛皮纸恐吓信。",
+          "choices": [
+            {
+              "text": "比对两封信的邮戳与用纸",
+              "effects": [
+                { "set": { "flags.f_letters_timing": true, "flags.f_lily_crest": true, "flags.f_unopened_letter": true } },
+                { "add": { "counters.evidence_score": 2 } }
+              ],
+              "next": "N0_03_powder"
+            }
+          ]
+        },
+        {
+          "node_id": "N0_03_powder",
+          "type": "choice",
+          "entry_condition": "flags.f_letters_timing == true",
+          "exit_condition": "true",
+          "scene": "信封表面残留一层白色粉末——提取指纹的痕迹。全书再无下文。",
+          "choices": [
+            {
+              "text": "记下这个悬空点（它可能不是疏漏）",
+              "effects": [ { "set": { "flags.f_envelope_powder": true } } ],
+              "next": "N1_01"
+            },
+            { "text": "当作作者笔误，略过", "effects": [], "next": "N1_01" }
+          ]
+        }
+      ]
+    },
+
+    {
+      "quest_id": "Q1_LAYER1",
+      "title": "第一层：被演出的现场",
+      "proposer": "木更津悠也",
+      "entry_condition": "layer == 0",
+      "exit_condition": "layer >= 1",
+      "nodes": [
+        {
+          "node_id": "N1_01",
+          "type": "investigate",
+          "entry_condition": "layer == 0",
+          "exit_condition": "flags.f_cut_feet == true && flags.f_head_on_rack == true",
+          "scene": "伊都自室。无头尸，脚穿甲胄铁靴。",
+          "on_enter_effects": [ { "set": { "flags.f_cut_feet": true } }, { "add": { "counters.evidence_score": 1 } } ],
+          "choices": [
+            {
+              "text": "追问『为何必须砍脚』——装饰甲胄的鞋小到人穿不下",
+              "effects": [ { "set": { "flags.f_head_on_rack": true } }, { "add": { "counters.evidence_score": 1 } } ],
+              "next": "N1_02"
+            }
+          ]
+        },
+        {
+          "node_id": "N1_02",
+          "type": "deduction",
+          "entry_condition": "flags.f_head_on_rack == true",
+          "exit_condition": "layer >= 1",
+          "scene": "头颅挂在最显眼的衣帽架上（爱伦·坡式的心理盲点）。",
+          "claims": [
+            "现场是被刻意布置的演出",
+            "斩首使尸体身份可被替换"
+          ],
+          "choices": [
+            {
+              "text": "接受第一层：现场为演出，斩首用于身份替换",
+              "effects": [ { "set": { "counters.layer": 1 } } ],
+              "next": "N2_01"
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "quest_id": "Q2_LAYER2",
+      "title": "第二层：内部复仇者",
+      "proposer": "麦卡托鲇",
+      "entry_condition": "layer >= 1",
+      "exit_condition": "layer >= 2",
+      "nodes": [
+        {
+          "node_id": "N2_01",
+          "type": "dialogue",
+          "entry_condition": "layer == 1",
+          "exit_condition": "true",
+          "dialogue_ref": "D_MAKATORU_01",
+          "choices": [
+            {
+              "text": "凶手先把自己『请』进了苍鸦城",
+              "effects": [
+                { "set": { "counters.layer": 2 } },
+                { "add": { "counters.evidence_score": 1 } }
+              ],
+              "next": "N3_01"
+            },
+            {
+              "text": "指控木更津本人就是凶手",
+              "effects": [ { "add": { "counters.trust_kazuki": -5 } } ],
+              "next": "N3_01"
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "quest_id": "Q3_LAYER3",
+      "title": "第三层：昆恩的骨架",
+      "proposer": "木更津悠也",
+      "entry_condition": "layer >= 2",
+      "exit_condition": "layer >= 3",
+      "nodes": [
+        {
+          "node_id": "N3_01",
+          "type": "investigate",
+          "entry_condition": "layer == 2",
+          "exit_condition": "counters.evidence_score >= 12",
+          "scene": "礼拜堂。木更津当众给出解答：凶手＝雾绘。",
+          "on_enter_effects": [
+            { "set": {
+              "flags.f_orange_pips": true, "flags.f_white_face": true, "flags.f_nude_bath": true,
+              "flags.f_coffin_head": true, "flags.f_twins_boat": true, "flags.f_record_america": true,
+              "flags.f_top_hat": true, "flags.f_crucifix": true, "flags.f_mute_japanese": true
+            } },
+            { "add": { "counters.evidence_score": 9 } }
+          ],
+          "choices": [
+            {
+              "text": "把九个装饰逐一对应到昆恩国名系列",
+              "effects": [ { "set": { "counters.layer": 3 } }, { "add": { "counters.evidence_score": 2 } } ],
+              "next": "N3_02"
+            }
+          ]
+        },
+        {
+          "node_id": "N3_02",
+          "type": "choice",
+          "entry_condition": "layer == 3",
+          "exit_condition": "true",
+          "scene": "破绽：《日本樫鸟之谜》战后已改名《生死之门》，不识日语的雾绘不可能据此构思。",
+          "choices": [
+            {
+              "text": "抓住破绽：会作此构想的只可能是日本人",
+              "effects": [ { "set": { "flags.f_jay_title": true } }, { "add": { "counters.evidence_score": 1 } } ],
+              "next": "N4_01"
+            },
+            {
+              "text": "接受雾绘凶手说",
+              "effects": [ { "add": { "counters.trust_kazuki": -10 } } ],
+              "next": "N4_01"
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "quest_id": "Q4_LAYER4",
+      "title": "第四层：安娜斯塔西亚",
+      "proposer": "香月实朝",
+      "entry_condition": "layer >= 3",
+      "exit_condition": "layer >= 4",
+      "nodes": [
+        {
+          "node_id": "N4_01",
+          "type": "investigate",
+          "entry_condition": "layer == 3",
+          "exit_condition": "flags.f_portrait_smile == true",
+          "scene": "楼梯平台。两幅肖像，其中一幅水平微歪。",
+          "choices": [
+            {
+              "text": "沿微歪的画框摸下去——暗门",
+              "effects": [
+                { "set": { "flags.f_portrait_slant": true, "flags.f_portrait_smile": true, "flags.f_maid_bangs": true } },
+                { "add": { "counters.evidence_score": 3 } }
+              ],
+              "next": "N4_02"
+            }
+          ]
+        },
+        {
+          "node_id": "N4_02",
+          "type": "dialogue",
+          "entry_condition": "flags.f_portrait_smile == true",
+          "exit_condition": "true",
+          "scene": "地下通道 → 监狱 → 置棺室。与黑影对质。",
+          "dialogue_ref": "D_KAZUKI_01",
+          "choices": [
+            {
+              "text": "摊牌：日纱＝绢代＝安娜斯塔西亚",
+              "effects": [ { "set": { "counters.layer": 4 } }, { "add": { "counters.evidence_score": 2 } } ],
+              "next": "N4_03"
+            }
+          ]
+        },
+        {
+          "node_id": "N4_03",
+          "type": "choice",
+          "entry_condition": "layer == 4",
+          "exit_condition": "true",
+          "scene": "香月抛出最后一张王牌：中野欣子、护身符、手印与证书。",
+          "choices": [
+            {
+              "text": "只核对身世本身",
+              "effects": [
+                { "set": { "flags.f_nakano": true, "flags.f_omamori": true, "flags.f_makatoru_twin": true } }
+              ],
+              "next": "N5_GATE"
+            },
+            {
+              "text": "追问：既然二十岁就知情，为何此刻才说？",
+              "effects": [
+                { "set": { "flags.f_nakano": true, "flags.f_omamori": true, "flags.f_makatoru_twin": true, "flags.f_kazuki_knows": true } },
+                { "add": { "counters.trust_kazuki": -25 } }
+              ],
+              "next": "N5_GATE"
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "quest_id": "Q5_LAYER5",
+      "title": "第五层：谁有资格写下闭幕",
+      "proposer": "读者（你自己）",
+      "entry_condition": "layer >= 4 && flags.f_kazuki_knows == true",
+      "exit_condition": "layer >= 5",
+      "hidden": true,
+      "unlock_hint": "第五层不由作者写出，必须由读者写出。",
+      "nodes": [
+        {
+          "node_id": "N5_GATE",
+          "type": "gate",
+          "entry_condition": "layer >= 4",
+          "exit_condition": "true",
+          "scene": "香月打开石门，举步从来路返回。身后的人是谁？",
+          "branches": [
+            {
+              "condition": "flags.f_kazuki_knows == true && flags.f_kazuki_no_look_back == true && (flags.f_word_is_god == true || flags.f_curtain == true) && counters.u_count >= 6 && flags.f_u11_timeline == true",
+              "next": "N5_01"
+            },
+            { "condition": "true", "next": "E1_LAYER4" }
+          ]
+        },
+        {
+          "node_id": "N5_01",
+          "type": "investigate",
+          "entry_condition": "layer >= 4",
+          "exit_condition": "flags.f_kazuki_no_look_back == true",
+          "scene": "全书最后一段。",
+          "choices": [
+            {
+              "text": "核对最后一章的主词：除一处外，全未明示",
+              "effects": [ { "set": { "flags.f_kazuki_no_look_back": true } }, { "add": { "counters.trust_kazuki": -20 } } ],
+              "next": "N5_02"
+            }
+          ]
+        },
+        {
+          "node_id": "N5_02",
+          "type": "investigate",
+          "entry_condition": "flags.f_kazuki_no_look_back == true",
+          "exit_condition": "flags.f_word_is_god == true && flags.f_curtain == true",
+          "scene": "第九章题词与全书末页。",
+          "choices": [
+            {
+              "text": "『言就是神』＋『——闭幕。』→ 执笔者登神位",
+              "effects": [
+                { "set": { "flags.f_word_is_god": true, "flags.f_curtain": true, "flags.f_kazuki_novel": true } },
+                { "add": { "counters.evidence_score": 2 } },
+                { "add": { "counters.trust_kazuki": -20 } }
+              ],
+              "next": "N5_03"
+            }
+          ]
+        },
+        {
+          "node_id": "N5_03",
+          "type": "deduction",
+          "entry_condition": "flags.f_curtain == true",
+          "exit_condition": "layer >= 5",
+          "scene": "收束：第四层的重量压在叙述者的信用上，而信用被他自己拆掉了。",
+          "claims": [
+            "香月不是发现者，是知情者",
+            "被定罪者的身份从未被确认",
+            "定罪是修辞行为，不是发现行为"
+          ],
+          "choices": [
+            {
+              "text": "写下第五层：香月既是主谋，也是执笔者",
+              "effects": [ { "set": { "counters.layer": 5 } } ],
+              "next": "E2_LAYER5"
+            },
+            {
+              "text": "不写死——承认它一旦被写死，就自动降级为又一尊临时神",
+              "effects": [
+                { "set": { "counters.layer": 5, "flags.f_author_temp_god": true } }
+              ],
+              "next": "E2_LAYER5"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+
+  "dialogues": [
+    {
+      "dialogue_id": "D_MAKATORU_01",
+      "speaker": "麦卡托鲇",
+      "mood": "玩世不恭",
+      "delivery": "拖长语调，一边用食指转着大礼帽",
+      "text": "他做给你们看的不是推理，他只是在描述自己的犯罪计划罢了——是为了创造一个木更津君的存在并无任何不可思议之处的空间。",
+      "next": "N3_01"
+    },
+    {
+      "dialogue_id": "D_KAZUKI_01",
+      "speaker": "香月实朝",
+      "mood": "克制而锋利",
+      "delivery": "扶正眼镜，语速放慢",
+      "text": "我一开始就知道你的真实身份，但一直没说，此中原因我还没有提过。",
+      "next": "N4_03"
+    },
+    {
+      "dialogue_id": "D_KAZUKI_02",
+      "speaker": "香月实朝",
+      "mood": "近乎自语",
+      "delivery": "不回头，声音低下去",
+      "text": "身后的人究竟是以怎样的表情在看着我呢？……但是，我没有回头。",
+      "next": "N5_GATE"
+    }
+  ],
+
+  "endings": [
+    {
+      "ending_id": "E1_LAYER4",
+      "title": "停在第四层：绢代定罪",
+      "condition": "layer == 4",
+      "summary": "与书中世人拿到同一个答案。公平由『同等错误』达成——你没有越过挑战读者那道线。",
+      "unlocks": []
+    },
+    {
+      "ending_id": "E2_LAYER5",
+      "title": "抵达第五层：谁有资格写下闭幕",
+      "condition": "layer == 5",
+      "summary": "第四层不是真相，是香月写成的结案陈词。你拆掉了叙述者的信用，也接过了笔。",
+      "unlocks": ["f_author_temp_god"],
+      "caveat": "作者自述：上层仍是临时神。把它写死，它就又变成一尊临时神。"
+    }
+  ]
+}

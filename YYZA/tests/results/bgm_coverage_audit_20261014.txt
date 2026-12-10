@@ -1,0 +1,42 @@
+==== BGM 覆盖审计 ====
+catalog 文件集大小 = 42；catalog track_id 数 = 42
+play_bg 调用解析出的 passage 数(去重,含None) = 69；MUSIC 表 passage 数 = 145
+
+【阳性对照】 通过
+  bgm_journey.mp3 (应=无缺口) -> True
+  bgm_zzz_never_existed.mp3 (应=缺口) -> True
+  OP/ED 在 catalog -> True
+  bgm_op 已解锁（Function 包装形态·35im 回归） -> True
+
+【缺口：播放了但不在 MUSIC_CATALOG】（按文件名，0 个）
+
+【反向：catalog track_id 从未 unlock_music（0 个，可能永久灰显）】
+
+【play_bg(passage) 但 passage 无 BGM 映射（仅 SFX/环境音，非画廊缺口，40 条】
+  <passage> (passage 不在 MUSIC 表(BGM静默跳过))
+  ch3_final_scene (MUSIC=None(静音))
+  n3_agree (MUSIC=None(静音))
+  n4_stuck (MUSIC=None(静音))
+  search_agency (passage 不在 MUSIC 表(BGM静默跳过))
+  timeline (MUSIC=None(静音))
+  accept_ending (MUSIC=None(静音))
+  ch02_start (MUSIC=None(静音))
+  ch2_blank_lv2 (MUSIC=None(静音))
+  n2_wrong (MUSIC=None(静音))
+  ch2_accept_ending (MUSIC=None(静音))
+  ch03_start (MUSIC=None(静音))
+  e4_close (MUSIC=None(静音))
+  n3_stuck (MUSIC=None(静音))
+  theater_demo (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l1 (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l1_end (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l2 (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l2_end (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l3 (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l3_end (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l4 (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l4_end (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l5 (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_l5_end (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_replay (passage 不在 MUSIC 表(BGM静默跳过))
+  theater_cmp (passage 不在 MUSIC 表(BGM静默跳过))

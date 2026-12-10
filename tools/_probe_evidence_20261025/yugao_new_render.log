@@ -1,0 +1,13 @@
+# PROBE_yugao_new 真机结果 05:33:50
+RENDER spr_yugao_01_ne          size=(491,1003) fig=(661, 1350) bbox=(165, 50, 826, 1400)
+RENDER spr_yugao_01_sm          size=(492,1003) fig=(662, 1350) bbox=(164, 50, 826, 1400)
+RENDER spr_yugao_01_sa          size=(493,1003) fig=(663, 1350) bbox=(163, 50, 826, 1400)
+RENDER spr_yugao_01_an          size=(494,1003) fig=(665, 1350) bbox=(161, 50, 826, 1400)
+RENDER spr_yugao_01_su          size=(490,1003) fig=(660, 1350) bbox=(166, 50, 826, 1400)
+RENDER spr_yugao_01_sh          size=(492,1003) fig=(662, 1350) bbox=(164, 50, 826, 1400)
+RENDER spr_yugao_01_fe          size=(492,1003) fig=(662, 1350) bbox=(164, 50, 826, 1400)
+RENDER spr_yugao_01_cl          size=(493,1003) fig=(663, 1350) bbox=(163, 50, 826, 1400)
+显示高集合 = [1003]
+显示宽集合 = [490, 491, 492, 493, 494]
+PASS 八张一致：高 1003，宽 490–494（极差 4px）
+=== VERDICT: PASS ===

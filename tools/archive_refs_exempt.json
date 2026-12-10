@@ -1,0 +1,58 @@
+{
+  "_check_vfx_order.py": {
+    "why": "历史叙述：check_vfx_wiring.py 2026-10-15 升格自它；_verify_progress_doc.py:325 为对账注记（非操作指引）",
+    "added": "2026-10-20"
+  },
+  "_clean_dead_vfx_wrap_20261015.py": {
+    "why": "历史叙述：check_vfx_wiring.py:4 描述判定面来源（该一次性清理脚本已归档）",
+    "added": "2026-10-20"
+  },
+  "_fix_spr267_v3_20261008.py": {
+    "why": "仅被 _tmp_find_u/_tmp_fix35hr3/_tmp_fix35hr4/_tmp_loc_surrogate 一次性脚本引用（该脚本自身亦引用已归档路径，非活依赖）",
+    "added": "2026-10-20"
+  },
+  "_fix_spr267_v4_20261008.py": {
+    "why": "同 _fix_spr267_v3：仅被 _tmp_* 一次性脚本引用",
+    "added": "2026-10-20"
+  },
+  "_lead_bible_diff_20261007.py": {
+    "why": "历史叙述：_verify_progress_doc.py:441 内嵌 2026-10-10 对账长注（描述过去用法）",
+    "added": "2026-10-20"
+  },
+  "_lead_step8f_manual_probe_check_20261007.py": {
+    "why": "历史叙述：_sink_bughunt/_sink_log_bughunt/check_output_contract 描述 2026-10-15 误报修正经过",
+    "added": "2026-10-20"
+  },
+  "_scan_reachability_20261007.py": {
+    "why": "历史叙述：_sink_* 描述旧件已被取代（一级直连版）",
+    "added": "2026-10-20"
+  },
+  "_scan_reachability_transitive_20261007.py": {
+    "why": "历史叙述：_sink_* 描述该件已腐坏、被 check_flow_coverage.py 取代（判据 35oq 三分之「历史叙述」类）",
+    "added": "2026-10-20"
+  },
+  "_tmp_hit_probe.py": {
+    "why": "历史叙述：check_ai_slop_style.py:283 描述自测覆盖（一次性探针件）",
+    "added": "2026-10-20"
+  },
+  "_tmp_hit_probe2.py": {
+    "why": "同 _tmp_hit_probe.py",
+    "added": "2026-10-20"
+  },
+  "_verify_bird_gate_chapter.py": {
+    "why": "历史叙述：check_bird_spoiler.py:221 描述已完成的 26 章逐章验证（脚本已归档；若需复跑请从归档取回）",
+    "added": "2026-10-20"
+  },
+  "insert_warn_audit.py": {
+    "why": "check_write_guard.py:57 豁免白名单的存量条目（文件已归档，条目惰性不存在即无害）",
+    "added": "2026-10-20"
+  },
+  "g1.py": {
+    "why": "历史叙述：仅出现在 check_lessons_compliance.py:423 的 BOM 漏网注记（归档一次性探针件）",
+    "added": "2026-10-20"
+  },
+  "g2.py": {
+    "why": "同 g1.py（check_lessons_compliance.py:423 历史注记）",
+    "added": "2026-10-20"
+  }
+}

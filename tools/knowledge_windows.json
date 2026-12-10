@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "purpose": "story-engine-for-creator `dialogue_cognition` 认知越界审计的 forbidden_knowledge 输入档案",
+    "generated": "2026-09-16",
+    "source": "脚本/真相圣经/有翼之暗_真相圣经_开发版.md（B.1 谎言清单 / C.7 Flag 时间表）+ 逐章台词扫描验证",
+    "rule": "每词形的禁语窗口 = 该词形首次合法道破章（reveal_ch）之前的全部章节。d0–d7 台词实测 0 出现，故零误报；任何命中即真泄漏或新增台词回归。",
+    "verification": "tools/_story_engine_audit.py 按章注入并重跑；扫描证据见 2026-09-16 日志",
+    "known_limits": "子串匹配非语义：'绢代''备用钥匙''私生子''换头''孪生'等词在早期有合法语境（公共知识/谎言执行/推理讨论），未入档案以防误报淹真信号。改档案后必须重跑并回原作核验每条命中。"
+  },
+  "chapter_order": [
+    "d0_detective", "d1_arrival", "d1b_ch3", "d2_encounter", "d3_amine",
+    "d4_sizuma", "d5_makkato", "d6_kagamigi", "d7_church", "n3_vote",
+    "d8_l4_reveal", "epilogue", "manor", "dark_lines", "endings"
+  ],
+  "exempt_speakers": ["kozuki", "kazuki"],
+  "reveal_windows": {
+    "龙树": {
+      "reveal_ch": "d7_church",
+      "note": "麦卡托本姓。d7 kisarazu『龙树赖家……这是他的本名』合法首发",
+      "source": "真相圣经 B.1.3（L7628/L8604）"
+    },
+    "赖家": {
+      "reveal_ch": "d7_church",
+      "note": "麦卡托本名『龙树赖家』。d7 kisarazu 首发；d8 kazuki 详解源赖朝两名（赖朝/实朝）",
+      "source": "真相圣经 B.1.3"
+    },
+    "龙树茂久": {
+      "reveal_ch": "d7_church",
+      "note": "椎月私奔对象、麦卡托生父。d7 tsujimura『龙树茂久——也就是椎月私奔的对象』首发",
+      "source": "真相圣经 B.1.3"
+    },
+    "茂久": {
+      "reveal_ch": "d7_church",
+      "note": "同上简写形",
+      "source": "真相圣经 B.1.3"
+    },
+    "本名": {
+      "reveal_ch": "d7_church",
+      "note": "d7 kisarazu 合法首发（『这是他的本名』）；d8 kazuki『麦卡托的本名是龙树赖家』",
+      "source": "真相圣经 B.1.3"
+    },
+    "真实身份": {
+      "reveal_ch": "d8_l4_reveal",
+      "note": "日纱位身份簇（L4：日纱＝绢代；日纱＝椎月为凶手设计的误导，L8368）。d8 kazuki 首发",
+      "source": "真相圣经 B.1.1 / D-20 裁定"
+    },
+    "假扮": {
+      "reveal_ch": "d8_l4_reveal",
+      "note": "绢代假扮日纱。d8 kazuki『是假扮日纱的你让他一点一点地喝下了砒霜』首发",
+      "source": "真相圣经 B.1.1 #2"
+    }
+  },
+  "chapter_overrides": {
+    "n3_vote": {
+      "extra_forbid": ["真实身份", "假扮"],
+      "note": "票决场景时间在 d7 以后（龙树系已解禁）但早于 d8 揭晓 → 身份簇仍禁"
+    }
+  }
+}

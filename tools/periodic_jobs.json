@@ -1,0 +1,24 @@
+{
+ "_README": "周期性门禁登记表（tools/run_periodic.py 读）。⛔ 本表不替代 run_checks 的分档：日常档/收尾档照旧，这里只登记『不进任何档位、但需要周期性结论』的作业。",
+ "_why": "判据 35wb·补2（主人 m01383 ②）：tier=slow 的器日常档与 --closeout 都不跑，只靠人记得加 --slow ⇒ 等于没有周期结论。⛔ 正确做法是外挂 runner，而不是给 run_checks 加第 4 个 tier（那要同步改 run_checks/check_tier_parity/ctrl_tier_parity 三处档位语义）。",
+ "_fields": {
+  "name": "稳定标识，写进 .workbuddy/state/periodic_last.json 的键",
+  "cmd": "非空字符串列表，相对仓库根的脚本路径（会以 [python -X utf8] 前缀执行）；⛔ 别写 shell 串",
+  "interval_hours": "数字 > 0；距上次运行超过它就重跑",
+  "note": "为什么需要周期跑 / 失败意味着什么"
+ },
+ "jobs": [
+  {
+   "name": "head_clone_green",
+   "cmd": ["tools/check_head_clone_green.py"],
+   "interval_hours": 24,
+   "note": "判据 35ut 的落地器（HEAD 新克隆门禁）。tier=slow ⇒ 日常档与 --closeout 都不跑。周期跑的意义：HEAD 真绿是『机器结论』而不是『谁想起去跑』。失败（rc≠0）＝有新红灯没被豁免表解释，或某条 inflight 登记已过期。耗时约 50–60s，要写 11,525 个文件的 worktree ⇒ 必须靠 run_periodic 的锁防并行会话互踩。"
+  },
+  {
+   "name": "pixel_ledger_snapshot",
+   "cmd": ["tools/check_spr_pixel_ledger.py", "--json"],
+   "interval_hours": 24,
+   "note": "像素台账批次快照（判据 35up 落地器）：--json 会往 tools/spr_pixel_ledger_history.jsonl 落一行，连续读数相同则不重复记账（账本 400 行上限）。周期跑的意义＝资产分叉带时间轴：下次跑 --trend 就能报『这个月多了/少了几对、哪个副本像素 md5 变了』。它同时是门禁，rc=1 表示出现未登记像素差异。"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+resvg（SVG → PNG 渲染器）· vendored 单文件静态二进制
+=====================================================
+
+本目录只有一样东西：`resvg.exe` —— 一个**零依赖的静态 Rust 二进制**，
+供 `tools/convert_svg_to_png.py` 作首选渲染后端（2026-10-17 主人裁定
+「换 resvg 单个静态二进制」；此前该脚本的 cairosvg 路径在本机**用不了**：
+无原生 cairo 库，libcairo-2.dll 缺失，error 0x7e）。
+
+版本与指纹（2026-10-17 实测）
+-----------------------------
+  resvg.exe          3,392,000 B   sha256 433a7c744cff561ed64fcf73c7c04e239d7a07ae5f0aadbf1ba8471d63707402
+  resvg-win64.zip    1,440,934 B   sha256 5684e59ceaa53ce720b49efb441b0918ae99d04e8ce3f6f753664524592d67f1
+  ./resvg.exe --version  ⇒  0.47.0
+
+来源
+----
+  https://github.com/linebender/resvg/releases/download/v0.47.0/resvg-win64.zip
+  （仓库 linebender/resvg，原 RazrFalcon/resvg）
+
+⛔ 为什么锁 **v0.47.0** 而不是最新版：实测 v0.48.1 的 release **只有
+linux / macos 资产，没有 Windows 构建**（`usvg-win64.zip` 同）。要升级须先确认
+目标版本是否仍发布 `resvg-win64.zip`。
+
+重新下载 / 升级命令（走系统代理；GitHub 直连不通）
+--------------------------------------------------
+  P=$(powershell -NoProfile -Command '$i=Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings"; if($i.ProxyEnable -eq 1){$i.ProxyServer}elseif($i.AutoConfigURL){"PAC"}'); P=${P%%;*}; P=${P#*=}; P=${P#*://}
+  curl -x "http://$P" -sSL -m 120 -o /tmp/resvg-win64.zip \
+    https://github.com/linebender/resvg/releases/download/v0.47.0/resvg-win64.zip
+  python -c "import zipfile; zipfile.ZipFile('/tmp/resvg-win64.zip').extractall('/tmp/resvgx')"
+  cp /tmp/resvgx/resvg.exe tools/bin/resvg.exe     # ⛔ cp 到 Windows 路径时注意 msys 的 /tmp 映射
+（代理探测块出自 skill `external-network-proxy`；VPN 未连时该 skill 会直接报「无可用系统代理」。）
+
+用法
+----
+  python tools/convert_svg_to_png.py <in.svg> <out.png> [width] [height]
+  tools/bin/resvg.exe -w 1920 -h 1080 in.svg out.png      # 直用
+  可选：环境变量 `RESVG=<路径>` 覆盖默认查找位置。
+
+备注
+----
+· 仓内现有 40 个 `.svg`；但 Ren'Py 8.5.3 SDK **原生支持 .svg**
+  （`renpy/display/im.py:705-731` 的 is_svg/dpi/pixel_perfect）⇒ 游戏运行时不需要本器，
+  本器用于「SVG → PNG 资产」的离线场景。
+· 与 `usvg.exe`（同仓库的 SVG 规范化工具）不是一回事，本目录只要 resvg。

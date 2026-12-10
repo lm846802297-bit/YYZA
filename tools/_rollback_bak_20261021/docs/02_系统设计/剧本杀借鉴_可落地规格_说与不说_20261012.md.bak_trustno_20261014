@@ -1,0 +1,481 @@
+# 剧本杀借鉴 · 可落地规格：「说与不说」——玩家能看见的样子（v2 修订稿）
+
+> 🔗 **导航**：全项目文档索引 docs/00_看板与总览/文档地图_20260918.md
+> 🔗 **关联**：`docs/02_系统设计/剧本杀推理本恐怖本_借鉴设计_裁定_20261012.md`（裁定母本·§一.2/§一.3 本条目的裁定来源）｜`docs/02_系统设计/玩家行动系统_阶段行动_设计方案_20261010.md`（行动点模板·承接）｜`docs/02_系统设计/鄂霍次克消失_借鉴设计_裁定_20261010.md`（物件状态渐变·最近的同族先例）
+> 日期：2026-10-12 ｜ **v2：按主人 m00698 三条指控重写（换样板／时间线合原作／零自拟台词；⛔ 本文只出规格，不改代码）**
+> 委托背景：主人 2026-10-12「那到底做出来是什么样子呢……能不能有一个详细的文档」
+> 修订记录：**v1**（同日·初稿）用 `d4_branch_snow.rpy:182-186` 雪夜 menu 作样板 ⇒ 主人 m00698 裁决「① 没想在追出去时让他找到木更津 ② 时间线不合原作 ③ 粗糙出戏」⇒ **v2 全部改判**（见 §一.1）。**v2.1**（同日·末次订正）：把「d2_say_* 已有 2 处消费」改为实测口径——两 id 自身零消费，被记住的是同 menu 的 `store.talked_to_yugao`（3 处消费）；E6 收据段行号按 `e6_receipt.rpy:52 for row in e6_receipt_rows():` 实况重写。
+> ⛔ 总纪律（与裁定母本同）：每条落地点必须过现有四道闸——约束 #9（系统不得代劳）· A.5 神秘感守则（不显示分母 / 不自动弹）· 伪解答库 §六 三条组合纪律 · 结局文本一律进 endings.rpy（约束 #3）
+
+---
+
+## 〇、一句话：玩家会看到什么
+
+**在原作里玩家「说了一句话／没说」的那个停顿上，游戏把这个动作记下来，让宅子里的人、终局那面「走过的路」、以及某一两句陈词，因为这个选择而不同。**
+
+它**不是**新系统、新界面、新玩法按钮。它就是原作已经存在的那一次停顿——只不过这一次，那句选择说不出口的话，由**你**来按，并且**会被记住**。
+
+---
+
+## 一、样板：不用雪夜支线，用已经跑了两处记账的既有范式
+
+### 1.1 为什么换样板
+
+v1 用 `YYZA/game/script/d4_branch_snow.rpy:182-186` 的雪夜 menu 作样板，主人 2026-10-12 裁决三点：① 没想在追出去时让他找到木更津；② 时间线不合原作；③ 粗糙出戏。⇒ **该支线在本规格中降级为「已存在的演出先例」，不再作正样板。**
+
+正样板改用 `YYZA/game/script/d4_sizuma.rpy:1478-1501`（n1_correct 表态 menu）——它是本作「选择有后果」的**标准范式**，且已实装 `act_record`：
+
+```renpy
+menu:
+    "「我相信木更津的推理。」":
+        $ act_record("d4_trust_kisarazu", "stance", "d4", "n1_correct",
+                     choice="accept_reasoning",
+                     text="（我相信他。至少在这一刻。）",
+                     flag="L5_ACT_TRUST_KISARAZU")
+        show expression spr_fit_alpha("spr_kisarazu_01_sm") as spr_kisarazu at sprite_center
+        kisarazu "……嗯。"
+        "（他没有说谢谢。他只是把帽子往上抬了抬。）"
+        jump n1_accept
+    "「我想亲自验证。」":
+        $ act_record("d4_verify_ossuary", "stance", "d4", "n1_correct",
+                     choice="verify_myself",
+                     text="（我不想只听。我要自己去看那口棺。）",
+                     flag="L5_ACT_VERIFY_OSSURY")
+        show expression spr_fit_alpha("spr_kisarazu_01_co") as spr_kisarazu at sprite_center
+        kisarazu "……也好。"
+        "（他看了我一会儿，然后站了起来。）"
+        jump search_ossuary
+```
+
+⇒ **「说与不说」要做的就是这一个动作**：在玩家本来就会犹豫的地方，把他犹豫的那句话变成一个**有记账、有后果的选择**。⛔ 不加新机制、⛔ 不改原作台词、⛔ 不改主线事实。
+
+> 🔗 **裁定母本**：本文全部设计出自 `docs/02_系统设计/剧本杀推理本恐怖本_借鉴设计_裁定_20261012.md` §一.2（私人线索→改判为行动面「说与不说」）＋§一.3（公开 / 私人二分合流）＋§五 核心纪律 1–11。母本出「为什么」，本文出「长什么样」；二者冲突以母本为准。
+> ⚠️ **v1 三处作废内容**（留痕备查，⛔ 不得据 v1 验收）：① 曾以 `d4_branch_snow.rpy:163-243` 雪夜支线为样本——已降级为演出先例；② 曾提「d5 湖岸新点位」并附自拟台词「（他下午一直在地里。这一点，没有人能替我证明。）」——已删（D5 木更津不在城＋自拟台词双重违宪）；③ 曾提「d6/d7 某 NPC 的一句台词」未核在场者——现由 §4.0 铁闸接管。
+
+### 1.2 本作已有的「说 / 不说」二选（全部已实装 `act_record`，除 d2 外全部选完就忘）
+
+这是 v2 最重要的取证：**机制不缺，缺的是后果。** 全库 grep 实证，下列 menu 都已记了账，但除 d2 外**零跨场景消费点**（epilogue / 其他 script 零命中）：
+
+| 位置 | 说 / 不说 | 已记的 id | 当场后果 | 跨场景后果 |
+|:--|:--|:--|:--|:--|
+| `YYZA/game/script/d2_encounter.rpy:280-298` | 「（随口补了一句：不过，我也在帮着看看这桩案子。）」／「（就这么应着，没再多说。）」 | `d2_say_helping`／`d2_say_nothing` | 说 ⇒ 夕颜两句『是吗。那……请多保重。』『这宅子里，不太平。』＋`store.talked_to_yugao = True`；不说 ⇒ `pass` | ⚠️ **`d2_say_*` 两 id 自身零消费点**（grep 全库仅定义处命中）；真正被跨场景读到的是同 menu 的 run-state 变量 `store.talked_to_yugao`——消费 **3 处**：`d7_church.rpy:998`（注释「[态度回响] 只有 d2 你肯听完她那句"这宅子不太平"，她才用眼神认你」→「她抬眼看我，目光里有一点『我早说过吧』的意思——却半句责备也没有。」）／`player_behavior.rpy:234` E6 收据行「你听完了夕颜的话」／`maid_watch.rpy:39`（`# d2 对夕颜多说一句`）。⇒ **本作「选择被记住」的活路是变量而非 `act_done`；新规格优先复用该形态** |
+| `YYZA/game/script/d4_sizuma.rpy:596-613` | 「（先问清楚：这书为什么会出现在教堂的圣坛桌里？）」／「（先听他讲这本书。）」 | `d4_ask_about_book`／`d4_listen_about_book` | 问 ⇒ `add_clue("U105", …, silent=True)`；不问 ⇒ `pass` | ❌ 无 |
+| `YYZA/game/script/d3_amine.rpy:948-965` | 「（我总觉得山部的证词哪里不对……要不要再追问几句？）」／「（算了，先继续听下去。）」 | `d3_press_yamabe`／`d3_let_it_go` | 追问 ⇒ `jump d3_micro_expression_test`（测谎系统）；不追问 ⇒ `pass` | ❌ 无 |
+| `YYZA/game/script/d8_l4_reveal.rpy:309-325` | 「低下头，装作什么都没察觉」／「忍不住往那边多看了一眼」 | `d8_pretend_unaware`／`d8_steal_a_glance` | ⭐ **生死分叉**：前者 `jump n4_unresolved_outro`／后者 `jump n4_killed_outro` | ❌ 无 |
+
+⭐ **d2 那一处就是主人要的「有影响」的活样本**：一句「说 / 不说」，让 d7 早晨夕颜多一个眼神、让三周目 E6 控诉清单多一行。⛔ 它没有改变任何主线事实、没有改任何归因、没有新系统——**本规格要做的，就是把这个形态复制到 ≤6 处**。⚠️ 注意该处的「被记住」走的是 `store.talked_to_yugao` 变量（3 处消费），`d2_say_helping`／`d2_say_nothing` 两个 `act_record` id 本身零消费——这正是「选完就忘」的实例。
+
+---
+
+## 二、现在的它们缺什么（主人上一轮说「玩家怎么选都没有变化」的精确落点）
+
+| 层面 | 现状 | 应该怎样 |
+|:--|:--|:--|
+| 终局「走过的路」屏（`YYZA/game/screens/action_review.rpy:38-113`） | 上表 4 处 menu 全部已记 `act_record`，**但 d3/d4/d8 那 6 个 id 跨场景零消费**，回顾屏里即便出现也看不出意义 | 让其中 ≤6 处接入跨场景后果（§四.1–§四.3） |
+| E6 控诉清单（`player_behavior.rpy:211-213` `e6_receipt_rows()`） | 只有 d2 一条「你听完了夕颜的话」 | 见 §四.1（P1-a） |
+| 理性边界陈列馆（`YYZA/game/systems/memory_chamber.rpy:108-120`【绕远的路】） | 只记「你追了出去」这类 trace，不记「你说没说」 | ⛔ 不动（避免与 trace 重复计格） |
+| 后续 NPC 态度 | d2 有 2 处，d3/d4/d8 零 | 新增 ≤3 处（§四.1/§四.2） |
+| 终局陈词门 | 14 处门控全用 `d5_watch_makkato`／`d3_watch_yamabe`／`d4_verify_ossuary`／`d4_trust_kisarazu`／`d6_visit_hisae_room`／`d7_attend_lecture`／`d1s06_speak_up` 这批**其他** id，⛔ 没有一个读上表那 8 个 id | 见 §四.3（P1-b） |
+
+⇒ **主人说得完全对。** 变化不是加机制，是给已经记好的账接上**早就铺好的三根线**（§三）。
+
+---
+
+## 三、三根已经铺好的线（零新架构的证据）
+
+### 3.1 线一：记账线 —— `act_record()`
+
+`YYZA/game/systems/action_system.rpy:66-112 def act_record(action_id, kind, stage, node, choice="", text="", flag=None, trust=None, stance=None)`
+
+- 已实装，写 `store.action_log`；幂等判据＝`id`＋`week`（`:83-85`）⇒ **互斥选择必须用不同 id**（这是 `act_done` 语义直接决定的，`:114`）。
+- 字段 `:86-97`：`id/kind/stage/node/choice/flag/trust/stance/week/text`；**`text` 就是回顾屏显示的那句第一人称文案**。
+- ⚠️ 门禁（`tools/check_action_system.py`）：`id` 必须匹配 `^[a-z0-9_]+$`，`flag` 必须 `L5_ACT_[A-Z_]+`，⛔ 新增函数勿以 `_has(` 结尾（`action_system.rpy:117-119` 载 check_rpy C-06 误判坑）。
+- 纪律（`:19-20`）：⛔ C3 不显示计数、⛔ C4 文案不暗示通向哪个结局。
+
+### 3.2 线二：呈现线 —— 行动回顾屏＋E6 控诉清单
+
+**（a）行动回顾屏** `YYZA/game/screens/action_review.rpy`（`label open_action_review:`，`:117`；唯一调用点 `script/epilogue.rpy:1110-1111 if act_count_this_week() > 0: call open_action_review`）。玩家实际看到的（`:38-113`）：
+
+```
+走 过 的 路
+（在给出回答之前——我想再看一眼，这一路上我都做过什么。）
+
+──────────────────────
+（我决定先找夕颜。）
+（我留在了门里。）
+（就这么应着，没再多说。）      ← d2 那一行已经能出现
+──────────────────────
+
+（这些，我都还记得。）
+
+（我总想再问一句。哪怕对方已经不想说了。）   ← style_quadrant_lines() 四象限自述
+（我一直记得他们也是人。）
+                         （抬起头。）
+```
+
+⚠️ 精选规则（`action_system.rpy:375-419 action_review_rows_refined()`）：每阶段最多 3 条、首＋末＋中间等距，**静默精选**——所以本规格要求新接的 id 全部落在**已有 act_record 的既有节点上**（不新增节点），避免与同阶段行动抢抽样位。
+
+**（b）E6 控诉清单** `YYZA/game/screens/e6_receipt.rpy:52 for row in e6_receipt_rows():`（三周目「不接受」后）已有多族行：递证「该递没递」｜私人推理链（`player_behavior.rpy:200-208`）｜待人接物（`player_behavior.rpy:211-213` `rows.append(("在这七天里，你对这些人动过心", "、".join(_touched)))`，数据源 `:222-244 e6_receipt_people_touched()` 7 条 `store.*` flag → 「你听完了夕颜的话」等）。⇒ **「说与不说」最自然的终局归宿是「待人接物」族**：它不是成绩单，是「你读过这本书的方式」。⚠️ 新行文案必须走**玩家面收据体**（第二人称短句，如「你听完了夕颜的话」），⛔ 不得写成角色台词。
+
+### 3.3 线三：后果线 —— 结局门控与跨场景回响
+
+**（a）终局陈词门控**（`script/epilogue.rpy:1274-1373`，11 个 P 结局＋p18/p19）已全部是「做过什么决定能选什么」：
+
+```renpy
+"（选择：香月与麦卡托共谋。）" if has("R16") and has("R14") and (
+    act_done("d5_watch_makkato") or act_done("d1s06_speak_up")):
+```
+
+⇒ 现有 14 处门控读的是 `d5_watch_makkato`／`d3_watch_yamabe`／`d4_verify_ossuary`／`d4_trust_kisarazu`／`d6_visit_hisae_room`／`d7_attend_lecture`／`d1s06_speak_up` 这批 id。**本规格把 §一.2 那 8 个 id 中的 3 个接入同构条件**（`d4_ask_about_book`／`d3_press_yamabe`／`d2_say_nothing`——加一个 `or act_done(...)`）。
+
+**（b）跨场景回响**已有先例：`d5_makkato.rpy:338-368` 麦卡托按 `d4_snow_path`／`d5_branch_path`／`d5_sunset_path` 说不同台词（`d5_makkato.rpy:344-352`「昨晚那场雪，你追出去了吧。」）；`d6_kagamigi.rpy:245 if act_done("d3_watch_yamabe"):` → 两句现象层并列「（山部说他九点五十开始修扶手。日纱婆婆那天也是这么说的。）」「（两个人报的是同一个时刻。）」（⛔ 不点破谎报·C5）；`d4_sizuma.rpy:877/882 if act_done("d3_visit_storage")/("d1_visit_gate"):`（开棺现场：「（这口棺。储藏室角落里原来放着的那口——空了的位置，我还记得。）」）。⇒ **「行为被 NPC 记住」在本作是常规手法，不是新机制。**
+
+---
+
+## 四、扩做规格（≤6 处；⛔ 全部落点只用原作既有台词，零自拟）
+
+### 4.0 逐日在场者铁闸（主人「时间线错了」的防线）
+
+按 `脚本/真相圣经/有翼之暗_真相圣经_开发版.md:10909-10934` §22.2 全时刻在场者总表：
+
+| 人物 | D1 | D2 | D3 | D4 | D5 | D6 | D7 |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| 香月 | ❌京都 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌咖啡馆 |
+| **木更津** | ❌京都 | ✅ | ⚠当日离城 | ✅ | ❌已离城 | ❌未归 | ✅归来 |
+| 麦卡托 | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌本单元死 |
+| 夕颜 | ✅ | ✅ | ✅★ | ✅ | ✅ | ✅ | ⚠互证 |
+| 日纱（簇） | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠死者位 | ✅ |
+| 辻村 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+⇒ **硬闸**：任何新接点若安排 NPC 说话，该 NPC 当日必须在场。v1 §4.2 提的「d5 湖岸新点位」正因此作废（D5 木更津不在城）。D5/D6 可挂的在场者：**香月自己、夕颜、日纱、雾绘、菅彦、辻村**（双胞胎 D5 已死、静马 D3 已死、麦卡托 D5/D6 在场但 D7 死）。
+
+### 4.1 处例一（必修）：d2 夕颜「说 / 不说」→ 补第二处跨场景后果
+
+**现状（已实装，⛔ 一个字不改）**：`YYZA/game/script/d2_encounter.rpy:280-298`，`act_record("d2_say_helping", …)`／`act_record("d2_say_nothing", …)`，当场夕颜两句（说）／`pass`（不说），且 d7 已有一处回响（`d7_church.rpy:996-999`）。
+
+**要补的**：让「不说」也留下痕迹——**只说现象层，不判对错，不用一句新造的 NPC 台词**：
+
+| 方案 | 内容 | 依据 |
+|:--|:--|:--|
+| ✅ 推荐 A：E6 收据补一行 | `player_behavior.rpy:222-244 e6_receipt_people_touched()` 已有 `talked_to_yugao → "你听完了夕颜的话"`；补 `d2_say_nothing` → 「（那句话，你没有说出口。）」一行（挂「待人接物」族）。⚠️ 该句为**玩家面收据文案**（非角色台词，不撞 2026-10-11 主线禁自造台词裁定；同族既有形态＝`player_behavior.rpy:234`「你听完了夕颜的话」） | 收据屏由 `e6_receipt.rpy:52 for row in e6_receipt_rows():` 自动渲染；零回归面 || ⚠️ B：d7 辻村/麦卡托一句 | `d7_church.rpy:100-105` 已有 `style_active_level() == 1/-1` 的辻村台词差分（2026-10-12 m04485 改派辻村，因木更津 d7 虽归、该场次不派他）——可加 `if act_done("d2_say_nothing")` 一句**现象层**差分 | ⚠️ 需逐句核在场者；D7 木更津 ✅归来但该场不派，**只能用辻村/麦卡托/夕颜** |
+
+**A 是 P1**（0.25 人日，只加一个 `if`＋一句收据文案，零新机制）；B 列 P2。
+
+⇒ **玩家看到的**：一周目选了「就这么应着，没再多说」⇒ 三周目摊开控诉清单时，多出「（那句话，你没有说出口。）」一行（⚠️ 玩家面收据文案，非角色台词）。**除此之外一切不变。**
+
+### 4.2 处例二（必修）：d3 山部「追问 / 不追问」→ 补跨场景后果
+
+**现状（已实装）**：`YYZA/game/script/d3_amine.rpy:948-965`，`d3_press_yamabe`（⇒ `jump d3_micro_expression_test`，走 `start_interrogation(suspect_name="山部", …)` 三问，命中 `secret_id=S1` 得 R08）／`d3_let_it_go`（`pass`）。
+
+**要补的**：`d6_kagamigi.rpy:245` 已有 `if act_done("d3_watch_yamabe"):` 的先例 ⇒ 同形态加一处：**d6 或 d7 某 NPC 对「你当时有没有追下去」有一句现象层反应**（d6 在场者见 §4.0：香月／夕颜／日纱／雾绘／菅彦／辻村；山部本人 d3 当日亦在场，但⛔ 由被追责者本人评论最易出戏，故建议另择在场者）。⛔ 不得写成「你果然知道什么」（C5 归因层禁）；只写情绪行为层。
+
+⇒ **玩家看到的**：d3 放过了山部 ⇒ 后面有人记得你当时没追。**没有惩罚、没有线索增减**（⛔ 禁「不追问就少吃线索」——那是零分母变体）。
+
+### 4.3 处例三（必修）：d4 伪典「问 / 不问」→ 已有当场后果，补终局门
+
+**现状（已实装）**：`YYZA/game/script/d4_sizuma.rpy:596-613`，问 ⇒ `add_clue("U105", …, silent=True)`；不问 ⇒ `pass`。两支汇到 `:614`「木更津没有直接回答我的问题，说：」（原作原句）。
+
+**要补的**：`epilogue.rpy` 某个已有门控加 `or act_done("d4_ask_about_book")`。建议挂 **p2 夕颜**（`epilogue.rpy:1291`，条件 `has("H31") and has("R19") and (act_done("d3_watch_yamabe") or act_done("d1s06_speak_up"))`）或 **p9 未拆之信**（`:1313`）——⚠️ 具体挂哪条由主人定，本文只演示接线形态：
+
+```renpy
+"（选择：……）" if has("H31") and has("R19") and (
+    act_done("d3_watch_yamabe") or act_done("d1s06_speak_up")
+    or act_done("d4_ask_about_book")):
+```
+
+⇒ **玩家看到的**：d4 追问了那本书的来路 ⇒ 终局多一条能讲的陈词。⛔ 不是系统锁门，是**你自己在第四天没有问出口**。
+
+### 4.4 后果三层答复（主人三问的正面回答）
+
+**① 主角还能实施犯罪吗？** —— 与「说与不说」**无关**。本作玩家＝香月＝主谋（`YYZA/game/data/solution_proofs.rpy:176` F23「二十岁即知真相却全程隐瞒」），这是**叙事身份**，不是玩家选择的结果；C1 只禁玩家**执行**杀人（`docs/00_看板与总览/有翼之暗_开发要求_20261010.md:500`＋`:530`）。
+
+**② 会被推理出来吗？** —— **没有失败态**。停层机制天然防止（`n3_vote.rpy` sm_vote3 三态）；「被看出来」在本作不是输，是**某一层解答被打开**。
+
+**③ 结局会改变吗？** —— 分三层，请主人逐层看：
+
+| 层 | 会不会变 | 依据 |
+|:--|:--|:--|
+| **现象层**（谁死了／顺序／物证／比拟对应／七日轴位置） | ⛔ **一个字节都不变** | C7（`docs/00_看板与总览/有翼之暗_开发要求_20261010.md:506`）；`d4_branch_snow.rpy:181` 注释逐字「无论选什么，主线事实不动；两条都回主线」（该纪律出自雪夜支线，但它是 C7 的复述，⛔ 不因样板更换而失效；另 `docs/02_系统设计/真分支剧情_设计方案_20261010.md:143-160` 已把「追出去 ⇒ 香月不在城」列为待裁定项） |
+| **归因层**（信哪一稿、能讲出哪一句） | ✅ **可变** | 2026-10-10 主人裁定：各层归因＝圣经 §1.1「变量」，AI 可自主（须留痕＋同步下游）；`epilogue.rpy:1274-1373` 14 处门控就是这个机制 |
+| **层门 / 停层** | ⛔ **永不参与** | `tools/check_action_system.py` 断言「永不参与层门判定」 |
+
+⭐ 这就是剧本杀核心张力在本作的落点：**不是系统锁门，是玩家自己锁的门。**
+
+### 4.5 复盘仪式（P2-c，可选）
+
+`YYZA/game/systems/statement_flip.rpy:80 screen statement_flip(fid)` ＋ `YYZA/game/data/statement_flips.rpy`（现有唯一条目 `FLIP_L1_TASHIMA`，`counter_clue: "H10"`）：通关后让玩家**重新读一遍那句陈词**。⛔ 继承四条铁律：文本只引用不创作／只陈述不指路／只读不写（绝不改 Flag 或线索）／不碰 N3。⇒ 它永远不给新信息，只让旧信息换一个读法。
+
+---
+
+## 五、分期与验收（每期都能单独看到东西）
+
+| 期 | 内容 | 玩家能看见的变化 | 工作量 |
+|:--|:--|:--|:--|
+| **P1-a** | `d2_say_nothing` 接入 E6 收据（`player_behavior.rpy:222-244` 加一支） | 三周目控诉清单多一行「（那句话，你没有说出口。）」（玩家面收据文案） | **0.25 人日** |
+| **P1-b** | d4 伪典 `d4_ask_about_book` 接入 1 个已有 P 门控（`epilogue.rpy` 加一个 `or`） | 终局某条陈词能否讲出，由 d4 问没问决定 | **0.25 人日** |
+| ~~**P1-c**~~ | d3 `d3_let_it_go` 接入 d6/d7 一句现象层回响（照抄 `d6_kagamigi.rpy:245` 形态） | ⛔ **已撤销（2026-10-13 主人裁定）**——见 §六·五末尾「P1-c 撤销」 | ~~0.5 人日~~ |
+| **P2-a** | d8 动机段「不再追问」（`d8_stop_asking`）补 E6 收据行 | 三周目收据多一行停在半路上的选择 | 0.25 人日 |
+| **P2-b** | d3 `d3_press_yamabe` 接入 p2 门控（`epilogue.rpy:1291` 加一个 `or`） | 终局「夕颜」陈词能否讲出，由 d3 追没追山部决定 | 0.25 人日 |
+| **P2-c** | 复盘仪式扩条（`statement_flips.rpy` 加 1 条，quote 必须原作原句） | 结局后可重读被翻面的陈词 | 1 人日 |
+| **P2-d** | 当日目的叙述行（`chapter_reflect.rpy` prompt 改写，⛔ 非系统指路；prompt 属既有 prompt 改写，⛔ 非新造角色台词） | 每章多一句「这一天，你想先弄清楚什么？」 | 0.5 人日 |
+| **P3** | 更多处例（≤6 处上限内），逐处过 §4.0 在场者铁闸 | — | 待评估 |
+
+**P1 合计 ≈ 1 人日**（P1-a＋P1-b 仅 ≈ 0.5 人日即可先看到「终局陈词门开 / 门关」）。**零新架构、零新数据源、零新 screen、零新增编号、零自拟台词。**
+
+> ✅ **落地进度（2026-10-14 复核）**：**P1-a／P1-b 已落地、P1-c 已撤销**（见 §六·五）；**P2-a／P2-b／P2-c 已落地；P2-d 已收口＝补 d4 章**（「当日目的叙述行」⛔ 经 C17 评估不采纳，见下）；**P3 接了 6 处**（首批 2 处＋第二批 4 处，见 §六·六）。
+
+### 5.2 C17 裁定：P2-d「当日目的叙述行」⛔ 不采纳（2026-10-14）
+
+主人点名「P2-d『当日目的叙述行』须先过 C17」。评估结论：**⛔ 前瞻式当日目的行不落地**。
+
+- **C17 条文**（`docs/00_看板与总览/有翼之暗_开发要求_20261010.md:483`，列在「🔴 不可动＝仅限本表 17 条」内）：**「系统不得代劳推理｜系统可以帮（提示／梳理／确认），但必须玩家主动请求——⛔ 不可自动推理」**。
+- **现有形态已合规**：`chapter_reflect` 是章末 menu，prompt「（…让你印象最深的，是哪一个？）」，选项＝**本章已收集线索的现象**（运行时按 `has(cid)` 过滤，Bug#51），追记只写「（你留意了 X）」（铁律 3 零归因）⇒ 玩家主动选、系统不给方向、无对错 ⇒ **回顾式提问**。
+- **⛔ 前瞻式问句「这一天，你想先弄清楚什么？」＝系统在替玩家设定当日调查目标**。即便由玩家从选项中挑，**选项集本身由系统给出** ⇒ 仍属「代劳推理」灰区，而 C17 是宪法级（🔴 不可动）。
+- **本规格自带的预警**：裁定文档 `剧本杀推理本恐怖本_借鉴设计_裁定_20261012.md:141` 已自评「| C4 四不 | ⚠️ 前瞻式问句若写歪＝系统指路 ⇒ 撞 C17 |」、`:148`「⭐ 关键纪律：目的必须由玩家自己选，而不是系统指派」。
+- **✅ 替代落法**：P2-d 已实际落地的「补 d4 章」就是正确形态——`chapter_reflect.rpy` 新增 `"d4"` 键（prompt「（静马案的调查暂告一段落。让你印象最深的，是哪一个？）」，cid＝`H10`／`U105`／`U53`）＋ `d4_sizuma.rpy:1160 $ chapter_reflect("d4")`。⇒ **P2-d 正式改判为「已收口＝补 d4 章；前瞻式当日目的行 ⛔ 不采纳（C17）」**。
+- ⚠️ 实操理由：`tools/check_ai_slop_style.py:132-135` 有 chapter_reflect 的豁免串（「同形 6 处：第 26／38／49／58／70 行 ＋ 2026-10-13 补的 d4 章」），改 prompt 文案须同步豁免串 ⇒ 「不改 prompt」是更稳的选择。
+
+### 5.1 验收判据（可直接执行）
+
+1. `python tools/run_checks.py` 退出码 0（门禁全绿）；`check_rpy` FATAL ≤ 基线 6。
+2. 探针断言（新增）：
+   - 每个新接的 `action_id` 在 `YYZA/game/` 全库**至少被消费 1 次**（⛔ 治「选完就忘」；阳性对照：`store.talked_to_yugao` 3 处消费——`d7_church.rpy:998` 眼神回响＋`player_behavior.rpy:234` E6 收据行＋`maid_watch.rpy:39`）；
+   - 新接的 id 均匹配 `^[a-z0-9_]+$`，`flag` 均 `L5_ACT_[A-Z_]+`；
+   - 新接的 `text`／收据文案首字「（」、末字「）」，且不含 banned 词表 `凶手/真凶/主谋/塞进去/就是他/指向/共犯/杀人者/有人动过/那天晚上有人/不是他/就是他干的/八成有人/是他干的`；
+   - ⛔ **零自拟**：本规格所有引用台词必须能在 `脚本/原作/有翼之暗.md` 或既有 `.rpy` 中 grep 到原文（diff 对账）；
+   - 时间线：所有新接点涉及的人物，其当日在场性必须符合 `脚本/真相圣经/有翼之暗_真相圣经_开发版.md:10909-10934` §22.2；
+   - `d2_encounter.rpy:280-298`／`d4_sizuma.rpy:596-613`／`d3_amine.rpy:948-965` 的 menu 文案**逐字未改**（diff 对账）。
+3. 手测：一周目 d2 选「就这么应着，没再多说」→ 三周目收据多那一行；一周目 d4 问书 → 终局对应陈词出现。
+
+---
+
+## 六、⛔ 明确不做（防范围蔓延）
+
+| 不做 | 理由 |
+|:--|:--|
+| 给线索加「只有玩家看得到」的可见性维度（`visible_to`） | 撞 2026-09-18 主人裁定「收集即披露」（`YYZA/game/systems/notebook.rpy:205-212`） |
+| 恢复 `YYZA/game/data/clue_visibility.rpy` | 该文件 `:4-5` 逐字「全工程无任何系统读 CLUE_VISIBILITY」「勿恢复引用」 |
+| 「说与不说」影响主线事实 / 层门 / 停层 | C7＋`tools/check_action_system.py`「永不参与层门判定」 |
+| 显示「你做了 N 个选择」「还剩 N 处」 | C3 零分母 |
+| 选项旁标注后果（「选这个 → X 结局」） | C4 四不（不剧透） |
+| 让选择改变 NPC 的归因性台词（「你果然知道什么」） | C5 驳回走现象层；只允许情绪行为层差分 |
+| 「不追问就少吃线索」「不说就少拿钥匙」 | 零分母变体；违 `action_system.rpy:19-20` 纪律 |
+| 加倒计时 / 限时 / 投票 / 胜负 | 违宪（裁定母本 §一.12） |
+| 自拟任何 NPC 台词 / 独白 | 2026-10-11 主人裁定：主线 ⛔ 不得自造人物台词（`YYZA/game/script/d4_sizuma.rpy:1151-1152` 载原自拟句已下屏） |
+| 在 D5/D6 安排木更津说话 | §22.2 在场者总表：木更津 D5 ❌已离城、D6 ❌未归（`:10920`） |
+| 全作超过 6 处 | 问句泛滥即失去张力 |
+
+---
+
+## 六·五、✅ 已落地（2026-10-13 · 主人 m01403「可以，做吧」）
+
+> 范围：**§五 的 P1 三项**（P1-a／P1-b／P1-c）。P2／P3 见下 **§六·六**。
+> 🔴 **2026-10-13 追加：P1-c 已按主人裁定整段撤销**（本节的 P1-c 行、旁白引文、门禁断言均已随之作废并改写，见本节末尾「⛔ P1-c 撤销」）。现行有效＝**P1-a／P1-b**。
+
+**数据 / 逻辑（4 个文件，diff 共 +21 −2）**
+
+| # | 文件 | 改动 | 玩家面效果 |
+|:--|:--|:--|:--|
+| P1-a | `YYZA/game/systems/player_behavior.rpy` | `e6_receipt_people_touched()` 末尾加两支 `act_done("d2_say_nothing")`／`act_done("d3_let_it_go")` | 三周目控诉清单多出「有句话，你没有说出口。」「山部那个下午，你没有追下去。」 |
+| P1-b | `YYZA/game/script/epilogue.rpy` | 终局归因 menu 的 **p2** 门控加一个 `or act_done("d4_ask_about_book")` | d4 问没问那本伪典的来路，决定终局「香月与夕颜共谋」那条陈词能否讲出 |
+| ~~P1-c~~ | ~~`YYZA/game/script/d6_kagamigi.rpy`~~ | ⛔ **已撤销**（原为 `search_hisae` 内加 `if act_done("d3_let_it_go")` 两句旁白）——见本节末尾「P1-c 撤销」 | ⛔ 不再有效 |
+| 附 | `YYZA/game/screens/e6_receipt.rpy` | viewport 加 `mousewheel True`／`draggable True`（收据行长后仍可翻） | 可读性修复 |
+
+⛔ **零新增**：无新线索编号、无新 flag（沿用既有 `L5_ACT_*` 命名空间）、无新 screen、无新数据源。
+⛔ **零自拟台词**：P1-a／P1-b 全部走既有文本与既有 id；
+⛔ **P1-c 原写两句现象层旁白自陈（「他猫着腰出去 / 我也没有留他」）——🔴 该两句已于 2026-10-13 由主人裁定整段删除**（见本节末尾「⛔ P1-c 撤销」）；
+⇒ **现行纪律升级：⛔ 不许给主线剧本追加自拟旁白文本**（即便是现象层、无数字、不点破归因）——「删掉，别乱改」。
+⚠️ **P1-c 的两段过程（保留作教训，均已作废）**：① 该段旁白**最初**写「屋里的钟正指着三点半」——
+「三点半」是我自拟的现象层时刻，且与本作**第 1 天**死亡推定窗口（原作「深夜三点到三点三十分」）撞车；
+原作侧只有「九点五十」（`脚本/原作/有翼之暗.md:3677`）与「猫着腰」（`:3707`）两处可依。
+② 我当时的处置只把钟点删掉、留下「（他猫着腰出去的时候，我也没有留他。）」——
+🔴 **主人裁定这是错的**（m02871：「**删掉，别乱改**」）：问题不在那个数字，而在**这段旁白本身就是我往主线剧本里塞的自拟文本**。
+⇒ **2026-10-13 已整段删除**（源码 `d6_kagamigi.rpy` 该处现无任何 `act_done("d3_let_it_go")` 分支，`grep` 零命中）。
+🔴 **教训（两级，第二级才是正解）**：一级＝现象层旁白 ⛔ 不许出现任何自拟的钟点／日期／数字；
+**二级＝⛔ 根本不许给主线剧本追加自拟旁白文本**——「改掉风险字眼」不等于「合规」，**该撤就撤**（别乱改）。
+
+**校验（命令 + 实际输出）**
+
+```
+python tools/check_action_system.py      → 汇总: PASS=39 FAIL=0   （新增 4 项断言全 PASS）
+python tools/ctrl_action_system.py       → ✅ 对照成立：1/1 命中 ｜ rc=1（期望 1） ｜ 沙箱已清理
+python tools/run_checks.py               → ✅ PASS 81  🔍 REVIEW 4  ❌ FAIL 0   退出码 0
+C:\Renpy\renpy-8.5.3-sdk\renpy.exe YYZA lint
+                                          → "Ren'Py 8.5.3.26051504 lint report" 无 error 段
+```
+
+新增的 4 项断言（治「选完就忘」，判据见 §5.1 第 2 条）：
+
+1. `P1-a d2 不说 → E6 收据（player_behavior）`
+2. ~~`P1-c d3 不追问 → d6 现象层回响（d6_kagamigi）`~~ ⇒ ⛔ **2026-10-13 已改为** `P1-a d3 不追问 → E6 收据（player_behavior）`（该 id 的消费点只剩 E6 收据一处）
+3. `P1-b d4 追问伪典 → 终局 p2 门控（epilogue）`
+4. `⛔ 不新增可见性字段（visible_to/CLUE_VISIBILITY 死表不得复活）` —— 反例防线：
+   宪法「收集即披露」（`YYZA/game/systems/notebook.rpy:205-212`）⇒ 本机制**永远**不许做成线索可见性维度。
+
+> ⛔ **P1-c 撤销（2026-10-13 · 主人 m02871「删掉，别乱改」）**：`YYZA/game/script/d6_kagamigi.rpy` 内
+> `if act_done("d3_let_it_go")` 那段自拟旁白**已整段删除**（含 2 行注释）；`tools/check_action_system.py` 的
+> P1-c 断言同步改为 P1-a 的第二处消费断言。⇒ 现行 `check_action_system.py` **PASS=51 FAIL=0**（断点数不变）。
+> 🔴 **`d3_let_it_go` 现存消费点仅 1 处**：`YYZA/game/systems/player_behavior.rpy:249`（E6 收据「山部那个下午，你没有追下去。」）。
+> ⛔ **本次撤销后 ⛔ 不再往主线剧本加任何自拟旁白/台词**（本规格原 P1-c 的「现象层回响」路线已整条作废）。
+
+配套的基线同步：`tools/_verify_progress_doc.py` 的 `epilogue.rpy` 行数基线 **2404→2407**
+（P1-b 净 +3 行＝2 行注释 + 1 行条件；登记串已写入变更理由，⛔ 非盲改数字）。
+
+**🔴 剧透 / 出戏审核记录（逐条）**
+
+| 项 | 判定 |
+|:--|:--|
+| banned 词表（`凶手/真凶/主谋/指向/共犯/杀人者/是他干的…`） | ✅ 新增 3 句玩家面文案零命中 |
+| C3 零分母（x/N、共 N、未解锁） | ✅ 零命中；`check_action_system.py`「C3 回顾屏无计数文案」PASS |
+| C4 机制词（flag／层名／解锁度） | ✅ 零命中；同器「C4 选项文案不含条件提示」PASS |
+| C5 归因措辞 | ✅ P1-a／P1-b 新接文案不写「早该追问」；⛔ 原 P1-c 那句（含已撤销的「钟指着三点半」）**已整段删除**，不再送审 |
+| C7 现象层 | ✅ 未动任何主线事实；`check_action_system.py`「永不参与层门判定」PASS |
+| 豆包腔 / AI 腔门禁（35eg） | ✅ `check_ai_slop_style.py` 全库零命中 |
+| 结局分支数 | ✅ 仍为 14（同器「回归保护 结局分支数未变」） |
+
+**🔴 排障记录（Bug#1）**：改登记串时把 `act_done("d4_ask_about_book")` 的**裸双引号**写进了
+`_verify_progress_doc.py` 的 Python 字符串 ⇒ 字符串被提前闭合 ⇒ `SyntaxError: invalid syntax`。
+→ **修复**：登记串内改用单引号写 id；并补一条纪律：**往 .py 的登记串里写含引号的代码片段时，
+字符串内外引号必须异质**（同族坑：`text "[_sf_data[context]]"` 插值崩，见 `statement_flip.rpy`）。
+
+**⛔ 纪律（后续 P2/P3 扩做时必须继承）**
+
+1. 每次只接**既有 menu 的既有 `action_id`**，⛔ 不新增点位、⛔ 不新写 NPC 台词。
+2. 每个被接上的 id 必须在别处**至少被消费 1 次**，并在 `check_action_system.py` 登记一条断言。
+3. 后果只落在：E6 收据行 / 现象层回响 / 终局陈词门控 —— 三者之外一律不做。
+4. 新接前先过 §4.0 逐日在场者铁闸（木更津 D5/D6 不在城）。
+5. 改动后必跑 `tools/run_checks.py`，⛔ 不带红灯进下一项（35ac）。
+
+## 六·六、✅ 已落地（P2 ／ P3 · 2026-10-13 · 主人 m01738「提交git，然后p2 p3」）
+
+> 范围：**§五 的 P2-a ／ P2-b ／ P2-c ／ P2-d** ＋ **P3 首批 2 处**（原表 P3 只写「更多处例·待评估」，本轮从 31 个「选完就忘」id 里挑了 2 处）。
+> ⛔ 未动 P3 剩余落点（见文末「仍待排」）。
+
+**① P2 落地（6 个文件）**
+
+| # | 文件 | 改动 | 玩家面效果 |
+|:--|:--|:--|:--|
+| P2-a | `YYZA/game/systems/player_behavior.rpy` | `e6_receipt_people_touched()` 再加 `act_done("d8_stop_asking")` | 三周目控诉清单多出「那个动机，你停在了半路上」 |
+| P2-b | `YYZA/game/script/epilogue.rpy` | p2 门控加 `or act_done("d3_press_yamabe")` | 终局「香月与夕颜共谋」那条陈词，d3 追过山部也计入 |
+| P2-c | `YYZA/game/data/statement_flips.rpy` | 新增第 2 条翻面 `FLIP_L3_KAMINOITE`（48→75 行） | 结局后可翻回手帐，把木更津 L3「正是神之圣手」重读一遍 |
+| P2-c | `YYZA/game/systems/statement_flip.rpy` | 加 `default sf_l3_done = False` | 第二条翻面同样一次性、不重复弹 |
+| P2-c | `YYZA/game/script/d8_l4_reveal.rpy` | `jump ch10_l4_anastasia` 之前插挂点（现 :678-686） | 覆灰被证伪之后，**R09 已发放**才可翻面（铁律 ⑤ 不提前揭晓） |
+| P2-d | `YYZA/game/data/chapter_reflect.rpy` | **新增 d4 章**（原六章缺 d4/d7），三选项 cid＝`H10`／`U105`／`U53` | d4 章末多一个「让你印象最深的，是哪一个？」确认点 |
+| P2-d | `YYZA/game/script/d4_sizuma.rpy` | `call d4_kisarazu_leave` 之后、`call d4_branch_point` 之前加 `$ chapter_reflect("d4")` | 同上的触发点 |
+| 配套 | `tools/check_ai_slop_style.py` | 豁免登记串「同形 5 处」→「同形 6 处（新增 d4 章）」 | ⛔ 非玩法，防门禁失配 |
+
+⚠️ **P2-d 的范围与 §五 原表**不一致，如实记账：原表写的是「`chapter_reflect.rpy` prompt **改写**（当日目的叙述行）」，
+实际落地的是**补一个原本缺失的 d4 章**（prompt 为「（静马案的调查暂告一段落。让你印象最深的，是哪一个？）」，仍是「印象最深」式回顾问句）。
+⇒ **「当日目的叙述行」已于 2026-10-14 过 C17 评估并判 ⛔ 不采纳**（见 §5.2），**P2-d 至此收口**。
+
+**② P3 首批落地（2 个文件）**
+
+| # | 文件 | 改动 | 玩家面效果 |
+|:--|:--|:--|:--|
+| P3-1 | `YYZA/game/systems/player_behavior.rpy` | 收据再加两支 `act_done("d3_ask_about_fable")`／`act_done("d1_sit_and_wait")` | 「夕颜讲的那个寓言，你追问过」「他等的那阵子，你陪着一起等过」 |
+| P3-2 | `YYZA/game/script/epilogue.rpy` | p2 门控再加 `or act_done("d3_ask_about_fable")` | 对夕颜本人多留过一次心，也计入同一条路径 |
+
+**②·b P3 第二批落地（2026-10-14 · 主人 m11055「P3 剩余约 29 处」）**
+
+| # | 文件 | 改动 | 玩家面效果 |
+|:--|:--|:--|:--|
+| P3-3 | `YYZA/game/systems/player_behavior.rpy` | 收据加 `act_done("d8_press_motive")` | 「那个动机，你追问到了底」（与 `d8_stop_asking` 成对） |
+| P3-4 | 同上 | 收据加 `act_done("d3_watch_yamabe_off")` | 「山部那串时辰，你没有留那个心」（与 `d3_watch_yamabe` 成对） |
+| P3-5 | 同上 | 收据加 `act_done("d4_listen_about_book")` | 「那本书的来路，你没有先问」（与 `d4_ask_about_book` 成对） |
+| P3-6 | 同上 | 收据加 `act_done("d3_let_her_talk")` | 「夕颜讲的那个寓言，你没有追问下去」（与 `d3_ask_about_fable` 成对） |
+| 修复 | 同上 | **删** `act_done("d8_pretend_unaware")` → 「那一刻，你低下了头」 | 🔴 原为**死行**：该支 `jump n4_unresolved_outro` → `full_restart`，永远到不了收据屏 |
+| 门禁 | `tools/check_action_system.py` | 加 4 条断言＋第 2 条反例断言（`d8_pretend_unaware not in pb`） | ⛔ 防回填 |
+
+⇒ **P3 合计 6 处**，触及 §五「≤6 处上限」⇒ **P3 收口**。
+
+**③ 选 P3 落点的取舍依据（全量审计后的筛法 · 2026-10-14 修正）**
+
+- 全库 `act_record(` 写出 **144 个 id**（⚠️ 此前记的「48 个」漏了密室庄一族），`act_done(` 读取 **20 个**，零消费 **125 个**。其构成：**`manor_L*` 96 个** ＋ **`ep_start_*` 3 个** ＋ **`d*` 26 个**。
+- ⛔ **`manor_L*` 96 个不属 P3 射程**（C16 密室庄独立）：消费通道是章内局部表 `_manor_inspected`（`:154 default` ＋ 33 处 append）→ `ch3_no_answer` 内 `_manor_seen = len(_manor_inspected)`（`manor.rpy:3087`）驱动**三档差分叙述**；`_manor_counter`（`:213-218`）管章内支线重进次数。两者都**只在本章内消费**，⛔ 不回流主线（代码注释明写「⭐ C16 合规：密室庄独立，风格只在本章内消费」）。
+- ⛔ **`ep_start_*` 3 个**（`epilogue.rpy:779/:785/:791`）只设局部变量 `_confront_pick1` ⇒ 无法跨场景。
+- ⇒ 主人说的「约 29 处」＝**26 个 `d*` ＋ 3 个 `ep_start_*`**。
+- 26 个 `d*` 的四条**排除规则**（不是偷懒，是机制上不可能）：
+  1. **坏结局**：`d8_steal_a_glance` → `jump n4_killed_outro`（`full_restart` 收尾）⇒ 永远到不了收据屏。已写成门禁反例断言。
+  2. **🔴 死行**：`d8_pretend_unaware` → `jump n4_unresolved_outro`（同样 `full_restart`）⇒ **原先被误登记为「那一刻，你低下了头」，本轮发现并删除**（P2-a 落地时的疏漏，反例断言已补）。
+  3. **已有 `store.*` 旁路消费（9 个）**：`d1_ask_where_first`(→`walked_with_kisarazu`×4)／`d1_thank_maid`(→`maid_attention`)／`d1_wave_to_tsujimura`(→`greeted_tsujimura`)／`d2_ask_maid_dinner`／`d2_say_helping`(→`talked_to_yugao`×4)／`d2_watch_maid_back`／`d2_wave_to_twins`(→`waved_at_twins`)／`d3_soften_for_sugihiko`(→`softened_for_sugihiko`×3)／`d5_visit_lakeboat`（`jump ch2_lake_scene`＝局内转场）。
+  4. **局部变量已局内消费**：`d3_open_curtain`／`d3_listen_corridor` 写局部 `_e_d3_start`，`d3_amine.rpy:67` 已在同章消费。
+- ⚠️ **口径订正（推翻此前「两条平行账」的说法）**：`style_note(active=, warm=)` **不是零消费**——`store.style_active`／`store.style_warm` 有完整读取链共 **35 处**：`style_quadrant()` 13 处（含 `d6_kagamigi.rpy:233-242` 四象限全分支）／`style_active_level()` 11 处／`style_warm_level()` 7 处／`style_active_sign()` 3 处／`style_warm_sign()` 1 处／`style_quadrant_lines()` 2 处。⇒ **「act_record id 与 style_note 是两条平行账」的说法错**。
+- ✅ **可接的只有 4 支**（选点判据三条：① 姊妹支已成对且已消费 ② 反向走 label 图确认可达收据屏 ③ 旁路确为空）——`d8_press_motive`／`d3_watch_yamabe_off`／`d4_listen_about_book`／`d3_let_her_talk`。**全部是「没做」的那一支**，⛔ 零归因只写做过没做过。
+- ⛔ **不接 `d1_*` 7 支**（`d1_follow_silently`／`d1_ignore_glasses`／`d1_notice_kisarazu_glasses`／`d1_stand_behind_kisarazu`／`d1_trust_tsujimura`／`d1_walk_to_window`／`d1_watch_tsujimura_eyes`）：d1 是**抵达日**，收据屏在 L6 末（第 8 天后），「抵达时站在谁身后」与「畝傍下午追没追」不在同一叙事重量级。
+- ⛔ **不接 `d2_answer_through_door`／`d2_go_upstairs`**：两支各自 `jump` 到 `d2_dinner`／`d2_portraits`，**后果已在局内**（转场到不同段落）。
+- ⛔ **不接 `d3_dismiss_sugihiko`**：姊妹支 `d3_soften_for_sugihiko` 已写 `store.softened_for_sugihiko` 并进收据「你懂得了菅彦这个父亲」——两支不对称（一正一负但正支已有更具体的 store 后果），再接一行会**语义重复**。
+- ⚠️ **遗留小坑（未动）**：`action_system.rpy:108` `trust_choice("trust", _who, None, None) if _delta > 0 else None` ⇒ **负 delta 静默丢弃**。
+  ⇒ 本轮挑的两条都是「做了一件有余温的小事」（追问寓言／陪他等），而不是「没做什么」——因为收据行写「你追问过／你陪着等过」比写「你没追问」更不刺人，也更像原作里会被记住的事。
+
+**④ 校验（命令 + 实际输出）**
+
+```
+python tools/check_action_system.py      → 汇总: PASS=51 FAIL=0   （核 29→38 项）
+python tools/ctrl_action_system.py       → ✅ 对照成立：1/1 命中 ｜ rc=1（期望 1）｜ 沙箱已清理 ｜ 镜像 15 个输入
+python tools/run_checks.py --gate-only   → ✅ PASS 67  🔍 REVIEW 2  ❌ FAIL 0
+python tools/run_checks.py               → ✅ PASS 81  🔍 REVIEW 7  ❌ FAIL 0   退出码 0
+python tools/check_gate_controls.py      → 汇总: PASS=20 FAIL=0
+```
+
+**⑤ 门禁新增（`tools/check_action_system.py` 核 29→38）**：新增输入 `d8`／`sfl`／`sfe`；③d 七条（P2-a／P2-b／P2-a 补／P3-1 两条／P3-2／**反例：⛔ 收据不登记永不出现的分支**）＋③e 五条（翻面表第 2 条已登记／`default sf_l3_done`／**挂点 index 必须大于 `add_clue("R09"` 的 index**／quote 含原作原句／note 不含「矛盾|错误|应该|相反」）。
+`tools/ctrl_action_system.py` 镜像文件 12→15。
+
+**⑥ 红灯修复（改完必跑，⛔ 不带红灯进下一项）**
+
+| 红灯 | 真实成因（非绕过） | 修法 |
+|:--|:--|:--|
+| `_verify_progress_doc.py` rc=5 | 本会话合法改动引起的行号推移：R01/R02（`d4_sizuma.rpy` 加 `chapter_reflect("d4")` +6）／R21（`d8_l4_reveal.rpy` 挂点 +9）／两文件行数 | 同步基线（登记串内 id 一律**单引号**，防 Bug#1 复现）⇒ ✅ 零漂移 |
+| `check_gen_drift.py` rc=1 | `gen_doc_map.py` 产物漂移（新文档入图） | `--fix` 重跑 ⇒ ✅ 全部一致（⚠️ 每改 .md 都会再现，收尾必再跑一次） |
+| `check_gate_controls.py` rc=1（3 项） | 并行会话新建的 `check_image_defined.py`／`check_transform_defined.py` **无 ctrl 对照**；`ctrl_verify_progress_doc.py` 的 EXPECT 写死旧行号 | 新建两个 ctrl；③ `EXPECT` 改为**不写死行号**的文件名级子串 ⇒ ✅ 20/20 |
+
+⭐ **可复用判据（两轮才试出，值得沉淀）**：给「依赖 `YYZA/game/images/` 这类大目录自动资源」的门禁做沙箱阳性对照时——
+宿主文件必须**本身零相关引用**。沙箱只镜像文本输入，3,243 个自动图未镜像 ⇒ 剧本类宿主（含大量 show/scene）基线自带几十条强候选，
+无论 `base_rc=0` 还是差分式 `Δ=+1` 都**恒定假红**。正解＝换 `data/statement_flips.rpy` 这类零 show/scene 的数据文件当宿主（基线 rc=0，注入 1 条即 +1）。
+另：阳性对照的 `EXPECT` ⛔ 不许写死会随基线迁移的行号。
+
+**⑦ 仍待排（⛔ 未做，防止误读为已完成）**
+
+- ~~P3 剩余落点：31 个里已接 2 个，**尚有约 29 个**~~ ⇒ ✅ **2026-10-14 已收口**：全量审计后确认零消费＝125 个（`manor_L*` 96 ＋ `ep_start_*` 3 ＋ `d*` 26），其中 `manor_L*` 按 C16 局内消费不属射程，26 个 `d*` 里 9 个已有 `store.*` 旁路、2 个局部变量已局内消费、2 个走坏结局、7 个 d1 抵达日不在同一重量级、2 个 d2 局内转场、1 个与姊妹支语义重复 ⇒ **可接的只有 4 支**，已全接（合计 6 处，触及 §五「≤6 处上限」）。
+- ~~P2-d 的「当日目的叙述行」（§五 原意）——须先单独过 C17~~ ⇒ ✅ **2026-10-14 已过 C17 并判 ⛔ 不采纳**（见 §5.2）；P2-d 收口＝补 d4 章。
+- ~~§4.5 复盘仪式的**继续扩条**（翻面表现仅 2 条：`FLIP_L1_TASHIMA`／`FLIP_L3_KAMINOITE`）~~ ⇒ ✅ **2026-10-14 已扩至第 3 条**（`FLIP_L1_HIASA_SAFE`：家政妇日纱的备用钥匙证词 × R09，见 §七·一）。
+- ~~`action_system.rpy:108` `trust_choice(...) if _delta > 0 else None` ⇒ **负 delta 静默丢弃**（本轮未动）~~ ⇒ ✅ **2026-10-14 已修**（负值改走 `trust_choice("doubt", …)`，行为中性＝当前无负值调用点；**口径订正**：`trust_choice()` 只认 `trust_kazuki`，`trust` 参数的 dict key 不参与「信任谁」的路由，`d5_makkato.rpy:741` 注释与实现不符已同步订正——「木更津记得玩家」**未实装**，见 §七·一）。
+
+**⛔ 纪律（与 §六·五 同族，P2/P3 一样适用）**
+
+1. 只接**既有 menu 的既有 `action_id`**，⛔ 不新增点位、⛔ 不新写 NPC 台词。
+2. 每个被接上的 id 必须在别处**至少被消费 1 次**，并在 `check_action_system.py` 登记断言。
+3. 后果只落在：E6 收据行 / 现象层回响 / 终局陈词门控 —— 三者之外一律不做。
+4. **走坏结局的分支 ⛔ 不得登记收据行**（玩家永远到不了收据屏）。
+5. 现象层旁白 ⛔ 不许出现自拟钟点／日期／数字（P1-c 教训——**且 P1-c 已整段撤销 ⇒ 升级为「⛔ 不许给主线剧本追加自拟旁白文本」**）。
+6. 改动后必跑 `tools/run_checks.py`，⛔ 不带红灯进下一项（35ac）。
+
+## 七、给主人的一句话总结
+
+**做出来就是：第四天问没问那本书的来路、第二天跟夕颜多说没说那一句、第三天追没追山部——这些原作里本来就有的停顿，从此会被记住。三周目摊开控诉清单，你会看到自己哪几句说了出口、哪几句没有；终局某一两句陈词，也因为当时问没问而能讲或不能讲。除此之外什么都不会变——故事还是原作的故事，宅子里的人还是原作的人，只是这一次，你的沉默和你的发问，都有人替你记着。**
+
+### 七·一、遗留两条（2026-10-14 · 主人 m11272「做吧」）
+
+**① 复盘仪式扩条＝第 3 条翻面 `FLIP_L1_HIASA_SAFE`（家政妇日纱的备用钥匙证词 × R09）**
+
+| 项 | 内容 |
+|---|---|
+| 数据 | `YYZA/game/data/statement_flips.rpy`（75→111 行，LF）新增第 3 条：speaker `久保日纱`／quote 逐字取自原作 L1641（代码 `script/d1b_ch3.rpy:630` 已实装）／counter `R09`／note 只说「你把它重新读了一遍」 |
+| 引擎 | `YYZA/game/systems/statement_flip.rpy`（175→177 行，LF）加 `default sf_hiasa_done = False`（一次性标记，同 `sf_l1_done`／`sf_l3_done` 形态） |
+| 挂点 | `YYZA/game/script/d8_l4_reveal.rpy`（1804→1819 行，LF）：`kazuki "「当然，这个错误正是你的目的之所在吧。」"`（:565）之后插 15 行挂点（`if sf_available("FLIP_L1_HIASA_SAFE") and not sf_hiasa_done:` → `call statement_flip_scene(...)`）——R09 在 :559 发放，挂点在其后＝铁律 ⑤；与第 2 条挂点（:678-686，`jump ch10_l4_anastasia` 前）**刻意分开**，两屏不连弹 |
+| 为什么选这对 | 圣经 §2.5 附 C「三 → 四」钥匙表**明列**此对：「第三章 L1637（覆灰的**埋设**：日纱证词）→ L8398（**揭示**：覆灰是伪证）」。它是**同一件 R09 的两面**：第 2 条翻的是木更津对密室的**推理**（神之圣手），本条翻的是日纱对密室的**证词**——木更津是推理错了，日纱是**作伪证**，两条放在一起读，「重读」才不只是重复 |
+| 玩家面 | 第三章里，家政妇作证保险柜覆着均匀薄灰、几年没用过；第十章 L4 揭穿覆灰是伪证之后，手帐里那句证词可以翻回来重读一遍 |
+
+**② `trust_choice` 负 delta 静默丢弃：已修 ＋ 口径订正**
+
+- `YYZA/game/systems/action_system.rpy`：`trust_choice("trust", _who, None, None) if _delta > 0 else None` → `trust_choice("doubt" if _delta < 0 else "trust", _who, None, None)`。**行为中性**（全库唯一调用点传正值，零现有行为变化）。
+- ⚠️ **比「小坑」深的口径订正**：`trust_choice(stance, cid, …)`（`systems/flags.rpy:271`）内部 `bump("trust_kazuki", ±5)` ⇒ **只认 `trust_kazuki`（对叙述者香月的信任度，`data/variables.rpy:42`，唯一有结局依赖的信任变量）**；`trust` 参数 dict 的 key 只被当 `cid` 传去当追记锚点，**⛔ 不参与「信任谁」的路由**。全库唯一调用点＝`script/d5_makkato.rpy:746`（`trust={"kisarazu": 3}` ⇒ 实际 `trust_kazuki +5`），其 `:741` 注释「木更津会记得（信任度 +3）」**与实现不符**——已在其后加 6 行订正注释（原文保留）。⭐「木更津记得玩家」**当前未实装**（无 per-character 信任状态、无消费点）；若要补，属新机制＋牵连结局判定，⛔ 未擅动、待另议。
+
+**③ 门禁同步**：`tools/_verify_progress_doc.py` R_BASELINE 同步 `R21 d8_l4_reveal.rpy 1120→1135` ＋ 行数锚 `1804→1819`（附归因注释）；`tools/check_action_system.py` PASS=55 FAIL=0；`check_ai_slop_style.py` 零命中（19,363 条受检）；`check_zero_denominator.py` 候选 0／豁免 2；`renpy.exe YYZA lint` 零 error；`tools/_verify_progress_doc.py` 零漂移。
+
+> ⚠️ **本文边界（防误读）**：本文只出**规格与演示**，⛔ 未改任何代码；所有「玩家看到的」段落是**落地后的效果描述**，不是现有行为。落点全部是既有 menu 的**后果接入**（记账已存在，缺的是消费），⛔ 不新增点位、不新增 screen、不新增编号、⛔ 零自拟台词。
+
+---
+
+*v2（2026-10-12 修订稿）→ **v2.2（2026-10-13）：§五 的 P1 三项已落地，见 §六·五** → **v2.3（2026-10-13）：§五 的 P2-a/b/c/d ＋ P3 首批 2 处已落地，见 §六·六；P1-c 的自拟钟点已主动纠回** → **v2.4（2026-10-14）：P3 第二批 4 处落地（合计 6 处·触及上限⇒收口）；`d8_pretend_unaware` 死行已删＋反例断言已补；P2-d 过 C17 判 ⛔ 不采纳前瞻式行⇒P2-d 收口，见 §5.2；「仍待排」只余扩条与 trust 负值坑** → **v2.5（2026-10-14）：遗留两条收口（主人 m11272「做吧」）——复盘仪式扩至第 3 条 `FLIP_L1_HIASA_SAFE`（日纱备用钥匙证词 × R09）＋ `trust_choice` 负 delta 已修＋口径订正（「木更津记得玩家」未实装·待另议），见 §七·一**；原 v2 正文：按主人 m00698 三条指控重写——① 样板由 d4 雪夜支线改为 `d4_sizuma.rpy:1478-1501` n1_correct 表态 menu（雪夜降为演出先例）② 新增 §4.0 逐日在场者铁闸（`脚本/真相圣经/有翼之暗_真相圣经_开发版.md:10909-10934` §22.2）③ 全部文案只引用原作／既有登记文本，⛔ 零自拟；落点改为既有 4 处 menu 的后果接入，⛔ 不新增点位；⛔ 本文只出规格，不改代码；待主人拍板后按 §五 分期排入开发。*
+
+> 🔴 **2026-10-13 订正（判据 35gp）**：本条版本行原写「P1-c 的自拟钟点已主动纠回」——**该叙述已被主人裁定推翻**。P1-c **整段撤销**（主人 m02871「删掉，别乱改」），原因不是那个钟点，而是**「往主线剧本追加自拟旁白文本」这件事本身**。详见 §六·五 末尾引块。

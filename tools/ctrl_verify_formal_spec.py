@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""阳性对照：verify_formal_spec.py（形式化规范 ↔ 游戏侧实装对账）
+
+沙箱输入：规范 .md ＋ ontology .json ＋ 4 个 data/*.rpy ＋ endings.rpy ＋
+          `tools/check_rpy.py`、`tools/check_zero_denominator.py` ＋
+          全部 `YYZA/game/**/*.rpy`（304 个 · 5.33 MB · **纯文本**，⛔ 无图片/音频）。
+
+注入：往 `YYZA/game/data/solution_cards.rpy` 末尾追加一条**命名空间非法**的卡
+      `"QQ-1"`（合法前缀只有 AP- / P-P / U-）。
+期望：只触发 `A-26 卡库命名空间（AP-/P-P/U- 前缀）` 一条 FAIL，并列出 `['QQ-1']`。
+
+⛔ 本文件只在 `_st_ctrl/` 沙箱里操作副本，不触碰真实 .rpy / .md。
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from ctrl_gate_common import run_control  # noqa: E402
+
+# 🔴 35nn（2026-10-18 批量补）：stdout/stderr UTF-8 护栏（GBK 管道下 ✅/❌ 会崩 ⇒ 假红）
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+GATE = "verify_formal_spec.py"
+
+DATA = [
+    "脚本/真相圣经/真相圣经_形式化规范.md",
+    "脚本/真相圣经/truth_bible_ontology.json",
+    "YYZA/game/data/solution_proofs.rpy",
+    "YYZA/game/data/solution_cards.rpy",
+    "YYZA/game/data/clue_combinations.rpy",
+    "YYZA/game/data/ending_variants.rpy",
+    "YYZA/game/script/endings.rpy",
+    "tools/check_rpy.py",
+    "tools/check_zero_denominator.py",
+]
+
+
+def _all_rpy():
+    base = os.path.join(ROOT, "YYZA", "game")
+    out = []
+    for dirpath, _dirnames, filenames in os.walk(base):
+        for fn in filenames:
+            if fn.endswith(".rpy"):
+                out.append(os.path.relpath(os.path.join(dirpath, fn),
+                                           ROOT).replace(os.sep, "/"))
+    out.sort()
+    return out
+
+
+FILES = DATA + [r for r in _all_rpy() if r not in DATA]
+
+INJECTIONS = [{
+    "rel": "YYZA/game/data/solution_cards.rpy",
+    "append": ('    "QQ-1": dict(case="ctrl", nature="ctrl", summary="ctrl", '
+               'rebuttals=["ctrl"], drive=[]),\n'),
+}]
+
+EXPECT = [
+    "FAIL A-26 卡库命名空间（AP-/P-P/U- 前缀） ['QQ-1']",  # 断言名 ＋ 违规键清单
+    "VERIFY_FORMAL_SPEC FAIL (1)",                          # 只此一条 FAIL
+]
+
+if __name__ == "__main__":
+    sys.exit(run_control(gate=GATE, files=FILES, injections=INJECTIONS,
+                         expect=EXPECT, base_rc=0, mut_rc=1,
+                         note="卡库追加命名空间非法的 QQ-1 ⇒ 只触发 A-26"))

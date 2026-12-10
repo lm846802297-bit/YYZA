@@ -1,0 +1,62 @@
+{
+  "_README": "第 88 条筛查器 tools/check_mainline_narration_facts.py 的允许清单（判据 35fc）。键＝file + text（⛔ 不用行号：行号会漂移）。status=ok 为已核定；status=review 者须主人裁定。2026-10-12 m05272 建立。 ⚠️ 2026-10-12 m05476：原 pending 的 `d2_encounter.rpy` 加奈绘内嵌台词已按主人裁定下屏 ⇒ pending 清空，本清单现 **7 条全部 status=ok**。",
+  "entries": [
+    {
+      "file": "YYZA/game/script/d1b_ch3.rpy",
+      "text": "「房间是黑暗的，死也是黑暗的……」木更津喃喃自语道。",
+      "category": "A",
+      "status": "ok",
+      "reason": "原作逐字（脚本/原作/有翼之暗.md:937）",
+      "basis": "原作 L937"
+    },
+    {
+      "file": "YYZA/game/script/d1b_ch3.rpy",
+      "text": "从阴森的「地狱之门」返回的途中，木更津咕哝道。",
+      "category": "A",
+      "status": "ok",
+      "reason": "引号内是专名「地狱之门」（原作术语 L4981），非台词内容；本行是叙述过渡",
+      "basis": "原作 L4981"
+    },
+    {
+      "file": "YYZA/game/script/d3_amine.rpy",
+      "text": "过了半晌他才终于明白，我是在问他干活的理由。他拿槌子「咚咚」地敲打扶手，说道：",
+      "category": "A",
+      "status": "ok",
+      "reason": "句末「说道：」由紧随其后的既有 speaker 行承接线（引语本身不在旁白内）；「咚咚」为拟声",
+      "basis": "形态：叙述引语承接，非内嵌台词"
+    },
+    {
+      "file": "YYZA/game/script/d3_amine.rpy",
+      "text": "二楼走廊上还留着勘验的标记。",
+      "category": "B",
+      "status": "ok",
+      "reason": "2026-10-12 m05272 乙案保留（原同段「山部蹲在楼梯口，反复擦着同一级台阶。」已下屏）；「勘验的标记」＝警方勘验遗留，原作问讯段 L3569-3617 同场",
+      "basis": "原作 L3569-3617（同场勘验）；主人 m05272 照准乙案"
+    },
+    {
+      "file": "YYZA/game/script/d7_church.rpy",
+      "text": "「线索？」我问道。",
+      "category": "A",
+      "status": "ok",
+      "reason": "原作逐字（脚本/原作/有翼之暗.md:7814）",
+      "basis": "原作 L7814"
+    },
+    {
+      "file": "YYZA/game/script/d7_church.rpy",
+      "text": "「不可能！」警部叫道。",
+      "category": "A",
+      "status": "ok",
+      "reason": "原作逐字（脚本/原作/有翼之暗.md:7732 ／ :7980）",
+      "basis": "原作 L7732／L7980"
+    },
+    {
+      "file": "YYZA/game/script/d7_church.rpy",
+      "text": "「断头台吗？！」警部叫道，语声却绵软无力。",
+      "category": "A",
+      "status": "ok",
+      "reason": "原作有据（脚本/原作/有翼之暗.md:8198 起）＋同段语气描写改写",
+      "basis": "原作 L8198"
+    }
+  ],
+  "pending": []
+}

@@ -1,0 +1,266 @@
+{
+  "source": "脚本/真相圣经/有翼之暗_嫁祸对矩阵_文件25_20260929.md",
+  "matrix_cells": 144,
+  "approved_cells": 19,
+  "mapped_approved_cells": 19,
+  "entries": [
+    {
+      "subject": 1,
+      "target": 3,
+      "type": "共",
+      "label": "香月→麦卡托",
+      "evidence": [
+        "R08",
+        "R14",
+        "U06"
+      ],
+      "cards": [
+        "P1"
+      ],
+      "anchors_raw": "R08 孪生＋R14 咖啡馆 alibi＋U06"
+    },
+    {
+      "subject": 1,
+      "target": 6,
+      "type": "共",
+      "label": "香月→夕颜",
+      "evidence": [
+        "H30",
+        "H20",
+        "R20"
+      ],
+      "cards": [
+        "P2"
+      ],
+      "anchors_raw": "H30＋H20＋R20 香月为夕颜造 alibi"
+    },
+    {
+      "subject": 1,
+      "target": 7,
+      "type": "替",
+      "label": "香月→雾绘",
+      "evidence": [
+        "11.2"
+      ],
+      "cards": [
+        "Q4"
+      ],
+      "anchors_raw": "陌关系（11.2 下三角）"
+    },
+    {
+      "subject": 1,
+      "target": 8,
+      "type": "替",
+      "label": "香月→日纱",
+      "evidence": [
+        "11.6"
+      ],
+      "cards": [
+        "Q5",
+        "P3"
+      ],
+      "anchors_raw": "日纱身份簇（11.6）"
+    },
+    {
+      "subject": 1,
+      "target": 9,
+      "type": "影",
+      "label": "香月→椎月",
+      "evidence": [
+        "L8368"
+      ],
+      "cards": [
+        "P3"
+      ],
+      "anchors_raw": "L8368 香月明言\"日纱=椎月\"是误导"
+    },
+    {
+      "subject": 1,
+      "target": 11,
+      "type": "共",
+      "label": "香月→菅彦",
+      "evidence": [
+        "L2"
+      ],
+      "cards": [
+        "Q1"
+      ],
+      "anchors_raw": "L2 麦卡托指认"
+    },
+    {
+      "subject": 1,
+      "target": 12,
+      "type": "误",
+      "label": "香月→宫古",
+      "evidence": [
+        "L3561",
+        "L3565"
+      ],
+      "cards": [
+        "U2-G1"
+      ],
+      "anchors_raw": "L3561/L3565 和往常一样"
+    },
+    {
+      "subject": 3,
+      "target": 1,
+      "type": "互",
+      "label": "麦卡托→香月",
+      "evidence": [
+        "R08",
+        "R14"
+      ],
+      "cards": [
+        "P1"
+      ],
+      "anchors_raw": "R08 孪生＋R14"
+    },
+    {
+      "subject": 3,
+      "target": 2,
+      "type": "指",
+      "label": "麦卡托→木更津",
+      "evidence": [
+        "L2"
+      ],
+      "cards": [
+        "P5-b"
+      ],
+      "anchors_raw": "L2 指认（麦卡托原话）"
+    },
+    {
+      "subject": 3,
+      "target": 7,
+      "type": "共",
+      "label": "麦卡托→雾绘",
+      "evidence": [
+        "L8096"
+      ],
+      "cards": [
+        "P1"
+      ],
+      "anchors_raw": "L8096 麦卡托原话"
+    },
+    {
+      "subject": 4,
+      "target": 1,
+      "type": "接",
+      "label": "多侍摩→香月",
+      "evidence": [
+        "R22"
+      ],
+      "cards": [
+        "Q3",
+        "P4"
+      ],
+      "anchors_raw": "R22 棺中斩首（起点）"
+    },
+    {
+      "subject": 4,
+      "target": 2,
+      "type": "借",
+      "label": "多侍摩→木更津",
+      "evidence": [
+        "L8390"
+      ],
+      "cards": [
+        "P9"
+      ],
+      "anchors_raw": "L8390 委托信伪造"
+    },
+    {
+      "subject": 4,
+      "target": 3,
+      "type": "借",
+      "label": "多侍摩→麦卡托",
+      "evidence": [
+        "R22"
+      ],
+      "cards": [
+        "P4"
+      ],
+      "anchors_raw": "R22 一个月后计划的封口"
+    },
+    {
+      "subject": 4,
+      "target": 7,
+      "type": "替",
+      "label": "多侍摩→雾绘",
+      "evidence": [
+        "11.2"
+      ],
+      "cards": [
+        "Q4"
+      ],
+      "anchors_raw": "11.2 陌关系"
+    },
+    {
+      "subject": 4,
+      "target": 8,
+      "type": "替",
+      "label": "多侍摩→日纱",
+      "evidence": [
+        "L4"
+      ],
+      "cards": [
+        "Q5"
+      ],
+      "anchors_raw": "L4 明示（扮演者＝绢代）"
+    },
+    {
+      "subject": 4,
+      "target": 9,
+      "type": "设",
+      "label": "多侍摩→椎月",
+      "evidence": [
+        "L8368"
+      ],
+      "cards": [
+        "P3"
+      ],
+      "anchors_raw": "L8368 香月明言设计"
+    },
+    {
+      "subject": 4,
+      "target": 11,
+      "type": "共",
+      "label": "多侍摩→菅彦",
+      "evidence": [
+        "L2"
+      ],
+      "cards": [
+        "Q1"
+      ],
+      "anchors_raw": "L2"
+    },
+    {
+      "subject": 8,
+      "target": 1,
+      "type": "设",
+      "label": "日纱→香月",
+      "evidence": [
+        "L5"
+      ],
+      "cards": [
+        "P11"
+      ],
+      "anchors_raw": "L5 全部钥匙"
+    },
+    {
+      "subject": 8,
+      "target": 9,
+      "type": "影",
+      "label": "日纱→椎月",
+      "evidence": [
+        "D-20",
+        "L8368"
+      ],
+      "cards": [
+        "P3"
+      ],
+      "anchors_raw": "D-20/L8368：日纱=椎月是主动布置的误导"
+    }
+  ],
+  "unmapped_approved": [],
+  "mapping_rows": 20
+}

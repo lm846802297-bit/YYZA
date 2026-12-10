@@ -1,0 +1,28 @@
+{
+  "_README": "HEAD 新克隆门禁的红灯登记表（判据 35ut 的配套·由 tools/check_head_clone_green.py 读取）",
+  "_why": "新克隆只含已跟踪文件，所以有些门禁在那里必然红：① 生成器/检查器的输入本来就不入库（美术定稿目录 641 个文件被 .gitignore 忽略）⇒ untracked-input；② 并行会话的修复还没提交 ⇒ inflight；③ 需真机产物或外部依赖 ⇒ env。⛔ 不许拿这张表洗绿真债——真债就该让它红。",
+  "_rules": [
+    "① class 只能是 untracked-input / inflight / env",
+    "② reason ≥10 字，必须写清「为什么在新克隆里必然红」，⛔ 不许写「先放一放」",
+    "③ inflight 必须带 expires（YYYY-MM-DD），到期仍红 ⇒ 判过期，与未登记同等对待",
+    "④ 登记了却不再红的条目 ⇒ 本器提示「可删」（不判红，但要点名，防豁免表腐烂）",
+    "⑤ 每条都要 owner：谁是让它变绿的责任人（不是写这条豁免的人）"
+  ],
+  "_fields": "gate=门禁文件名 | class=类别 | owner=责任人/会话 | reason=为什么 | expires=到期日（inflight 必填）| evidence=2026-10-27 定性的取证",
+  "exemptions": [
+    {
+      "gate": "check_gen_drift.py",
+      "class": "untracked-input",
+      "owner": "结构性（美术图/运行产物不入库）",
+      "reason": "gen_art_ledger 生成的《美术需求与外发包总台账》要现算「盘上在位状态」，而 YYZA/game/images 下有 217 个未入库/被忽略的图片（磁盘 3648、git 跟踪 3431）⇒ 新克隆缺这些图，同一生成器必然产出不同的在位列 ⇒ 判漂移。",
+      "evidence": "2026-12-10 克隆内 rc=1 仅 art_ledger；本机 rc=0（无漂移）；git ls-files 3431 vs 盘上 3648，差额即未入库图。"
+    },
+    {
+      "gate": "check_probe_assert_stale.py",
+      "class": "untracked-input",
+      "owner": "真机侧（探针日志为运行期产物）",
+      "reason": "该器要拿探针断言与 tools/_mr_probe.log 等运行期日志对账，而 tools/_*.log 被 .gitignore 忽略⇒ 新克隆里日志为 0、参与校验 0 条 ⇒ 按 35ny 判 rc=2「不可信」，不是代码缺陷。",
+      "evidence": "2026-12-10 克隆内 rc=2：探针 1｜参与校验 0｜实装 376；本机有日志时 rc=0。"
+    }
+  ]
+}

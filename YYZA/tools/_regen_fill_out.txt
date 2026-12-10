@@ -1,0 +1,9 @@
+target: C:\Users\84680\Desktop\有翼之暗开发项目（副本）\YYZA\game\images\ui\ui_name_box_fill.png
+size  : 132x56
+changed alpha=234 → 200: 6564 px
+alpha histogram BEFORE:
+  alpha=234: 6564
+  alpha=0: 828
+alpha histogram AFTER:
+  alpha=200: 6564
+  alpha=0: 828

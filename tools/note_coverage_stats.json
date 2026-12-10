@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "note": "⑫ 自报事实覆盖率趋势（判据 35vs／35vt·补）：按天一行，⛔ 手改无意义，跑元门禁自动更新",
+  "records": [
+    {
+      "date": "2026-10-27",
+      "reporters": 4,
+      "total": 177
+    },
+    {
+      "date": "2026-10-31",
+      "reporters": 7,
+      "total": 242
+    },
+    {
+      "date": "2026-11-01",
+      "reporters": 7,
+      "total": 249
+    },
+    {
+      "date": "2026-11-02",
+      "reporters": 7,
+      "total": 250
+    },
+    {
+      "date": "2026-11-06",
+      "reporters": 8,
+      "total": 254
+    },
+    {
+      "date": "2026-11-07",
+      "reporters": 8,
+      "total": 266
+    },
+    {
+      "date": "2026-11-08",
+      "reporters": 8,
+      "total": 269
+    },
+    {
+      "date": "2026-11-09",
+      "reporters": 8,
+      "total": 269
+    },
+    {
+      "date": "2026-11-12",
+      "reporters": 8,
+      "total": 273
+    },
+    {
+      "date": "2026-11-13",
+      "reporters": 8,
+      "total": 273
+    },
+    {
+      "date": "2026-11-14",
+      "reporters": 8,
+      "total": 273
+    },
+    {
+      "date": "2026-11-15",
+      "reporters": 8,
+      "total": 275
+    },
+    {
+      "date": "2026-11-16",
+      "reporters": 8,
+      "total": 283
+    },
+    {
+      "date": "2026-11-17",
+      "reporters": 8,
+      "total": 283
+    },
+    {
+      "date": "2026-11-18",
+      "reporters": 8,
+      "total": 285
+    },
+    {
+      "date": "2026-11-19",
+      "reporters": 8,
+      "total": 286
+    },
+    {
+      "date": "2026-11-20",
+      "reporters": 8,
+      "total": 286
+    },
+    {
+      "date": "2026-11-21",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-11-22",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-11-23",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-11-28",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-11-29",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-11-30",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-12-02",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-12-03",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-12-10",
+      "reporters": 8,
+      "total": 287
+    }
+  ]
+}

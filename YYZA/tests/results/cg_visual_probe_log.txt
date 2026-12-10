@@ -1,0 +1,7 @@
+cg_e3_chapel_candles | title=烛火礼拜堂 | in_catalog=True | img=cg_e3_chapel_candles.png | loadable=True | size=(2048, 1152) | unlocked=True
+cg_e3_manor_snow | title=雪夜苍鸦城 | in_catalog=True | img=cg_e3_manor_snow.png | loadable=True | size=(2048, 1152) | unlocked=True
+cg_e3_candle_extinguish | title=余烛 | in_catalog=True | img=cg_e3_candle_extinguish.png | loadable=True | size=(2048, 1152) | unlocked=True
+cg_k_art_chapel_cross | title=十字与烛阵 | in_catalog=True | img=cg_k_art_chapel_cross.png | loadable=True | size=(2048, 1152) | unlocked=True
+cg_u_art_manor_sealed | title=封宅 | in_catalog=True | img=cg_u_art_manor_sealed.png | loadable=True | size=(2048, 1152) | unlocked=True
+cg_n3_empty_chapel | title=空礼拜堂 | in_catalog=True | img=cg_n3_empty_chapel.png | loadable=True | size=(2048, 1152) | unlocked=True
+OVERALL_OK=True
