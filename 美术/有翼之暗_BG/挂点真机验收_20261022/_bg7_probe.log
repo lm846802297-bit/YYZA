@@ -1,0 +1,9 @@
+ENTER renpy=8.5.3.26051504 physical=(2560, 1080)
+CHECK c01_harbin_corner has_image=True loadable=True
+CHECK c02_piano_room has_image=True loadable=True
+CHECK c03_dungeon_cell has_image=True loadable=True
+CHECK c04_pond_inwater has_image=True loadable=True
+CHECK c05_funeral_street has_image=True loadable=True
+CHECK c06_pond_shore has_image=True loadable=True
+CHECK c07_nursery has_image=True loadable=True
+EXIT restored fullscreen=False quick_menu=True done

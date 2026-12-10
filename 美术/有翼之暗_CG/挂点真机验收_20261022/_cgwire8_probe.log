@@ -1,0 +1,10 @@
+ENTER renpy=8.5.3.26051504 physical=(2560, 1080)
+CHECK r01_harbin has_image=True loadable=True
+CHECK r16_pond_shore has_image=True loadable=True
+CHECK r02_piano has_image=True loadable=True
+CHECK r03_cell has_image=True loadable=True
+CHECK r04_pond has_image=True loadable=True
+CHECK r05_funeral has_image=True loadable=True
+CHECK r20_cradle has_image=True loadable=True
+CHECK map4f has_image=True loadable=True
+EXIT restored fullscreen=False quick_menu=True done

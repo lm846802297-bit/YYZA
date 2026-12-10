@@ -1,0 +1,16 @@
+r01_harbin|cg_silhouette_harbin_night_r01|has_image=True|loadable=True
+r16_pond_shore|cg_silhouette_pond_shore_night_r16|has_image=True|loadable=True
+r02_piano|cg_silhouette_piano_night_r02|has_image=True|loadable=True
+r03_cell|cg_silhouette_cell_night_r03|has_image=True|loadable=True
+r04_pond|cg_silhouette_pond_night_r04|has_image=True|loadable=True
+r05_funeral|cg_silhouette_funeral_dawn_r05|has_image=True|loadable=True
+r20_cradle|cg_silhouette_cradle_night_r20|has_image=True|loadable=True
+map4f|cg_mephisto_map_4f|has_image=True|loadable=True
+shot|r01_harbin|ok=True|size=1806647
+shot|r16_pond_shore|ok=True|size=2028584
+shot|r02_piano|ok=True|size=1432595
+shot|r03_cell|ok=True|size=1438225
+shot|r04_pond|ok=True|size=1465876
+shot|r05_funeral|ok=True|size=2056212
+shot|r20_cradle|ok=True|size=1508322
+shot|map4f|ok=True|size=2186655

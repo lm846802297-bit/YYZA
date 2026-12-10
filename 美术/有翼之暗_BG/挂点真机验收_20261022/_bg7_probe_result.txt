@@ -1,0 +1,14 @@
+c01_harbin_corner|bg_harbin_corner_night_c01|has_image=True|loadable=True
+c02_piano_room|bg_piano_room_night_c02|has_image=True|loadable=True
+c03_dungeon_cell|bg_dungeon_cell_night_c03|has_image=True|loadable=True
+c04_pond_inwater|bg_pond_inwater_night_c04|has_image=True|loadable=True
+c05_funeral_street|bg_funeral_street_dawn_c05|has_image=True|loadable=True
+c06_pond_shore|bg_pond_shore_night_c06|has_image=True|loadable=True
+c07_nursery|bg_nursery_night_c07|has_image=True|loadable=True
+shot|c01_harbin_corner|ok=True|size=2741879
+shot|c02_piano_room|ok=True|size=1931642
+shot|c03_dungeon_cell|ok=True|size=2928439
+shot|c04_pond_inwater|ok=True|size=2220347
+shot|c05_funeral_street|ok=True|size=2708539
+shot|c06_pond_shore|ok=True|size=2762103
+shot|c07_nursery|ok=True|size=2039775

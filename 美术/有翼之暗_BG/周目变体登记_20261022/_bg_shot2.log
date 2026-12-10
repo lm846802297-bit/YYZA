@@ -1,0 +1,10 @@
+01:33:28 ENTER orig_reached=3 orig_fs=False
+01:33:29 fullscreen=True physical=(2560, 1080)
+01:33:30 shot week1_normal_bg_greenhouse ok=True path=C:\Users\84680\Desktop\有翼之暗开发项目（副本）\美术\有翼之暗_BG\周目变体登记_20261022/真机_week1_normal_bg_greenhouse.png
+01:33:31 shot week2_v1_bg_greenhouse_81b ok=True path=C:\Users\84680\Desktop\有翼之暗开发项目（副本）\美术\有翼之暗_BG\周目变体登记_20261022/真机_week2_v1_bg_greenhouse_81b.png
+01:33:32 shot week2_v3_bg_greenhouse_ruins ok=True path=C:\Users\84680\Desktop\有翼之暗开发项目（副本）\美术\有翼之暗_BG\周目变体登记_20261022/真机_week2_v3_bg_greenhouse_ruins.png
+01:33:33 shot week1_normal_bg_rose_pergola ok=True path=C:\Users\84680\Desktop\有翼之暗开发项目（副本）\美术\有翼之暗_BG\周目变体登记_20261022/真机_week1_normal_bg_rose_pergola.png
+01:33:34 shot week2_v1_bg_rose_pergola_withered_v1 ok=True path=C:\Users\84680\Desktop\有翼之暗开发项目（副本）\美术\有翼之暗_BG\周目变体登记_20261022/真机_week2_v1_bg_rose_pergola_withered_v1.png
+01:33:35 shot week2_v3_bg_rose_pergola_drought ok=True path=C:\Users\84680\Desktop\有翼之暗开发项目（副本）\美术\有翼之暗_BG\周目变体登记_20261022/真机_week2_v3_bg_rose_pergola_drought.png
+01:33:35 EXIT restored=3 fs=False
+01:33:58 VERIFY reached=3 fullscreen=False
