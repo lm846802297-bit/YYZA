@@ -77,6 +77,7 @@ label replay_entry:
 screen replay_screen(initial_idx=0, ending_layer=None):
     tag menu
     modal True
+    key "game_menu" action Return()
 
     # 初始化导航状态
     # ⛔ 2026-09-16 14:5x 加 initial_idx 参数：供截图探针 P4 q2 直达 R13（M4 置换目标）
@@ -85,6 +86,8 @@ screen replay_screen(initial_idx=0, ending_layer=None):
     $ _rl_layer = replay_layer(ending_layer)
     $ _rl_ids = replay_clue_ids(_rl_layer)
     $ _rl_total = len(_rl_ids)
+    # Resolve the cursor against the current evidence list before indexing or navigating.
+    $ _rl_idx = min(max(idx, 0), max(0, _rl_total - 1))
     $ _rl_label = replay_filter(_rl_layer).get("label", "未知结局")
 
     add Solid("#060504cc")
@@ -131,7 +134,7 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                     xalign 0.5
                     color "#6a6055"
             else:
-                $ _cid = _rl_ids[idx]
+                $ _cid = _rl_ids[_rl_idx]
                 $ _info = store.clue_meta.get(_cid, {})
                 $ _title = hs_player_title(_info.get("title") or "一条线索")
                 $ _cat = _info.get("cat", "?")
@@ -183,14 +186,14 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                 #      修法：textbutton 内容用双引号包裹，强制按字符串解析，
                 #      避免 lexer 与 text 解析器的字符陷阱。
                 textbutton "← 上一条":
-                    action If(idx > 0,
-                              SetScreenVariable("idx", idx - 1),
-                              Null())
+                    action If(_rl_idx > 0,
+                              SetScreenVariable("idx", _rl_idx - 1),
+                              None)
                     text_color "#a89878"
                 textbutton "下一条 →":
-                    action If(idx < _rl_total - 1,
-                              SetScreenVariable("idx", idx + 1),
-                              Null())
+                    action If(_rl_idx < _rl_total - 1,
+                              SetScreenVariable("idx", _rl_idx + 1),
+                              None)
                     text_color "#a89878"
                 # ⛔ 2026-09-16 14:4x 第四坑：
                 #   "[合上]" 里的 [合上] 被 text 解析器当变量引用（Ren'Py text 语法 [var]）
@@ -405,6 +408,31 @@ init python:
             lv.setdefault(cid, 3)
         return lv
 
+    import pygame as _graph_pointer_pygame
+
+    class GraphPointerPriority(renpy.Displayable):
+        def __init__(self):
+            super().__init__()
+            self.keyboard = False
+            self.last_motion = None
+
+        def use_keyboard(self):
+            self.keyboard = True
+
+        def use_pointer(self):
+            self.keyboard = False
+
+        def render(self, width, height, st, at):
+            return renpy.Render(0, 0)
+
+        def event(self, ev, x, y, st):
+            if ev.type == _graph_pointer_pygame.MOUSEMOTION and (x, y) != self.last_motion:
+                self.last_motion = (x, y)
+                if self.keyboard:
+                    self.use_pointer()
+                    renpy.restart_interaction()
+            return None
+
     def graph_step_adj(nodes, cur, delta):
         """键盘 ↑/↓：**沿关联链路行走**——从当前位置按环序向前/后找第一个相邻线索。
 
@@ -496,6 +524,7 @@ screen clue_graph_screen():
     default _sel = getattr(store, "_graph_probe_sel", None)
     # 悬停节点：不点选即可预览其全部关联（与 _sel 分离，避免「光晕跟着鼠标跑」的歧义）
     default _hov = None
+    default _pointer = GraphPointerPriority()
     # 缩放（v4）：1.0＝整幅适配；放大后 viewport 产生可拖余量 → 引擎原生惯性/阻尼生效
     default _zoom = getattr(store, "_graph_probe_zoom", 1.0)
     # 自持滚动调整量（惯性挂在它身上；同时便于探针核对 range）
@@ -515,7 +544,7 @@ screen clue_graph_screen():
     $ _nodes = _graph["nodes"]
     $ _pos = _graph["pos"]
     # 焦点＝悬停优先；无悬停时用选中（连线高亮 / 关联高亮都看它）
-    $ _focus = _hov if _hov is not None else _sel
+    $ _focus = _hov if _hov is not None and not _pointer.keyboard else _sel
     # 🔴 v3 聚焦层级：0 焦点 / 1 直接关联 / 2 间接关联 / 3 无关；空 dict＝无聚焦（全图正常亮度）
     $ _lv = clue_focus_levels(_focus, _pos)
     # 视野居中的锚点（须在 _pos/_focus 之后算）：优先焦点节点，否则画布中心
@@ -545,11 +574,11 @@ screen clue_graph_screen():
         timer 1.0 action [Function(renpy.screenshot, _graph_probe_shot_path()), Return()]
 
     # 键盘：ESC 合上 / ←→ 按环序切换选中 / ↑↓ 沿关联链路行走（⛔ 不写计数，只移动焦点）
-    key "K_ESCAPE" action Return()
-    key "K_LEFT" action SetScreenVariable("_sel", graph_step_sel(_nodes, _sel, -1))
-    key "K_RIGHT" action SetScreenVariable("_sel", graph_step_sel(_nodes, _sel, 1))
-    key "K_UP" action SetScreenVariable("_sel", graph_step_adj(_nodes, _focus, -1))
-    key "K_DOWN" action SetScreenVariable("_sel", graph_step_adj(_nodes, _focus, 1))
+    key "game_menu" action Return()
+    key "K_LEFT" action [Function(_pointer.use_keyboard, _update_screens=False), SetScreenVariable("_sel", graph_step_sel(_nodes, _sel, -1))]
+    key "K_RIGHT" action [Function(_pointer.use_keyboard, _update_screens=False), SetScreenVariable("_sel", graph_step_sel(_nodes, _sel, 1))]
+    key "K_UP" action [Function(_pointer.use_keyboard, _update_screens=False), SetScreenVariable("_sel", graph_step_adj(_nodes, _focus, -1))]
+    key "K_DOWN" action [Function(_pointer.use_keyboard, _update_screens=False), SetScreenVariable("_sel", graph_step_adj(_nodes, _focus, 1))]
     # 缩放：-／= 步进、0 复位、滚轮缩放（viewport 自身的 mousewheel 已关，避免抢事件）
     # 每次缩放都置 _need_center → 视野重新居中（否则放大后停在内容左上角）
     key "K_MINUS" action [SetScreenVariable("_zoom", max(0.75, round(_zoom - 0.15, 2))), SetScreenVariable("_need_center", True)]
@@ -673,7 +702,7 @@ screen clue_graph_screen():
                     $ _cid = _nd["cid"]
                     $ _px, _py = _pos[_cid]
                     $ _is_sel = (_sel == _cid)
-                    $ _is_hov = (_hov == _cid)
+                    $ _is_hov = (not _pointer.keyboard and _hov == _cid)
                     # v3 聚焦层级：-1＝无聚焦（全图正常）／0 焦点／1 直接关联／2 间接／3 无关
                     $ _lvl = _lv.get(_cid, 3) if _lv else -1
                     # 节点标题转义（当前 CLUES 无 `[`/`{`，防御性处理）
@@ -697,8 +726,9 @@ screen clue_graph_screen():
                         xsize 132
                         ysize 60
                         background Transform(_node_bg, alpha=_node_a)
-                        hover_background Frame("images/ui/ui_graph_node_sel.png", 16, 16, 16, 16)
-                        action SetScreenVariable("_sel", _cid)
+                        hover_background (Transform(_node_bg, alpha=_node_a) if _pointer.keyboard else
+                                          Frame("images/ui/ui_graph_node_sel.png", 16, 16, 16, 16))
+                        action [Function(_pointer.use_pointer, _update_screens=False), SetScreenVariable("_sel", _cid)]
                         hovered SetScreenVariable("_hov", _cid)
                         unhovered SetScreenVariable("_hov", None)
                         text _nt:
@@ -803,3 +833,6 @@ screen clue_graph_screen():
         text_color "#cbb994"
         text_hover_color "#ffd778"
         action Return()
+
+    # Observe pointer motion without consuming viewport or button events.
+    add _pointer

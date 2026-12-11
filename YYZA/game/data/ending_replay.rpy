@@ -115,12 +115,23 @@ init python:
 
     def replay_layer_from(ending_history, layer=None):
         """从结局记录列表解析回放层；允许调用方传入运行态记录。"""
-        if layer in range(1, 8):
-            return layer
-        # 旧版 EX 可能误写 0；跳过它，保留最近的正式结局。
-        for _layer in reversed(ending_history or []):
-            if _layer in range(1, 8):
-                return _layer
+        def _formal_layer(value):
+            if isinstance(value, str):
+                value = value.strip()
+                if value in ("1", "2", "3", "4", "5", "6", "7"):
+                    return int(value)
+                return None
+            if isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 7:
+                return value
+            return None
+
+        explicit_layer = _formal_layer(layer)
+        if explicit_layer is not None:
+            return explicit_layer
+        for value in reversed(ending_history or []):
+            recorded_layer = _formal_layer(value)
+            if recorded_layer is not None:
+                return recorded_layer
         return None
 
     def replay_layer(layer=None):
