@@ -238,7 +238,8 @@ screen reasoning_chain_panel(_script_call=False):
                                             size 16
                                             color "#b8924a"
                                         for _a in _pf.get("axioms", []):
-                                            text _a:
+                                            $ _a_text = hs_player_text(_a)
+                                            text _a_text:
                                                 size 15
                                                 color "#c8c0b0"
                                                 line_leading 20
@@ -246,7 +247,8 @@ screen reasoning_chain_panel(_script_call=False):
                                             size 16
                                             color "#b8924a"
                                         for _d in _pf.get("derivation", []):
-                                            text _d:
+                                            $ _d_text = hs_player_text(_d)
+                                            text _d_text:
                                                 size 15
                                                 color "#e8e0d0"
                                                 line_leading 20
@@ -270,7 +272,7 @@ screen reasoning_chain_panel(_script_call=False):
                                         ## ⚠ 2026-10-09：证明结束符 `∎`（U+220E）在项目全部 4 款
                                         ##   字体里**都缺字形** → 渲染成豆腐块。渲染层映射为
                                         ##   `■`（U+25A0，四款字体全有）。⛔ 数据不改。
-                                        text "∴ {}".format(solution_proof_qed(_pf.get("conclusion", "∎"))):
+                                        text "∴ {}".format(solution_proof_player_conclusion(_pf)):
                                             size 16
                                             color "#ffd700"
                         null height 8
@@ -355,7 +357,7 @@ screen reasoning_chain_panel(_script_call=False):
                                 text "◎ 推演成立":
                                     size 19
                                     color "#6a8542"
-                                text _res.get("conclusion", ""):
+                                text hs_player_text(_res.get("conclusion", "")):
                                     size 20
                                     color "#e8e0d0"
                                     line_leading 30
@@ -369,7 +371,7 @@ screen reasoning_chain_panel(_script_call=False):
                                         size 16
                                         color "#b8924a"
                             else:
-                                text _res.get("message", "（似乎不对。）"):
+                                text hs_player_text(_res.get("message", "（似乎不对。）")):
                                     size 18
                                     color "#8a8075"
                                     line_leading 26
