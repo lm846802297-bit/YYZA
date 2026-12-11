@@ -134,8 +134,8 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     text_size 30
                     xalign 1.0
 
-            # ---- 案件进度总览（P0 #11）----
-            $ _case_prog = hs_case_progress()
+            # ---- 已留下判断的案（零分母：只列已触及的案，不显示总数/进度/缺口）----
+            $ _case_prog = [cp for cp in hs_case_progress() if cp["submitted"] > 0]
             if _case_prog:
                 frame:
                     xfill True
@@ -144,50 +144,12 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     hbox:
                         spacing 10
                         for _cp in _case_prog:
-                            $ _rate = _cp["rate"]
-                            $ _bar_col = hs_progress_bar_color(_rate)
-                            # 🔴 2026-10-03 修复：容器 xsize 60，原写 int(_rate*0.8) 在
-                            #   rate>75 时填充条(最大 80px)溢出 60px 背景 → 改 *0.6（100→60 正好满格）
-                            $ _bar_w = int(_rate * 0.6) if _rate > 0 else 0
                             frame:
                                 background Solid("#1c1810")
                                 padding (8, 4)
-                                hbox:
-                                    spacing 6
-                                    text _cp["case"]:
-                                        size 13
-                                        color "#a09588"
-                                    # 进度条背景
-                                    frame:
-                                        xsize 60
-                                        ysize 10
-                                        background Solid("#2a2520")
-                                        # 进度条填充
-                                        if _bar_w > 0:
-                                            frame:
-                                                xsize _bar_w
-                                                ysize 10
-                                                background _bar_col
-                                    # 百分比
-                                    # 🔴 2026-10-03 修复：原写 "[{_rate}%]"——[...] 内是
-                                    #   Python 插值，`{_rate}%` 恒为非法语法 → 只要进度块
-                                    #   渲染（rate>0，即该案件提交过 ≥1 张卡）即 SyntaxError
-                                    #   崩溃。rate 为 0-100 整数（hs_case_progress），改
-                                    #   `[_rate]%` = 插值后接字面 %。
-                                    if _rate > 0:
-                                        text "[_rate]%":
-                                            size 11
-                                            color _bar_col
-                                    else:
-                                        text "—":
-                                            size 11
-                                            color "#4a4438"
-                                    # 难度标记（P3 #23）
-                                    $ _diff = hs_case_difficulty(_cp["case"])
-                                    if _diff[0]:
-                                        text _diff[0]:
-                                            size 10
-                                            color _diff[1]
+                                text hs_case_label(_cp["case"]):
+                                    size 13
+                                    color "#a09588"
 
             # ---- 案别筛选（全部 / U1…U7 / P）+ 组合模式开关 ----
             hbox:
@@ -513,7 +475,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                 text "[_mark][_cmark]":
                                                     size 17
                                                     color _txt_col
-                                                text hs_escape(_cd.get("title", _sid)):
+                                                text hs_escape(hs_player_title(_cd.get("title", _sid))):
                                                     size 18
                                                     color "#e8e0d0"
                                             text hs_escape(hs_short_nature(_cd.get("nature", ""))):
@@ -769,7 +731,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             for _entry in _tl:
                                                 $ _ord = _entry.get("order", 0)
                                                 $ _sid = _entry.get("sid", "")
-                                                $ _ttl = _entry.get("title", "")
+                                                $ _ttl = hs_player_title(_entry.get("title", ""))
                                                 $ _res = _entry.get("result", "")
                                                 $ _case = _entry.get("case", "")
                                                 $ _is_combo = _sid.startswith("combo:")
@@ -807,7 +769,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                             xfill True
                                                         # 案件标签
                                                         if _case and _case != "combo":
-                                                            text _case:
+                                                            text hs_case_label(_case):
                                                                 size int(12 * _hs_scale)
                                                                 color "#5a5048"
 
@@ -832,7 +794,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             size int(16 * _hs_scale)
                                             color "#a09588"
                                         for _csid in _combo_sel:
-                                            $ _ctitle = hs_escape(SOLUTION_CARDS.get(_csid, {}).get("title", _csid))
+                                            $ _ctitle = hs_escape(hs_player_title(SOLUTION_CARDS.get(_csid, {}).get("title", _csid)))
                                             text "  · {}".format(_ctitle):
                                                 size int(16 * _hs_scale)
                                                 color "#e8e0d0"
@@ -902,7 +864,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                 spacing 10
 
                                 # ---- 标题 / 性质 / 提出者 ----
-                                text hs_escape(_cd.get("title", hs_sel)):
+                                text hs_escape(hs_player_title(_cd.get("title", hs_sel))):
                                     id "hs_detail_title"
                                     size int(26 * _hs_scale)
                                     color "#e8e0d0"

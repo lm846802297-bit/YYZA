@@ -13,7 +13,7 @@ init python:
         for sid, state in (hs_results or {}).items():
             if state in want and hs_visible(sid):
                 card = SOLUTION_CARDS[sid]
-                readings.append((card.get("case", ""), sid, hs_escape(card.get("title", sid))))
+                readings.append((hs_case_label(card.get("case", "")), sid, hs_escape(hs_player_title(card.get("title", sid)))))
         return sorted(readings)
 
 screen story_flowchart_screen():

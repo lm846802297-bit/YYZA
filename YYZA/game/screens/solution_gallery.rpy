@@ -105,7 +105,7 @@ init python:
         for _sid in sorted(_cards):
             _st = str(_ex.get(_sid, "alive"))
             _r = str(_res.get(_sid, ""))
-            _title = str(_cards[_sid].get("title", ""))
+            _title = str(hs_player_title(_cards[_sid].get("title", "")))
             if _st == "revisited":
                 # 追记（若有）——⛔ 只写追问，不写结论
                 _note = ""
@@ -298,7 +298,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
 
                                 ## 该区条目：一行一条，点开看证明
                                 for _sid, _pf in _sitems:
-                                    $ _stitle = _pf.get("title", _sid)
+                                    $ _stitle = hs_player_title(_pf.get("title", _sid))
                                     textbutton "·　{}".format(_stitle):
                                         text_size 22
                                         text_color "#d8cbb8"
@@ -494,7 +494,7 @@ screen solution_proof_view(sid=""):
     zorder 50
 
     $ _pf = solution_proof(sid)
-    $ _ptitle = _pf.get("title", sid)
+    $ _ptitle = hs_player_title(_pf.get("title", sid))
 
     add Solid("#050403")
 

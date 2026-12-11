@@ -106,10 +106,10 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                                     padding (12, 6)
                                     hbox:
                                         spacing 10
-                                        text _bird_escape(_c.get("title", "")):
+                                        text _bird_escape(hs_player_title(_c.get("title", ""))):
                                             size 19
                                             color "#f3e2bc"
-                                        text _bird_escape(_c.get("nature", "")):
+                                        text _bird_escape(hs_short_nature(_c.get("nature", ""))):
                                             size 15
                                             color "#a09588"
 
@@ -122,10 +122,10 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                             padding (12, 10)
                             vbox:
                                 spacing 7
-                                text _bird_escape(_c.get("title", "")):
+                                text _bird_escape(hs_player_title(_c.get("title", ""))):
                                     size 23
                                     color "#e8e0d0"
-                                text _bird_escape(_c.get("proposer", "")):
+                                text _bird_escape(hs_proposer(_c.get("proposer", ""))):
                                     size 15
                                     color "#a09588"
                                 text _bird_escape(hs_player_text(_c.get("summary", ""))):

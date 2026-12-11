@@ -518,7 +518,15 @@ init python:
 
     # 🆕 2026-10-09：案别的**显示名**（⛔ case 值是内部编号，不得原样露给玩家）
     #    AP＝外部《解答总集》谱（跨案的全书性猜想）→ 显示为「另解」
-    _CASE_LABELS = {"AP": "另解",
+    _CASE_LABELS = {"U1": "第一案",
+                    "U2": "第二案",
+                    "U3": "第三案",
+                    "U4": "第四案",
+                    "U5": "第五案",
+                    "U6": "第六案",
+                    "U7": "第七案",
+                    "AP": "另解",
+                    "P": "叠加解",
                     # 🆕 2026-10-16 · 鸦 DLC 谱（case 域 `C1`）：案别显示名。
                     #    ⛔ 中性措辞（⛔ 不剧透：不得点出「鸦」或任何村名／案件名）。
                     "C1": "村中所见"}
@@ -780,13 +788,41 @@ init python:
         return None
 
     def hs_short_nature(n):
-        """列表行短标：nature 取「（」前段并截断；洗掉 L1–L6 层号（开发标记，玩家不看层号）。"""
+        """列表行短标：nature 取「（」前段并截断；洗掉卡号/层号等开发标记。"""
         _s = str(n or "").split("（")[0].strip()
-        # 去掉 "L1".."L6" 层号（开发标记，玩家不看层号）
-        import re
-        _s = re.sub(r"L[1-6]\s*", "", _s)
-        # 去掉定性装饰 emoji（✅❌🔴🔵⭕⛔等）——后面的文字已说清意思，暗黑手帐不挂花标
-        _s = re.sub(r"[✅❌🔴🔵🟡🟢🔵⭕⛔🔺🏆✨\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]", "", _s).strip()
+        _s = hs_player_text(_s)
+        # 裸露卡号（U2-P19／P4／Q5）与「与 U2-E3 同族」这类引用
+        _s = re.sub(r"^\s*[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", _s)
+        _s = re.sub(r"^[A-Z]{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", _s)
+        _s = re.sub(r"^(?:与|同)\s*[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", _s)
+        _s = re.sub(r"已被\s*[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "已被", _s)
+        _s = re.sub(r"\s*[（(]\s*[）)]\s*", "", _s)
+        _s = re.sub(r"[ \t]{2,}", " ", _s).strip(" ，、；—-–")
+        # 2026-12-11 玩家面短标白名单：nature 在卡库里同时承担研发分类，
+        # 不能原样上屏（「正解／陷阱／8.4③／宪法 #3」会剧透或出戏）。
+        _nature_labels = {
+            "伪解答": "一种说法",
+            "叠加解": "另一种读法",
+            "创作性解答": "一种读法",
+            "一种说法": "一种说法",
+            "一种读法": "一种读法",
+            "另一种读法": "另一种读法",
+            "陷阱": "一种说法",
+            "正解": "一种说法",
+            "已定论": "一种说法",
+            "悬置": "尚无定论",
+            "尚无定论": "尚无定论",
+            "待查": "尚无定论",
+            "待定": "尚无定论",
+            "待补": "尚无定论",
+            "原作明示": "书中明写",
+            "原作既定": "书中明写",
+            "圣经既有定性": "书中明写",
+            "线索相关": "与线索相关",
+        }
+        _s = _nature_labels.get(_s, "—")
+        if not _s:
+            return "—"
         if len(_s) > 14:
             _s = _s[:14] + "…"
         return _s
@@ -801,6 +837,10 @@ init python:
             return ""
         import re
         _s = str(s).replace("**", "")
+        # 卡号/设计编号（U2-P19／D-20）先整段删，避免残留「U2」「按 」碎片
+        _s = re.sub(r"[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}", "", _s)
+        _s = re.sub(r"\bD-\d{1,3}\b", "", _s)
+        _s = re.sub(r"按\s*L\d{2,}\s*", "", _s)
         # 含日期标记的整句（开发批注句）整句删
         _s = "。".join(g for g in _s.split("。")
                        if "20" not in g or not re.search(r"20\d{2}-\d{2}-\d{2}", g))
@@ -832,19 +872,153 @@ init python:
         _s = re.sub(r"\s+）", "）", _s)
         _s = re.sub(r"[ \t]{2,}", " ", _s)
         _s = re.sub(r"[，、；]{2,}", "，", _s)
+        # 🔴 2026-12-11 独立玩家面文本审计：卡库正文仍可能带研发批注，
+        #    这里只做显示层归一（⛔ 不改 SOLUTION_CARDS 数据，⛔ 不碰剧透信息）。
+        _s = _s.replace("设计内豁免", "本条不作反驳")
+        _s = _s.replace("判据级", "依据")
+        _s = _s.replace("判据", "依据")
+        _s = _s.replace("实装", "呈现")
+        _s = re.sub(r"(?<!不)投放", "呈现", _s)
+        _s = _s.replace("层绑定", "线索相关")
+        _s = _s.replace("三维绑定", "三重关联")
+        _s = _s.replace("绑定", "关联")
+        _s = _s.replace("动机层", "动机")
+        _s = _s.replace("人物层表", "人物表")
+        _s = _s.replace("案层实现呈现", "随案情推进呈现")
+        _s = _s.replace("不得加码", "不宜过度推断")
+        _s = _s.replace("尚无定论细节", "细节尚无定论")
+        _s = _s.replace("竞争解", "另一种读法")
+        _s = _s.replace("可选终点", "一种可能")
+        _s = _s.replace("并列变体", "并列读法")
+        _s = _s.replace("已改判陷阱", "陷阱")
+        _s = _s.replace("改判", "改写")
+        _s = _s.replace("头注", "开头说明")
+        _s = _s.replace("裁定", "定论")
+        _s = _s.replace("待定论", "尚无定论")
+        _s = re.sub(r"按\s*(?=[，。；、])", "", _s)
+        _s = _s.replace("改编原创", "本作新增")
+        _s = _s.replace("孤儿待补", "尚无定论")
+        _s = _s.replace("孤儿", "悬置")
+        _s = _s.replace("本批", "")
+        _s = _s.replace("标注待定（下一批查证）", "尚无定论")
+        _s = _s.replace("明示待定", "尚无定论")
+        _s = _s.replace("不得自行加码", "不宜过度推断")
+        _s = _s.replace("空格是资产，悬置处理", "这里留白")
+        _s = _s.replace("待 U-6 实现设计裁定", "尚无定论")
+        _s = _s.replace("待 U-6 实现设计细化", "尚无定论")
+        _s = _s.replace("待 U-6 实现设计", "尚无定论")
+        _s = _s.replace("待实现设计", "尚无定论")
+        _s = _s.replace("未裁定", "尚无定论")
+        _s = _s.replace("待裁定", "尚无定论")
+        _s = _s.replace("未绑定层", "未与后续线索绑定")
+        _s = _s.replace("alibi", "不在场证明")
+        _s = re.sub(r"触发(?:（[^）]*）)?：.*$", "", _s)
+        _s = re.sub(r"教训＝[^。]*。", "", _s)
+        _s = re.sub(r"已闭合：[^。]*。", "", _s)
+        _s = _s.replace("标注待查", "尚无定论").replace("状态待查", "尚无定论").replace("待查", "尚无定论")
+        _s = _s.replace("尚无定论定论", "尚无定论")
+        _s = _s.replace("圣经既有定性", "书中明写")
+        _s = _s.replace("本作新增层", "另一种读法").replace("本作新增", "另一种读法")
+        _s = _s.replace("元层", "更深一层").replace("叙述层", "叙述").replace("案件机制", "案情")
+        _s = _s.replace("挂科处②", "").replace("挂科", "")
+        _s = re.sub(r"(?<![\d.])\d{1,2}\.\d{1,2}[①-⑳]?(?![\d.])", "", _s)
+        _s = _s.replace("宪法 #3", "既定规则").replace("宪法#3", "既定规则").replace("宪法", "既定规则")
+        _s = _s.replace("查既定规则表", "先核对设定").replace("既定规则表", "设定表")
+        _s = _s.replace("既定规则依据", "既定设定")
+        _s = re.sub(r"（检验[^）]*）", "", _s)
+        _s = _s.replace("U 系列", "这一组案件")
+        _s = _s.replace("判定", "判断")
+        _s = _s.replace("本作", "这本书")
+        _s = _s.replace("玩家", "读者")
+        _s = _s.replace("perfect", "完整达成")
+        _s = _s.replace("改编", "改写")
+        _s = re.sub(r"（[^）]*不得写[^）]*）", "", _s)
+        _s = re.sub(r"（[^）]*原写[^）]*）", "", _s)
+        _s = re.sub(r"（[^）]*改写[^）]*）", "", _s)
+        _s = re.sub(r"（方向注意：[^）]*）", "", _s)
+        _s = re.sub(r"留档：[^。]*。", "", _s)
+        _s = re.sub(r"公平性红线[^。]*。", "", _s)
+        # 删号后的残句清理（⛔ 不产出「由认领」「支点＝。」这类碎片）
+        _s = re.sub(r"（\s*层\s*）", "", _s)
+        _s = re.sub(r"【[^】]*】", "", _s)
+        _s = re.sub(r"\b[HPURQ]\s*[-－]\s*\d{1,3}\b", "", _s)
+        _s = _s.replace("由 认领", "无人认领").replace("由认领", "无人认领")
+        _s = _s.replace("既定规则依据", "既定设定")
+        _s = _s.replace("未定论", "尚无定论")
+        _s = _s.replace("状态尚无定论：", "目前：")
+        _s = _s.replace("本 WHY 位", "此处")
+        _s = re.sub(r"依据\s*「\s*」", "依据", _s)
+        _s = re.sub(r"依据\s*[；;，,]\s*", "依据", _s)
+        _s = re.sub(r"支点\s*＝\s*。", "支点尚无定论。", _s)
+        _s = re.sub(r"＝\s*。", "尚无定论。", _s)
+        _s = re.sub(r"[，、；：]\s*[／/]\s*(?=[）】])", "", _s)
+        _s = re.sub(r"[（【]\s*[／/]\s*[，、；：]\s*", "（", _s)
+        _s = re.sub(r"[，、；：]\s*[／/]\s*", "，", _s)
+        _s = re.sub(r"[／/]\s*[）】]", "）", _s)
+        _s = re.sub(r"与\s*[／/]\s*", "与", _s)
+        _s = re.sub(r"——\s*[，、；：]", "——", _s)
+        _s = re.sub(r"[，、；：]\s*——", "——", _s)
+        _s = re.sub(r"[，、；：]\s*[）】]", "）", _s)
+        _s = re.sub(r"[（【]\s*[，、；：]", "（", _s)
+        _s = re.sub(r"[—\-–]+\s*$", "", _s)
+        _s = re.sub(r"——\s*～\s*", "——这", _s)
+        _s = re.sub(r"依据(?=支点)", "依据；", _s)
+        _s = re.sub(r"依据(?=与)", "依据，", _s)
+        _s = re.sub(r"状态(?:尚无定论)?[：:]", "目前：", _s)
+        _s = re.sub(r"状态\s*(?:尚无定论)?[：:]", "目前：", _s)
+        _s = re.sub(r"为\s*的实施者", "是实施者", _s)
+        _s = _s.replace("为的实施者", "是实施者")
+        _s = re.sub(r"\s+（", "（", _s)
+        _s = re.sub(r"([：:])\s*[–—\-]\s*", r"\1", _s)
+        _s = re.sub(r"层(人物|手法|实施者|解答)", r"相关\1", _s)
+        _s = re.sub(r"([：:])\s*[，、；]\s*", r"\1", _s)
+        _s = re.sub(r"^\s*定论[：:]\s*", "", _s)
+        _s = re.sub(r"\s*——\s*", "——", _s)
+        _s = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", _s)
+        _s = re.sub(r"(?<=[，。；：、！？])\s+", "", _s)
+        _s = re.sub(r"\s+(?=[，。；：、！？])", "", _s)
         _s = _s.strip(" ，、；")
         if re.fullmatch(r"[—\-–\s]*", _s):
             return ""
         return _s.strip()
+
+    def hs_player_title(s):
+        """标题显示层清洗：去掉卡号、层号与研发括注（⛔ 不改数据）。"""
+        _s = str(s or "")
+        # 含卡号/层号的括注整段删（（U3-P06）（H28）（L4）（与 H28 便笺…同族））
+        _s = re.sub(r"[（(][^）)]*(?:[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}|[A-Z]{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}|[A-Z]{1,3}\d{1,3}|L[1-6])[^）)]*[）)]", "", _s)
+        # 裸露卡号/层号
+        _s = re.sub(r"[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}", "", _s)
+        _s = re.sub(r"[A-Z]{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}", "", _s)
+        _s = re.sub(r"(?<![A-Za-z])[A-Z]{1,3}\d{1,3}(?![A-Za-z0-9])", "", _s)
+        _s = hs_player_text(_s)
+        _s = re.sub(r"[ \t]{2,}", " ", _s)
+        return _s.strip(" —-–·")
 
     def hs_proposer(s):
         """提出者（玩家可见）：只留第一个「（」之前的角色名；纯开发词则隐藏。"""
         if not s:
             return ""
         p = re.split(r"[（(]", str(s))[0].strip(" —-–；;＋+")
-        if p in ("", "—", "-", "可提出", "原作文本", "系统级"):
+        p = re.sub(r"^\s*[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", p)
+        p = re.sub(r"^\s*[A-Z]{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", p)
+        p = hs_player_text(p)
+        if p in ("", "—", "-", "可提出", "原作文本", "系统级", "层", "解答", "新洞察"):
             return ""
-        return hs_player_text(p)
+        # 2026-12-11 玩家面白名单：研发批注（8.4③／not in runtime／上游本批…）
+        # 不能原样当作「提出者」上屏。
+        if re.search(r"[0-9A-Za-z]", p):
+            return ""
+        if any(_bad in p for _bad in ("上游", "本批", "洞察", "判据", "层", "解答",
+                                      "系统", "原作", "圣经", "真相", "权威", "定性",
+                                      "明示", "书中明写", "既定规则", "设定",
+                                      "待", "设计", "实装", "投放",
+                                      "绑定", "裁定", "默认", "条款", "核心", "支点",
+                                      "前提", "母题", "挂科")):
+            return ""
+        if len(p) > 12:
+            return ""
+        return p
 
     def hs_player_unit_coverage_list():
         """玩家视角覆盖率（2026-10-07 重做·对齐设计文档《推理游戏借鉴机制总报告》§3.1）：
@@ -925,7 +1099,7 @@ init python:
         if len(_cards) < 2:
             return None
 
-        _titles = [hs_escape(_c.get("title", s)) for s, _c in zip(sids, _cards)]
+        _titles = [hs_escape(hs_player_title(_c.get("title", ""))) for s, _c in zip(sids, _cards)]
         _cases = [_c.get("case", "") for _c in _cards]
         _fams = [_c.get("fam", "") for _c in _cards]
         _natures = [str(_c.get("nature", "")) for _c in _cards]
@@ -980,7 +1154,7 @@ init python:
         _titles = []
         for _s in _sids:
             _c = SOLUTION_CARDS.get(_s, {})
-            _titles.append(_c.get("title", _s))
+            _titles.append(hs_player_title(_c.get("title", "")))
         store.hs_timeline.append({
             "order": len(store.hs_timeline) + 1,
             "sid": "combo:" + ",".join(_sids),
@@ -1444,7 +1618,7 @@ init python:
                 continue
             if _st["total"] >= 3 and _st["submitted"] / _st["total"] >= 0.8 and _st["has_conflict"]:
                 store.hs_resonance_triggered[_case] = True
-                _new_toast = "◎ 共振（{}）：这个案件在你说出全部判断之后，开始自己说话了。".format(_case)
+                _new_toast = "◎ 共振（{}）：这个案件在你说出全部判断之后，开始自己说话了。".format(hs_case_label(_case))
                 # 发放共振奖励线索
                 if not has("C_推理共振"):
                     add_clue("C_推理共振", title="推理共振", text="当你把全部判断说出来之后，案件本身开始回应你。", category="C", silent=True)
@@ -1465,7 +1639,7 @@ init python:
         """
         _card = SOLUTION_CARDS.get(sid) or {}
         _r = (hs_results or {}).get(sid, "")
-        _title = _card.get("title", sid)
+        _title = hs_player_title(_card.get("title", ""))
         _case = _card.get("case", "")
         # 查找是否已有该 sid 的条目 → 更新结果
         for _entry in store.hs_timeline:
@@ -1584,7 +1758,7 @@ init python:
                 continue
             _total_visible += 1
             _r = (hs_results or {}).get(_sid)
-            _title = _c.get("title", _sid)
+            _title = hs_player_title(_c.get("title", ""))
             if _r == "rejected":
                 _submitted.append(_title)
                 _rejected.append(_title)
@@ -1598,7 +1772,7 @@ init python:
             return None
 
         # 构建摘要文本
-        _lines = ["【推理摘要 — {}】".format(case_id)]
+        _lines = ["【推理摘要 — {}】".format(hs_case_label(case_id))]
         _lines.append("")
         if _verified:
             _lines.append("✓ 已证实：")
@@ -1618,7 +1792,7 @@ init python:
                     _conflicts += 1
                     break
         if _conflicts > 0:
-            _lines.append("⚡ 矛盾交叉：{} 组判断互相矛盾".format(_conflicts))
+            _lines.append("⚡ 矛盾交叉：有些判断互相顶住了")
             _lines.append("")
         _lines.append("（这份摘要是你所有判断的切片——案件的面貌，正在你的推理中成形。）")
         return "\n".join(_lines)
@@ -1682,7 +1856,7 @@ init python:
         # 随机选一张
         _sid = renpy.random.choice(_unused)
         _card = SOLUTION_CARDS.get(_sid) or {}
-        _title = _card.get("title", _sid)
+        _title = hs_player_title(_card.get("title", ""))
         _template = renpy.random.choice(_RESONANCE_TEMPLATES)
         _text = _template.format(title=hs_escape(_title))
 
@@ -2180,7 +2354,7 @@ init python:
             _same_fam = (_card2.get("fam", "") == _fam and _fam)
             _mirrors.append({
                 "sid": _sid2,
-                "title": _card2.get("title", _sid2),
+                "title": hs_player_title(_card2.get("title", "")),
                 "text": _card2.get("summary", ""),
                 "_same_fam": _same_fam,
             })
@@ -2357,7 +2531,7 @@ init python:
                 if "retry" in _events:
                     _marks.append("↻×{}".format(_events["retry"]))
                 _mark_str = " ".join(_marks) if _marks else "・"
-                _route_parts.append("{} [{}]".format(_case, _mark_str))
+                _route_parts.append("{} [{}]".format(hs_case_label(_case), _mark_str))
             _lines.append("  ".join(_route_parts))
         else:
             # 长路线：分行展示
@@ -2375,7 +2549,7 @@ init python:
                     _marks.append("↻×{}".format(_events["retry"]))
                 _mark_str = " ".join(_marks) if _marks else "・"
                 _arrow = "  ↓" if _i < len(_nodes) - 1 else ""
-                _lines.append("  {} {}{}".format(_case, _mark_str, _arrow))
+                _lines.append("  {} {}{}".format(hs_case_label(_case), _mark_str, _arrow))
 
         _lines.append("")
 
@@ -2398,7 +2572,7 @@ init python:
                 _details.append("⚡ 矛盾出现")
             if "retry" in _events:
                 _details.append("↻ 反复推敲 {} 次".format(_events["retry"]))
-            _lines.append("{}: {}".format(_case, " ｜ ".join(_details)))
+            _lines.append("{}: {}".format(hs_case_label(_case), " ｜ ".join(_details)))
 
         if not _has_events:
             _lines.append("（还没有关键事件。）")

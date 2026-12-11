@@ -79,11 +79,23 @@ init python:
 
     # Act 3 逐卡数据：[(pattern_id, pattern_line), ...]
     PATTERN_LINES = []
+    PATTERN_TITLES = []
     for _rid in PATTERN_ORDER:
         _card = SOLUTION_CARDS.get(_rid)
         if _card is None:
             raise Exception("[PATTERN] SOLUTION_CARDS 缺 %s（请检查 gen_solution_cards_rpy.py PATTERN_MAP）" % _rid)
         PATTERN_LINES.append((_card["pattern_id"], _card["pattern_line"]))
+        PATTERN_TITLES.append(_card.get("title", ""))
+
+    def pt_player_line(s):
+        """排除演出用：去掉 pattern_id 前缀与开发编号，再走通用玩家面清洗。"""
+        import re
+        _s = str(s or "")
+        _s = re.sub(r"^[A-Z]-\d+[，,]\s*", "", _s)
+        _s = _s.replace("U-1 到 U-4", "前四案").replace("U-1～U-4", "前四案")
+        _s = _s.replace("L5 的", "那条推理的").replace("L5", "那条推理")
+        _s = _s.replace("第五层", "这条推理")
+        return hs_player_text(_s)
 
     # W1 连锁清算链数据源（File 26 §26.3.1 · 引用 W1_CHAIN 常量）
     # 供觉醒演出「清算链可视化」Phase 4+ 使用
@@ -624,8 +636,8 @@ screen pattern_theatre_act3_screen():
 
     $ cur = store._pattern_card_idx
     $ has_cards = len(PATTERN_LINES) > 0
-    $ _line = PATTERN_LINES[cur][1] if has_cards and cur < len(PATTERN_LINES) else ""
-    $ _pid = PATTERN_LINES[cur][0] if has_cards and cur < len(PATTERN_LINES) else ""
+    $ _line = pt_player_line(PATTERN_LINES[cur][1]) if has_cards and cur < len(PATTERN_LINES) else ""
+    $ _ptitle = hs_player_title(PATTERN_TITLES[cur]) if has_cards and cur < len(PATTERN_LINES) else ""
 
     # 背景
     frame:
@@ -639,12 +651,12 @@ screen pattern_theatre_act3_screen():
         ysize 2000
         at pattern_candle_flicker
 
-    # 顶部：当前 pattern_id（金色大字 + 衬线体）
-    if _pid:
-        text _pid:
+    # 顶部：不显示 pattern_id（内部编号不上屏）
+    if _ptitle:
+        text "被划掉的假设":
             xpos 0.5 xanchor 0.5
             ypos 80 yanchor 0.0
-            size 44
+            size 28
             color "#b8924a"
             bold True
             font "fonts/SourceHanSerifSC-Regular.otf"
@@ -656,7 +668,7 @@ screen pattern_theatre_act3_screen():
             xsize 400
             ysize 1
 
-        # 红墨水粒子飞溅（从 pattern_id 附近弹 5 个）
+        # 红墨水粒子飞溅（从标题附近弹 5 个）
         add Solid("#a04030"):
             xsize 6
             ysize 6
@@ -771,9 +783,8 @@ screen pattern_theatre_act4_screen():
 
             for _rid in finals:
                 $ _fin_card = SOLUTION_CARDS.get(_rid, {})
-                $ _pid = _fin_card.get("pattern_id", "?")
-                $ _ptitle = _fin_card.get("title", "")
-                text "{} — {}".format(_pid, _ptitle):
+                $ _ptitle = hs_player_title(_fin_card.get("title", ""))
+                text _ptitle:
                     size 26
                     color "#f3e2bc"
                     bold True
@@ -805,8 +816,8 @@ screen pattern_theatre_act3_full_screen():
     $ total = len(PATTERN_LINES)
     $ revealed = store._pattern_revealed
     $ selected = store._pattern_full_selected
-    $ _line = PATTERN_LINES[selected][1] if selected >= 0 and selected < total else ""
-    $ _pid = PATTERN_LINES[selected][0] if selected >= 0 and selected < total else ""
+    $ _line = pt_player_line(PATTERN_LINES[selected][1]) if selected >= 0 and selected < total else ""
+    $ _ptitle = hs_player_title(PATTERN_TITLES[selected]) if selected >= 0 and selected < total else ""
     $ _done = len(revealed) >= total
 
     # 背景
@@ -854,8 +865,8 @@ screen pattern_theatre_act3_full_screen():
             for _i in range(total):
                 $ _is_revealed = _i in revealed
                 $ _is_selected = _i == selected
-                $ _pid_i = PATTERN_LINES[_i][0]
-                $ _label = "✓ " + _pid_i if _is_revealed else "○ " + _pid_i
+                $ _ptitle_i = hs_player_title(PATTERN_TITLES[_i])
+                $ _label = ("✓ " if _is_revealed else "○ ") + _ptitle_i[:14]
                 $ _color = "#7fb8b8" if _is_revealed else "#d4b886"
                 
                 if _is_revealed:
@@ -901,9 +912,9 @@ screen pattern_theatre_act3_full_screen():
                 spacing 20
                 align (0.5, 0.5)
                 
-                # pattern_id（金色大字）
-                text _pid:
-                    size 32
+                # 标题（不显示 pattern_id）
+                text _ptitle:
+                    size 28
                     color "#b8924a"
                     bold True
                     font "fonts/SourceHanSerifSC-Regular.otf"

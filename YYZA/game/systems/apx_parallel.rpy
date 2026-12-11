@@ -140,7 +140,7 @@ screen apx_parallel_screen():
                                         action SetScreenVariable("_apx_sel", _sid)
                                         vbox:
                                             spacing 4
-                                            text hs_escape(_cd.get("title", _sid)):
+                                            text hs_escape(hs_player_title(_cd.get("title", _sid))):
                                                 size 18
                                                 color "#e8e0d0"
                                             # ⛔ 不显示 nature（开发术语）
@@ -168,7 +168,7 @@ screen apx_parallel_screen():
                                         action SetScreenVariable("_apx_sel", _sid)
                                         vbox:
                                             spacing 4
-                                            text hs_escape(_cd.get("title", _sid)):
+                                            text hs_escape(hs_player_title(_cd.get("title", _sid))):
                                                 size 17
                                                 color "#ddd6c8"
                                             text "—— 补一块":
@@ -195,7 +195,7 @@ screen apx_parallel_screen():
                             $ _card = SOLUTION_CARDS.get(_apx_sel, {})
                             vbox:
                                 spacing 10
-                                text hs_escape(_card.get("title", "")):
+                                text hs_escape(hs_player_title(_card.get("title", ""))):
                                     size 21
                                     color "#cdbfa0"
                                 null ysize 4
