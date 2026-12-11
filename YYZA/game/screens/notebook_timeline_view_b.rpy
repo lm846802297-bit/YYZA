@@ -84,6 +84,7 @@ screen notebook_timeline_view_b(day=None, initial_expansion=None, max_day=None):
                 $ _loc = _ev.get("location", "")
                 $ _tag = _ev.get("layer_tag", "")
                 $ _cr = _ev.get("clue_ref")
+                $ _cr_title = tl_clue_title(_cr)
                 $ _chs = "、".join(c for c in (_ev.get("characters") or [])
                                    if isinstance(c, str))
                 # 该时刻是否有**已亮起**的注记。⛔ 不灰显、不预留位置——
@@ -121,8 +122,8 @@ screen notebook_timeline_view_b(day=None, initial_expansion=None, max_day=None):
                                         if _tag == "U":
                                             # 现象层可观察的「未解」标记
                                             text "未解" size 13 color "#8f7a55"
-                                        if _cr:
-                                            text _cr size 12 color "#6b5f4e"
+                                        if _cr_title:
+                                            text _cr_title size 12 color "#6b5f4e"
                                 # ␟ 标记（P0-2 §4.1 尾部）——D3 改为 textbutton：
                                 # 点击切换展开/折叠。SetScreenVariable 的 value 表达
                                 # 式在**渲染期**求值，因此切换逻辑靠「每次重绘重建 action」

@@ -31,7 +31,7 @@ screen ai_character_select():
         for char_id in ai_available_chars:
             if char_id in AI_CHARACTERS:
                 $ char_info = AI_CHARACTERS[char_id]
-                $ display_name = char_info.get("display", char_id)
+                $ display_name = char_info.get("display") or "对面的人"
                 $ who_color = ai_who_color(char_id)
                 # 🔴 用 AI_CHARACTERS 的 image 声明名（如 "spr_kisarazu_01"）——
                 #   ⛔ 勿拼文件路径 "images/spr/xxx.png"：实际立绘是 images/spr/spr_xxx.jpg

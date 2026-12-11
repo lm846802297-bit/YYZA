@@ -271,7 +271,7 @@ screen elimination_matrix_screen():
         background "#3a3530"
         padding (15, 15, 15, 15)
 
-        text "📊 剩余嫌疑人：[len(get_remaining_suspects())] 个 · 剩余凶器：[len(get_remaining_weapons())] 件 · 剩余现场：[len(get_remaining_rooms())] 处":
+        text "还没被划掉的，仍在表上。":
             xalign 0.5
             yalign 0.5
             size 16

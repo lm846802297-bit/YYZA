@@ -112,7 +112,7 @@ screen story_flowchart_screen():
 
             if _hang:
                 null height 6
-                text "还悬着、没被裁定的读法":
+                text "还悬着、没被定论的读法":
                     size 17
                     color "#7a7468"
                 vbox:

@@ -17,8 +17,8 @@ init offset = -3
 define ACHIEVEMENTS = [
     {"id": "first_clue", "name": "初来乍到", "desc": "收集第一条线索"},
     {"id": "first_speech", "name": "摆上桌", "desc": "第一次把自己的推理摆到台面上"},
-    {"id": "five_rkeys", "name": "小有斩获", "desc": "收集5条R推理钥匙"},
-    {"id": "ten_rkeys", "name": "推理专家", "desc": "收集10条R推理钥匙"},
+    {"id": "five_rkeys", "name": "小有斩获", "desc": "收集5条推理钥匙"},
+    {"id": "ten_rkeys", "name": "推理专家", "desc": "收集10条推理钥匙"},
     {"id": "first_week2", "name": "二周目玩家", "desc": "解锁二周目"},
     {"id": "first_week3", "name": "三周目玩家", "desc": "解锁三周目"},
     {"id": "finish_l1", "name": "推开门", "desc": "把这一路的疑问逐一理清"},
@@ -64,7 +64,7 @@ init python:
         for _k in _defs:
             if _k in _un:
                 _desc = "" if _k in HS_ACHV_DESC_MASK else _defs[_k].get("desc", "")
-                _out.append((_defs[_k].get("name", _k), _desc))
+                _out.append((hs_player_title(_defs[_k].get("name") or "一项成就"), _desc))
         return _out
 
 

@@ -131,8 +131,7 @@ screen truth_layer_meter():
                 #    平时停挂（screens.rpy:798 注释），仅剧情关键节点可 show；此处仅叙事文案。
                 if is_layer6(truth_layer):
                     # L6：不显示数字，只显示"行为厚度"的叙事表述
-                    $ _revs = getattr(persistent, "pb_total_revisions", 0) or 0
-                    text "控诉清单已写下 [_revs] 页":
+                    text "控诉清单，已经写得很厚了":
                         size 18
                         color get_layer_color(truth_layer)
                         bold True

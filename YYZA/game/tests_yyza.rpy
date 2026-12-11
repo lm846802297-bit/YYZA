@@ -142,6 +142,48 @@ testsuite yyza_smoke:
         assert eval "H16" not in solution_proof_player_conclusion({"conclusion": "H16 的强版本"})
         assert eval "H1" not in solution_proof_player_conclusion({"conclusion": "H1／H17 无法翻案"})
 
+    testcase timeline_clue_ref_never_shown_as_id:
+        description "时间线视图挂的线索显示标题，不显示内部编号"
+        $ _tt = tl_clue_title("H17")
+        $ _tu = tl_clue_title("U07")
+        assert eval bool(_tt) and "H17" not in _tt
+        assert eval "U07" not in _tu
+
+    testcase clue_graph_labels_never_show_category_codes:
+        description "线索图不把 H/R/U 代码或 cid 送上屏"
+        $ _gl = clue_graph_label("H24")
+        assert eval "H24" not in _gl
+        assert eval "【H】" not in _gl and "【R】" not in _gl and "【U】" not in _gl
+
+    testcase player_labels_never_fall_back_to_ids:
+        description "缺名数据回退到自然称呼，不回退内部 id"
+        $ _rct = retro_case_text("H00")
+        $ _scn = scene_index_cast_names(["zzz"])[0]
+        $ _rtn = rt_display_name("zzz")
+        assert eval "H00" not in _rct
+        assert eval "zzz" not in _scn
+        assert eval "zzz" not in _rtn
+
+    testcase solution_proof_counts_scrubbed:
+        description "证明文本不出现覆盖率/x比x等内部统计口径"
+        $ _pc = solution_proof_player_text("A1: 覆盖率不足——仅覆盖 1 案")
+        $ _pd = solution_proof_player_conclusion(SOLUTION_PROOFS["H13"])
+        $ _ps = solution_proof_player_step("推翻条件：只处理 1/11 案")
+        $ _pdate = solution_proof_player_step("推翻条件：2026-10-09 升级为文本裁定：书中明写")
+        $ _pdev = solution_proof_player_text("支撑全在作者自述（已隔离附 B，不作判据）")
+        assert eval "覆盖率" not in _pc and "1 案" not in _pc
+        assert eval "覆盖率" not in _pd
+        assert eval "1/11" not in _ps
+        assert eval "2026-10-09" not in _pdate and "裁定" not in _pdate
+        assert eval "判据" not in _pdev and "附 B" not in _pdev
+
+    testcase hs_player_text_counts_scrubbed:
+        description "卡库摘要清洗覆盖率/百分比/x比x与markdown"
+        $ _hs = hs_player_text("**支点**：H01–H15 全部死者；覆盖率约 57%（§6.2 检验）")
+        $ _hs2 = hs_player_text("只处理 1/11 案")
+        assert eval "H01" not in _hs and "57%" not in _hs and "**" not in _hs
+        assert eval "1/11" not in _hs2
+
     testcase film_shader_renders:
         description "胶片颗粒 shader 出图"
         # frame_cg_* 是 declare_cg_frame() 在 init 期就构造好的 Composite，

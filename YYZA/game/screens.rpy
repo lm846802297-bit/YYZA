@@ -3545,7 +3545,7 @@ screen evidence_bag():
                                             xsize 36
                                             ysize 36
                                             xalign 0.5
-                                    text _card.get("name", _cid):
+                                    text hs_player_title(_card.get("name") or "一件物证"):
                                         size 14
                                         color "#e0e0e0"
                                         xalign 0.5
@@ -3561,7 +3561,7 @@ screen evidence_bag():
                 vbox:
                     yalign 0.5
                     xsize 280
-                    text _sel_card.get("name", _selected_id):
+                    text hs_player_title(_sel_card.get("name") or "一件物证"):
                         size 16
                         color "#ffd700"
                     text _sel_card.get("front_text", ""):
@@ -3748,7 +3748,7 @@ screen evidence_present_screen(scene_id, persons):
                 xalign 0.5
             if _available_persons:
                 for _pid in _available_persons:
-                    $ _person = AI_CHARACTERS.get(_pid, {"display": EVIDENCE_PRESENT_NAMES.get(_pid, _pid)})
+                    $ _person = AI_CHARACTERS.get(_pid, {"display": EVIDENCE_PRESENT_NAMES.get(_pid) or "对面的人"})
                     $ _revisit_lines = _should_show_person_revisit(scene_id, _pid)
                     button:
                         xfill True
@@ -3762,7 +3762,7 @@ screen evidence_present_screen(scene_id, persons):
                             xoffset 20
                             yalign 0.5
                             spacing 15
-                            text _person.get("display", _pid):
+                            text (_person.get("display") or "对面的人"):
                                 size 20
                                 color "#e0e0e0"
                             if _revisit_lines:
@@ -3827,8 +3827,8 @@ screen evidence_pick_screen(scene_id, person_id):
         yalign 0.5
         spacing 12
         xsize 900
-        $ _who = AI_CHARACTERS.get(person_id, {"display": EVIDENCE_PRESENT_NAMES.get(person_id, person_id)})
-        text "（你打算出示什么？——%s）" % _who.get("display", person_id):
+        $ _who = AI_CHARACTERS.get(person_id, {"display": EVIDENCE_PRESENT_NAMES.get(person_id) or "对面的人"})
+        text "（你打算出示什么？——%s）" % (_who.get("display") or "对面的人"):
             size 22
             color "#cccccc"
             xalign 0.5
@@ -3838,7 +3838,7 @@ screen evidence_pick_screen(scene_id, person_id):
             $ _ev = _row.get("evidence")
             if _ev:
                 $ _shown += 1
-                $ _title = CLUES.get(_ev, {}).get("title", _ev)
+                $ _title = hs_player_title(CLUES.get(_ev, {}).get("title") or "一件物证")
                 button:
                     xfill True
                     ysize 64

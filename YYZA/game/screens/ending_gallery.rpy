@@ -107,7 +107,7 @@ screen ending_gallery():
                         color "#b8924a"
 
                     for _lv, _title, _body, _wk in _endings:
-                        $ _lbl = "〔E{}〕　{}".format(_lv, _title)
+                        $ _lbl = _title
                         $ _lbl = _lbl + "　　第{}周目".format(_wk) if _wk is not None else _lbl
 
                         textbutton _lbl:
@@ -141,7 +141,7 @@ screen ending_review(layer=0):
 
     ## 全部显示串预计算（screen 语法内禁用三元 if/else）
     $ _lv = int(layer)
-    $ _head = "〔E{}〕 {}".format(_lv, ENDING_TITLES.get(_lv, ""))
+    $ _head = ENDING_TITLES.get(_lv) or "结局"
     $ _body = ending_line_text(_lv)
     $ _annos = ending_review_annotations(_lv)
 

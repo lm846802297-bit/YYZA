@@ -413,9 +413,9 @@ label l5_annotation_overview:
             if _L not in closure_run_reports:
                 continue
             _d = CLOSURE_REPORT_DATA.get(_L, {})
-            _lines.append(("TITLE", _d.get("title", _L)))
+            _lines.append(("TITLE", _d.get("title") or "一份旧记录"))
             for _k, _v in closure_run_reports[_L].items():
-                _lab = next((f["label"] for f in _d.get("fields", []) if f["key"] == _k), _k)
+                _lab = next((f["label"] for f in _d.get("fields", []) if f["key"] == _k), "一项记录")
                 _lines.append(("ROW", "　%s → %s" % (_lab, _v)))
             _lines.append(("NOTE", ""))
 

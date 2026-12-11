@@ -32,6 +32,17 @@ init python:
             renpy.invoke_in_new_context(
                 renpy.call_screen, "replay_screen", ending_layer=ending_layer)
 
+    def clue_graph_label(cid):
+        """线索图节点/关联 → 玩家面「类别＋标题」，⛔ 不回退 cid / H-R-U 代码。"""
+        _m = clue_meta.get(cid, {}) if isinstance(clue_meta, dict) else {}
+        _cat = _m.get("category") or ""
+        _cat_label = clue_cat_label(_cat) if _cat else "线索"
+        if _cat_label == "？":
+            _cat_label = "线索"
+        _t = hs_player_title(_m.get("title") or "一条线索")
+        return "【%s】%s" % (_cat_label, _t)
+
+
     def open_replay_clue_graph():
         # 关闭线索图后回到原来的回放页。
         renpy.invoke_in_new_context(renpy.call_screen, "clue_graph_screen")
@@ -122,7 +133,7 @@ screen replay_screen(initial_idx=0, ending_layer=None):
             else:
                 $ _cid = _rl_ids[idx]
                 $ _info = store.clue_meta.get(_cid, {})
-                $ _title = _info.get("title", _cid)
+                $ _title = hs_player_title(_info.get("title") or "一条线索")
                 $ _cat = _info.get("cat", "?")
                 $ _text = _info.get("text", "")
                 $ _ann = replay_annotation(_cid, _rl_layer)
@@ -752,7 +763,7 @@ screen clue_graph_screen():
         #   text 里的 ASCII `[` 是插值起始符，`"[H] "` 会去求值变量 H → 当场抛异常
         #   并挂住错误屏（进程不退出）。分类括注改全角【】，正文一律转义 `[`/`{`
         #   （`[[`→`[`、`{{`→`{`），对今后含括号的线索文本免疫。
-        $ _lab = "【" + _m.get("category", "H") + "】" + _m.get("title", _sel).replace("[", "[[").replace("{", "{{")
+        $ _lab = clue_graph_label(_sel).replace("[", "[[").replace("{", "{{")
         $ _body = _m.get("text", "").replace("[", "[[").replace("{", "{{")
         frame:
             xalign 1.0
@@ -775,7 +786,8 @@ screen clue_graph_screen():
                     text "关联线索":
                         size 13
                         color "#7d7365"
-                    text " · ".join(_rel):
+                    $ _rel_labels = [clue_graph_label(_rcid) for _rcid in _rel]
+                    text " · ".join(_rel_labels):
                         size 15
                         color "#d4b86a"
 

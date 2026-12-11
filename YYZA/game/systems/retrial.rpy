@@ -46,7 +46,7 @@ init python:
 
     def rt_display_name(uid):
         cfg = RETRIAL_UNITS.get(uid, {})
-        return cfg.get("name", uid)
+        return hs_player_title(cfg.get("name") or "一段重审")
 
     def rt_evidence_sid(uid):
         """新证据场景 ID（指向 MEMORY_SCENARIOS）。"""

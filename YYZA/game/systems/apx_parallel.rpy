@@ -206,7 +206,7 @@ screen apx_parallel_screen():
                                     mousewheel True
                                     vbox:
                                         spacing 8
-                                        text hs_escape(_card.get("summary", "")):
+                                        text hs_escape(hs_player_text(_card.get("summary", ""))):
                                             size 17
                                             color "#d8d0c0"
 

@@ -304,10 +304,12 @@ init python:
         _cg = card.get("rotate_cg")
         if not _cg or not start_rotate_playback(_cg):
             return
+        _cap = card.get("name") or "一件物证"
+        _san = globals().get("hs_player_title")
         store.investigation_closeup = {
             "site": None,
             "video": EVIDENCE_ROTATE_BY_CG.get(_cg),
-            "caption": card.get("name", cid),
+            "caption": _san(_cap) if callable(_san) else _cap,
         }
 
 # ------------------------------------------------------------------

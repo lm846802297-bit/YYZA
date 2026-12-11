@@ -530,6 +530,24 @@ init -1 python:
         return rows if isinstance(rows, list) else []
 
 
+    def tl_clue_title(cid):
+        """时间线事件挂的线索 → 玩家面标题（⛔ 不回退 cid）。"""
+        if not cid:
+            return ""
+        _tabs = [globals().get("CLUES"), globals().get("CLUES_H_NEW"),
+                 getattr(store, "clue_meta", {})]
+        for _tab in _tabs:
+            if not isinstance(_tab, dict):
+                continue
+            _m = _tab.get(cid)
+            if isinstance(_m, dict):
+                _t = _m.get("title") or ""
+                if _t:
+                    _san = globals().get("hs_player_title")
+                    return _san(_t) if callable(_san) else _t
+        return ""
+
+
     def tl_day_stats(day):
         """某天的渲染辅助统计 → dict（视图 B 页头显示用）。"""
         rows = tl_day_events(day)

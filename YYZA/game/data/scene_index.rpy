@@ -222,7 +222,7 @@ init python:
                 "yugao": "夕颜",
                 "yamabe": "山部",
                 "hisae": "日纱",
-            }.get(cid, cid))
+            }.get(cid) or "一位来客")
         return names
 
     def scene_index_all_days():
@@ -323,7 +323,7 @@ screen scene_replay_screen():
                 spacing 12
                 text "哪间房：" size 16 color "#cdbfa0" xalign 0.0 yalign 0.5
                 for _p in scene_index_all_places():
-                    $ _pn = ESTATE_PLACES.get(_p, {}).get("name", _p)
+                    $ _pn = ESTATE_PLACES.get(_p, {}).get("name") or "一处地方"
                     textbutton _pn:
                         text_color ("#f3e2bc" if scene_replay_place == _p else "#888")
                         text_size 16

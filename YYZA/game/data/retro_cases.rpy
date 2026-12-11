@@ -76,7 +76,9 @@ init python:
             import renpy
             db = renpy.store.CLUES if hasattr(renpy.store, "CLUES") else {}
             if flag_id in db:
-                return db[flag_id].get("title", flag_id)
+                _t = db[flag_id].get("title") or "一条线索"
+                _san = globals().get("hs_player_title")
+                return _san(_t) if callable(_san) else _t
         except Exception:
             pass
-        return flag_id
+        return "一条线索"

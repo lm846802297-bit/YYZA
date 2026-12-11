@@ -53,7 +53,7 @@ init python:
                 if threshold == new_layer:
                     key = (cid, threshold)
                     if key not in _seen_annotation_keys:
-                        title = clue_meta.get(cid, {}).get("title", cid)
+                        title = hs_player_title(clue_meta.get(cid, {}).get("title") or "一条线索")
                         candidates.append((cid, title, text, threshold))
 
         if candidates:
