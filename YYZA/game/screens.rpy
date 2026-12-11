@@ -3421,7 +3421,7 @@ screen investigation_closeup_overlay():
     if store.investigation_closeup:
         $ _cu = store.investigation_closeup
         $ _cu_is_video = bool(_cu.get("video"))
-        key "K_ESCAPE" action Function(close_investigation_closeup)
+        key "game_menu" action Function(close_investigation_closeup)
         $ _cu_hint = "（点击任意处关闭）" if _cu_is_video else "（点击任意处继续）"
         button:
             xfill True
