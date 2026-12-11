@@ -180,11 +180,11 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                                 #   显隐＝_bird_more_hint()（与 hs_submit「显尽」同判据，
                                 #   终局态 ⛔ 不再多嘴）；屏局部变量＝_bird_show_hint。
                                 if _bird_show_hint:
-                                    text "（再想想——也许还有没看出来的破绽。）":
+                                    text "（再想想——也许换个角度就通了。）":
                                         size 15
                                         color "#7d7468"
                             elif _bird_state == "partial":
-                                text "你的证据还差些关键一环。":
+                                text "你的证据没能戳破它。":
                                     size 17
                                     color "#c0a070"
                             elif _bird_state == "thought":

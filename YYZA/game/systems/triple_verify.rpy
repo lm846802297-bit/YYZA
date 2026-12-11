@@ -79,7 +79,7 @@ init python:
 
         # 检查是否填满
         if len(selected) < 3:
-            renpy.notify("还有空着的地方——先都放上。")
+            renpy.notify("空着的地方还没放满——先都放上。")
             return
 
         # 旧存档可能已在提前打开的画面中；未收集的条目不能验真。
@@ -157,7 +157,7 @@ screen triple_verify_screen(review=False):
         vbox spacing 10:
             $ _collected_keys = [k for k in AVAILABLE_R_KEYS if has(k["id"]) and (not review or triple_verify_review_ready())]
             if not _collected_keys:
-                text "（还有些话没听到。先往下看。）" size 14 color "#888"
+                text "（有些话，要再往下看才听得到。）" size 14 color "#888"
             for key in _collected_keys:
                 button:
                     action Function(fill_verify_slot, key["id"], key["name"])

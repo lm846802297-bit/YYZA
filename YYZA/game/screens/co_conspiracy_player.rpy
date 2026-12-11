@@ -141,7 +141,7 @@ screen co_conspiracy_player(_as_overlay=False):
                                     $ _unlocked = _key in _visible
                                     $ _known = _key in COCONSPIRACY_EDGES
                                     $ _e = _visible.get(_key) if _unlocked else None
-                                    $ _typ = COCONSPIRACY_TYPE_LABEL.get(_e.get("type", "?"), _e.get("type", "?")) if _e else ("?" if _known else "")
+                                    $ _typ = COCONSPIRACY_TYPE_LABEL.get(_e.get("type", "?"), "?") if _e else ("?" if _known else "")
                                     $ _selected = _sel_key == _key
                                     $ _filtered = (_subject_filter is None
                                                   or _subject_filter == s or _subject_filter == t)

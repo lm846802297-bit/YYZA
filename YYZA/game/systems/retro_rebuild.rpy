@@ -780,7 +780,7 @@ screen retro_falsify_screen():
                 xsize 880
                 spacing 16
                 if _done:
-                    text "「[_prem]」已被「[_ne]」推翻 ——归因坍缩":
+                    text "「[_prem]」已被「[_ne]」推翻 ——原来的说法，塌了":
                         size 15 color "#8b5a5a" xsize 760
                         strikethrough True
                 else:

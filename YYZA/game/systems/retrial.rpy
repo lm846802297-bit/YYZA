@@ -223,7 +223,7 @@ init python:
         if not _correct:
             # 击穿点选错——静默拒绝，不指错因（零分母）；可重选
             return {"verdict": "partial", "success": False,
-                    "message": "（旧结论里，还有一处先后没对上。）"}
+                    "message": "（旧结论里，有一处先后没对上。）"}
 
         # ---- 拍 4：重结 ----
         return rt_record(uid)

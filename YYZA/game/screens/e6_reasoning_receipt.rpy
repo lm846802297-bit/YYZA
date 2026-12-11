@@ -632,7 +632,7 @@ init python:
             return "［若干线索］"
         
         try:
-            from store import CLUES
+            from store import CLUES, CLUES_H_NEW
             evidence_names = []
             for clue_id in drive_list[:3]:  # 最多显示3个
                 _info = CLUES.get(clue_id) or CLUES_H_NEW.get(clue_id) or {}

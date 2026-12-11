@@ -467,11 +467,11 @@ init python:
                 if _newly_revealed and _new_count > 1:
                     _text = "（最后一条反证——）\n" + str(_newly_revealed) + "\n\n" + _text
             elif _new_count == 1:
-                _text = "（你撞到了它的软肋——但远不止于此。）\n" + str(_newly_revealed)
+                _text = "（你撞到了它的软肋。）\n" + str(_newly_revealed)
             else:
-                _text = "（又一个软肋——）\n" + str(_newly_revealed) + "\n（还有别的软肋没亮出来。）"
+                _text = "（又一处站不住——）\n" + str(_newly_revealed)
         elif _state == "partial":
-            _text = "（你的证据还差些关键一环，尚不足以戳破它。）"
+            _text = "（这些证据没能戳破它。）"
             _result = "partial"
         else:
             _text = "（你把这个念头记了下来。）"
@@ -532,8 +532,8 @@ init python:
                     "C1": "村中所见"}
 
     def hs_case_label(case_id):
-        """案别在 UI 上的显示名（缺省＝原值）。"""
-        return _CASE_LABELS.get(str(case_id), str(case_id))
+        """案别在 UI 上的显示名（未知案别回退中性称呼，⛔ 不把内部码抛上屏）。"""
+        return _CASE_LABELS.get(str(case_id), "一个案件")
 
     def hs_has_any():
         """手帐「假设」条件页是否存在（零吸引：无可见卡且无提交记录 → 整页不存在）。"""

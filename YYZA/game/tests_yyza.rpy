@@ -160,9 +160,13 @@ testsuite yyza_smoke:
         $ _rct = retro_case_text("H00")
         $ _scn = scene_index_cast_names(["zzz"])[0]
         $ _rtn = rt_display_name("zzz")
+        $ _cl = hs_case_label("ZZZ")
+        $ _ev = _format_evidence(["H23"])
         assert eval "H00" not in _rct
         assert eval "zzz" not in _scn
         assert eval "zzz" not in _rtn
+        assert eval "ZZZ" not in _cl
+        assert eval "H23" not in _ev
 
     testcase solution_proof_counts_scrubbed:
         description "证明文本不出现覆盖率/x比x等内部统计口径"

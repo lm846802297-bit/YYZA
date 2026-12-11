@@ -160,7 +160,7 @@ init python:
         if _mem_unresolved_available():
             for _m in U_PERMANENT_MYSTERIES:
                 items.append(MemoryItem(
-                    item_id=_m["id"], name=_m["id"],
+                    item_id=_m["id"], name="永远的问号",
                     description=_m["question"],
                     detail=_m["note"], section="unresolved",
                 ))

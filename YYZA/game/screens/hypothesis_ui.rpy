@@ -591,7 +591,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             #   ＝暴露计数（违「不暴露计数与缺口」）。
                                             #   ⇒ 去掉计数，只列**哪几个**案件共振（信息量不减，
                                             #      因为没有"共几个"的缺口暗示）。
-                                            text "◎ 共振事件：{}".format("、".join(_rep["resonance_cases"])):
+                                            text "◎ 共振事件：{}".format("、".join(hs_case_label(_c) for _c in _rep["resonance_cases"])):
                                                 size int(15 * _hs_scale)
                                                 color "#6a8542"
                                     # 时间线/笔记
@@ -990,7 +990,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                     $ _rc = hs_result_color(_r)
                                     $ _rev, _tot, _done = hs_revealed_rebuttals(hs_sel)
                                     if _r == "rejected":
-                                        text "✗ 被驳回" + ("（还有反证没揭示）" if not _done and _tot > 0 else ""):
+                                        text "✗ 被驳回":
                                             size int(18 * _hs_scale)
                                             color _rc
                                         # 已揭示的反证逐条显示
@@ -1000,7 +1000,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                 color _rc
                                                 line_leading 24
                                         if not _done and _tot > 0:
-                                            text "（还有反证没亮出来——再撞一次。）":
+                                            text "（再撞一次，看看它还能不能站住。）":
                                                 size int(14 * _hs_scale)
                                                 color "#6a6258"
                                     elif _r == "verified":
@@ -1008,10 +1008,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             size int(18 * _hs_scale)
                                             color _rc
                                     elif _r == "partial":
-                                        text "△ 还差些证据":
+                                        text "△ 尚未戳破":
                                             size int(18 * _hs_scale)
                                             color _rc
-                                        text "（你的证据还差些关键一环，尚不足以戳破它。）":
+                                        text "（这些证据没能戳破它。）":
                                             size int(15 * _hs_scale)
                                             color _rc
                                     else:

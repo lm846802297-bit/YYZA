@@ -163,7 +163,8 @@ init python:
             # 授 R 钥匙（R09 覆灰 / R10 额发）——仅当已到揭示层
             if scene["layer_required"] <= current_layer():
                 add_clue(cid)
-                renpy.notify("翻出不同——获得了读法钥匙 %s" % cid)
+                _ct = hs_player_title((store.clue_meta.get(cid, {}) or {}).get("title") or "一条读法")
+                renpy.notify("翻出不同——获得了读法钥匙：" + _ct)
             else:
                 renpy.notify("这一处不同……现在你还不该看见它。")
         else:
