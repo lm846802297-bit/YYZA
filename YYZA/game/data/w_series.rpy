@@ -133,7 +133,7 @@ init -1 python:
                                        "凶手不一样", "模仿前案")):
             return ""
         if not w_series_p7b_gate():
-            return "【连环·结构知识】你还没有走到能看清这条链的那一步。"
+            return "【旧手记·连环】你还没有走到能看清这条链的那一步。"
         rows = [r.get("label", "?") for r in W1_CHAIN]
         # 清算矩阵回指——以叙事体呈现，⛔ 不露坐标/方向码术语
         # （File 26 §26.3.1 逐格说明 L134-150 · 17 格）

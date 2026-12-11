@@ -531,14 +531,17 @@ init -1 python:
             name_a = UNIT2D_NAMES.get(a, str(a))
             name_b = UNIT2D_NAMES.get(b, str(b))
             type_name = UNIT2D_TYPE_NAMES.get(c.get("type", ""), c.get("type", ""))
-            status_icon = {"ok": "✅", "warn": "⚠", "no": "❌", "designer": "●"}.get(c.get("status"), "?")
+            status_text = UNIT2D_STATUS_NAMES.get(c.get("status"), "")
+            if status_text == "—":
+                status_text = ""
+            suffix = ("·" + status_text) if status_text else ""
             if a == b:
-                rows.append(f"{status_icon} {name_a}（单人·{type_name}）")
+                rows.append(f"{name_a}（单人·{type_name}{suffix}）")
             else:
-                rows.append(f"{status_icon} {name_a}×{name_b}（{type_name}）")
+                rows.append(f"{name_a}×{name_b}（{type_name}{suffix}）")
         if not rows:
-            return "【共犯可行性·结构知识】你尚未揭示任何单元，继续收集线索。"
-        return "【共犯可行性·结构知识】" + "；".join(rows)
+            return "【旧手记·共犯】你尚未揭示任何单元，继续收集线索。"
+        return "【旧手记·共犯】" + "；".join(rows)
 
     def unit2d_progress_summary():
         """渐进解锁统计。"""

@@ -260,10 +260,10 @@ testsuite yyza_knowledge_context:
         $ _ai_second_week = ai_gate_inject("kisarazu", "几人")
         $ persistent.week_ever_reached = _old_week_ever
         assert eval _first_week == ""
-        assert eval "共犯穷举·结构知识" not in _ai_first_week
+        assert eval "旧手记·共犯" not in _ai_first_week
         assert eval "二人组" in _second_week
         assert eval "45" not in _second_week
-        assert eval "共犯穷举·结构知识" in _ai_second_week
+        assert eval "旧手记·共犯" in _ai_second_week
         assert eval "45" not in _ai_second_week
 
     testcase conspiracy_context_stays_qualitative:
@@ -274,7 +274,7 @@ testsuite yyza_knowledge_context:
         assert eval "二人组" in _context
         assert eval "三人组" in _context
         assert eval "四人组" in _context
-        assert eval "覆盖全部已知关系" in _context
+        assert eval "全对上" in _context
         assert eval "45" not in _context
         assert eval "120" not in _context
         assert eval "210" not in _context
@@ -305,9 +305,9 @@ testsuite yyza_knowledge_context:
         assert eval "L5" not in _unlocked
         assert eval "P4" not in _unlocked
         assert eval "64%" not in _unlocked
-        assert eval "覆盖率结构知识" not in _ai_locked
-        assert eval "覆盖率结构知识" not in _ai_off_topic
-        assert eval "覆盖率结构知识" in _ai_unlocked
+        assert eval "旧手记·读法" not in _ai_locked
+        assert eval "旧手记·读法" not in _ai_off_topic
+        assert eval "旧手记·读法" in _ai_unlocked
         assert eval "L5" not in _ai_unlocked
         assert eval "U-7" not in _ai_unlocked
         assert eval "64%" not in _ai_unlocked

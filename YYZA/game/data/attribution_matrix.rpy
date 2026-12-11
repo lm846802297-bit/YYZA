@@ -110,5 +110,5 @@ init -1 python:
             }.get(edge.get("type", ""), "关系")
             rows.append(edge["label"] + "（" + _etype + "，有材料可以对照）")
         if not rows and locked_count:
-            return "【嫁祸关系·结构知识】你尚未揭示任何一条确切的嫁祸方向，继续收集线索。"
-        return "【嫁祸关系·结构知识】" + "；".join(rows) if rows else ""
+            return "【旧手记·嫁祸】你尚未揭示任何一条确切的嫁祸方向，继续收集线索。"
+        return "【旧手记·嫁祸】" + "；".join(rows) if rows else ""

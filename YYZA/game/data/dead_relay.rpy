@@ -96,9 +96,9 @@ init -1 python:
             later_name = DEAD_RELAY_LATER_NAMES.get(later, str(later))
             earlier_name = DEAD_RELAY_EARLIER_NAMES.get(earlier, str(earlier))
             if c.get("status") == "designer":
-                rows.append("%s（仅设计者，%s）" % (later_name, earlier_name))
+                rows.append("%s（还没有能坐实的依据，%s）" % (later_name, earlier_name))
             else:
-                rows.append("%s 可覆盖 %s" % (later_name, earlier_name))
+                rows.append("%s 能与 %s 接上" % (later_name, earlier_name))
         if not rows:
-            return "【死者接力·结构知识】你尚未揭示任何前案的真相，无法核对接力关系。"
-        return "【死者接力·结构知识】" + "；".join(rows)
+            return "【旧手记·接力】你尚未揭示任何前案的真相，无法核对接力关系。"
+        return "【旧手记·接力】" + "；".join(rows)

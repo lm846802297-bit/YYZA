@@ -169,7 +169,7 @@ init -1 python:
         if not asks_about_coverage or getattr(persistent, "max_layer_ever", 0) < 5:
             return ''
         hits = []
-        hits.append('【覆盖率结构知识】没有全能解：任何单一解释都只能照亮一部分；'
+        hits.append('【旧手记·读法】没有全能解：任何单一解释都只能照亮一部分；'
                     '更完整的读法能照亮更多地方，但仍有一些地方没被说死。')
         if player_layer:
             d = coverage_depth(player_layer)

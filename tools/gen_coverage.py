@@ -282,7 +282,7 @@ def main():
     lines.append("        if not asks_about_coverage or getattr(persistent, \"max_layer_ever\", 0) < 5:")
     lines.append("            return ''")
     lines.append("        hits = []")
-    lines.append("        hits.append('【覆盖率结构知识】没有全能解：任何单一解释都只能照亮一部分；'")
+    lines.append("        hits.append('【旧手记·读法】没有全能解：任何单一解释都只能照亮一部分；'")
     lines.append("                    '更完整的读法能照亮更多地方，但仍有一些地方没被说死。')")
     lines.append("        if player_layer:")
     lines.append("            d = coverage_depth(player_layer)")

@@ -180,6 +180,6 @@ init -1 python:
             rows.append(label + "，有材料可以对照")
         if not rows:
             if current_layer < 1:
-                return "【共犯潜力·结构知识】目前还没有足够线索来确认共犯关系，继续收集。"
+                return "【旧手记·共犯】目前还没有足够线索来确认共犯关系，继续收集。"
             return ""
-        return "【共犯潜力·结构知识】" + "；".join(rows)
+        return "【旧手记·共犯】" + "；".join(rows)
