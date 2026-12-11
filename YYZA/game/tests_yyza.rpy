@@ -121,6 +121,7 @@ testsuite yyza_smoke:
         if eval not getattr(persistent, "content_warning_ack", False):
             assert "我已了解" timeout 5.0
             click "我已了解"
+            assert eval persistent.content_warning_ack
         assert "开始游戏" timeout 5.0
         # ⛔ 这里**不截图**：标题画面自带动效（且每次运行相位不同），实测同一基线
         #    两次运行差 53,016 像素、抬到 8% 容差**仍红**——这种基线只会长期假红，
