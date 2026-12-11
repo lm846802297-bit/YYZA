@@ -1228,7 +1228,7 @@ label player_speech_l1:
                 if isinstance(_tab, dict) and _cid in _tab:
                     _m = _tab[_cid]
                     break
-            _spk_names[_cid] = (_m or {}).get("title", _cid)
+            _spk_names[_cid] = (_m or {}).get("title") or "一条线索"
         _spk_picked = []
         _spk_asked = 0
 

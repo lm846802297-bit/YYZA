@@ -166,7 +166,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     $ _heat_color = "#404040"
                     if _c != "all" and _heat > 0:
                         $ _heat_color = hs_case_heat_color(_heat)
-                        $ _heat_bar = " {}%".format(_heat)
+                        $ _heat_bar = " " + hs_case_heat_label(_heat)
                     button:
                         background _bg
                         hover_background Solid("#3a3530")
@@ -475,7 +475,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                 text "[_mark][_cmark]":
                                                     size 17
                                                     color _txt_col
-                                                text hs_escape(hs_player_title(_cd.get("title", _sid))):
+                                                text hs_escape(hs_player_title(_cd.get("title") or "一张卡")):
                                                     size 18
                                                     color "#e8e0d0"
                                             text hs_escape(hs_short_nature(_cd.get("nature", ""))):
@@ -794,7 +794,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             size int(16 * _hs_scale)
                                             color "#a09588"
                                         for _csid in _combo_sel:
-                                            $ _ctitle = hs_escape(hs_player_title(SOLUTION_CARDS.get(_csid, {}).get("title", _csid)))
+                                            $ _ctitle = hs_escape(hs_player_title(SOLUTION_CARDS.get(_csid, {}).get("title") or "一张卡"))
                                             text "  · {}".format(_ctitle):
                                                 size int(16 * _hs_scale)
                                                 color "#e8e0d0"
@@ -864,7 +864,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                 spacing 10
 
                                 # ---- 标题 / 性质 / 提出者 ----
-                                text hs_escape(hs_player_title(_cd.get("title", hs_sel))):
+                                text hs_escape(hs_player_title(_cd.get("title") or "一张卡")):
                                     id "hs_detail_title"
                                     size int(26 * _hs_scale)
                                     color "#e8e0d0"

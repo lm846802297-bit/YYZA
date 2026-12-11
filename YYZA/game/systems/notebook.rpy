@@ -145,7 +145,7 @@ init python:
             meta = store.clue_meta.get(cid, {})
             if meta.get("category") == cat:
                 rows.append({"cid": cid, "hidden": hidden,
-                             "title": "" if hidden else meta.get("title", cid)})
+                             "title": "" if hidden else (meta.get("title") or "一条线索")})
         return rows
 
     # ------------------------------------------------------------------
@@ -324,7 +324,7 @@ init python:
                 continue
             out.append({
                 "cid": cid,
-                "title": m.get("title", cid),
+                "title": m.get("title") or "一条线索",
                 "text": m.get("text", ""),
                 # 2026-09-17 线索图 v1：relations 合并 CLUE_RELATIONS 边表（H↔H 无向，
                 #   双向去重；CLUES 条目内自带 relations 字段则并集）
@@ -351,7 +351,7 @@ init python:
             m = store.clue_meta.get(cid, {})
             out.append({
                 "cid": cid,
-                "title": m.get("title", cid),
+                "title": m.get("title") or "一条线索",
                 "text": m.get("text", ""),
                 "cat": m.get("category", ""),
             })
@@ -402,7 +402,7 @@ init python:
                 _m = store.clue_meta.get(_cid, {})
                 _items.append({
                     "cid": _cid,
-                    "title": _m.get("title", _cid),
+                    "title": _m.get("title") or "一条线索",
                     "cat": _m.get("category", ""),
                 })
             _items.sort(key=lambda x: store.clue_order.index(x["cid"]))
@@ -1059,7 +1059,7 @@ screen notebook_screen(initial_tab="H", initial_sel=None):
                             text "（选一条，看它写了什么。）"
                         else:
                             $ _d = store.clue_meta.get(sel, {})
-                            $ _dt = _d.get("title", sel)
+                            $ _dt = _d.get("title") or "一条线索"
                             $ _dm = "  {color=#8a7a5a}◆{/color}" if checker_mark(sel) else ""
                             $ _dx = _d.get("text", "")
                             vbox:
@@ -1531,7 +1531,7 @@ screen analysis_screen():
                     spacing 10
                     for cid in clues_by_cat("H"):
                         $ meta = store.clue_meta.get(cid, {})
-                        $ _t = meta.get("title", cid)
+                        $ _t = meta.get("title") or "一条线索"
                         $ _txt = meta.get("text", "")
                         # ✎ 2026-09-16：原 checkbutton 为 8.5.3 不支持的语句（SDK sldisplayables 无此定义，
                         #   lint 硬错误）；改 textbutton 实现复选（■=已选/・=未选，
@@ -1553,7 +1553,7 @@ screen analysis_screen():
                 hbox:
                     spacing 8
                     for cid in selected:
-                        $ _t = store.clue_meta.get(cid, {}).get("title", cid)
+                        $ _t = store.clue_meta.get(cid, {}).get("title") or "一条线索"
                         text _t size 18:
                             color "#b8924a"
 
@@ -1634,8 +1634,8 @@ screen thought_log_screen():
                 vbox:
                     spacing 8
                     for rec in store.attempt_log:
-                        $ _t1 = store.clue_meta.get(rec["c1"], {}).get("title", rec["c1"])
-                        $ _t2 = store.clue_meta.get(rec["c2"], {}).get("title", rec["c2"])
+                        $ _t1 = store.clue_meta.get(rec["c1"], {}).get("title") or "一条线索"
+                        $ _t2 = store.clue_meta.get(rec["c2"], {}).get("title") or "一条线索"
                         text "　[_t1] ＋ [_t2]" size 22:
                             color "#f3e2bc"
 

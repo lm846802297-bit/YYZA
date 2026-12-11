@@ -313,6 +313,38 @@ testsuite yyza_knowledge_context:
         assert eval "64%" not in _ai_unlocked
 
 
+    testcase w_series_context_has_no_internal_ids:
+        $ _old_layer = getattr(store, "layer", 1)
+        $ _old_marks = getattr(store, "timeline_marks", {})
+        $ _old_falsified = getattr(store, "w_series_falsified_rings", [])
+        $ store.layer = 5
+        $ store.timeline_marks = {1: {0: True}, 3: {0: True}, 4: {0: True}}
+        $ store.w_series_falsified_rings = []
+        $ _w = w_series_kg_context("连环清算")
+        $ store.layer = _old_layer
+        $ store.timeline_marks = _old_marks
+        $ store.w_series_falsified_rings = _old_falsified
+        assert eval "U-1" not in _w
+        assert eval "U-7" not in _w
+        assert eval "可证伪" not in _w
+        assert eval "旧手记的边角" in _w
+
+    testcase player_text_strips_internal_case_ids:
+        $ _pt1 = hs_player_text("白粉是 U-2 特有的道具（H27）")
+        $ _pt2 = hs_player_title("（U-1 信封）白色粉末")
+        $ _pt3 = hs_player_text("结论：多侍摩的头被跨单元复用（U-2 柜子→U-3 头顶）")
+        assert eval "U-2" not in _pt1
+        assert eval "H27" not in _pt1
+        assert eval "U-1" not in _pt2
+        assert eval "U-2" not in _pt3
+        assert eval "U-3" not in _pt3
+
+    testcase relay_display_names_stay_plain:
+        $ _dr_names = " ".join(list(DEAD_RELAY_LATER_NAMES.values()) + list(DEAD_RELAY_EARLIER_NAMES.values()))
+        assert eval "U-" not in _dr_names
+        assert eval "＝" not in _dr_names
+
+
 testsuite yyza_ending_records:
     after testcase:
         $ _test_cleanup_ending_persistent()

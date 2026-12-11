@@ -363,7 +363,7 @@ init python:
                     # 🔴 2026-10-13 notify 显示标题而非编号：与 add_clue 内部逻辑一致
                     #   （resolve_flag_id 归一 → CLUES/CLUES_H_NEW 兜底 → title 兜底为 cid）
                     _info = CLUES.get(_hc_canon, CLUES_H_NEW.get(_hc_canon, {}))
-                    _hc_title = _info.get("title", _hc_canon)
+                    _hc_title = _info.get("title") or "一条线索"
                     renpy.notify("✅ 发现隐藏线索：%s" % _hc_title)
 
         current_rewind_scene = None

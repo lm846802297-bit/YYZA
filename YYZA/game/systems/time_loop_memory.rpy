@@ -111,7 +111,7 @@ screen loop_memory_screen():
                         padding (15, 15, 15, 15)
 
                         has vbox
-                        text "📜 第 [m['week']] 次记忆 · [m['id']]":
+                        text "📜 第 [m['week']] 次记忆":
                             size 16
                             color "#8b7355"
                             bold True

@@ -58,7 +58,7 @@ screen quant_panel():
                     spacing 3
                     for _cid in quant_sorted_cids():
                         $ _qc = quant_get(_cid)
-                        textbutton "{}".format(_qc.get("label", _cid)):
+                        textbutton "{}".format(_qc.get("label") or "一条线索"):
                             action Function(qr_open, _cid)
                             text_size 15
 

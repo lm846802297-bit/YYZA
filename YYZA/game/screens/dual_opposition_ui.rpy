@@ -44,7 +44,7 @@ init python:
     def do_clue_title(cid):
         """线索显示名（与 reasoning_chain_ui.rc_clue_title 同义）。"""
         info = CLUES.get(cid) or CLUES_H_NEW.get(cid) or {}
-        return info.get("title", cid)
+        return info.get("title") or "一条线索"
 
     def do_open(pid):
         """打开双对抗演出面板。剧本调用入口。
@@ -329,7 +329,7 @@ screen dual_opposition_panel():
                                                 frame:
                                                     background Solid(_style["chip_bg"])
                                                     padding (8, 3)
-                                                    text "{}：{}".format(_cid, do_clue_title(_cid)):
+                                                    text do_clue_title(_cid):
                                                         size _style["size_evidence"]
                                                         color _style["chip_text"]
 
@@ -399,9 +399,7 @@ screen dual_opposition_panel():
                                                     hbox:
                                                         spacing 8
                                                         $ _eid = _opt.get("evidence", "")
-                                                        text "证据 {}：{}".format(
-                                                                _eid,
-                                                                do_clue_title(_eid)):
+                                                        text "证据：{}".format(do_clue_title(_eid)):
                                                             size _style["size_evidence"]
                                                             color _style["chip_done_text"]
 

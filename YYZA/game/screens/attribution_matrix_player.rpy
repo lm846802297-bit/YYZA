@@ -69,7 +69,7 @@ screen attribution_matrix_player(_as_overlay=False):
             spacing 4
             text "反查对象：" size 13 color "#9a8f78" yalign 0.5
             for _tid in _ids:
-                textbutton ATTRIBUTION_DLC_NAMES.get(_tid, str(_tid)):
+                textbutton (ATTRIBUTION_DLC_NAMES.get(_tid) or "某人"):
                     background Solid("#8f6f3b" if _target_filter == _tid else "#241d15")
                     text_size 11
                     action SetScreenVariable("_target_filter", _tid)
@@ -78,7 +78,7 @@ screen attribution_matrix_player(_as_overlay=False):
                 action SetScreenVariable("_target_filter", None)
         if _target_filter:
             text "对象%s：%s" % (
-                ATTRIBUTION_DLC_NAMES.get(_target_filter, str(_target_filter)),
+                (ATTRIBUTION_DLC_NAMES.get(_target_filter) or "某人"),
                 attribution_dlc_unlock_hint(_target_filter)):
                 size 13
                 color "#c9b98a"
@@ -92,7 +92,7 @@ screen attribution_matrix_player(_as_overlay=False):
             # 左上角空位 + 列头
             null width 56
             for t in _ids:
-                text ATTRIBUTION_DLC_NAMES.get(t, str(t)):
+                text (ATTRIBUTION_DLC_NAMES.get(t) or "某人"):
                     size 13
                     color "#b8a27c"
                     xminimum 52
@@ -109,7 +109,7 @@ screen attribution_matrix_player(_as_overlay=False):
                 for s in _ids:
                     hbox:
                         spacing 2
-                        text ATTRIBUTION_DLC_NAMES.get(s, str(s)):
+                        text ATTRIBUTION_DLC_NAMES.get(s, "某人"):
                             size 13
                             color "#b8a27c"
                             xminimum 56

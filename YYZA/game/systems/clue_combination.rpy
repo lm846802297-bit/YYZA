@@ -177,7 +177,7 @@ screen clue_combination_screen():
 init python:
     def combo_clue_title(cid):
         info = CLUES.get(cid, CLUES_H_NEW.get(cid, {}))
-        return store.clue_meta.get(cid, {}).get("title", info.get("title", cid))
+        return store.clue_meta.get(cid, {}).get("title") or info.get("title") or "一条线索"
 
     def select_clue_for_combo(clue_id):
         global combo_selected_a, combo_selected_b

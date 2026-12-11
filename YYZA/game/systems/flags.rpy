@@ -100,7 +100,7 @@ init python:
         # 合并：保留基线 CLUES 中的扩展字段（如 visual_ref），不被剧本调用覆盖
         _existing = store.clue_meta.get(cid, {})
         store.clue_meta[cid] = {
-            "title": title if title is not None else _existing.get("title", info.get("title", cid)),
+            "title": title if title is not None else (_existing.get("title") or info.get("title") or "一条线索"),
             "text":  text  if text  is not None else _existing.get("text", info.get("text", "")),
             "category": category,
             "silent": silent,

@@ -42,9 +42,9 @@ init python:
         store.rc_result = rc_try_complete(store.rc_viewing, list(store.rc_sel))
 
     def rc_clue_title(cid):
-        """线索显示名（注册表优先，缺省回退 cid）。"""
+        """线索显示名（注册表优先；⛔ 缺省不回退 cid，避免内部编号上屏）。"""
         info = CLUES.get(cid) or CLUES_H_NEW.get(cid) or {}
-        return info.get("title", cid)
+        return info.get("title") or "一条线索"
 
 # ============================================================
 # 推理链面板（从手帐页签点入）
@@ -138,7 +138,7 @@ screen reasoning_chain_panel(_script_call=False):
                 xsize 1080
                 background Solid("#1a140c")
                 padding (18, 14)
-                text _cfg.get("conclusion_hint", _cfg.get("hint", "")):
+                text hs_player_text(_cfg.get("conclusion_hint", _cfg.get("hint", ""))):
                     size 17
                     color "#a09588"
                     line_leading 24
@@ -170,7 +170,7 @@ screen reasoning_chain_panel(_script_call=False):
                                 text_color ("#b8924a" if _mode == "L3" else "#6a6258")
                         # L1 结论：既有结论（缺省回退）
                         if _mode == "L1":
-                            text _cfg.get("conclusion", ""):
+                            text hs_player_text(_cfg.get("conclusion", "")):
                                 size 22
                                 color "#e8e0d0"
                                 line_leading 34
@@ -181,7 +181,7 @@ screen reasoning_chain_panel(_script_call=False):
                             $ ll_bootstrap()
                             $ _steps = _cfg.get("steps", [])
                             if not _steps:
-                                text _cfg.get("conclusion", ""):
+                                text hs_player_text(_cfg.get("conclusion", "")):
                                     size 22
                                     color "#e8e0d0"
                                     line_leading 34
@@ -198,7 +198,8 @@ screen reasoning_chain_panel(_script_call=False):
                                     vbox:
                                         spacing 6
                                         for _i, _s in enumerate(_steps, 1):
-                                            text "{}　{}".format(_i, _s):
+                                            $ _step_text = hs_player_text(_s)
+                                            text "{}　{}".format(_i, _step_text):
                                                 size 17
                                                 color "#d0c8b8"
                                                 line_leading 22
@@ -208,7 +209,7 @@ screen reasoning_chain_panel(_script_call=False):
                             $ ll_bootstrap()   # 首次进入 L2/L3：解锁逻辑课堂第0课 + 引导 toast（幂等）
                             $ _pf = _cfg.get("proof", {})
                             if not _pf:
-                                text _cfg.get("conclusion", ""):
+                                text hs_player_text(_cfg.get("conclusion", "")):
                                     size 22
                                     color "#e8e0d0"
                                     line_leading 34
@@ -228,7 +229,8 @@ screen reasoning_chain_panel(_script_call=False):
                                             size 16
                                             color "#b8924a"
                                         for _k, _v in _pf.get("symbols", {}).items():
-                                            text "{} = {}".format(_k, _v):
+                                            $ _sym_text = hs_player_text(_v)
+                                            text "{} = {}".format(_k, _sym_text):
                                                 size 15
                                                 color "#c8c0b0"
                                                 line_leading 20

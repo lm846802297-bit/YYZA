@@ -20,13 +20,14 @@ init python:
     _chain_spacing = 240  # 节点间距
     _node_y = 540         # 节点垂直居中（1080p 高度的一半）
 
-    for _i, (_unit, _day, _killer) in enumerate(W1_CHAIN_VIZ):
+    for _i, (_unit, _day, _killer, _victim) in enumerate(W1_CHAIN_VIZ):
         _x = _chain_start_x + _i * _chain_spacing
         CHAIN_LAYOUT.append({
             "index": _i,
             "unit": _unit,
             "day": _day,
             "killer": _killer,
+            "victim": _victim,
             "x": _x,
             "y": _node_y,
         })
@@ -129,18 +130,19 @@ screen pattern_theatre_chain_screen():
             ysize 60
             at chain_node_fadein(_delay)
 
-        # 节点编号（白色）
-        text _node["unit"]:
+        # 死者短名（白色；⛔ 不显示 U-N 内部编号）
+        $ _victim_short = _node["victim"] or ["一", "二", "三", "四", "五", "六", "七"][_node["index"]]
+        text _victim_short:
             xpos _node["x"] xanchor 0.5
             ypos _node["y"] yanchor 0.5
-            size 18
+            size 16
             color "#ffffff"
             bold True
             font "fonts/SourceHanSerifSC-Regular.otf"
             at chain_node_fadein(_delay)
 
         # 日期标签（金色小字）
-        text "Day %d" % _node["day"]:
+        text "第 %d 天" % _node["day"]:
             xpos _node["x"] xanchor 0.5
             ypos _node["y"] + 50 yanchor 0.0
             size 14
@@ -148,8 +150,8 @@ screen pattern_theatre_chain_screen():
             font "fonts/SourceHanSerifSC-Regular.otf"
             at chain_node_fadein(_delay + 0.2)
 
-        # 凶手信息（白色小字）
-        $ _killer_short = _node["killer"][:10] if len(_node["killer"]) > 10 else _node["killer"]
+        # 凶手信息（白色小字；⛔ 不显示「待指认」等长注解）
+        $ _killer_short = _node["killer"].split("（")[0].split("·")[0]
         text _killer_short:
             xpos _node["x"] xanchor 0.5
             ypos _node["y"] - 50 yanchor 1.0

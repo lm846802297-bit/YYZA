@@ -53,7 +53,7 @@ default DIAGRAM_DATA = {
         ],
     },
     "b1_guillotine": {
-        "title": "B-1 断头台活体斩首",
+        "title": "断头台活体斩首",
         "description": "三态图：就位、落刃、分离。",
         "image": "images/diagrams/b1_guillotine_tri.svg",
         "thumbnail": "images/diagrams/b1_guillotine_tri.svg",
@@ -61,7 +61,7 @@ default DIAGRAM_DATA = {
         "annotations": [],
     },
     "b2_spare_key": {
-        "title": "B-2 备用钥匙使用",
+        "title": "备用钥匙使用",
         "description": "三态图：覆灰、取钥、复原。",
         "image": "images/diagrams/b2_spare_key_tri.svg",
         "thumbnail": "images/diagrams/b2_spare_key_tri.svg",
@@ -83,13 +83,13 @@ default DIAGRAM_DATA = {
         ],
     },
     "b3_wig_head_swap": {
-        "title": "B-3 假发换头", "description": "三态图：分离、换置、复位。",
+        "title": "假发换头", "description": "三态图：分离、换置、复位。",
         "image": "images/diagrams/b3_wig_head_swap_tri.svg",
         "thumbnail": "images/diagrams/b3_wig_head_swap_tri.svg",
         "legend": [("#F5E6C8", "现象"), ("#C4A878", "动作"), ("#8B2635", "关键状态")], "annotations": [],
     },
     "b4_ash_restore": {
-        "title": "B-4 覆灰撒放", "description": "三态图：均匀、扰动、复原。",
+        "title": "覆灰撒放", "description": "三态图：均匀、扰动、复原。",
         "image": "images/diagrams/b4_ash_restore_tri.svg",
         "thumbnail": "images/diagrams/b4_ash_restore_tri.svg",
         "legend": [("#F5E6C8", "现象"), ("#C4A878", "动作"), ("#3A3A3A", "复原状态")], "annotations": [],
@@ -546,7 +546,7 @@ screen diagram_viewer(diagram_id, _standalone=False):
                                                 size 14
                                                 color "#9D8B6F"
                                             for _cid in _visible_linked:
-                                                $ _ctitle = store.clue_meta.get(_cid, {}).get("title", _cid)
+                                                $ _ctitle = store.clue_meta.get(_cid, {}).get("title") or "一条线索"
                                                 textbutton "→ [_ctitle]":
                                                     text_size 14
                                                     text_color "#38BDF8"

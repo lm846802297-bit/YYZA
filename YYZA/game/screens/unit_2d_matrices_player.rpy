@@ -98,7 +98,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
             xalign 0.5
             spacing 4
             for _u in [1, 2, 3, 4, 5, 6, 7]:
-                $ _unit_name = UNIT2D_UNIT_NAMES.get(_u, "第" + str(_u) + "组")
+                $ _unit_name = UNIT2D_UNIT_NAMES.get(_u, "一组")
                 $ _is_revealed = _u in _revealed
                 $ _is_current = _u == _current_unit
                 if _is_current:
@@ -150,7 +150,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
             spacing 1
             null width 50
             for _t in _ids:
-                $ _short = UNIT2D_NAMES.get(_t, str(_t))[:2]
+                $ _short = UNIT2D_NAMES.get(_t, "某")[:2]
                 text _short:
                     size 11
                     color "#b8a27c"
@@ -168,7 +168,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                 for _s in _ids:
                     hbox:
                         spacing 1
-                        $ _short = UNIT2D_NAMES.get(_s, str(_s))[:2]
+                        $ _short = UNIT2D_NAMES.get(_s, "某")[:2]
                         text _short:
                             size 11
                             color "#b8a27c"

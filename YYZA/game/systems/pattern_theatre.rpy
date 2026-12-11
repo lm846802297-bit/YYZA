@@ -103,7 +103,7 @@ init python:
     W1_CHAIN_VIZ = []
     try:
         from data.w_series import W1_CHAIN as _w1
-        W1_CHAIN_VIZ = [(r["unit"], r["day"], r["killer"]) for r in _w1]
+        W1_CHAIN_VIZ = [(r["unit"], r["day"], r["killer"], r.get("victim", "")) for r in _w1]
     except Exception:
         pass  # W1_CHAIN 未加载时降级为空，不影响演出
 

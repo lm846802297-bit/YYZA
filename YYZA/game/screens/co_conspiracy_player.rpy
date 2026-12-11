@@ -73,7 +73,7 @@ screen co_conspiracy_player(_as_overlay=False):
             spacing 4
             text "反查角色：" size 13 color "#9a8f78" yalign 0.5
             for _tid in _ids:
-                textbutton COCONSPIRACY_NAMES.get(_tid, str(_tid)):
+                textbutton COCONSPIRACY_NAMES.get(_tid, "某人"):
                     background Solid("#8f6f3b" if _subject_filter == _tid else "#241d15")
                     text_size 11
                     action SetScreenVariable("_subject_filter", _tid)
@@ -88,8 +88,8 @@ screen co_conspiracy_player(_as_overlay=False):
             $ _relay_rows = dead_relay_player_cells(set((getattr(store, "timeline_marks", {}) or {}).keys()))
             text "后面的人，死前能不能对前面的案子动过手" size 13 color "#9a8f78" xalign 0.5
             for _rc in _relay_rows:
-                $ _later_name = DEAD_RELAY_LATER_NAMES.get(_rc["later_case"], str(_rc["later_case"]))
-                $ _earlier_name = DEAD_RELAY_EARLIER_NAMES.get(_rc["earlier_day"], str(_rc["earlier_day"]))
+                $ _later_name = DEAD_RELAY_LATER_NAMES.get(_rc["later_case"], "一人")
+                $ _earlier_name = DEAD_RELAY_EARLIER_NAMES.get(_rc["earlier_day"], "一人")
                 text "%s → %s（%s）" % (
                     _later_name, _earlier_name,
                     "只能看着别人布置" if _rc["status"] == "designer" else "生前来得及动手"):
@@ -107,7 +107,7 @@ screen co_conspiracy_player(_as_overlay=False):
                 spacing 2
                 null width 56
                 for t in _ids:
-                    text COCONSPIRACY_NAMES.get(t, str(t)):
+                    text COCONSPIRACY_NAMES.get(t, "某人"):
                         size 13
                         color "#b8a27c"
                         xminimum 52
@@ -124,7 +124,7 @@ screen co_conspiracy_player(_as_overlay=False):
                     for s in _ids:
                         hbox:
                             spacing 2
-                            text COCONSPIRACY_NAMES.get(s, str(s)):
+                            text COCONSPIRACY_NAMES.get(s, "某人"):
                                 size 13
                                 color "#b8a27c"
                                 xminimum 56

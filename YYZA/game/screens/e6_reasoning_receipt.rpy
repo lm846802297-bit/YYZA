@@ -635,9 +635,9 @@ init python:
             from store import CLUES
             evidence_names = []
             for clue_id in drive_list[:3]:  # 最多显示3个
-                if clue_id in CLUES:
-                    name = CLUES[clue_id].get("title", clue_id)
-                    evidence_names.append(f"［{name}］")
+                _info = CLUES.get(clue_id) or CLUES_H_NEW.get(clue_id) or {}
+                name = _info.get("title") or "一条线索"
+                evidence_names.append(f"［{name}］")
             
             if len(drive_list) > 3:
                 evidence_names.append("等若干线索")

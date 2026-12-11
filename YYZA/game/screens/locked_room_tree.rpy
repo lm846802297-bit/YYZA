@@ -53,7 +53,8 @@ screen choose_h_for_eliminated(opt_text, available_H):
                         background "#2a2520"
                         hover_background "#3a3530"
                         padding (10, 5, 10, 5)
-                        text "[h]":
+                        $ _htitle = (CLUES.get(h) or CLUES_H_NEW.get(h) or {}).get("title") or "一条线索"
+                        text _htitle:
                             size 13
                             color "#cdbfa0"
             else:

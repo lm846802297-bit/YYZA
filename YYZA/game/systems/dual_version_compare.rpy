@@ -120,7 +120,8 @@ screen dual_version_compare_screen():
                     size 14 color "#888"
             else:
                 for cid in persistent.found_dual_differences:
-                    text "· 已翻出：[cid]":
+                    $ _dtitle = (CLUES.get(cid) or CLUES_H_NEW.get(cid) or {}).get("title") or "一处不同"
+                    text "· 已翻出：[_dtitle]":
                         size 14 color "#f3e2bc"
 
         # 底部按钮
