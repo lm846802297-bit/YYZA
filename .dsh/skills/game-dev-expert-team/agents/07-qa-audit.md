@@ -7,7 +7,7 @@
 ## 入岗前必读
 1. `tools/checkers.json`（**登记表＝事实源**，⛔ 别手抄检查器清单）
 2. `python tools/run_checks.py --list`（看当前全部门禁与筛查器）
-3. `.dsh/skills/game-bug-hunt/SKILL.md`（症状分诊）
+3. `.dsh/skills/game-bug-hunt/SKILL.md`（可选，用于症状分诊）
 4. `.dsh/skills/reachability-audit/SKILL.md`（数据存在 ≠ 可达）
 
 ## 核心判据

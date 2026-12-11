@@ -78,7 +78,7 @@
      · 登记表 `"tier"`：`closeout`＝元判据／环境探测／收尾自检 **5 条**、`slow`＝真机探针／重资产 **2 条**，两档默认都不跑。
      · 提速实测（2026-10-26）：默认档 30.4s→**6.0s**、`--gate-only` →**5.2s**、`--only` **1s**（`check_eol_drift` 32.9s→0.9s＋LPT 调度）；⛔ 比较看 `serial_sum` 不看墙钟。
      ⛔ 但「用降频代替修器」仍不行 —— 慢器先修实现（本轮 `check_eol_drift` 32.9s→0.9s，判据 **35ss**），分档只解决「何时跑」；
-     要降频先看有没有慢器与假红可修（`game-bug-hunt` skill §二·补 第 28 条的分诊套路）。
+     要降频先看有没有慢器与假红可修（可参考 `game-bug-hunt` skill §二·补 第 28 条的分诊套路；⛔ 非强制）。
    · 🔴 **解释器前提**：`python` 须指向装了 `requirements.txt` 依赖的解释器（先 `python tools/check_deps.py` 看「可用/不可用」）。
      本机托管 `python` 缺 Pillow ⇒ `check_bg_layout` 以 **rc=3「环境不满足」** 退出（⛔ 非布局违规，别去改图）。
 2. **同步文档**：看板章节（走 `tools/_append_doc_section.py`）／`MEMORY.md`＋当天日志／受影响的设计文档 —— 判据见 `MEMORY_DETAIL.md` **35ac**。
@@ -151,11 +151,11 @@
 >
 > | 文件 | 字符 | 行 | `##` 节 | 单次 read ≈26,000 字符 ⇒ 整读需 |
 > | --- | ---: | ---: | ---: | ---: |
-> | `.workbuddy/memory/MEMORY.md` | 8,768 | 235 | 10 | 1 次 |
-> | `.workbuddy/memory/MEMORY_DETAIL.md` | 1,501,056 | 28,621 | 693 | 58 次 |
-> | `docs/00_看板与总览/开发进度.md` | 2,285,705 | 41,010 | 1,257 | 88 次 |
-> | `.workbuddy/handover/latest.md` | 24,184 | 459 | 19 | 1 次 |
-> | `AGENTS.md`（本文件，含本块） | 17,251 | 212 | 6 | 1 次｜注入上限 1,048,576 B |
+> | `.workbuddy/memory/MEMORY.md` | 8,739 | 242 | 10 | 1 次 |
+> | `.workbuddy/memory/MEMORY_DETAIL.md` | 1,519,708 | 28,897 | 705 | 59 次 |
+> | `docs/00_看板与总览/开发进度.md` | 2,327,503 | 41,742 | 1,296 | 90 次 |
+> | `.workbuddy/handover/latest.md` | 25,285 | 482 | 20 | 1 次 |
+> | `AGENTS.md`（本文件，含本块） | 16,470 | 210 | 6 | 1 次｜注入上限 1,048,576 B |
 >
 > ⚠️ 体量数字**只此一处**：正文⛔ 不得再手抄（`tools/verify_agents_inject.py` 第 ⑧ 段会 FAIL）。
 > ⚠️ 看板/日志由并行会话**持续追加** ⇒ 本块⛔ 不登记 `tools/generators.json`（md5 级漂移会恒红）；门禁走 **±5% 容差带**（同文件 7h 段）。
@@ -205,6 +205,6 @@
 
 - Ren'Py SDK：`C:\Renpy\renpy-8.5.3-sdk\renpy.exe`；探针门控、warp 细则见 MEMORY.md §二 B
 - **本机有 TTS**：`C:\yyza_tts`（IndexTTS2）—— ⛔ 别再断言「本机无 TTS」，用法见 MEMORY.md §二 H
-- 本项目 skill：`.dsh/skills/<名字>/SKILL.md`（DSH 项目级 skill 根，用 `skill` 工具加载）——**2026-10-25 核**：目录 **12 个**，全部含 `.dsh/skills/<名字>/SKILL.md`（＝可加载）——`e1-outro-expander`／`game-bug-hunt`／**`game-dev-expert-team`**／`reachability-audit`／`renpy-dev-troubleshooting`／`renpy-multi-system-vn-workflow`／`session-handover`／`skill-maintenance-audit`／`sprite-alpha-repair`／`u-series-scout`／`watermark-remover`／`windows-recycle-delete`。⭐ **`game-dev-expert-team`（2026-10-25 主人命「创建游戏开发专家团」新建）＝组织形态**：1 主理人＋9 专家（叙事／系统／工程／美术／音频／体验／质检／**合规宪法（唯一一票否决）**／发行），入口＝其 SKILL.md（本段第 188 行开头已给出完整模板路径），裁定规则 §四、派活模板 §七、证据包 §五；⚠️ 它**只管多角色协同与冲突裁定**，⛔ 不抢 `game-bug-hunt`／`reachability-audit`／`skill-maintenance-audit` 等领域所有权（边界表见其 §十）。🔴 **2026-10-15 主人有意退役 11 个**：`u-series-scout`／`e1-outro-expander`／`scene-mode-guard`／`txt-novel-to-md`／`cn-novel-craft`／`novel-deconstruction-pro`／`ai-portrait-ethnicity-fix`／`avg-artbook-pdf-pipeline`／`sprite-alpha-repair`／`vn-sprite-tone-repair`／`story-engine-for-creator`——**2026-10-16 已物理清理**（按显式路径整目录入回收站、可恢复；SKILL.md 与附带的scripts/references 永久留在 git 史中；主人 m02247 授权），**目录已不存在**；⛔ 别再把它们当可用能力引用（判据 35kr）。🔴 **2026-10-25 主人命「把 WorkBuddy 侧本项目 skill 移植到 DSH」，其中 3 个复役**：`sprite-alpha-repair`（用户级版已长到 45K，比 2026-10-15 退役时的 11K 多 34K 实质增量：六判据＋白边手术器 v2＋差分对齐＋成果库双层包）／`u-series-scout`（14K，U 系列勘察 SOP）／`e1-outro-expander`（1.4K，E1 收束分支）——从 `C:\Users\84680\.workbuddy\skills\<名>` 迁入，**其余 8 个退役项经逐项取证判「不迁」**（`avg-artbook-pdf-pipeline`／`ai-portrait-ethnicity-fix`／`vn-sprite-tone-repair`／`scene-mode-guard`／`txt-novel-to-md`／`cn-novel-craft`／`novel-deconstruction-pro`／`story-engine-for-creator`：项目锚点 0~1 处且 10-20 后日志零引用）。早先 `novel-writing-agent` 亦经主人裁定移除——网文写作向、与项目无关，且工作根硬编码 `D:\WORKBUDDY 开发\小说` 本机无 D 盘）。⭐ **已入 git**（2026-10-10 主人裁定）：`.gitignore` 为 `.dsh/skills/` 开洞 ⇒ **所有 agent / 跨机器都能拿到这 11 个现役能力**；`state/`、`.bak_*`、`.trash/` 等本地态仍排除。⚠️ 旧路径＝**项目级** `.workbuddy/skills/`（本就不存在，`.gitignore` L27/L38 仍挂忽略规则）——⛔ 别与**用户级** `C:\Users\84680\.workbuddy\skills`（另一套工具 WorkBuddy 的 skill 根，实存 54 个、**仍在用**）混淆；⛔ 别把本项目 skill 建到 `.workbuddy/` 下
+- 本项目 skill：`.dsh/skills/<名字>/SKILL.md`（DSH 项目级 skill 根，用 `skill` 工具加载）——**2026-10-25 核**：目录 **12 个**，全部含 `.dsh/skills/<名字>/SKILL.md`（＝可加载）——`e1-outro-expander`／`game-bug-hunt`（可选排障调度器，⛔ 非强制）／**`game-dev-expert-team`**／`reachability-audit`／`renpy-dev-troubleshooting`／`renpy-multi-system-vn-workflow`／`session-handover`／`skill-maintenance-audit`／`sprite-alpha-repair`／`u-series-scout`／`watermark-remover`／`windows-recycle-delete`。⭐ **`game-dev-expert-team`（2026-10-25 主人命「创建游戏开发专家团」新建）＝组织形态**：1 主理人＋9 专家（叙事／系统／工程／美术／音频／体验／质检／**合规宪法（唯一一票否决）**／发行），入口＝其 SKILL.md（本段第 188 行开头已给出完整模板路径），裁定规则 §四、派活模板 §七、证据包 §五；⚠️ 它**只管多角色协同与冲突裁定**，⛔ 不抢 `game-bug-hunt`／`reachability-audit`／`skill-maintenance-audit` 等领域所有权（边界表见其 §十）。🔴 **2026-10-15 主人有意退役 11 个**：`u-series-scout`／`e1-outro-expander`／`scene-mode-guard`／`txt-novel-to-md`／`cn-novel-craft`／`novel-deconstruction-pro`／`ai-portrait-ethnicity-fix`／`avg-artbook-pdf-pipeline`／`sprite-alpha-repair`／`vn-sprite-tone-repair`／`story-engine-for-creator`——**2026-10-16 已物理清理**（按显式路径整目录入回收站、可恢复；SKILL.md 与附带的scripts/references 永久留在 git 史中；主人 m02247 授权），**目录已不存在**；⛔ 别再把它们当可用能力引用（判据 35kr）。🔴 **2026-10-25 主人命「把 WorkBuddy 侧本项目 skill 移植到 DSH」，其中 3 个复役**：`sprite-alpha-repair`（用户级版已长到 45K，比 2026-10-15 退役时的 11K 多 34K 实质增量：六判据＋白边手术器 v2＋差分对齐＋成果库双层包）／`u-series-scout`（14K，U 系列勘察 SOP）／`e1-outro-expander`（1.4K，E1 收束分支）——从 `C:\Users\84680\.workbuddy\skills\<名>` 迁入，**其余 8 个退役项经逐项取证判「不迁」**（`avg-artbook-pdf-pipeline`／`ai-portrait-ethnicity-fix`／`vn-sprite-tone-repair`／`scene-mode-guard`／`txt-novel-to-md`／`cn-novel-craft`／`novel-deconstruction-pro`／`story-engine-for-creator`：项目锚点 0~1 处且 10-20 后日志零引用）。早先 `novel-writing-agent` 亦经主人裁定移除——网文写作向、与项目无关，且工作根硬编码 `D:\WORKBUDDY 开发\小说` 本机无 D 盘）。⭐ **已入 git**（2026-10-10 主人裁定）：`.gitignore` 为 `.dsh/skills/` 开洞 ⇒ **所有 agent / 跨机器都能拿到这 11 个现役能力**；`state/`、`.bak_*`、`.trash/` 等本地态仍排除。⚠️ 旧路径＝**项目级** `.workbuddy/skills/`（本就不存在，`.gitignore` L27/L38 仍挂忽略规则）——⛔ 别与**用户级** `C:\Users\84680\.workbuddy\skills`（另一套工具 WorkBuddy 的 skill 根，实存 54 个、**仍在用**）混淆；⛔ 别把本项目 skill 建到 `.workbuddy/` 下
 - ⚠️ 工具状态（2026-10-09 核）：`tools/_verify_progress_doc.py`、`tools/_append_doc_section.py` 曾在仓库瘦身中被移出，**已从 git 历史字节级恢复并纳入跟踪**（改看板 / 文档前后照常跑）。
   `脚本/_sync_rowcount.py` 是记忆里的**幽灵引用**——全盘与 git 历史均无此文件，⛔ 别再去找；圣经行数＝改 `_verify_progress_doc.py` 内「真相圣经行数」期望值后跑它复核。

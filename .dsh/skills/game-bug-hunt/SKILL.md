@@ -1,10 +1,14 @@
 ---
 name: game-bug-hunt
-description: "排查《有翼之暗》中根因待定位的缺陷或跨层回归。先取机器基线和症状证据，再选排障路径并补适用回归。"
+description: "可选排障调度器：排查《有翼之暗》中根因待定位的缺陷或跨层回归；只在需要症状分诊或补回归时采用，⛔ 非强制流程。"
 agent_created: true
 ---
 
 # 游戏 bug 排查调度器（Game Bug Hunt）
+
+> 🔓 **使用性质：可选工具，⛔ 不是项目级必读流程或强制门禁。**
+> 是否加载／采用本 skill 由当前任务与主人指令决定；直接读代码、跑门禁、用其它 skill 或纯人工审计同样合法。
+> 下文这些工作原则只约束**采用本 skill 的这一次排查**，⛔ 不得反过来当成「没用本 skill 就是漏检」的判据。
 
 🔎 **速查入口（⛔ 别整读本文件；按需 `grep "^## "` 定位节）**
 
@@ -28,7 +32,7 @@ agent_created: true
 
 > 🔴 **判据：skill 该做成「清单」还是「元流程」？** 有终点的清单 → 一定漏；生成/更新检查能力的元流程 → 越用越紧。
 
-### 四条铁律
+### 四条工作原则（仅采用本 skill 时生效；⛔ 非项目强制）
 
 1. **⛔ 不硬编码检查器清单** —— 要全表就现取 `python tools/run_checks.py --list`。
 2. **报"绿"之前先证明器有效** —— 新写/新改的任何判定器必须有**阳性对照** `tools/ctrl_<同名>.py`（现取数量：`python -X utf8 -c "import glob;print(len(glob.glob('tools/ctrl_*.py')))"`；⛔ 别抄正文数字，也⛔ 别用 PowerShell 数——本 harness 的 pwsh 有反斜杠/反引号归一坑，见 §九）。判据 **35dh④／35ek／35fw：恒绿只有阳性对照能证**。元门禁 `python tools/check_gate_controls.py` ＋ 反向自证 `python tools/selftest_checkers.py`。
