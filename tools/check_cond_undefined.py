@@ -94,6 +94,9 @@ BUILTINS = {
     "type", "print", "round", "reversed", "int", "chr", "ord", "format",
     "repr", "open", "Exception", "ValueError", "KeyError", "TypeError",
     "callable", "issubclass", "property", "super", "object", "bytes",
+    # Python 内建 eval：Ren'Py test DSL 的 `if eval <expr>:` 也会走本器，
+    # 不登记时会把 DSL 关键字当未定义 store 名（2026-12-11 实证）。
+    "eval",
     # Ren'Py 内建函数/配置查询
     "CurrentScreenName", "GamepadExists", "renpy", "config", "persistent",
 }

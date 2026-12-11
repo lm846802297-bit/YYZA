@@ -116,7 +116,12 @@ testsuite yyza_smoke:
         description "标题画面起·按钮在"
         pause 0.5
         assert screen "main_menu"
-        assert "开始" timeout 5.0
+        # 隔离副本无 persistent：首次进标题会先弹「阅读前须知」模态框，
+        # 它挡住底层导航按钮。按真实玩家路径先确认，再断标题按钮。
+        if eval not getattr(persistent, "content_warning_ack", False):
+            assert "我已了解" timeout 5.0
+            click "我已了解"
+        assert "开始游戏" timeout 5.0
         # ⛔ 这里**不截图**：标题画面自带动效（且每次运行相位不同），实测同一基线
         #    两次运行差 53,016 像素、抬到 8% 容差**仍红**——这种基线只会长期假红，
         #    把人训练成「看到红就忽略」，比没有更坏（判据：恒绿不可信 ⇄ 恒红也不可信）。
