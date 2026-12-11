@@ -1021,6 +1021,25 @@ init python:
     #   直接显示 —— 违反项目「玩家可见面四不」红线（⛔ 无开发者术语）。
     #   ⭐ 处置＝**渲染层清洗**（与既有 `hs_player_text` 同一思路）：
     #     数据保留开发信息供研发查阅，⛔ 不改数据（改数据＝丢失规范锚点）。
+    def solution_proof_scrub_ids(s):
+        """证明文本的内部编号 → 玩家可读指代（渲染层，⛔ 不改数据）。
+
+        2026-12-11 加：`solution_proof_player_text` 只洗了 A-/L####/F/P-A，
+        `U-1`、`R08`、`H7`、`H16`、`U14`、`L4 层` 等仍会直接上屏。
+        保留形式符号：R0／A1／S1／F1／D3／T2 等（无连字符、单字母+1 位数字，
+        或被本函数显式排除），只把**线索/案/层编号**换成指代。
+        """
+        import re as _re
+        _s = str(s or "")
+        _s = _re.sub(r"[ \t]*\bL[ \t]*([1-6])[ \t]*层[ \t]*", "那一层", _s)
+        _s = _re.sub(r"[ \t]*\bL[ \t]*([1-6])\b[ \t]*", "那一层", _s)
+        _s = _re.sub(r"[ \t]*\bU[ \t]*[-－]?[ \t]*\d{1,3}\b[ \t]*", "那一处", _s)
+        _s = _re.sub(r"[ \t]*\bR[ \t]*[-－]?[ \t]*\d{2,3}\b[ \t]*", "一处", _s)
+        _s = _re.sub(r"[ \t]*\bB[ \t]*[-－][ \t]*\d{1,3}\b[ \t]*", "这一幅", _s)
+        _s = _re.sub(r"[ \t]*\b[HUPQ][ \t]*\d{1,3}[ \t]*[／/][ \t]*[HUPQ][ \t]*\d{1,3}\b[ \t]*", "这些条目", _s)
+        _s = _re.sub(r"[ \t]*\b[HUPQ][ \t]*[-－]?[ \t]*\d{1,3}\b[ \t]*", "这一条", _s)
+        return _s
+
     def solution_proof_player_conclusion(pf):
         """把 proof 的 conclusion 清洗为**玩家面可读**文本。
 
@@ -1032,7 +1051,7 @@ init python:
           ③ 收尾规范化：去多余空格与空括号。
         """
         import re as _re
-        _s = str(pf.get("conclusion", "∎") or "∎")
+        _s = solution_proof_scrub_ids(str(pf.get("conclusion", "∎") or "∎"))
         # ① 含开发标记的括注整段删（中英文括号都处理）
         _dev = (r"§|classified|is_step|A-\d|NeverAdjudicated|"
                 r"falsification_pending|unfalsifiable|pending_attribution|"
@@ -1067,7 +1086,7 @@ init python:
         另：把 `∎`（U+220E）映射为 `■`（U+25A0）——见 solution_proof_qed 说明。
         """
         import re as _re
-        _s = str(s or "")
+        _s = solution_proof_scrub_ids(str(s or ""))
         # 括注内含开发标记 → 整段删
         _dev = (r"§|classified|is_step|A-\d|NeverAdjudicated|falsification_pending|"
                 r"unfalsifiable|pending_attribution|fact_claim|boundary|refuted|"
@@ -1119,7 +1138,7 @@ init python:
     def solution_proof_player_step(s):
         """把一条 `steps` 内部文档语言改写为**玩家可读的推理叙述**。"""
         import re as _re
-        _s = str(s or "")
+        _s = solution_proof_scrub_ids(str(s or ""))
 
         # ── ① 去 emoji 标记（🔴⛔⭐✅⚠️ 等一律删）──
         _s = _re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F\u2B00-\u2BFF]", "", _s)

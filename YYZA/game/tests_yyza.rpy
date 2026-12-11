@@ -132,6 +132,16 @@ testsuite yyza_smoke:
     #    引擎的 screenshot 能力本身是好的（能落盘、能生成 .diff.png 定位），只是本机环境
     #    不稳定，留着这条记录比留一条恒红的假门禁有价值。
 
+    testcase solution_proof_ids_scrubbed:
+        description "证明文本不把内部编号送上屏"
+        assert eval "U-1" not in solution_proof_player_step("U-1 密室解：钥匙")
+        assert eval "R08" not in solution_proof_player_text("译名破绽 R08 于 L4 层")
+        assert eval "H7" not in solution_proof_player_text("H7 成立时")
+        assert eval "L4" not in solution_proof_player_text("L4 层")
+        assert eval "R0" in solution_proof_player_text("S1: S → R0")
+        assert eval "H16" not in solution_proof_player_conclusion({"conclusion": "H16 的强版本"})
+        assert eval "H1" not in solution_proof_player_conclusion({"conclusion": "H1／H17 无法翻案"})
+
     testcase film_shader_renders:
         description "胶片颗粒 shader 出图"
         # frame_cg_* 是 declare_cg_frame() 在 init 期就构造好的 Composite，
