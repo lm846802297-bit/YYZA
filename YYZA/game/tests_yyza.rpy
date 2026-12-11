@@ -177,6 +177,7 @@ testsuite yyza_smoke:
         $ _pdev = solution_proof_player_text("支撑全在作者自述（已隔离附 B，不作判据）")
         assert eval "覆盖率" not in _pc and "1 案" not in _pc
         assert eval "覆盖率" not in _pd
+        assert eval "归因" not in _pd and "裁定" not in _pd
         assert eval "1/11" not in _ps
         assert eval "2026-10-09" not in _pdate and "裁定" not in _pdate
         assert eval "判据" not in _pdev and "附 B" not in _pdev

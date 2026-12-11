@@ -151,7 +151,7 @@ init python:
                 item_id=_c["id"],
                 name="被推翻的结论",
                 description="一周目你信过的读法——二周目被一条新证据掀翻。",
-                detail="%s → 归因塌回更早的一稿。" % (
+                detail="%s → 原来的说法，塌回更早的一稿。" % (
                     _c["falsify_question"],),
                 section="overturned",
             ))

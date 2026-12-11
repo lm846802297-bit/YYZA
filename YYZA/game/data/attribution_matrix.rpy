@@ -63,7 +63,7 @@ init -1 python:
             return {"ok": False, "kind": "type", "text": "方向对了，但关系的性质不对——再想想是替罪、设计、影子身份，还是接力。"}
         if not attribution_dlc_is_unlocked(*key):
             return {"ok": False, "kind": "locked", "text": "这条关系确实存在，只是眼下的证据还说不清。"}
-        return {"ok": True, "kind": "confirmed", "text": "归因成立：" + edge.get("label", "?")}
+        return {"ok": True, "kind": "confirmed", "text": "这一处，说得通：" + edge.get("label", "?")}
 
     def attribution_p3_is_trap():
         """P3 的硬保护：只能作为陷阱/误导，不能成为正式解答终点。"""

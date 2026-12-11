@@ -1046,6 +1046,14 @@ init python:
         _s = _re.sub(r"覆盖率", "能解释的范围", _s)
         # 2026-12-11：证明里残留的开发词（判据／附 B）也转写为读者用语。
         _s = _s.replace("判据", "依据").replace("附 B", "附录")
+        # 2026-12-11 补：证明里的「归因/裁定」也是内部口径；先处理组合词，
+        # 再统一转写，避免「文本裁定」被拆成「文本定论」。
+        _s = _s.replace("文本裁定", "书中明写").replace("原作裁定", "书中明写")
+        _s = _s.replace("待归因裁定", "缘由待定")
+        _s = _s.replace("归因裁定", "缘由定论")
+        _s = _s.replace("归因挂起", "缘由暂且悬着")
+        _s = _s.replace("归因", "缘由")
+        _s = _s.replace("裁定", "定论")
         return _s
 
     def solution_proof_player_conclusion(pf):
