@@ -332,9 +332,9 @@ init python:
         """变体 key → 显示名（回看中心晒出用）。"""
         _m = {
             "p1": _p("孪生共谋"), "p2": _p("夕颜共谋"), "p5": _p("代言之解"),
-            "l5_p2_yugao_superseded": _p("夕颜共谋·已由E7覆盖"),
+            "l5_p2_yugao_superseded": _p("夕颜共谋·已被取代"),
             "p4": _p("遗言之解"), "p8": _p("首身错置"), "p9": _p("未拆之信"),
-            "p13": _p("料及者"), "l5_p13": _p("L5-P13·料及者"), "l5_narrator": _p("香月主谋·叙述者"), "p13_master": _p("香月主谋"), "l5_kiyohara": _p("香月主谋·清原执行"), "l5_p1_twin": _p("香月与麦卡托共谋"), "l5_p2_yugao": _p("香月与夕颜共谋"), "l5_p5_writer": _p("木更津代言"), "l5_p7_unresolved": _p("无人解"), "l5_p8_body_swap": _p("首身错置"), "l5_p9_unopened_letter": _p("未拆之信"), "l5_p11_innocent": _p("香月无辜"), "l5_p14_deep_diver": _p("深潜者"), "l5_p15_awakened": _p("清醒者"), "l5_p16_sacrificer": _p("献祭者"), "e7_yugao_mastermind": _p("E7·夕颜独谋"), "l6_p17_complicit": _p("共谋者"), "p14": _p("深潜者"), "p15": _p("清醒者"), "p16": _p("献祭者"), "p17": _p("共谋者"), "perfect": _p("完美收束"), "trust": _p("接纳"), "doubt": _p("追问"), "mk": _p("礼拜堂·那半步"),
+            "p13": _p("料及者"), "l5_p13": _p("料及者"), "l5_narrator": _p("香月主谋·叙述者"), "p13_master": _p("香月主谋"), "l5_kiyohara": _p("香月主谋·清原执行"), "l5_p1_twin": _p("香月与麦卡托共谋"), "l5_p2_yugao": _p("香月与夕颜共谋"), "l5_p5_writer": _p("木更津代言"), "l5_p7_unresolved": _p("无人解"), "l5_p8_body_swap": _p("首身错置"), "l5_p9_unopened_letter": _p("未拆之信"), "l5_p11_innocent": _p("香月无辜"), "l5_p14_deep_diver": _p("深潜者"), "l5_p15_awakened": _p("清醒者"), "l5_p16_sacrificer": _p("献祭者"), "e7_yugao_mastermind": _p("夕颜独谋"), "l6_p17_complicit": _p("共谋者"), "p14": _p("深潜者"), "p15": _p("清醒者"), "p16": _p("献祭者"), "p17": _p("共谋者"), "perfect": _p("完美收束"), "trust": _p("接纳"), "doubt": _p("追问"), "mk": _p("礼拜堂·那半步"),
         }
         return _m.get(key, key)
 
@@ -436,7 +436,7 @@ init python:
 
     def ending_variant_label(layer):
         """变体流的显示名（回看中心标注用；零分母、零计数）。"""
-        _name = {"perfect": _p("完美收束"), "trust": _p("接纳"), "doubt": _p("追问"), "l5_p13": _p("L5-P13·料及者"), "l5_narrator": _p("香月主谋·叙述者"), "p13_master": _p("香月主谋"), "l5_kiyohara": _p("香月主谋·清原执行"), "l5_p1_twin": _p("香月与麦卡托共谋"), "l5_p2_yugao": _p("香月与夕颜共谋"), "l5_p5_writer": _p("木更津代言"), "l5_p7_unresolved": _p("无人解"), "l5_p8_body_swap": _p("首身错置"), "l5_p9_unopened_letter": _p("未拆之信"), "l5_p11_innocent": _p("香月无辜"), "l5_p14_deep_diver": _p("深潜者"), "l5_p15_awakened": _p("清醒者"), "l5_p16_sacrificer": _p("献祭者"), "e7_yugao_mastermind": _p("E7·夕颜独谋"), "l6_p17_complicit": _p("共谋者")}
+        _name = {"perfect": _p("完美收束"), "trust": _p("接纳"), "doubt": _p("追问"), "l5_p13": _p("料及者"), "l5_narrator": _p("香月主谋·叙述者"), "p13_master": _p("香月主谋"), "l5_kiyohara": _p("香月主谋·清原执行"), "l5_p1_twin": _p("香月与麦卡托共谋"), "l5_p2_yugao": _p("香月与夕颜共谋"), "l5_p5_writer": _p("木更津代言"), "l5_p7_unresolved": _p("无人解"), "l5_p8_body_swap": _p("首身错置"), "l5_p9_unopened_letter": _p("未拆之信"), "l5_p11_innocent": _p("香月无辜"), "l5_p14_deep_diver": _p("深潜者"), "l5_p15_awakened": _p("清醒者"), "l5_p16_sacrificer": _p("献祭者"), "e7_yugao_mastermind": _p("夕颜独谋"), "l6_p17_complicit": _p("共谋者")}
         return _name.get(ending_variant_log.get(int(layer)), "")
 
     # ========================================================================

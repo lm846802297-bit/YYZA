@@ -1396,10 +1396,10 @@ label ch3_final_scene:
             $ trust_choice("doubt", "R13", "——如果他不是接过一份剧本，而是让所有人相信剧本本来就在那里呢？", 5)
             call p13_mastermind_ending
             $ _p13_selected = True
-        "（第五层：清原是执行者。）" if getattr(store, "week_count", 1) >= 2 or l5_hardcore_endings_ready():
+        "（再往下：清原是执行者。）" if getattr(store, "week_count", 1) >= 2 or l5_hardcore_endings_ready():
             call l5_kagetsu_kiyohara_ending
             $ _l5_alt_selected = True
-        "（P13：料及者。）" if (getattr(store, "week_count", 1) >= 2 or l5_hardcore_endings_ready()) and _p13_reader_ready:
+        "（料及者：读到最后一页的人。）" if (getattr(store, "week_count", 1) >= 2 or l5_hardcore_endings_ready()) and _p13_reader_ready:
             call p13_reader_ending
             $ _p13_selected = True
     # 首周要等本次主归因选完，才能排除刚选的 P13 或清原分支。
@@ -1808,7 +1808,7 @@ label e7_reveal:
 
 label p13_reader_ending:
     scene black with fade
-    centered "——L5-P13：料及者——"
+    centered "——料及者——"
     pause 1.0
     "（我一次又一次提出假设，再一次又一次把它们交给证据。）"
     "（每一种可能都被否定，并不意味着思考失败。）"
@@ -1898,7 +1898,7 @@ label p13_mastermind_ending:
     "（它不能替你证明每一把刀是谁挥下的。）"
     "（但它解释了：为什么最像作者的人，恰好也是最像凶手的人。）"
     pause 1.0
-    "——如果第四层是香月写成的结案陈词，那么第五层就不是找出一个新凶手。"
+    "——如果前面那份结案陈词是香月写成的，那么到这里，就不是再找出一个新凶手。"
     "而是承认：结案陈词本身，就是犯罪现场。"
     pause 1.0
     "（我没有回头。）"
@@ -1916,9 +1916,9 @@ label p13_mastermind_ending:
 label l5_kagetsu_kiyohara_ending:
     $ record_l5_variant("l5_kiyohara", 5)
     scene black with fade
-    centered "——第五层解答——"
+    centered "——另一种解答——"
     pause 1.2
-    "（第四层的结案陈词，仍然成立。）"
+    "（前一份结案陈词，仍然成立。）"
     "（只是它解释的是别人希望我们相信的案件。）"
     "（真正需要重新审视的，是那份送到木更津手里的调查报告。）"
     pause 0.8
@@ -1945,8 +1945,8 @@ label l5_kagetsu_kiyohara_ending:
     centered "执行者。"
     pause 1.2
     "（这不是对每一把刀的证明。）"
-    "（这是把第四层留下的裂缝，重新排列成另一种答案。）"
-    "——第五层，闭幕。"
+    "（这是把前一份结案陈词留下的裂缝，重新排列成另一种答案。）"
+    "——幕落。"
     pause 1.5
     $ _l5_seen = dict(getattr(persistent, "ending_variant_seen", {}) or {})
     $ _l5_layer = dict(_l5_seen.get(5, {}) or {})
@@ -1959,7 +1959,7 @@ label l5_kagetsu_kiyohara_ending:
     return
 label l5_p14_ending:
     scene black with fade
-    centered "——L5：深潜者——"
+    centered "——深潜者——"
     pause 1.0
     "（你没有只寻找一个答案。）"
     "（你沿着现象、手法、人物、动机与叙述，一层一层潜入。）"

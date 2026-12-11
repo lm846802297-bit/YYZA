@@ -272,7 +272,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 if store.hs_achievement_toast:
                     $ _ach_names = hs_achievement_names()
                     if _ach_names:
-                        text "◎ {}（已解锁 {}）".format(_ach_names[-1], len(_ach_names)):
+                        text "◎ {}".format(_ach_names[-1]):
                             size 14
                             color "#6a8542"
                         timer 4.0 action SetVariable("hs_achievement_toast", "")
@@ -297,7 +297,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             padding (12, 8)
                             hbox:
                                 spacing 8
-                                text "⚡ {} 组矛盾".format(len(_cp_list)):
+                                text "⚡ 有些判断在互相打架":
                                     size 16
                                     color "#e8b84a"
                                 text "（同案同族的判断互相打架——重新审视你的推理。）":
@@ -554,7 +554,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             padding (12, 8)
                                             vbox:
                                                 spacing 4
-                                                text "◎ 已解锁成就：":
+                                                text "◎ 已经记下的成就：":
                                                     size int(15 * _hs_scale)
                                                     color "#6a8542"
                                                 for _ach in _rep["achievements"]:
@@ -597,10 +597,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                     # 时间线/笔记
                                     hbox:
                                         spacing 20
-                                        text "📅 时间线：{} 条记录".format(_rep["timeline_count"]):
+                                        text "📅 时间线":
                                             size int(14 * _hs_scale)
                                             color "#6a9ab8"
-                                        text "📝 推理笔记：{} 份".format(_rep["notes_count"]):
+                                        text "📝 推理笔记":
                                             size int(14 * _hs_scale)
                                             color "#b8a070"
 
@@ -990,7 +990,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                     $ _rc = hs_result_color(_r)
                                     $ _rev, _tot, _done = hs_revealed_rebuttals(hs_sel)
                                     if _r == "rejected":
-                                        text "✗ 被驳回" + (f"（{_tot - len(_rev)} 条未揭示）" if not _done and _tot > 0 else ""):
+                                        text "✗ 被驳回" + ("（还有反证没揭示）" if not _done and _tot > 0 else ""):
                                             size int(18 * _hs_scale)
                                             color _rc
                                         # 已揭示的反证逐条显示

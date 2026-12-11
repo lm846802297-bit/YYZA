@@ -45,7 +45,7 @@ screen attribution_matrix_player(_as_overlay=False):
         spacing 6
 
         text "嫁祸关系图（跨周目）" size 26 color "#e8ddc8" xalign 0.5
-        text "行 → 列 ＝ 嫁祸方向；? ＝ 尚未揭示" size 14 color "#9a8f78" xalign 0.5
+        text "行 → 列 ＝ 嫁祸方向；? ＝ 还没看清" size 14 color "#9a8f78" xalign 0.5
         text "类型图例：替 设 影 接 共 互 借 指 误" size 12 color "#9a8f78" xalign 0.5
 
         # 🔴 2026-10-11 修（宪法 C3·不暴露计数与缺口）：
@@ -153,17 +153,11 @@ screen attribution_matrix_player(_as_overlay=False):
                     text "%s（类型：%s）" % (_sel.get("label", "?"), _sel.get("type", "?")):
                         size 17
                         color ATTRIBUTION_DLC_TYPE_COLORS.get(_sel.get("type", "?"), "#e8ddc8")
-                    if _sel.get("evidence"):
-                        hbox:
-                            spacing 6
-                            text "证据：" size 13 color "#9a8f78"
-                            for _ev in _sel.get("evidence", []):
-                                textbutton str(_ev):
-                                    text_size 11
-                                    action SetScreenVariable("_feedback", attribution_dlc_evidence_message(_ev))
+                    # 🔴 2026-12-11：evidence 是 H/R/U/L 内部编号，⛔ 不上屏（C1/C4）
+                    text "这条关系已经被记下来了。" size 13 color "#9a8f78"
                     text "记录于第 %s 周目" % _sel.get("week", "?") size 12 color "#6b7280"
         else:
-            text "点击已解锁格子查看详情" size 13 color "#5c6470" xalign 0.5
+            text "点击亮起的格子查看详情" size 13 color "#5c6470" xalign 0.5
 
         null height 4
 

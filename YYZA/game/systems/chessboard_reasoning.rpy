@@ -25,7 +25,7 @@ define CHESSBOARD_LEVELS = {
         "reward_flag": None,  # R01/R02 在进入复盘前已经发放。
     },
     "L2": {
-        "title": "第二层 · 绞刑塔的伏笔",
+        "title": "绞刑塔的伏笔",
         "description": "绞刑塔上吊着的是谁？为什么？",
         "slots": [
             {"id": "hanged", "question": "被吊的人是：", "answer": "管家"},
@@ -36,7 +36,7 @@ define CHESSBOARD_LEVELS = {
         "reward_flag": "R03",
     },
     "L3": {
-        "title": "第三层 · 证词的矛盾",
+        "title": "证词的矛盾",
         "description": "三个人的证词里，哪里有矛盾？",
         "slots": [
             {"id": "liar", "question": "说谎的人是：", "answer": "山部"},

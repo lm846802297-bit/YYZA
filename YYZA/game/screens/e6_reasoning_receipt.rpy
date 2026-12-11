@@ -217,7 +217,7 @@ screen elimination_trace_screen():
                     hbox:
                         spacing 10
                         text "你排除了：" style "receipt_label"
-                        text "[elim_l1_count] 条假说" style "receipt_content_dim"
+                        text "若干条假说" style "receipt_content_dim"
                     
                     hbox:
                         spacing 10
@@ -236,7 +236,7 @@ screen elimination_trace_screen():
                     hbox:
                         spacing 10
                         text "你排除了：" style "receipt_label"
-                        text "之前的结论 + [elim_l3_count] 条假说" style "receipt_content_dim"
+                        text "之前的结论 + 若干条假说" style "receipt_content_dim"
                     
                     hbox:
                         spacing 10
@@ -255,7 +255,7 @@ screen elimination_trace_screen():
                     hbox:
                         spacing 10
                         text "你排除了：" style "receipt_label"
-                        text "之前的所有结论 + [elim_l4_count] 条假说" style "receipt_content_dim"
+                        text "之前的所有结论 + 若干条假说" style "receipt_content_dim"
                     
                     hbox:
                         spacing 10
@@ -640,7 +640,7 @@ init python:
                     evidence_names.append(f"［{name}］")
             
             if len(drive_list) > 3:
-                evidence_names.append(f"等 {len(drive_list)} 条线索")
+                evidence_names.append("等若干线索")
             
             return "".join(evidence_names) if evidence_names else "［若干线索］"
         except:

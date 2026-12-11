@@ -40,7 +40,7 @@ screen coverage_matrix_player(_as_overlay=False):
     add Solid("#10131ad9")
 
     $ _cm_units = hs_player_unit_coverage_list()
-    $ _cm_n = len([_u for _u in _cm_units if _u])
+    $ _cm_done = [_u for _u in _cm_units if _u]
 
     vbox:
         xalign 0.5
@@ -49,29 +49,33 @@ screen coverage_matrix_player(_as_overlay=False):
 
         text "你的归因":
             font "fonts/SourceHanSansCN-Regular.otf" size 24 color COVC_COLORS["title"] xalign 0.5
-        text "这一路，你亲手圆上了多少。":
+        text "这一路，你亲手圆上的地方。":
             font "fonts/SourceHanSansCN-Regular.otf" size 14 color COVC_COLORS["sub"] xalign 0.5
 
         null height 6
 
-        # 逐处（匿名）：圆上＝实格，还空着＝空格
-        hbox:
-            xalign 0.5
-            spacing 12
-            for _u in _cm_units:
-                frame:
-                    xsize 56
-                    ysize 56
-                    background Solid("#2a2620" if _u else "#191c22")
-                    text ("✓" if _u else "·"):
-                        xalign 0.5
-                        yalign 0.5
-                        size 24
-                        color (COVC_COLORS["ok"] if _u else "#4a463f")
+        # 零分母：只列已经圆上的地方，⛔ 不画空格、不报总数、不显缺口。
+        if _cm_done:
+            hbox:
+                xalign 0.5
+                spacing 12
+                for _u in _cm_done:
+                    frame:
+                        xsize 56
+                        ysize 56
+                        background Solid("#2a2620")
+                        text "✓":
+                            xalign 0.5
+                            yalign 0.5
+                            size 24
+                            color COVC_COLORS["ok"]
+        else:
+            text "还没有圆上的地方。":
+                font "fonts/SourceHanSansCN-Regular.otf" size 16 color COVC_COLORS["sub"] xalign 0.5
 
         null height 8
 
-        text ("圆上了 %d 处。" % _cm_n):
+        text "你亲手圆上的地方，都在这里。":
             font "fonts/SourceHanSansCN-Regular.otf" size 17 color COVC_COLORS["title"] xalign 0.5
 
         null height 12

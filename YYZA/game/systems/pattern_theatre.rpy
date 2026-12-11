@@ -734,18 +734,8 @@ screen pattern_theatre_act3_screen():
                 xsize 5
                 ysize 5
 
-    # 底部：卡片进度指示器（11 个小圆点）
-    hbox:
-        xpos 0.5 xanchor 0.5
-        ypos 960 yanchor 0.5
-        spacing 10
-        for _i in range(len(PATTERN_LINES)):
-            text ("●" if _i <= cur else "○"):
-                size 14
-                color ("#b8924a" if _i <= cur else "#5f564a")
-
-    # 底部说明
-    text "你在书页上划掉第 " + str(cur + 1) + " 张假设":
+    # 底部说明（零分母：⛔ 不画进度圆点、⛔ 不报「第 N 张」）
+    text "你在书页上划掉一张假设":
         xpos 0.5 xanchor 0.5
         ypos 1000 yanchor 0.5
         size 12
@@ -777,7 +767,7 @@ screen pattern_theatre_act4_screen():
             ypos 0.5 yanchor 0.5
             spacing 40
 
-            text "十二张被划掉。":
+            text "书页上，一道一道划痕。":
                 size 24
                 color "#5f564a"
 
@@ -863,40 +853,29 @@ screen pattern_theatre_act3_full_screen():
         vbox:
             spacing 4
             for _i in range(total):
-                $ _is_revealed = _i in revealed
                 $ _is_selected = _i == selected
                 $ _ptitle_i = hs_player_title(PATTERN_TITLES[_i])
-                $ _label = ("✓ " if _is_revealed else "○ ") + _ptitle_i[:14]
-                $ _color = "#7fb8b8" if _is_revealed else "#d4b886"
-                
-                if _is_revealed:
-                    frame:
-                        xfill True
-                        ypadding 8
-                        xpadding 16
-                        background Solid("#1a3a2a")
-                        text _label:
-                            size 16
-                            color _color
-                            font "fonts/SourceHanSerifSC-Regular.otf"
-                            bold _is_selected
-                else:
-                    textbutton _label:
-                        xfill True
-                        ypadding 8
-                        xpadding 16
-                        text_size 16
-                        text_font "fonts/SourceHanSerifSC-Regular.otf"
-                        text_color _color
-                        # 2026-10-07：原 Frame(Solid, (0,0,0,0)) 把四元组当 border，
-                        #   self.left 成 tuple → imagelike min(int,tuple) 崩。0 边框 Frame
-                        #   本就等同纯色底，直接用 Solid。
-                        background Solid("#2a2018")
-                        # 🔴 2026-10-11 修：原 `Call("pattern_theatre_full_reveal", _i)` ——
-                        #   `pattern_theatre_full_reveal` 是 **python def**（本文件 :207），不是 label；
-                        #   `Call` 是 label 跳转 action ⇒ 点到必崩（并且 **lint 完全不报**：实测 EXIT=0 静默）。
-                        #   正确形态＝`Function(...)`（同项目既有写法：dual_opposition_ui.rpy:211 等）。
-                        action Function(pattern_theatre_full_reveal, _i)
+                $ _label = _ptitle_i[:14]
+                $ _color = "#7fb8b8" if _is_selected else "#d4b886"
+                $ _bg = "#1a3a2a" if _is_selected else "#2a2018"
+
+                # 零分母：⛔ 不显示 ○/✓ 进度标记，⛔ 不把未读项画成锁定占位。
+                textbutton _label:
+                    xfill True
+                    ypadding 8
+                    xpadding 16
+                    text_size 16
+                    text_font "fonts/SourceHanSerifSC-Regular.otf"
+                    text_color _color
+                    # 2026-10-07：原 Frame(Solid, (0,0,0,0)) 把四元组当 border，
+                    #   self.left 成 tuple → imagelike min(int,tuple) 崩。0 边框 Frame
+                    #   本就等同纯色底，直接用 Solid。
+                    background Solid(_bg)
+                    # 🔴 2026-10-11 修：原 `Call("pattern_theatre_full_reveal", _i)` ——
+                    #   `pattern_theatre_full_reveal` 是 **python def**（本文件 :207），不是 label；
+                    #   `Call` 是 label 跳转 action ⇒ 点到必崩（并且 **lint 完全不报**：实测 EXIT=0 静默）。
+                    #   正确形态＝`Function(...)`（同项目既有写法：dual_opposition_ui.rpy:211 等）。
+                    action Function(pattern_theatre_full_reveal, _i)
 
     # 右侧：当前选中卡的 pattern_line
     if _line:

@@ -21,8 +21,8 @@ define ACHIEVEMENTS = [
     {"id": "ten_rkeys", "name": "推理专家", "desc": "收集10条R推理钥匙"},
     {"id": "first_week2", "name": "二周目玩家", "desc": "解锁二周目"},
     {"id": "first_week3", "name": "三周目玩家", "desc": "解锁三周目"},
-    {"id": "finish_l1", "name": "第一层通关", "desc": "完成L1的所有谜题"},
-    {"id": "finish_l3", "name": "第三层通关", "desc": "完成L3的所有谜题"},
+    {"id": "finish_l1", "name": "推开门", "desc": "把这一路的疑问逐一理清"},
+    {"id": "finish_l3", "name": "再往深处", "desc": "把更深处留下的疑问也理清"},
     {"id": "triple_verify", "name": "三人成组", "desc": "完成第一次三人成组验证"},
     {"id": "bookmark_added", "name": "标记狂人", "desc": "添加第一个书签"},
     {"id": "graduated", "name": "毕业啦", "desc": "通过毕业考试"},
@@ -48,7 +48,7 @@ init python:
             if ach["id"] == achievement_id:
                 if achievement_id not in persistent.unlocked_achievements:
                     persistent.unlocked_achievements.append(achievement_id)
-                    renpy.notify("🏆 成就解锁：" + ach["name"])
+                    renpy.notify("🏆 记下了一笔：" + ach["name"])
                 return
 
     def achievement_view_main():

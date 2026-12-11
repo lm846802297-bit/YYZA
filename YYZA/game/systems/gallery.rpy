@@ -1012,7 +1012,7 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
                         textbutton "← 全部角色":
                             action SetScreenVariable("role_filter", "全部")
                             style "gallery_tab"
-                    text "已解锁":
+                    text "已在档案里":
                         size 20
                         color "#555"
                 else:
@@ -1915,23 +1915,23 @@ init python:
         unique_endings = len(set(endings).intersection(range(1, 8)))
         achievements.append(("first_ending", "初见解答", "达成任意结局",
                             unique_endings >= 1, ""))
-        achievements.append(("all_endings", "七层全览", "达成全部 7 个结局",
+        achievements.append(("all_endings", "全览", "看过所有的收束",
                             unique_endings >= 7, ""))
 
         # --- 人物 ---
         chars = getattr(pe, "unlocked_chars", {}) or {}
         nc = _ach_count(chars)
-        achievements.append(("half_chars", "半壁人物", "邂逅 10 位以上角色",
+        achievements.append(("half_chars", "半壁人物", "认识了宅子里不少人",
                             nc >= 10, ""))
-        achievements.append(("all_chars", "全馆肖像", "邂逅全部 20 位角色",
+        achievements.append(("all_chars", "全馆肖像", "见过宅子里的每一张脸",
                             nc >= 20, ""))
 
         # --- CG ---
         cgs = getattr(pe, "unlocked_cg", {}) or {}
         ncg = _ach_count(cgs)
-        achievements.append(("half_cg", "画中真意", "解锁半数以上 CG",
+        achievements.append(("half_cg", "画中真意", "收下了不少画面",
                             ncg >= 10, ""))
-        achievements.append(("all_cg", "画壁全集", "解锁全部 CG",
+        achievements.append(("all_cg", "画壁全集", "收下了所有的画面",
                             ncg >= 20, ""))
 
         # --- 音乐 ---
@@ -1940,16 +1940,16 @@ init python:
         #   计数必须排除「音效」分类——否则听够 20 个音效就能拿下「全曲收录」（判据错位）。
         nmus = _ach_count({k: v for k, v in mus.items()
                            if k in MUSIC_CATALOG and MUSIC_CATALOG[k][2] != "音效"})
-        achievements.append(("half_music", "旋律之耳", "解锁半数以上曲目",
+        achievements.append(("half_music", "旋律之耳", "记住了不少旋律",
                             nmus >= 10, ""))
-        achievements.append(("all_music", "全曲收录", "解锁全部曲目",
+        achievements.append(("all_music", "全曲收录", "记住了所有的旋律",
                             nmus >= 20, ""))
 
         # --- 追记层 ---
         ml = getattr(pe, "max_layer_ever", 0) or 0
-        achievements.append(("layer3", "追记者", "追记达到第 3 层",
+        achievements.append(("layer3", "追记者", "追记走到了更深处",
                             ml >= 3, ""))
-        achievements.append(("layer6", "全知之眼", "追记达到第 6 层",
+        achievements.append(("layer6", "全知之眼", "追记抵达了尽头",
                             ml >= 6, ""))
 
         # --- 推理链结业挑战（2026-12-19 新增）---
@@ -1958,10 +1958,10 @@ init python:
         _rc_done = set(completed_reasoning_chains)
         _rc_m_all = {"RC_M_001", "RC_M_002", "RC_M_003", "RC_M_004", "RC_M_005"}
         _rc_m_first = {"RC_M_001", "RC_M_002"}
-        achievements.append(("logic_apprentice", "逻辑学徒", "完成结业挑战前两级",
+        achievements.append(("logic_apprentice", "逻辑学徒", "完成了结业挑战的前半",
                             _rc_m_first.issubset(_rc_done),
                             ""))
-        achievements.append(("proof_master", "证明大师", "完成结业挑战全部五级",
+        achievements.append(("proof_master", "证明大师", "完成了结业挑战的全部",
                             _rc_m_all.issubset(_rc_done),
                             ""))
         # 逻辑完备性：全部非定量推理链完成（含主线链与结业链）＋定量链（RC_QUANT_WINDOW）
@@ -2037,53 +2037,54 @@ screen achievement_gallery():
 
     add renpy.Keymap(K_ESCAPE=Function(music_back_to_menu))
 
-    ## 进度总览
-    $ _ach = get_achievements()
-    $ _unlocked = sum(1 for a in _ach if a[3])
+    ## 进度总览（零分母：只列已经留下的痕迹；⛔ 不摆空位、不报 x/N）
+    $ _ach = [a for a in get_achievements() if a[3]]
 
-    # 🔴 2026-10-10 修（宪法 C3 零分母）：原写
-    #   `text "已解锁 {}/{}".format(_unlocked, len(_ach))`
-    #   —— x/N 计数，且「已解锁 x」直接暴露缺口（§一·补2 b3.3 第①＋④类）。
-    #   ⇒ 改为不带计数的栏目名。下方成就网格本身已按解锁态区分呈现。
     text "档案 · 你留下的痕迹":
         size 22
         color "#b8924a"
         xpos 100
         ypos 90
 
-    ## 成就网格（2列×8行=16格，对齐 get_achievements() 当前16条；
-    ##   历史写死 2×7=14，第15/16条直接 Grid overfull 崩屏 —— 2026-10-07 修）
-    grid 2 8:
-        xpos 100
-        ypos 140
-        xsize 1780
-        ysize 820
-        spacing 12
+    if _ach:
+        vpgrid:
+            cols 2
+            xpos 100
+            ypos 140
+            xsize 1780
+            ysize 820
+            spacing 12
+            draggable True
+            mousewheel True
+            scrollbars "vertical"
 
-        for _a in _ach:
-            $ _aid, _aname, _adesc, _aunlocked, _aprog = _a
-            $ _border_col = "#b8924a" if _aunlocked else "#3a3428"
-            frame:
-                padding (16, 10)
-                background (Solid("#2a2015") if _aunlocked else Solid("#141008"))
-                has vbox
+            for _a in _ach:
+                $ _aid, _aname, _adesc, _aunlocked, _aprog = _a
+                frame:
+                    xsize 870
+                    padding (16, 10)
+                    background Solid("#2a2015")
+                    has vbox
 
-                hbox:
-                    spacing 10
-                    text ("●" if _aunlocked else "○"):
-                        size 18
-                        color ("#b8924a" if _aunlocked else "#3a3428")
+                    hbox:
+                        spacing 10
+                        text "●":
+                            size 18
+                            color "#b8924a"
 
-                    vbox:
-                        text _aname:
-                            size 20
-                            color ("#e8e0d0" if _aunlocked else "#5a5248")
-                        text _adesc:
-                            size 14
-                            color ("#8a8075" if _aunlocked else "#4a4438")
-                        # 2026-11-21：原「text _aprog」（0/7、0/20、0 张、0 题…）
-                        # 属 x/N 与计数缺口 ⇒ 按宪法 C3「零分母」整行移除；
-                        # 成就页只留 名称＋描述＋实心/空心点。
+                        vbox:
+                            text _aname:
+                                size 20
+                                color "#e8e0d0"
+                            text _adesc:
+                                size 14
+                                color "#8a8075"
+    else:
+        text "还没有留下痕迹。":
+            size 16
+            color "#8a8075"
+            xpos 100
+            ypos 140
 
 
 ## ===========================================================================

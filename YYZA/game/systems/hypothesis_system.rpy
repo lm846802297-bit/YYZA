@@ -469,7 +469,7 @@ init python:
             elif _new_count == 1:
                 _text = "（你撞到了它的软肋——但远不止于此。）\n" + str(_newly_revealed)
             else:
-                _text = "（又一个软肋——）\n" + str(_newly_revealed) + f"\n（还有 {_total - _new_count} 条没亮出来。）"
+                _text = "（又一个软肋——）\n" + str(_newly_revealed) + "\n（还有别的软肋没亮出来。）"
         elif _state == "partial":
             _text = "（你的证据还差些关键一环，尚不足以戳破它。）"
             _result = "partial"
@@ -849,7 +849,7 @@ init python:
         # 括号内自包含卡号/Flag 引用整段删（（U2-F1）（A4/A8/A9）（P2／H18））
         _s = re.sub(r"（\s*[A-Z]{1,3}\s*[-－]?\s*\d{1,3}(?:\s*[/／、·]\s*[A-Z]{1,3}\s*[-－]?\s*\d{1,3})*\s*）", "", _s)
         # 行内卡号引用（与 A1 / 同 U2-E11 / 见 H18 / ＝P2）
-        _s = re.sub(r"(?<=[与同和按见＝=])\s*[A-Z]{1,3}\s*[-－]?\s*\d{1,3}(?:\s*[/／、]\s*[A-Z]{1,3}\s*[-－]?\s*\d{1,3})*", "", _s)
+        _s = re.sub(r"(?<=[与同和按见＝=])\s*(?!L\d)[A-Z]{1,3}\s*[-－]?\s*\d{1,3}(?:\s*[/／、]\s*[A-Z]{1,3}\s*[-－]?\s*\d{1,3})*", "", _s)
         _s = re.sub(r"[-－][A-Z]{1,3}\d{1,3}", "", _s)      # 缩写卡号 -E11 / -M5 / -W8
         _s = re.sub(r"[＋+]\s*[A-Z]{1,3}\d{1,3}", "", _s)
         _s = re.sub(r"(?:MOT|RF|LP|PATTERN|UK|UG|SF|BGM)\s*-?\s*\d+", "", _s)
@@ -859,6 +859,7 @@ init python:
         _s = re.sub(r"同\s+的", "同一条的", _s)
         _s = re.sub(r"与\s+(?=[，。、）])", "", _s)
         _s = re.sub(r"与\s*[、，]\s*", "与", _s)
+        _s = re.sub(r"L[1-6]\s*层", "这一层", _s)                  # 层号＋层：保留可读指代
         _s = re.sub(r"L\d{2,}(?:\s*[–\-—~]\s*L?\d+)?", "", _s)   # 原作行号
         _s = re.sub(r"L[1-6](?!\d)", "", _s)                     # 层号
         _s = re.sub(r"[HPURQ]\d{1,3}(?![0-9])", "", _s)          # Flag 代号
@@ -884,7 +885,7 @@ init python:
         _s = _s.replace("绑定", "关联")
         _s = _s.replace("动机层", "动机")
         _s = _s.replace("人物层表", "人物表")
-        _s = _s.replace("案层实现呈现", "随案情推进呈现")
+        _s = _s.replace("案层实现呈现", "案情推进呈现")
         _s = _s.replace("不得加码", "不宜过度推断")
         _s = _s.replace("尚无定论细节", "细节尚无定论")
         _s = _s.replace("竞争解", "另一种读法")
@@ -977,6 +978,28 @@ init python:
         _s = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", _s)
         _s = re.sub(r"(?<=[，。；：、！？])\s+", "", _s)
         _s = re.sub(r"\s+(?=[，。；：、！？])", "", _s)
+        # 🔴 2026-12-11 第二轮：删号/删括注后留下的残句与空标点修整
+        _s = re.sub(r"^[\s：:，,、；;。]+", "", _s)
+        _s = re.sub(r"[（【]\s*[）】]", "", _s)
+        _s = re.sub(r"[（【]\s*[，、；：／/]+\s*[）】]", "", _s)
+        _s = re.sub(r"[：:]\s*[。；;]", "。", _s)
+        _s = re.sub(r"[，、；]\s*[。；;]", "。", _s)
+        _s = re.sub(r"[，、；：]\s*[／/]\s*", "，", _s)
+        _s = re.sub(r"[／/]\s*[。；;]", "。", _s)
+        _s = re.sub(r"[（【]\s*[／/]\s*", "（", _s)
+        _s = re.sub(r"\s*[／/]\s*[）】]", "）", _s)
+        _s = re.sub(r"与\s*(?=[，。；：、）】])", "", _s)
+        _s = re.sub(r"^正向解答[：:]\s*[。；]?$", "", _s)
+        _s = re.sub(r"（[^）]*[A-Z]\d+[^）]*＝[^）]*）", "", _s)
+        _s = re.sub(r"必须与\s*分开", "两者不同", _s)
+        _s = re.sub(r"#\d+", "", _s)
+        _s = re.sub(r"[：:]\s*——\s*", "", _s)
+        _s = re.sub(r"\s+[／/]\s*(?=[。；，、])", "", _s)
+        _s = re.sub(r"[（【]\s*[）】]", "", _s)
+        _s = re.sub(r"^正向解答[。；]?$", "", _s)
+        _s = re.sub(r"与\s*(?=冲突|矛盾|相反|一致|相同|有关|无关)", "", _s)
+        _s = re.sub(r"是的(?=(?:实施者|真凶|凶手|主谋|执行者|共犯|犯人|作者|答案))", "是", _s)
+        _s = re.sub(r"[，、；：]{2,}", "，", _s)
         _s = _s.strip(" ，、；")
         if re.fullmatch(r"[—\-–\s]*", _s):
             return ""
@@ -2265,10 +2288,10 @@ init python:
     # ================================================================
 
     _ECHO_TEMPLATES = [
-        "你写下了{submitted}个判断——其中{rejected}个被现实驳回了，{verified}个被现实印证了。",
-        "在这{submitted}次提交里，你{rejected}次看走了眼，{verified}次看对了方向。",
-        "你试过{submitted}个假设。{rejected}个碎了，{verified}个立住了。",
-        "你的手帐里记着{submitted}个念头。{rejected}个已被划掉，{verified}个还在发光。",
+        "你写下的判断，有的被现实驳回，有的被现实印证——每一笔都在替你排除一种可能。",
+        "一次次提交里，你看走过眼，也看对过方向——手帐都记着。",
+        "你试过的假设，有的碎了，有的立住了——它们都成了你脚下的路。",
+        "手帐里的念头，有的已被划掉，有的还在发光——那都是你走过的地方。",
     ]
 
     _ECHO_VERSED = [
@@ -2306,16 +2329,15 @@ init python:
         _case_notes = store.hs_case_notes
         if _case_notes:
             _case_list = "、".join(sorted(_case_notes.keys()))
-            _lines.append("你深入了 {} 个案件（{}）——每个案件的面貌，都是你推理的切片。".format(
-                len(_case_notes), _case_list))
+            _lines.append("你深入了这些案件：{}——每个案件的面貌，都是你推理的切片。".format(
+                _case_list))
 
         # 段落三：风格与成就
         if _rep["style_label"]:
             _lines.append("（{}）——这不是评判，这是你的推理在回响。".format(_rep["style_desc"]))
 
         if _rep["achievements"]:
-            _lines.append("◎ {} 个成就已在暗中解锁——它们记录着你不一定察觉到的坚持。".format(
-                len(_rep["achievements"])))
+            _lines.append("◎ 有些成就已在暗中亮起——它们记录着你不一定察觉到的坚持。")
 
         # 段落四：诗意收尾
         _lines.append("")
@@ -2525,11 +2547,11 @@ init python:
                 if "verify" in _events:
                     _marks.append("✓")
                 if "reject" in _events:
-                    _marks.append("✗×{}".format(_events["reject"]))
+                    _marks.append("✗")
                 if "conflict" in _events:
                     _marks.append("⚡")
                 if "retry" in _events:
-                    _marks.append("↻×{}".format(_events["retry"]))
+                    _marks.append("↻")
                 _mark_str = " ".join(_marks) if _marks else "・"
                 _route_parts.append("{} [{}]".format(hs_case_label(_case), _mark_str))
             _lines.append("  ".join(_route_parts))
@@ -2563,15 +2585,15 @@ init python:
             _case = _node["case"]
             _details = []
             if "first" in _events:
-                _details.append("🌱 首次触及（第 {} 次提交）".format(_node["first_order"]))
+                _details.append("🌱 首次触及")
             if "reject" in _events:
-                _details.append("✗ 被驳倒 {} 次".format(_events["reject"]))
+                _details.append("✗ 被驳倒过")
             if "verify" in _events:
-                _details.append("✓ 被证实 {} 次".format(_events["verify"]))
+                _details.append("✓ 被证实过")
             if "conflict" in _events:
                 _details.append("⚡ 矛盾出现")
             if "retry" in _events:
-                _details.append("↻ 反复推敲 {} 次".format(_events["retry"]))
+                _details.append("↻ 反复推敲过")
             _lines.append("{}: {}".format(hs_case_label(_case), " ｜ ".join(_details)))
 
         if not _has_events:
@@ -2581,6 +2603,6 @@ init python:
         _total_nodes = len(_nodes)
         _total_events = sum(sum(n["events"].values()) for n in _nodes)
         _lines.append("")
-        _lines.append("跨 {} 个案件 · {} 个关键事件".format(_total_nodes, _total_events))
+        _lines.append("这些就是你走过的路。")
 
         return _lines

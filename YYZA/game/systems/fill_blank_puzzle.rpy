@@ -325,7 +325,7 @@ screen fill_blank_puzzle():
 
     if current_puzzle:
         # 标题
-        text "🧩 推理拼图 · 第%d层" % current_puzzle.layer:
+        text "🧩 推理拼图":
             xalign 0.5
             yalign 0.05
             size 28

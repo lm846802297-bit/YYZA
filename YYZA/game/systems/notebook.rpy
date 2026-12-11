@@ -867,7 +867,7 @@ screen notebook_screen(initial_tab="H", initial_sel=None):
                                 size 24
                                 color "#e8e0d0"
 
-                        text "你翻遍了{}个地方".format(_pml):
+                        text "你走过的路，都留在了这里":
                             size 14
                             color "#6a6258"
 

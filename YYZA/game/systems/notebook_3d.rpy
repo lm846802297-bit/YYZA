@@ -2762,7 +2762,7 @@ screen journal_page_content(page_data, side):
                                         text "[_ptn]":
                                             size 18
                                             color jtext_hi
-                                    text "你已经在 [_pml] 个地方留下脚印":
+                                    text "你已经在手帐里留下了自己的脚印":
                                         size 11
                                         color jtext_sub
                                     null height 10

@@ -31,6 +31,14 @@ init -1 python:
         "designer": "●",
     }
 
+    # 玩家面状态词（⛔ 不显示 ok/warn/no/designer 这类内部码）
+    UNIT2D_STATUS_NAMES = {
+        "ok": "合得上",
+        "warn": "有点勉强",
+        "no": "凑不到一块",
+        "designer": "—",
+    }
+
     # 12 个角色 ID（0-11）
     def _unit2d_player_ids():
         return list(range(12))
@@ -90,7 +98,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
             xalign 0.5
             spacing 4
             for _u in [1, 2, 3, 4, 5, 6, 7]:
-                $ _unit_name = UNIT2D_UNIT_NAMES.get(_u, "U-" + str(_u))
+                $ _unit_name = UNIT2D_UNIT_NAMES.get(_u, "第" + str(_u) + "组")
                 $ _is_revealed = _u in _revealed
                 $ _is_current = _u == _current_unit
                 if _is_current:
@@ -123,13 +131,13 @@ screen unit_2d_matrices_player(_as_overlay=False):
         #      ⛔ 系统不代玩家数数 / 代报数量（同 C17「系统不得代劳推理」）。
         #      ⇒ `_counts`（含 ok/warn/total）因此不再被本屏消费，一并移除（⛔ 不留死代码）。
         if _current_unit in _revealed:
-            $ _stat_text = "U-" + str(_current_unit) + "：这一组的组合已摊在眼前"
+            $ _stat_text = UNIT2D_UNIT_NAMES.get(_current_unit, "这一组") + "：组合已摊在眼前"
             text _stat_text:
                 size 13
                 color "#c9b98a"
                 xalign 0.5
         else:
-            $ _locked_text = "U-" + str(_current_unit) + "：尚未揭示"
+            $ _locked_text = "这一组还隔着一层雾"
             text _locked_text:
                 size 13
                 color "#5c6470"
@@ -180,7 +188,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                                         xysize (38, 26)
                                         background Solid("#b8924a" if _selected else ("#2a2620" if _unlocked else "#191c22"))
                                         hover_background Solid("#3a342a")
-                                        action ([SetScreenVariable("_sel", dict(_cell, a=_s, b=_t)), SetScreenVariable("_feedback", _cell.get("label", "?"))] if _unlocked else SetScreenVariable("_feedback", "U-" + str(_current_unit) + " 尚未揭示"))
+                                        action ([SetScreenVariable("_sel", dict(_cell, a=_s, b=_t)), SetScreenVariable("_feedback", _cell.get("label", "?"))] if _unlocked else SetScreenVariable("_feedback", "这一格还隔着一层雾"))
                                         text _icon:
                                             size 12
                                             color _color
@@ -201,7 +209,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                                         xysize (38, 26)
                                         background Solid("#b8924a" if _selected else ("#2a2620" if _unlocked else "#191c22"))
                                         hover_background Solid("#3a342a")
-                                        action ([SetScreenVariable("_sel", dict(_cell, a=min(_s,_t), b=max(_s,_t))), SetScreenVariable("_feedback", _icon + " " + _cell.get("label", "?"))] if _unlocked else SetScreenVariable("_feedback", "U-" + str(_current_unit) + " 尚未揭示"))
+                                        action ([SetScreenVariable("_sel", dict(_cell, a=min(_s,_t), b=max(_s,_t))), SetScreenVariable("_feedback", _icon + " " + _cell.get("label", "?"))] if _unlocked else SetScreenVariable("_feedback", "这一格还隔着一层雾"))
                                         text (_type if _unlocked else "?"):
                                             size 11
                                             color _color
@@ -231,7 +239,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                     text _detail_text:
                         size 15
                         color UNIT2D_TYPE_COLORS.get(_sel.get("type", "?"), "#e8ddc8")
-                    $ _meta_text = "类型：" + _type_name + "    状态：" + _sel.get("status", "?")
+                    $ _meta_text = "类型：" + _type_name + "    状态：" + UNIT2D_STATUS_NAMES.get(_sel.get("status", ""), "—")
                     text _meta_text:
                         size 12
                         color "#9a8f78"

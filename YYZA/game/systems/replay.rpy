@@ -127,16 +127,7 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                 $ _text = _info.get("text", "")
                 $ _ann = replay_annotation(_cid, _rl_layer)
 
-                # 分类标签
-                hbox:
-                    spacing 10
-                    $ _cat_label = "[" + _cat + "]"
-                    text "{color=#8a7a5a}[_cat_label]{/color}" size 22:
-                        color "#8a7a5a"
-                    text "[_cid]" size 22:
-                        color "#6a6055"
-
-                # 标题
+                # 标题（零分母/去编号：⛔ 不显示 H/R/U 类目码与线索编号）
                 text "[_title]" size 28:
                     color "#f3e2bc"
 
