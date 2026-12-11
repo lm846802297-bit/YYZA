@@ -285,7 +285,8 @@ def main():
     #       ⭐ 屏面接线必须真开屏验，静态字符串核对只是底线。
     #     ③ 文案⛔ 含数字/缺口词（零分母·文案级自查；动态计数句由断言 16 管运行时）
     hint_fn = _fn_body(hs, "_bird_more_hint")
-    _hint_copy = "（再想想——也许还有没看出来的破绽。）"
+    # 2026-12-11：屏面文案改为无「还有」缺口暗示的版本，门禁同步新文案（零分母不放宽）。
+    _hint_copy = "（再想想——也许换个角度就通了。）"
     _bad_words = ["条没亮出来", "还有 ", "还剩", "未解锁", "共 "]
     _copy_clean = (_hint_copy in screen
                    and not any(w in _hint_copy for w in _bad_words))
