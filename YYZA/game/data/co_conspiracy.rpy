@@ -172,8 +172,12 @@ init -1 python:
                 continue
             name_a = COCONSPIRACY_NAMES.get(a, str(a))
             name_b = COCONSPIRACY_NAMES.get(b, str(b))
-            label = "%s × %s（%s%s）" % (name_a, name_b, c["type"], ("·" + ref) if ref else "")
-            rows.append(label + " 证据=" + ",".join(c["evidence"]))
+            _type_text = {
+                "独": "单独行动", "证": "互为不在场证明", "接": "接力", "使": "指使",
+                "=": "平等共谋", "M": "主谋与执行", "替": "顶替", "扮": "冒充", "轮": "轮演",
+            }.get(c.get("type", ""), "关系")
+            label = "%s × %s（%s）" % (name_a, name_b, _type_text)
+            rows.append(label + "，有材料可以对照")
         if not rows:
             if current_layer < 1:
                 return "【共犯潜力·结构知识】目前还没有足够线索来确认共犯关系，继续收集。"

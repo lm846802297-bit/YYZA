@@ -20,10 +20,10 @@ define config.name = _("有翼之暗")
 ##         Ren'Py 把该异常吞成错误屏、继续跑主线撞 menu 卡死，现象与崩溃一模一样、
 ##         stdout 零 traceback → 过去所有「warp 冒烟无异常＝通过」的结论都不可信。
 ##   另见：YYZA/game/_u_reach_probe.rpy（探针必须靠 warp 才能跑）。
-## ⚠️ 打包发布前：True 会在正式版开放开发者菜单（shift+D、warp 等），
-##    发布前按需改回 False，或按 build 变体控制。
+## ⚠️ 打包发布：用 "auto"（源码运行＝开发者模式；构建版自动关闭），
+##    ⛔ 不要写死 True——那会把开发者菜单与「编剧查表」带进正式版。
 ## ---------------------------------------------------------------------------
-define config.developer = True
+define config.developer = "auto"
 
 ## 🔴 2026-09-24 修复：hash_seen=False 已在 Ren'Py SDK config.py 中设为默认值
 ## 原因：hash_seen=True 时 seen_key 为 hash64 大整数（~1.2e19），而 _seen_ever

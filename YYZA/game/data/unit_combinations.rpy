@@ -129,11 +129,9 @@ init -1 python:
             # enumeration during a first playthrough gives away its structure.
             if not check_week2_unlocked():
                 return ""
-            stats = combo_stats()
             hits.append(
-                "【共犯穷举·结构知识】二人组共 {pairs_total} 组，其中满覆盖 {pairs_cover7} 组；"
-                "三人组共 {triples_total} 组，其中满覆盖 {triples_cover7} 组"
-                "（抗单点失效者仅 {triples_robust7} 组）；"
-                "四人组共 {quads_total} 组，其中满覆盖 {quads_cover7} 组".format(**stats)
+                "【共犯穷举·结构知识】二人组、三人组、四人组都已经逐一排过；"
+                "其中有些组合能覆盖全部已知关系，有些不能；"
+                "三人组里，能一直站得住的极少。"
             )
         return "；".join(hits) if hits else ""

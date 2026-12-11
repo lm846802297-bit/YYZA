@@ -167,6 +167,7 @@ screen chessboard_screen():
 
             # 线索卡网格
             grid 2 4:
+                allow_underfull True
                 spacing 15
                 xalign 0.5
 

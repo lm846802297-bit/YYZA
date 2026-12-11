@@ -261,15 +261,31 @@ testsuite yyza_knowledge_context:
         $ persistent.week_ever_reached = _old_week_ever
         assert eval _first_week == ""
         assert eval "共犯穷举·结构知识" not in _ai_first_week
-        assert eval "二人组共 45 组" in _second_week
+        assert eval "二人组" in _second_week
+        assert eval "45" not in _second_week
         assert eval "共犯穷举·结构知识" in _ai_second_week
+        assert eval "45" not in _ai_second_week
 
-    testcase conspiracy_counts_keep_total_and_full_coverage_order:
+    testcase conspiracy_context_stays_qualitative:
         $ _old_week_ever = getattr(persistent, "week_ever_reached", 1)
         $ persistent.week_ever_reached = 2
         $ _context = combo_kg_context("共犯")
         $ persistent.week_ever_reached = _old_week_ever
-        assert eval _context == "【共犯穷举·结构知识】二人组共 45 组，其中满覆盖 12 组；三人组共 120 组，其中满覆盖 66 组（抗单点失效者仅 3 组）；四人组共 210 组，其中满覆盖 160 组"
+        assert eval "二人组" in _context
+        assert eval "三人组" in _context
+        assert eval "四人组" in _context
+        assert eval "覆盖全部已知关系" in _context
+        assert eval "45" not in _context
+        assert eval "120" not in _context
+        assert eval "210" not in _context
+
+    testcase conspiracy_context_has_no_internal_ids:
+        $ _coc = co_conspiracy_kg_context("香月和麦卡托能共犯吗", current_layer=5)
+        assert eval "香月 × 麦卡托" in _coc
+        assert eval "互为不在场证明" in _coc
+        assert eval "L5" not in _coc
+        assert eval "P1" not in _coc
+        assert eval "R08" not in _coc
 
     testcase coverage_context_respects_topic_and_truth_unlock:
         $ _old_max_layer = getattr(persistent, "max_layer_ever", 0) or 0
@@ -284,11 +300,17 @@ testsuite yyza_knowledge_context:
         $ persistent.max_layer_ever = _old_max_layer
         assert eval _locked == ""
         assert eval _off_topic == ""
-        assert eval "L5+P4 可覆盖" in _unlocked
-        assert eval "你当前层 L5" in _unlocked
+        assert eval "没有全能解" in _unlocked
+        assert eval "你此刻的读法" in _unlocked
+        assert eval "L5" not in _unlocked
+        assert eval "P4" not in _unlocked
+        assert eval "64%" not in _unlocked
         assert eval "覆盖率结构知识" not in _ai_locked
         assert eval "覆盖率结构知识" not in _ai_off_topic
         assert eval "覆盖率结构知识" in _ai_unlocked
+        assert eval "L5" not in _ai_unlocked
+        assert eval "U-7" not in _ai_unlocked
+        assert eval "64%" not in _ai_unlocked
 
 
 testsuite yyza_ending_records:

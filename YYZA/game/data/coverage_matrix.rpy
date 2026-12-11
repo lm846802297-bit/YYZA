@@ -169,12 +169,11 @@ init -1 python:
         if not asks_about_coverage or getattr(persistent, "max_layer_ever", 0) < 5:
             return ''
         hits = []
-        hits.append('【覆盖率结构知识】没有全能解：当前已确认的单一解最高 64%；L4 官方答案仅 36%；L5+P4 可覆盖 93%，U-7 的装置/协助者部分仍待核。')
+        hits.append('【覆盖率结构知识】没有全能解：任何单一解释都只能照亮一部分；'
+                    '更完整的读法能照亮更多地方，但仍有一些地方没被说死。')
         if player_layer:
             d = coverage_depth(player_layer)
             if d:
-                _score = d['score']
-                _sol = d['solution']
-                _est = '（估算值）' if d.get('estimate') else ''
-                hits.append('你当前层 %s（覆盖 %s %s%s），解答：%s' % (d['layer'], _score, d['coverage'], _est, _sol))
+                _est = '（估算）' if d.get('estimate') else ''
+                hits.append('你此刻的读法还留着一些没有接上的地方%s。' % _est)
         return '；'.join(hits) if hits else ''

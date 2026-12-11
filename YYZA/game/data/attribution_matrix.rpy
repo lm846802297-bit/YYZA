@@ -104,7 +104,11 @@ init -1 python:
             if not attribution_dlc_is_unlocked(edge_subject, target):
                 locked_count += 1
                 continue
-            rows.append(edge["label"] + "（" + edge["type"] + "，证据=" + ",".join(evidence) + "）")
+            _etype = {
+                "共": "共谋", "替": "替罪", "影": "影子", "误": "误认",
+                "互": "互相嫁祸", "指": "指使", "接": "接力", "借": "借势", "设": "设局",
+            }.get(edge.get("type", ""), "关系")
+            rows.append(edge["label"] + "（" + _etype + "，有材料可以对照）")
         if not rows and locked_count:
             return "【嫁祸关系·结构知识】你尚未揭示任何一条确切的嫁祸方向，继续收集线索。"
         return "【嫁祸关系·结构知识】" + "；".join(rows) if rows else ""
