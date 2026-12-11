@@ -316,10 +316,16 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                         timer 4.0 action SetVariable("hs_achievement_toast", "")
 
             # 反思摘要可以越来越长；独立滚动，不把下方的卡片和提交按钮推出画面。
+            # 2026-12-11 真机走查：无摘要时不再固定占 210px，避免工具条与卡列表之间空裂。
+            $ _hs_conflict_pairs = hs_conflict_pairs()
+            $ _hs_rba_items = rba_audit()
+            $ _hs_clue_hints = hs_clue_hints()
+            $ _hs_summary_blocks = (1 if _hs_conflict_pairs else 0) + (1 if _hs_rba_items else 0) + (1 if quant_has_any() else 0) + (1 if hs_chain_link_toast else 0) + (1 if _hs_clue_hints else 0) + (1 if store.hs_style_label else 0) + (1 if store.hs_style_reaction else 0) + (1 if store.hs_resonance_toast else 0) + (1 if store.hs_resonance_text else 0)
+            $ _hs_summary_h = min(210, 80 + 50 * max(0, _hs_summary_blocks - 1)) if _hs_summary_blocks else 0
             viewport:
                 id "hs_summary_scroll"
                 xsize 1220
-                ysize 210
+                ysize _hs_summary_h
                 scrollbars "vertical"
                 mousewheel True
                 draggable True

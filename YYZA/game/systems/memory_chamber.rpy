@@ -211,18 +211,19 @@ screen memory_chamber_screen():
             action SetScreenVariable("mem_section", "rejoin")
             text_color "#cdbfa0" text_size 16
 
-    # 陈列区
+    # 陈列区（2026-12-11：条目少时收短面板，条目多时保留 480 并给滚动条）
+    $ _active_section = "endings" if mem_section == "overturned" and not _has_overturned else mem_section
+    $ _shown = [i for i in _mem_items if i.section == _active_section]
+    $ _mem_h = 480 if len(_shown) >= 4 else (380 if len(_shown) == 3 else 300)
     frame:
-        xalign 0.5 yalign 0.24 xsize 900 ysize 480 background "#2a2520" padding (20, 20, 20, 20)
-
-        $ _active_section = "endings" if mem_section == "overturned" and not _has_overturned else mem_section
-        $ _shown = [i for i in _mem_items if i.section == _active_section]
+        xalign 0.5 ypos 0.205 xsize 900 ysize _mem_h background "#2a2520" padding (20, 20, 20, 20)
 
         if _shown:
             viewport:
                 mousewheel True
                 draggable True
-                xalign 0.5 xsize 860 ysize 440
+                scrollbars "vertical"
+                xalign 0.5 xsize 844 ysize (_mem_h - 40)
                 vbox spacing 10:
                     for _it in _shown:
                         frame:

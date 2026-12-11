@@ -389,7 +389,13 @@ init python:
         if _r != "rejected":
             return [], 0, False
         card = SOLUTION_CARDS.get(sid) or {}
-        _all = list(card.get("rebuttals", []) or [])
+        # 显示层过滤：有些反证原文整条都是研发批注，清洗后为空；不把空行算进玩家可见条目。
+        _all = [r for r in (card.get("rebuttals", []) or [])
+                if hs_player_text(str(r)).strip()]
+        if not _all:
+            # 极少见：整条反证原文都是研发批注，清洗后没有可读文本。
+            # 不显示空行，也不让驳回态只剩一个标题。
+            _all = ["（这一条没有留下可陈列的反证。）"]
         _total = len(_all)
         _cnt = int((hs_reveal_count or {}).get(sid, 0))
         _revealed = _all[:_cnt]
@@ -832,6 +838,62 @@ init python:
         _s = re.sub(r"\s+）", "）", _s)
         _s = re.sub(r"[ \t]{2,}", " ", _s)
         _s = re.sub(r"[，、；]{2,}", "，", _s)
+        # 🔴 2026-12-11 第三轮：卡库 summary/rebuttals 仍残留的解答分类与层结构词。
+        #    只改显示层；数据仍保留研发分类供内部查阅。
+        _s = _s.replace("头注", "开头说明")
+        _s = _s.replace("裁定", "定论")
+        _s = _s.replace("待定论", "尚无定论")
+        _s = _s.replace("正向解答候选", "一种可能的读法")
+        _s = _s.replace("正向解答", "这一读法")
+        _s = _s.replace("真解候选", "一种可能的读法")
+        _s = _s.replace("真解答", "这一读法")
+        _s = _s.replace("真解", "这一读法")
+        _s = _s.replace("伪解答", "另一种读法")
+        _s = _s.replace("伪解", "另一种读法")
+        _s = _s.replace("归因必须绑", "要把人物和手法一起看")
+        _s = _s.replace("人物不得与手法脱钩", "人物不能和手法脱开")
+        _s = _s.replace("归因可换", "解释可以换")
+        _s = _s.replace("单一归因", "单一解释")
+        _s = _s.replace("归因层", "解释的层次")
+        _s = _s.replace("归因", "解释")
+        _s = _s.replace("事实层", "明写的事实")
+        _s = _s.replace("现象层", "现场的样子")
+        _s = re.sub(r"第[一二三四五六七八九十\d]+层", "更深一层", _s)
+        _s = _s.replace("下一层", "更深一层").replace("更高层", "更深一层").replace("本层", "这一层")
+        _s = _s.replace("本卡", "这一条")
+        _s = _s.replace("单元", "这一案")
+        _s = _s.replace("补表", "补充对照")
+        _s = _s.replace("Flag", "标记").replace("flag", "标记")
+        _s = _s.replace("新增读法 标记", "新增的一种读法")
+        _s = _s.replace("正向候选", "一种可能的读法")
+        _s = _s.replace("另一种读法候选", "另一种读法")
+        _s = _s.replace("这一读法候选", "这一读法")
+        _s = _s.replace("待实现设计定论细节", "细节尚无定论")
+        _s = _s.replace("待实现设计定论", "尚无定论")
+        _s = _s.replace("待实现设计细化", "细节尚无定论")
+        _s = _s.replace("待实现设计", "尚无定论")
+        _s = _s.replace("待实现定论", "尚无定论")
+        _s = re.sub(r"待\s*[A-Z]?\s*[-－]?\s*\d*\s*实现(?:设计)?(?:定论|裁定|细化)?(?:细节)?", "尚无定论", _s)
+        _s = _s.replace("实现时", "写到这一步时")
+        _s = _s.replace("实现纪律", "写作纪律")
+        _s = _s.replace("实现方式", "做法")
+        _s = _s.replace("这一层的实施者", "这一条的实施者")
+        _s = _s.replace("错在解释的层次级、对在现象", "错在解释，不在现场")
+        _s = _s.replace("错在解释的层次、对在现象", "错在解释，不在现场")
+        _s = _s.replace("层次级", "层次")
+        _s = _s.replace("被推翻的层", "被推翻的读法")
+        _s = _s.replace("疑点见。", "疑点仍悬着。")
+        _s = _s.replace("母题注：", "母题：")
+        _s = _s.replace("疑点见。", "疑点仍悬着。")
+        _s = _s.replace("单一解释解释", "单一解释")
+        _s = _s.replace("9 这一案各配", "每一案各配")
+        _s = _s.replace("解释于", "归到")
+        _s = _s.replace("是的结论", "这一读法的结论")
+        _s = _s.replace("现场现象", "现场情况")
+        _s = _s.replace("误诊在被明确归到", "误诊被明确归到")
+        _s = _s.replace("现象（", "现场（")
+        _s = _s.replace("现象不可改", "现场不可改")
+        _s = _s.replace("她是一种可能的读法", "她是一个可能的方向")
         _s = _s.strip(" ，、；")
         if re.fullmatch(r"[—\-–\s]*", _s):
             return ""
