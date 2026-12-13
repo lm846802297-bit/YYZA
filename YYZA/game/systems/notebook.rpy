@@ -14,6 +14,8 @@
 # ============================================================================
 init offset = -1
 
+default notebook_timeline_beats = ()
+
 ## ---- 章名（暗章用；只列已解锁章名，空位留白）----
 define LAYER_NAMES = {
     1: "被演出的现场",
@@ -205,14 +207,17 @@ init python:
         3: {"11:00": "H08", "12:20": "H08", "12:30": "H08"},
         4: {"07:10": "H09", "07:30": "H09", "08:00": "H09",
             "14:00": "H10"},
-        # The event table dates the lecture to Day 5; the story awards R05
-        # later. Never reveal these rows on a branch that skipped that scene.
-        5: {"09:30": "H10", "14:00": "R05", "18:30": "H11"},
+        5: {"09:30": "H32", "20:00": "U98"},
         6: {"07:00": "H60", "07:40": "H12", "08:00": "H60",
             "08:30": "H60", "09:30": "H60"},
         7: {"08:30": "H13", "08:40": "H13", "09:00": "H13",
             "09:30": "H14", "10:00": "H15"},
     }
+
+    def notebook_mark_timeline_beat(beat):
+        seen = getattr(store, "notebook_timeline_beats", ()) or ()
+        if beat not in seen:
+            store.notebook_timeline_beats = tuple(seen) + (beat,)
 
     def notebook_timeline_revealed_rows(day):
         """Return visible timeline rows with stable original indices."""
@@ -223,6 +228,11 @@ init python:
                 continue
             # Clue-linked facts must follow their own clue. The table above is
             # only a fallback for scene rows without a dedicated clue_ref.
+            beat = row.get("reveal_beat")
+            if beat and beat not in (getattr(store, "notebook_timeline_beats", ()) or ()):
+                # Later clues keep these rows available in older saves.
+                if not any(has(cid) for cid in row.get("after_clues", ())):
+                    continue
             gate = row.get("clue_ref") or gates.get(row.get("time"))
             if not gate or has(gate):
                 visible.append((i, row))

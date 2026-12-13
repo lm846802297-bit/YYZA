@@ -81,7 +81,7 @@ screen notebook_timeline_view_b(day=None, initial_expansion=None, max_day=None):
             for _i, _ev in _rows:
                 $ _t = _ev.get("time", "")
                 $ _txt = _ev.get("text", "")
-                $ _loc = _ev.get("location", "")
+                $ _loc = _ev.get("location_label") or _ev.get("location", "")
                 $ _tag = _ev.get("layer_tag", "")
                 $ _cr = _ev.get("clue_ref")
                 $ _chs = "、".join(c for c in (_ev.get("characters") or [])
@@ -109,7 +109,7 @@ screen notebook_timeline_view_b(day=None, initial_expansion=None, max_day=None):
                                 spacing 14
                                 xalign 0.0
                                 # 时刻列
-                                text _t size 17 color ("#e8a3ac" if _hit else "#a5865e")
+                                text (_ev.get("time_label") or _t) size 17 color ("#e8a3ac" if _hit else "#a5865e")
                                 # 内容列
                                 vbox:
                                     spacing 2

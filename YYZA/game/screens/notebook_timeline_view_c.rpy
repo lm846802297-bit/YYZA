@@ -82,7 +82,7 @@ screen notebook_timeline_view_c(day=None, only_motif=False, only_actor=False, ma
                 for _ev in _anchors:
                     $ _t = _ev.get("time", "")
                     $ _txt = _ev.get("text", "")
-                    $ _loc = _ev.get("location", "")
+                    $ _loc = _ev.get("location_label") or _ev.get("location", "")
                     $ _motif = (_ev.get("motif") or "") if _show_motif else ""
                     $ _actor = _ev.get("actor")
 
@@ -98,7 +98,7 @@ screen notebook_timeline_view_c(day=None, only_motif=False, only_actor=False, ma
                                     spacing 14
                                     xalign 0.0
                                     # 时刻列
-                                    text _t size 17 color "#a5865e"
+                                    text (_ev.get("time_label") or _t) size 17 color "#a5865e"
                                     # 内容列
                                     vbox:
                                         spacing 2
