@@ -64,7 +64,7 @@ define RETRO_FALSIFIABLE = {
     "R26": {
         "title": "钥匙是偶然发现的",
         "original_premise": "房间钥匙是在有马尸体旁边偶然发现的——这是密室成立的关键证据。",
-        "new_evidence": "但最早发现钥匙的是木更津。谁先接触尸体，谁才有机会把钥匙塞进去。",
+        "new_evidence": "已知最先发现钥匙的是木更津。他有接触证物的机会，但不能据此排除别人更早接触。",
         "conclusion": "密室是伪造的。有人把钥匙塞进了死者手里——而那个人，就是先到现场的人。",
         "reveal_layer": "L3",
         "unlock_day": 5,

@@ -460,6 +460,7 @@ label ch2_twins:
     # [批 6] hiasa _su 惊讶差分：「您、您见到她们了吗」——慌乱失态
     show expression spr_fit_alpha("spr_hiasa_01_su") as spr_hiasa at sprite_right
     hisae "万里绘小姐和加奈绘小姐……您、您见到她们了吗？！"
+    $ notebook_mark_timeline_beat("d5_twins_missing")
     # [态度回响·刀] 只有 d2 你对她们挥过手，这一下才会在她们失踪时回来咬你。
     #   你对她们好过，所以那一下摆手才成了刀；你若当时转身就走，便没有这一下。
     if getattr(store, "waved_at_twins", False):
@@ -473,6 +474,7 @@ label ch2_twins:
     hisae "可是，我好恨啊……而且可能已经……"
     "（语至末尾已不成句。日纱的模样，让人觉得她就像女儿被掳走的德墨忒尔。）"
     sugihiko "现在不是说这种话的时候！——香月先生，能否也一起来帮忙寻找？"
+    $ notebook_mark_timeline_beat("d5_twins_search")
     kozuki "当然。不过，你的那位麦卡托君呢？"
     "听到麦卡托的名字，菅彦反倒苦起了一张脸。"
     sugihiko "他不在他的房间里。"
@@ -732,6 +734,7 @@ label ch2_lake_boat:
     scene bg_lake_boat_number2_3d with dissolve  # 3D资产A07：湖畔晨雾·船景版
     $ play_sfx("water")
     "几小时后，警部等人赶到了。尸体，以及蜂拥至尸体旁的鉴识人员。"
+    $ notebook_mark_timeline_beat("d5_police_lake")
     "（不知已见过多少次的场景，又在这湖畔重演了。）"
     # [批 6] ch2_lake_boat 补铺：horii @left（现场报告）、tsujimura @right、hiasa @center
     show expression spr_fit_alpha("spr_horii_01_ne") as spr_horii at sprite_left
@@ -739,6 +742,7 @@ label ch2_lake_boat:
     show expression spr_fit_alpha("spr_hiasa_01_ne") as spr_hiasa at sprite_center
     horii "时间是下午一点半至二点半之间。"
     "检视过尸体的堀井刑警报告说。尚未判明哪具是加奈绘，哪具是万里绘。"
+    $ notebook_mark_timeline_beat("d5_lake_window")
     horii "从船里残留的血量来看，两人应该都是在这里被斩首的。"
     tsujimura "日纱婆婆，你能分清万里绘小姐和加奈绘小姐吗？"
     "家政妇摇头。"

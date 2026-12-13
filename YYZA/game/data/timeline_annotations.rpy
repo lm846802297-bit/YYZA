@@ -164,9 +164,6 @@ init -1 python:
             "target_type": "timeline",
             "target_id": "day5_timeline",
             "annotations": [
-                {"time_anchor": "14:30", "level": "L3",
-                 "text": "第七种解答：为凶手而做的环境设定",
-                 "revealed_by": "R05", "reveal_layer": "L3"},
                 {"time_anchor": "18:00", "level": "H",
                  "text": "双胞胎在湖心小船上被一同斩首",
                  "revealed_by": "H11", "reveal_layer": "L2"},
@@ -186,6 +183,15 @@ init -1 python:
                 {"time_anchor": "07:20", "level": "H",
                  "text": "头颅被摆在 LP 唱片之上",
                  "revealed_by": "H12", "reveal_layer": "L2"},
+            ],
+        },
+        "day7_timeline": {
+            "target_type": "timeline",
+            "target_id": "day7_timeline",
+            "annotations": [
+                {"time_anchor": "07:50", "level": "L3",
+                 "text": "第七种解答：为凶手而做的环境设定",
+                 "revealed_by": "R05", "reveal_layer": "L3"},
             ],
         },
         "day8_timeline": {

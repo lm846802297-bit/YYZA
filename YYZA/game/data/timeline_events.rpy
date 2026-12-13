@@ -315,32 +315,25 @@ init -1 python:
              "characters": ["麦卡托鲇", "香月实朝"], "layer_tag": "phenomenon"},
             {"time": "11:00", "text": "麦卡托称房间就在香月隔壁", "location": "走廊(2F)",
              "characters": ["麦卡托鲇"], "layer_tag": "phenomenon"},
-            # ★ 2026-10-10 修正（审计 A1）：本节原误放 **d7 14:00–16:00**——
-            #   而 d7 08:30 已「发现麦卡托尸体」⇒ 尸体在讲课（逻辑矛盾）。
-            #   ✅ 依据圣经 §7.7.4 L8853：「他死于**第七天**…与提出解答（**day 5**）相隔约两天」
-            #      ＋ L1688「麦卡托｜**七章**｜"第七种解答"」⇒ **第七种解答 ＝ day 5**（即本日）。
-            #   ⚠️「驳倒」原记 16:00 与本日 16:00「日纱吵嚷报告双胞胎失踪」撞时刻 ⇒ 调为 15:30。
-            {"time": "14:00", "text": "午后会客厅集会开场", "location": "会客室",
-             "characters": ["麦卡托鲇"], "layer_tag": "phenomenon"},
-            {"time": "14:30", "text": "麦卡托推理秀：第七种解答", "location": "会客室",
-             "characters": ["麦卡托鲇"], "clue_ref": "R05", "layer_tag": "phenomenon"},
-            {"time": "15:30", "text": "木更津驳倒麦卡托", "location": "会客室",
-             "characters": ["木更津悠也", "麦卡托鲇"], "clue_ref": "R05",
-             "layer_tag": "phenomenon"},
-            {"time": "16:00", "text": "日纱吵嚷报告双胞胎失踪", "location": "门厅",
+            {"time": "16:00", "time_label": "四点过后", "reveal_beat": "d5_twins_missing", "after_clues": ("H11",),
+             "text": "日纱报告双胞胎失踪", "location": "门厅",
              "characters": ["久保日纱"], "layer_tag": "phenomenon"},
             # 明示：L5756「16:00 过后日纱吵嚷报告双子失踪」
-            {"time": "16:30", "text": "众人搜寻双胞胎", "location": "门厅",
+            {"time": "16:30", "time_label": "随后", "reveal_beat": "d5_twins_search", "after_clues": ("H11",),
+             "text": "菅彦请香月帮忙寻找双胞胎", "location": "门厅",
              "characters": ["今镜菅彦", "久保日纱"], "layer_tag": "phenomenon"},
-            {"time": "17:30", "text": "数小时后警部赶到湖畔", "location": "湖",
-             "characters": ["辻村警部"], "layer_tag": "phenomenon"},
             {"time": "18:00", "text": "湖心小船中发现双子尸体", "location": "湖",
              "characters": ["今镜万里绘", "今镜加奈绘"], "clue_ref": "H11",
              "layer_tag": "phenomenon", "motif": "暹罗连体人之谜", "actor": "湖心小船（当场斩首）"},
             {"time": "18:20", "text": "二人皆穿赤色春衫，牡丹被血染红", "location": "湖",
              "characters": ["今镜万里绘", "今镜加奈绘"], "clue_ref": "H45",
              "layer_tag": "phenomenon"},
-            {"time": "18:30", "text": "堀井检视：死亡窗口下午一点半至二点半",
+            {"time": "18:25", "time_label": "数小时后", "text": "警部赶到湖畔", "location": "湖",
+             "reveal_beat": "d5_police_lake", "after_clues": ("R17", "H52"),
+             "characters": ["辻村警部"], "layer_tag": "phenomenon"},
+            {"time": "18:30", "time_label": "检视时",
+             "reveal_beat": "d5_lake_window", "after_clues": ("R17", "H52"),
+             "text": "堀井检视：死亡窗口下午一点半至二点半",
              "location": "湖", "characters": ["堀井刑警"], "layer_tag": "phenomenon"},
             {"time": "19:00", "text": "袖兜内发现锦书：湖图与「2点」「秘密」",
              "location": "湖", "characters": ["辻村警部"], "clue_ref": "H52",
@@ -365,9 +358,6 @@ init -1 python:
              "characters": ["今镜椎月"], "layer_tag": "phenomenon"},
             {"time": "09:30", "text": "椎月的一生与肖像画之谜", "location": "楼梯平台",
              "characters": ["香月实朝", "木更津悠也"], "layer_tag": "phenomenon"},
-            {"time": "13:00", "text": "午后一楼会客厅，麦卡托主持集会", "location": "会客室",
-             "characters": ["麦卡托鲇"], "layer_tag": "phenomenon"},
-            # 明示：L6580「午后一楼会客厅麦卡托主持集会」
         ],
         # ── d7＝麦卡托·菅彦·雾绘（T-Table §八）──
         # ⏱ **时刻为改编推定**：原作**未给任何分钟**，唯一锚点＝L8438 香月
@@ -375,23 +365,25 @@ init -1 python:
         #   按 T-Table §十二裁定2 建议①「维持相对表述、不发明分钟」精神，
         #   此处仅填"早晨/午后"的代表性刻度供排序，⛔ 不代表原作明示时刻。
         7: [
-            {"time": "08:00", "text": "木更津自鞍马山归来", "location": "门厅",
-             "characters": ["木更津悠也"], "layer_tag": "phenomenon"},
-            {"time": "08:30", "text": "木更津敲麦卡托门无应，开门发现尸体",
+            {"time": "07:50", "time_label": "会客厅集会", "text": "麦卡托主持集会，提出第七种解答", "location": "会客室",
+             "characters": ["麦卡托鲇"], "clue_ref": "R05", "layer_tag": "phenomenon"},
+            {"time": "08:00", "time_label": "集会中", "text": "木更津自鞍马山归来，反驳麦卡托", "location": "会客室",
+             "characters": ["木更津悠也", "麦卡托鲇"], "clue_ref": "R05", "layer_tag": "phenomenon"},
+            {"time": "08:20", "time_label": "返馆前", "text": "香月与夕颜来到四条的咖啡馆", "location": "门厅", "location_label": "四条",
+             "reveal_beat": "d7_cafe", "after_clues": ("H13", "R14"),
+             "characters": ["香月实朝", "今镜夕颜"], "layer_tag": "phenomenon"},
+            {"time": "08:30", "time_label": "返馆后", "text": "木更津敲麦卡托门无应，开门发现尸体",
              "location": "麦卡托房间", "characters": ["木更津悠也", "麦卡托鲇"],
              "layer_tag": "phenomenon"},
-            {"time": "08:40", "text": "麦卡托自室：无头尸与桌上戴礼帽的人头",
+            {"time": "08:40", "time_label": "其后", "text": "麦卡托自室：无头尸与桌上戴礼帽的人头",
              "location": "麦卡托房间", "characters": ["麦卡托鲇"], "layer_tag": "phenomenon", "motif": "罗马帽子之谜", "actor": "灭口＋大礼帽"},
-            {"time": "09:00", "text": "肌肤尚有血色，遇害不到一小时", "location": "麦卡托房间",
+            {"time": "09:00", "time_label": "检视时", "text": "肌肤尚有血色，遇害不到一小时", "location": "麦卡托房间",
              "characters": ["堀井刑警"], "layer_tag": "phenomenon"},
-            {"time": "09:30", "text": "菅彦被缚于礼拜堂十字架，头供圣坛", "location": "礼拜堂",
+            {"time": "09:30", "time_label": "其后", "text": "菅彦被缚于礼拜堂十字架，头供圣坛", "location": "礼拜堂",
              "characters": ["今镜菅彦"], "layer_tag": "phenomenon", "motif": "埃及十字架之谜", "actor": "缚十字架＋头供圣坛"},
-            {"time": "10:00", "text": "雾绘死于地狱之门，右手握砍刀", "location": "地狱之门",
+            {"time": "10:00", "time_label": "其后", "text": "雾绘死于地狱之门，右手握砍刀", "location": "地狱之门",
              "characters": ["今镜雾绘"], "layer_tag": "phenomenon", "motif": "日本樫鸟之谜", "actor": "断头台布置"},
             # ⛔ 现场现象＝右手握砍刀（L8204）；「自刎」是 L3 结论（L8186/8188），非现象不写
-            {"time": "10:30", "text": "香月带夕颜前往商业街咖啡馆", "location": "门厅",
-             "characters": ["香月实朝", "今镜夕颜"], "layer_tag": "phenomenon"},
-            # 明示锚点：L8438「今天早上…我把夕颜带到了商业街的咖啡馆」
         ],
         # ── d8＝L4 陈词（原作第十章 L8322–8492；⏱ 原作未给分钟 → 改编推定刻度）──
         8: [

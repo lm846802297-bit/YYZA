@@ -1376,6 +1376,9 @@ label node_n1_desc_prompt:
     $ player_desc = renpy.input("凶手把第三颗头，藏在了哪里？", screen="describe_panel") or ""
     if n1_matches_body_location(player_desc):
         jump node_n1_success
+    elif n1_matches_container_location(player_desc):
+        kisarazu "棺材没错。再想想：是在棺材里的什么地方？"
+        jump node_n1_desc_prompt
     else:
         jump node_n1_retry
 
@@ -1431,7 +1434,7 @@ label node_n1_retry:
     if desc_fail_count >= 3:
         # 第三次未命中：木更津直接给方向（仍不点破"藏在尸体里"，保留玩家拼出的体验）
         kisarazu "……入殓所。"
-        kisarazu "多侍摩的棺材。"
+        kisarazu "多侍摩的棺材。我要问的是，棺材里的什么地方？"
         "（他看了我一眼，不再多说。）"
     # 兜底闭环：永远可以重试、找人问问、或查手帐；无"就这样结束"出口
     menu:
