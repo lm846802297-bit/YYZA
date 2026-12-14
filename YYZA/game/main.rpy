@@ -14,6 +14,9 @@ label start:
     # P5: 从 persistent 恢复玩家关联数据
     if callable(_restore_player_links):
         $ _restore_player_links()
+    # 标题主题曲已在主菜单播放过；进入正篇时补记到音乐鉴赏。
+    if renpy.loadable("audio/bgm/bgm_yyza_title.ogg"):
+        $ unlock_music("bgm_yyza_title")
     # ⛔ 2026-10-07 四不准则：渐晕不再常驻挂载（L1-L2 常驻渐晕＝泄底结构/出戏）。
     #    函数保留在 systems/layer_vignette.rpy，仅在关键叙事节点显式调用。
     jump prologue

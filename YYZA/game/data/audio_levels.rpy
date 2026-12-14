@@ -100,6 +100,7 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_yyza_nohu_ridge.ogg": 1.4125,  # I=-21.0 TP=-10.9 → -18.0/-7.9
     "audio/bgm/bgm_yyza_hidden_in_plain_sight.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
     "audio/bgm/bgm_yyza_nohu_slope_shrine.ogg": 1.4125,  # I=-21.0 TP=-10.2 → -18.0/-7.2
+    "audio/bgm/bgm_yyza_title.ogg": 1.4125,  # I=-21.0 TP=-10.8 → -18.0/-7.8
     "audio/bgm/bgm_yyza_quiet_requiem.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
     "audio/bgm/bgm_yyza_day7_return.ogg": 1.4125,  # I=-21.0 TP=-9.7 → -18.0/-6.7
     "audio/bgm/bgm_yyza_day7_night.ogg": 1.4125,  # I=-21.0 TP=-10.0 → -18.0/-7.0
@@ -109,6 +110,8 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_yyza_questioning.ogg": 1.4125,  # I=-21.0 TP=-9.8 → -18.0/-6.8
     "audio/bgm/bgm_yyza_salon.ogg": 1.4125,  # I=-21.0 TP=-10.0 → -18.0/-7.0
     "audio/bgm/bgm_yyza_snow.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
+    "audio/bgm/bgm_yyza_corridor_warning.ogg": 0.8913,  # I=-20.9 TP=-9.1 → -21.9/-10.1
+    "audio/bgm/bgm_yyza_nohu_heron_pond.ogg": 1.0593,  # I=-21.0 TP=-10.6 → -20.5/-10.1
     "audio/bgm/bgm_yyza_storage.ogg": 1.4125,  # I=-21.0 TP=-8.0 → -18.0/-5.0
     "audio/bgm/bgm_yyza_study.ogg": 1.4125,  # I=-21.0 TP=-10.1 → -18.0/-7.1
     "audio/bgm/bgm_yyza_window.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1

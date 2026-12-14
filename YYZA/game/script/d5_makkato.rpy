@@ -316,6 +316,8 @@ label d5_yugao_room:
 # ============================================================
 label d5_corridor_warning:
     $ play_bg("d5_corridor_warning")
+    if renpy.loadable("audio/bgm/bgm_yyza_corridor_warning.ogg"):
+        $ unlock_music("bgm_yyza_corridor_warning")
     scene bg_hall with dissolve
     "我正要回三楼自己的房间——不走运，竟和麦卡托擦肩而过。"
     # [批 3] 走廊遭遇：makkato_01 基准对话姿势 @left
@@ -358,6 +360,7 @@ label d5_corridor_warning:
     makkato "我只提醒你一点。你最好注意一下双胞胎。"
     # [R29] 双胞胎的提醒
     $ add_clue("R29", title="双胞胎的提醒", text="麦卡托说过，让我们注意那对双胞胎。", category="R")
+    $ play_sfx("door_close")
     "话音过后，便是关门的声音。"
     # 门关上后切到暮色回廊：把「注意双胞胎」的余味留在这条走廊里
     $ play_bg("d5_corridor_after")

@@ -609,6 +609,8 @@ label nohu_ch02_walk:
     # =======================================================================
     scene bg_nohu_heron_pond with fade
     $ play_bg("nohu_ch02_heron_pond")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_heron_pond.ogg"):
+        $ unlock_music("bgm_yyza_nohu_heron_pond")
     pause 1.5
     "（鹭之池和她说的一样。）"
     pause 1.2

@@ -1,7 +1,7 @@
 # ============================================================================
 # systems/music_extra.rpy —— 原创配乐扩展（2026-12-15）
 # ----------------------------------------------------------------------------
-# 十七首程序合成原创 BGM 的段落映射与音乐画廊条目。
+# 二十首程序合成原创 BGM 的段落映射与音乐画廊条目。
 # 放在独立文件、以 init 3 追加，避免改动并行会话正在编辑的 audio_map.rpy /
 # gallery.rpy 主体；MUSIC 在 init 0 定义、MUSIC_CATALOG 在 init -1 定义，
 # 到 init 3 时两者都已就位。
@@ -19,12 +19,17 @@ init 3 python:
         # 第三日储藏室：定时装置现场，换成带秒针感的低音拨弦。
         "d3_storage": "bgm_yyza_storage.ogg",
         # 第四日勒克纳诺瓦书：灯下读旧书，换成稀疏的钟琴与低音。
+        "d4_legenova": "bgm_yyza_study.ogg",
+        # 第七日重逢与夜巡：久别重逢的暖灯，转入苍鸦城的阴冷夜色。
         "d7_reunion": "bgm_yyza_day7_return.ogg",
         "d7_night": "bgm_yyza_day7_night.ogg",
-        "d4_legenova": "bgm_yyza_study.ogg",
+        # 第八日 L4 动机：今镜家唱片里的镇魂曲。
         "ch10_l4_motive": "bgm_yyza_quiet_requiem.ogg",
     }
     _music_extra_catalog = {
+        "bgm_yyza_corridor_warning": ("擦肩之际", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_corridor_warning.ogg"),
+        "bgm_yyza_nohu_heron_pond": ("鹭池涟漪", "鸦 DLC · 原创配乐", "BGM", "bgm_yyza_nohu_heron_pond.ogg"),
+        "bgm_yyza_title": ("有翼之暗", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_title.ogg"),
         "bgm_yyza_crypt": ("石阶之下", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_crypt.ogg"),
         "bgm_yyza_snow": ("雪落无声", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_snow.ogg"),
         "bgm_yyza_dusk": ("暮色回廊", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_dusk.ogg"),
@@ -50,6 +55,10 @@ init 3 python:
         store.MUSIC.update({cue: name for cue, name in _nohu_shared_music.items()
                             if renpy.loadable("audio/bgm/" + name)})
         del _nohu_shared_music
+        if renpy.loadable("audio/bgm/bgm_yyza_corridor_warning.ogg"):
+            store.MUSIC["d5_corridor_warning"] = "bgm_yyza_corridor_warning.ogg"
+        if renpy.loadable("audio/bgm/bgm_yyza_nohu_heron_pond.ogg"):
+            store.MUSIC["nohu_ch02_heron_pond"] = "bgm_yyza_nohu_heron_pond.ogg"
         if renpy.loadable("audio/bgm/bgm_yyza_nohu_slope_shrine.ogg"):
             store.MUSIC["nohu_ch02_palace_far"] = "bgm_yyza_nohu_slope_shrine.ogg"
         if renpy.loadable("audio/bgm/bgm_yyza_hidden_in_plain_sight.ogg"):
