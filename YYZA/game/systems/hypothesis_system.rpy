@@ -449,8 +449,12 @@ init python:
     # 卡库的 rebuttals 字段也收录正向依据、背景事实和明确「无反证」的批注。
     # 明文要求悬置的判断（如 U1-M7、U3-W3）也不能据此驳回。按卡号区分。
     # U1-A1 等有后续反证的阶段性读法、U5-M1 等含实质反证的条目仍可被推翻。
+    # 2026-12-15：三种情形一律不进驳回——
+    #   ① 本条名单；② 反证行全部带「设计内豁免／不可证伪」此类非证据批注（见 hs_can_reject）；
+    #   ③ nature 自带「不可证伪」。
+    # 本批补入：U1-C6（原文自述「不可证伪·与 C5 并悬」）、U5-E4／U5-M7（上游判据就是「无支撑／无判据」）。
     HS_SUPPORT_ONLY = frozenset((
-        "U1-A2", "U1-B5", "U1-B6", "U1-C1", "U1-C2", "U1-C7", "U1-C8", "U1-C11",
+        "U1-A2", "U1-B5", "U1-B6", "U1-C1", "U1-C2", "U1-C6", "U1-C7", "U1-C8", "U1-C11",
         "U1-C13", "U1-W7", "U1-W8", "U1-W9", "U1-M5", "U1-M7",
         "U2-E3", "U2-E4", "U2-E11", "U2-E15", "U2-E18", "U2-F1", "U2-F4", "U2-F8",
         "U2-F9", "U2-F10", "U2-G1", "U2-G4", "U2-G5", "U2-G6", "U2-G9", "U2-G14",
@@ -462,9 +466,9 @@ init python:
         "U4-E1", "U4-E3", "U4-E4", "U4-E5", "U4-E7", "U4-E8", "U4-E9", "U4-E10", "U4-E12", "U4-F1",
         "U4-F2", "U4-F3", "U4-S1", "U4-S2", "U4-S5", "U4-M1", "U4-M2", "U4-M3", "U4-M4",
         "U4-M8", "U4-M10", "U4-W1", "U4-W2",
-        "U5-E1", "U5-E3", "U5-E6", "U5-E8", "U5-E9", "U5-E11", "U5-E12", "U5-F1", "U5-F3",
+        "U5-E1", "U5-E3", "U5-E4", "U5-E6", "U5-E8", "U5-E9", "U5-E11", "U5-E12", "U5-F1", "U5-F3",
         "U5-F4", "U5-F7", "U5-F8", "U5-F10", "U5-S1", "U5-S2", "U5-S3", "U5-S4",
-        "U5-S5", "U5-M1", "U5-M2", "U5-M3", "U5-M5", "U5-W2",
+        "U5-S5", "U5-M1", "U5-M2", "U5-M3", "U5-M5", "U5-M7", "U5-W2",
         "U6-E1", "U6-E2", "U6-E3", "U6-E7", "U6-E8", "U6-E9", "U6-E11", "U6-F1",
         "U6-F2", "U6-F4", "U6-F5", "U6-F7", "U6-F9", "U6-S1", "U6-S2", "U6-S3", "U6-S4",
         "U6-S5", "U6-M2", "U6-M3", "U6-M4", "U6-M5", "U6-M9", "U6-M10", "U6-W1",
@@ -475,12 +479,20 @@ init python:
         "U7-M10", "U7-W1", "U7-W2", "U7-W3",
     ))
 
+    # 反证行里带这些字样＝该行不是证据，而是「上游不判／原作不裁定」的说明。
+    _HS_NON_EVIDENCE_MARKS = ("设计内豁免", "不可证伪")
+
     def hs_can_reject(sid):
         """当前卡是否有可用于驳回的证据，不取决于玩家是否已经收齐。"""
         _card = SOLUTION_CARDS.get(sid) or {}
-        return bool(_card.get("drive") and _card.get("rebuttals")
-                    and "不可证伪" not in str(_card.get("nature", ""))
-                    and sid not in HS_SUPPORT_ONLY)
+        if not (_card.get("drive") and _card.get("rebuttals")):
+            return False
+        if "不可证伪" in str(_card.get("nature", "")) or sid in HS_SUPPORT_ONLY:
+            return False
+        _raw = [str(r).strip() for r in (_card.get("rebuttals") or []) if str(r).strip()]
+        if _raw and all(any(_m in r for _m in _HS_NON_EVIDENCE_MARKS) for r in _raw):
+            return False
+        return True
 
     def _hs_rebuttal_rows(sid):
         """提交和展示都按清洗后能看见的条目推进。鸦侧先按章节筛选。"""
