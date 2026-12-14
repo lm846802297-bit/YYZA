@@ -555,6 +555,18 @@ init python:
                 groups[(case, fam)].append(sid)
         return {frozenset(pair) for ids in groups.values() for pair in combinations(ids, 2)}
 
+    def hs_clear_excluded_on_verified(sid):
+        """验证成立时清掉旧的 excluded 标记（只清 excluded，不回退 revisited）。
+
+        2026-12-15：一张卡可能先被驳回（hs_excluded=excluded），之后完成推理链
+        再提交成功（hs_results=verified）；旧实现只改 hs_results，角标与档案痕迹
+        仍会把它当成“被你亲手驳倒的”。这里在验证成立时清掉旧标记，历史由
+        hs_results 的 verified 表达。
+        """
+        _ex = getattr(store, "hs_excluded", None)
+        if isinstance(_ex, dict) and _ex.get(sid) == "excluded":
+            _ex.pop(sid, None)
+
     def hs_submit(sid):
         """提交一个解答假设，根据本次掌握的证据更新判定。
 
@@ -631,6 +643,8 @@ init python:
             hs_reveal_count.pop(sid, None)
             if hs_excluded.get(sid) == "excluded":
                 hs_excluded.pop(sid)
+        if _result == "verified":
+            hs_clear_excluded_on_verified(sid)
         hs_results[sid] = _result
         return {"result": _result, "text": _text}
 

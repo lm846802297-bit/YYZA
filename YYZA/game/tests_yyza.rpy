@@ -302,6 +302,15 @@ testsuite yyza_smoke:
         assert eval "ZZZ" not in _cl
         assert eval "H23" not in _ev
 
+    testcase verified_clears_excluded_flag:
+        description "验证成立时应清掉旧的 excluded 标记"
+        $ _ve_before = dict(store.hs_excluded or {})
+        $ store.hs_excluded = dict(store.hs_excluded or {})
+        $ store.hs_excluded["U1-A4"] = "excluded"
+        $ hs_clear_excluded_on_verified("U1-A4")
+        assert eval "U1-A4" not in store.hs_excluded
+        $ store.hs_excluded = _ve_before
+
     testcase trace_verified_after_rejection_shows_as_standing:
         description "先驳回后验证成立的卡应归入站住了的，不得留在被驳倒区"
         $ _trace_before_ex = dict(store.hs_excluded or {})
