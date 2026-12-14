@@ -3757,6 +3757,18 @@
       ],
       "desc": "卡面上屏后残句/研发记号筛查：从 hypothesis_system.rpy 抽 hs_player_text/hs_player_title 真函数，对 396 卡的 title/summary/rebuttals 逐条模拟渲染",
       "note": "★ 2026-12-14 新增（F03 收口）。做法：正则抽函数体 → textwrap.dedent → exec，⛔ 不复制清洗逻辑（复制即漂移）；可见性同 hs_visible 口径（status 含 ⛔/pending/not_implemented 跳过，实测隐藏 19 张）。判据五类：括号残句/行首标点/叠字/数学记号/英文占位。rc=2=函数抽取或卡库解析失败（⛔ 不可信，别当零候选）。阳性对照 ctrl_player_text_render.py（基线 rc=0／注入 ZZ-X1 残句 rc=1 逐条点名／真卡库 md5 不变）。"
+    },
+    {
+      "file": "check_handbook_consistency.py",
+      "kind": "screen",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "desc": "手帐三表引用完整性：成就↔解锁点／卡 drive↔线索授予点／门控表卡号与线索号",
+      "note": "★ 2026-12-15 新增（设计内豁免与证明面两轮修复后固化）。为什么：这三处都是「写错一个字 ⇒ 静默失效」——成就 id 拼错则永不解锁、卡 drive 引用了从不发放的线索则该卡永远到不了 full、HS_CASE_ARRIVAL／HS_CARD_GATE 里卡号或线索号拼错则卡要么永久隐藏要么提前上屏（剧透）。lint 均不报。口径：授予点认 add_clue／add_clue_alias／add_flag／collected.append／nohu_gain／collect_investigation_clue 第二参／chapter_reflect 的 cid／nohu_sites 的 clue_id（覆盖 2026-12-15 排查出的 11 张「表面零授予」误报）；HS_CASE_ARRIVAL 的键按案件号校验，其余表按键＝卡号校验。rc=1=有候选（列明细），rc=2=解析失败（卡<300／线索<150／成就<10，⛔ 不可信）。阳性对照（2026-12-15 实跑，沙箱 YYZA_CHECK_ROOT 指向 .rpy 副本）：基线 rc=0；注入成就 id 拼错 ⇒[A]；注入 drive=H99 假线索 ⇒[B]；注入 HS_CASE_ARRIVAL 键 U9Q ⇒[C]；三种均 rc=1 且逐条点名。"
     }
   ]
 }
