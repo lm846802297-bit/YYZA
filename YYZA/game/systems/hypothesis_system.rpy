@@ -1678,11 +1678,34 @@ init python:
     # ================================================================
     # 案件热度可视化（每案件热度值 0-100）
     # ================================================================
-    def hs_case_heat(case_id):
+    def hs_conflict_pair_counts(pairs=None):
+        """全量配对集 → `{案别: 配对数}`（O02·2026-12-14）。
+
+        筛选器每屏要给每个案别算一次热度，而热度里的「并读」项只用到
+        **本案配对数**。旧口径每案各跑一遍 `hs_conflict_pairs(case_id)`
+        （整库过滤＋分组＋组合），案别越多重复越贵；此函数一次遍历给出全部案别计数。
+        ⛔ 只数不判定，与 `hs_conflict_pairs` 同源同义。
+        """
+        _counts = {}
+        for _pair in (pairs if pairs is not None else hs_conflict_pairs()):
+            for _s in _pair:
+                _c = SOLUTION_CARDS[_s].get("case")
+                if _c:
+                    _counts[_c] = _counts.get(_c, 0) + 1
+        # 每对内的两张卡同案（hs_conflict_pairs 按 (case, fam) 分组），
+        # 上面按卡累加会把一对记两次 ⇒ 除以 2 还原配对数。
+        return {_c: _n // 2 for _c, _n in _counts.items()}
+
+    def hs_case_heat(case_id, pairs=None, pair_count=None):
         """计算某案件的热度值（0-100）。
 
         热度 = 提交率 × 40 + 矛盾数 × 20 + 证实数 × 20 + 驳回数 × 20
         上限 100。
+
+        O02（2026-12-14）：`pair_count` 可传入**已算好的本案配对数**
+        （来自 `hs_conflict_pair_counts()`），避免每案各跑一遍
+        `hs_conflict_pairs(case_id)`。`pairs` 参数接受全量配对集（兼容写法）。
+        ⛔ 语义不变：两者都不传时仍走原路径。
         """
         _total_visible = 0
         _submitted = 0
@@ -1707,7 +1730,14 @@ init python:
                 _partial += 1
 
         _rate = _submitted / max(_total_visible, 1) * 40
-        _conf = min(len(hs_conflict_pairs(case_id)) * 20, 40)  # 只计算本案的并读提示
+        if pair_count is not None:
+            _n_conf = pair_count                        # O02：调用方已算好，零重复
+        elif pairs is not None:
+            _n_conf = sum(1 for pair in pairs
+                          if all(SOLUTION_CARDS[_s].get("case") == case_id for _s in pair))
+        else:
+            _n_conf = len(hs_conflict_pairs(case_id))   # 兼容旧口径：单案现算
+        _conf = min(_n_conf * 20, 40)  # 只计算本案的并读提示
         _ver = min(_verified * 20, 40)
         _rej = min(_rejected * 10, 20)
         _heat = min(int(_rate + _conf + _ver + _rej), 100)

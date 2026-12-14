@@ -130,6 +130,12 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
     $ _hs_pairs_cache = hs_conflict_pairs()
     $ _hs_conflict_sids = {_s for _p in _hs_pairs_cache for _s in _p}
 
+    # O02（2026-12-14）：筛选条每个案别都要显示热度，而热度只用到「本案配对数」。
+    #   原来每颗按钮各跑一遍 hs_case_heat(_c) ⇒ 内部再各跑一遍 hs_conflict_pairs(_c)
+    #   （整库过滤＋分组＋组合）。改为一次算出全部案别计数，热度按计数算即可。
+    $ _hs_pair_counts = hs_conflict_pair_counts(_hs_pairs_cache)
+    $ _hs_heat_cache = {_hc: hs_case_heat(_hc, pair_count=_hs_pair_counts.get(_hc, 0)) for _hc in hs_cases()}
+
     add Solid("#0a0806ee")
 
     frame:
@@ -182,7 +188,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     $ _bg = Solid("#3a5520" if _on else "#2a2520")
                     $ _fg = "#f3e2bc" if _on else "#a09588"
                     # 热度指示器（仅非"全部"时显示）
-                    $ _heat = hs_case_heat(_c) if _c != "all" else 0
+                    $ _heat = _hs_heat_cache.get(_c, 0) if _c != "all" else 0
                     $ _heat_bar = ""
                     $ _heat_color = "#404040"
                     if _c != "all" and _heat > 0:
@@ -335,7 +341,9 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     # ★ 与上方 ⚡ 跨卡矛盾总览**并存不替换**：
                     #   ⚡ = 计数式（同案同族 ≥2 张被驳卡）；本区块 = 语义式（共享同一条现象）。
                     # ⛔ 铁律：只陈列不判定——不写"矛盾"、不指路、不评价、不显示总数（A.5）。
-                    $ _rba_items = rba_audit()
+                    # O02（2026-12-14）：本区块与上方摘要区共用同一次 rba_audit()
+                    #   （原来本屏求值会跑两遍，第二遍纯属重复）。
+                    $ _rba_items = _hs_rba_items
                     if _rba_items:
                         frame:
                             xfill True
