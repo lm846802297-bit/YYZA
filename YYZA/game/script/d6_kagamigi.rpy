@@ -69,6 +69,9 @@ label ch2_d6_dawn:
     $ vfx_fog_on(alpha=0.28)               # 特效 P1-5：灰白＝雾
     $ vfx_snow_on(count=50, speed=(30, 70))  # 特效 P1-5：残雪
     "翌日清晨，人们发现了家政妇的尸体。"
+    # 尸体发现后从朝晨曲切到更冷的雪景曲（两首均入音乐画廊）
+    $ play_bg("ch2_d6_dawn_snow")
+    $ unlock_music("bgm_yyza_snow")
     $ add_timeline_mark(6, 1, False)
     $ add_timeline_mark(6, 0, True)
     "[DARK_LINES['BLANK_15']]"

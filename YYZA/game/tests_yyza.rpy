@@ -369,6 +369,19 @@ testsuite yyza_smoke:
     #    ⇒ 一条既不过也不失败的用例比没有更坏（它会让人以为跑过了）。已删除。
     #    要做「进正篇」的自动化，得先在引擎侧解决启动链的等待语义，不在本轮范围。
 
+    testcase extra_bgm_wired_and_cataloged:
+        description "三首原创 BGM 已接段落、入画廊且文件可加载"
+        $ _extra_bgm_ids = ("bgm_yyza_crypt", "bgm_yyza_snow", "bgm_yyza_dusk")
+        assert eval all(_bid in MUSIC_CATALOG for _bid in _extra_bgm_ids)
+        assert eval MUSIC.get("search_ossuary_crypt") == "bgm_yyza_crypt.ogg"
+        assert eval MUSIC.get("d5_corridor_after") == "bgm_yyza_dusk.ogg"
+        assert eval MUSIC.get("ch2_d6_dawn_snow") == "bgm_yyza_snow.ogg"
+        assert eval all(renpy.loadable("audio/bgm/" + MUSIC_CATALOG[_bid][3]) for _bid in _extra_bgm_ids)
+        $ play_bg("search_ossuary_crypt")
+        pause 0.5
+        assert eval renpy.music.get_playing("music").endswith("bgm_yyza_crypt.ogg")
+        $ stop_bg()
+
 
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:

@@ -94,6 +94,10 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_valse_gymnopedie.mp3": 0.9120,  # I=-18.4 TP=-0.2 → -19.2/-1.0
     "audio/bgm/bgm_void_mystery.mp3": 0.7762,  # I=-15.8 TP=-0.1 → -18.0/-2.3
     "audio/bgm/bgm_warm_waltz.mp3": 1.1614,  # I=-19.7 TP=-2.3 → -18.4/-1.0
+    # 2026-12-15 原创配乐扩展（手工补；生成器下次合并可覆盖）
+    "audio/bgm/bgm_yyza_crypt.ogg": 1.4125,  # I=-21.0 TP=-8.8 → -18.0/-5.8
+    "audio/bgm/bgm_yyza_dusk.ogg": 1.4125,  # I=-21.0 TP=-7.5 → -18.0/-4.5
+    "audio/bgm/bgm_yyza_snow.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
     # ---- ambience（12 条）----
     "audio/sfx/ambience_cicada.ogg": 0.5623,  # I=-19.0 TP=-2.7 → -24.0/-7.7
     "audio/sfx/ambience_crowd_festival.ogg": 0.4519,  # I=-17.1 TP=-0.7 → -24.0/-7.6

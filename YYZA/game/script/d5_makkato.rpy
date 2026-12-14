@@ -359,6 +359,9 @@ label d5_corridor_warning:
     # [R29] 双胞胎的提醒
     $ add_clue("R29", title="双胞胎的提醒", text="麦卡托说过，让我们注意那对双胞胎。", category="R")
     "话音过后，便是关门的声音。"
+    # 门关上后切到暮色回廊：把「注意双胞胎」的余味留在这条走廊里
+    $ play_bg("d5_corridor_after")
+    $ unlock_music("bgm_yyza_dusk")
     # [表情差分·2026-10-24] 城崎 _su 惊讶：「双胞……胎？」（277 bg_hall 场景重置后补挂）
     show expression spr_fit_alpha("spr_kozuki_01_su") as spr_kozuki at sprite_left
     kozuki "双胞……胎？"

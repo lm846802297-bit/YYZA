@@ -33,6 +33,7 @@ import datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AUDIO_MAP = os.path.join(ROOT, "YYZA", "game", "data", "audio_map.rpy")
 AUDIO_SYS = os.path.join(ROOT, "YYZA", "game", "systems", "audio_system.rpy")
+EXTRA_AUDIO_MAP = os.path.join(ROOT, "YYZA", "game", "systems", "music_extra.rpy")
 BGM_DIR = os.path.join(ROOT, "YYZA", "game", "audio", "bgm")
 SFX_DIR = os.path.join(ROOT, "YYZA", "game", "audio", "sfx")
 REPORT = os.path.join(ROOT, "docs", "03_质检与审计", "_audio_audit_latest.md")
@@ -81,6 +82,18 @@ def audit():
         tables[t] = extract_table(src, t)
         if tables[t] is None:
             warn.append("[解析] 映射表 %s 未能解析（结构可能已变化）" % t)
+
+    # 2026-12-15：原创配乐扩展把段落映射放在独立文件（不碰并行会话的 audio_map），
+    # 审计需把它并入 MUSIC，否则新曲会被误报成孤儿。
+    if os.path.isfile(EXTRA_AUDIO_MAP):
+        with open(EXTRA_AUDIO_MAP, encoding="utf-8") as fh:
+            extra_src = fh.read()
+        m = re.search(r"_music_extra_map\s*=\s*\{(.*?)\}", extra_src, re.S)
+        if m:
+            if not isinstance(tables.get("MUSIC"), dict):
+                tables["MUSIC"] = {}
+            for key, val in re.findall(r'"([^"]+)"\s*:\s*"([^"]+)"', m.group(1)):
+                tables["MUSIC"][key] = val
 
     # ---- 1. 文件存在性 ----
     # 只统计真实音频：跳过 .gitkeep 等隐藏占位文件（2026-09-19 加，消 2 条噪音 INFO）
