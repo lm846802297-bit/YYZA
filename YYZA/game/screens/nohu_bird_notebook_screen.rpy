@@ -106,10 +106,10 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                                     padding (12, 6)
                                     hbox:
                                         spacing 10
-                                        text _bird_escape(_c.get("title", "")):
+                                        text _bird_escape(hs_player_title(_c.get("title", ""))):
                                             size 19
                                             color "#f3e2bc"
-                                        text _bird_escape(_c.get("nature", "")):
+                                        text _bird_escape(hs_short_nature(_c.get("nature", ""))):
                                             size 15
                                             color "#a09588"
 
@@ -122,10 +122,10 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                             padding (12, 10)
                             vbox:
                                 spacing 7
-                                text _bird_escape(_c.get("title", "")):
+                                text _bird_escape(hs_player_title(_c.get("title", ""))):
                                     size 23
                                     color "#e8e0d0"
-                                text _bird_escape(_c.get("proposer", "")):
+                                text _bird_escape(hs_proposer(_c.get("proposer", ""))):
                                     size 15
                                     color "#a09588"
                                 text _bird_escape(hs_player_text(_c.get("summary", ""))):
@@ -140,11 +140,14 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                                 $ _bird_visible_rs = bird_rebuttals_visible(_bird_sel)
                                 if _bird_visible_rs:
                                     for _r in _bird_visible_rs:
-                                        text _bird_escape(hs_player_text(str(_r))):
-                                            size 15
-                                            color "#9d8b6f"
-                                            xalign 0.0
-                                            xoffset 20
+                                        $ _rt = _bird_escape(hs_player_text(str(_r)))
+                                        # F03（2026-12-14）：清洗后整条为空（研发批注）⇒ 不上空行
+                                        if _rt.strip():
+                                            text _rt:
+                                                size 15
+                                                color "#9d8b6f"
+                                                xalign 0.0
+                                                xoffset 20
                                 elif _c.get("rebuttals"):
                                     # 该卡有反证但当前章全隐藏（分级门控）——中性说明，⛔ 不剧透
                                     text "（关于这个判断，你还没找到能戳破它的线索。）":
@@ -180,11 +183,11 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                                 #   显隐＝_bird_more_hint()（与 hs_submit「显尽」同判据，
                                 #   终局态 ⛔ 不再多嘴）；屏局部变量＝_bird_show_hint。
                                 if _bird_show_hint:
-                                    text "（再想想——也许还有没看出来的破绽。）":
+                                    text "（再想想——也许换个角度就通了。）":
                                         size 15
                                         color "#7d7468"
                             elif _bird_state == "partial":
-                                text "你的证据还差些关键一环。":
+                                text "你的证据没能戳破它。":
                                     size 17
                                     color "#c0a070"
                             elif _bird_state == "thought":

@@ -78,6 +78,9 @@ init python:
             if not _rev:
                 return "（你撞到了它的软肋——但远不止于此。）"
             _lines = [hs_escape(hs_player_text(str(_r))) for _r in _rev]
+            # F03（2026-12-14）：清洗后可能整条变空（原文本是研发批注，如 U2-F9）
+            #   ⇒ 滤掉空行，⛔ 不让面板出现空白条目。
+            _lines = [_l for _l in _lines if _l.strip()]
             if not _done and _tot > len(_rev):
                 _lines.append("（还有没亮出来的。）")
             return "\n".join(_lines)
@@ -1034,10 +1037,12 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             color _rc
                                         # 已揭示的反证逐条显示
                                         for _rb in _rev:
-                                            text hs_escape(hs_player_text(str(_rb))):
-                                                size int(15 * _hs_scale)
-                                                color _rc
-                                                line_leading 24
+                                            $ _rbt = hs_escape(hs_player_text(str(_rb)))
+                                            if _rbt.strip():
+                                                text _rbt:
+                                                    size int(15 * _hs_scale)
+                                                    color _rc
+                                                    line_leading 24
                                         if not _done and _tot > 0:
                                             text "（再撞一次，看看它还能不能站住。）":
                                                 size int(14 * _hs_scale)

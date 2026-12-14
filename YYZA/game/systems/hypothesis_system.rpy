@@ -598,15 +598,32 @@ init python:
         return sum(_hs_main_retries().values())
 
     def hs_stats():
-        """手帐统计（供探针／未来复盘页；不向玩家暴露计数——零分母铁律）。"""
-        _sub = hs_main_results().values()
+        """手帐统计（供探针／复盘页；不向玩家暴露计数——零分母铁律）。
+
+        F02（2026-12-14）：「记下」与「用证据检验」分开计——
+          · noted     ＝只记下念头（thought）的卡数
+          · submitted ＝真正交给证据检验过的卡数（rejected／verified／partial）
+        旧版把 thought 也算进 submitted，与 `hs_case_progress()` 的口径不一致
+        （同一存档两处报不同的「已提交」）。
+        """
+        _res = list(hs_main_results().values())
         return {
             "total": sum(1 for c in SOLUTION_CARDS.values() if c.get("case") != "C1"),
             "visible": sum(1 for _sid in SOLUTION_CARDS if hs_visible(_sid)),
-            "submitted": len(_sub),
-            "rejected": sum(1 for _r in _sub if _r == "rejected"),
-            "verified": sum(1 for _r in _sub if _r == "verified"),
+            "noted": sum(1 for _r in _res if _r == "thought"),
+            "submitted": sum(1 for _r in _res if _r in ("rejected", "verified", "partial")),
+            "rejected": sum(1 for _r in _res if _r == "rejected"),
+            "verified": sum(1 for _r in _res if _r == "verified"),
         }
+
+    def hs_tested(sid):
+        """这张卡是否**用证据检验过**（F02 口径）。
+
+        ⛔ 只是「记下念头」（thought）不算：`hs_case_progress()` 与
+        `hs_stats()["submitted"]` 都以此为准，成就「全面思考者」「完美案件」
+        也据此判定——否则只把整案记一遍就能拿到「提交过全部假设」。
+        """
+        return (hs_results or {}).get(sid) in ("rejected", "verified", "partial")
 
     def hs_cases():
         """卡库案别去重排序（U1–U7 在前，P 在后）。
@@ -1188,8 +1205,64 @@ init python:
         _s = _s.replace("手法层", "手法").replace("本 WHY", "此处")
         _s = re.sub(r"（\s*[—\-–]{1,3}\s*）", "", _s)
         _s = re.sub(r"～\s*", "", _s)
+        # 🔴 2026-12-14 F03：删号之后残留的**裸卡号与斜杠碎句**（实测 29＋11 条）。
+        #    例：删掉「H20／H21」后留下「／：门内把手…」；「见 M5 卡」「A4 需利用…」。
+        #    ⛔ 只删「独立成词」的单字母＋1~2 位数字，⛔ 不动「3:00」「1920×1080」这类数字。
+        _s = re.sub(r"(?<![A-Za-z0-9])[A-Z]{1,2}\d{1,3}\s*卡", "另一条", _s)
+        _s = re.sub(r"(?<![A-Za-z0-9])[A-Z]{1,2}\d{1,3}(?![0-9A-Za-z])", "", _s)
+        _s = re.sub(r"^[\s／/：:，、；;]+", "", _s)          # 行首「／ 」「／：」
+        _s = re.sub(r"[／/]\s*(?=[：:，。；、）])", "", _s)    # 句中悬空斜杠
+        _s = re.sub(r"\s*[／/]\s*$", "", _s)
+        # WHY／HOW 是卡库的层内缩写（「WHY-密室：伪装自杀」会直接出现在标题上）
+        _s = _s.replace("WHY-密室：", "密室动机：").replace("WHY-", "动机-").replace("HOW-", "手法-")
+        _s = _s.replace("HOW", "手法").replace("WHY", "动机").replace("的密室 手法", "密室的解法")
+        _s = re.sub(r"[（(]\s*[＝=]\s*[）)]", "", _s)          # 「（＝）」
+        _s = re.sub(r"^[：:，、；。\s]+", "", _s)              # 删「（＝）」后留下的行首冒号
+        _s = _s.replace("与的", "与").replace("的的", "的").replace("了了", "了")
+        # 成对的半角引号转中文引号（本作正文用「」；⛔ 只在本串内成对时替换）
+        for _ in range(20):
+            _new = re.sub(r'"([^"\n]*)"', "「\\1」", _s, count=1)
+            if _new == _s:
+                break
+            _s = _new
+        # 研发判断改叙事口吻（F03 点名的「无层采用」「建议作…保留」）
+        _s = _s.replace("无层采用", "案情用不上")
+        _s = _s.replace("建议作香月独白保留", "更适合留在香月的独白里")
+        _s = _s.replace("原作明写的事实", "书中明写").replace("明写的事实禁区", "书中写定的地方")
+        _s = re.sub(r"[·・]\s*禁区，不做行号回指", "，不再回指具体位置", _s)
+        _s = _s.replace("（悬置项·全书无下文）——不得回收、不得与白粉（Dohran）串线。",
+                        "——此后没有再提，也不必与别的粉末并成一条。")
+        _s = _s.replace("原作含糊其辞是留白——可让角色问出，不得回答（不宜过度推断）。",
+                        "原作故意含糊，这里只能停在问句上。")
+        _s = _s.replace("（悬置、全书无下文、禁止回收）", "（此后没有再提）")
+        _s = _s.replace("字同物异，不得串成一条。", "名字相同，其实是两样东西。")
+        # 删号残留：孤立的右引号（「…」）随后的括号、两侧带空格的斜杠、标点后的空格
+        #   例（U4-E9）：原「⛔ 但无层采用（上游 §8.2 判据「保留（不被硬否）」）」
+        #   ⇒ 删号后剩「但案情用不上」）。」；U4-M5 剩「相比 ／ 缺一切支点」。
+        if _s.count("」") > _s.count("「"):
+            _s = re.sub(r"」\s*[）)]", "）", _s)
+            _s = _s.replace("」", "", _s.count("」") - _s.count("「"))
+        _s = re.sub(r"\s[／/]\s", "", _s)
+        _s = re.sub(r"([，。；：、！？])\s+", r"\1", _s)
+        if _s.count("）") > _s.count("（"):
+            # 先消掉「删掉括注内容后留下的空括号组」，再从尾部摘掉落单的右括号
+            _s = re.sub(r"[（(]\s*[）)]", "", _s)
+            for _ in range(4):
+                if _s.count("）") <= _s.count("（"):
+                    break
+                _k = _s.rfind("）")
+                _s = _s[:_k] + _s[_k + 1:]
+        _s = _s.replace("链步骤", "线索链")
+        _s = re.sub(r"相比\s*(?=[缺少])", "相比它们", _s)   # 「相比 ／ 缺一切支点」→「相比它们缺…」
+        # 替换留下的空格收口（「书中明写 ，」→「书中明写，」；「见 另一条」→「见另一条」）
+        _s = re.sub(r"\s+(?=[，。；：、！？）])", "", _s)
+        _s = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", _s)
+        _s = re.sub(r"  +", " ", _s)
+        # 删号后「为 / 的」「也是的反证」这类断句（U1-B5 实测）
+        _s = re.sub(r"为\s*[／/]\s*的", "为", _s)
+        _s = _s.replace("也是的反证", "也是它的反证")
         _s = _s.strip(" ，、；")
-        if re.fullmatch(r"[—\-–\s]*", _s):
+        if re.fullmatch(r"[—\-–／/·、，。\s]*", _s):
             return ""
         return _s.strip()
 
@@ -1483,7 +1556,9 @@ init python:
             _case = _c.get("case", "")
             if hs_visible(_sid):
                 case_total[_case].add(_sid)
-                if _sid in (hs_results or {}):
+                # F02（2026-12-14）：只「记下念头」不算提交——与 hs_case_progress 同口径，
+                # 否则把整案记一遍即可拿到「提交过全部假设」。
+                if hs_tested(_sid):
                     case_submitted[_case].add(_sid)
         for _case in case_total:
             if case_submitted[_case] == case_total[_case] and len(case_total[_case]) >= 3:
@@ -1844,6 +1919,9 @@ init python:
             if not hs_visible(_sid):
                 continue
             _case_stats[_case]["total"] += 1
+            # ⚠ 这里的「说出判断」**有意包含只记下的念头**（thought）——共振奖励的语义
+            #   是玩家对这个案形成了自己的说法，不是「用证据检验过」；
+            #   ⛔ 与 `hs_tested()`／成就口径不同，别顺手统一（F02 注释 2026-12-14）。
             if _sid in (hs_results or {}):
                 _case_stats[_case]["submitted"] += 1
             if _sid in _conflict_sids:
@@ -1942,7 +2020,7 @@ init python:
                 continue
             case_data[_case]["total"] += 1
             _r = (hs_results or {}).get(_sid)
-            if _r in ("rejected", "verified", "partial"):
+            if hs_tested(_sid):
                 case_data[_case]["submitted"] += 1
             if _r == "rejected":
                 case_data[_case]["rejected"] += 1
