@@ -34,3 +34,14 @@ testsuite yyza_player_text:
         # 括注不改变短标（⛔ 不锁死具体措辞，改词表时这行仍有效）
         assert eval hs_short_nature("⭕ 伪解答（孤儿待补）") == hs_short_nature("⭕ 伪解答")
         assert eval hs_short_nature("⭕ 伪解答") != ""
+
+    # ---- ⑤ 摘掉卡号/层号后不留残句 ----------------------------------------
+    testcase refs_removed_without_orphans:
+        # P-P11 形态：支点：R11＋R12＋R13（L5 的全部证据／三把钥匙）
+        assert eval "（的" not in hs_player_text("支点：R11＋R12＋R13（L5 的全部证据／三把钥匙）")
+        assert eval "（ 的" not in hs_player_text("支点：R11＋R12＋R13（L5 的全部证据／三把钥匙）")
+        assert eval "全部证据" in hs_player_text("支点：R11＋R12＋R13（L5 的全部证据／三把钥匙）")
+        # U7-M1 形态：唯一有能力拆穿者——L5 的「最大受益者」
+        assert eval "——的" not in hs_player_text("唯一有能力拆穿者——L5 的「最大受益者」")
+        assert eval "—— 的" not in hs_player_text("唯一有能力拆穿者——L5 的「最大受益者」")
+        assert eval "最大受益者" in hs_player_text("唯一有能力拆穿者——L5 的「最大受益者」")
