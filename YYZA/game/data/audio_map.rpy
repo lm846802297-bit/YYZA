@@ -640,7 +640,7 @@ init python:
         # ---- P2：按日重切 label（2026-09-14 · 40 条）----
         "prologue_background":              "bgm_valse_gymnopedie.mp3",  # Incompetech Valse Gymnopedie 77bpm；2026-09-15 改：今镜家秘史→优雅钢琴
         "d1s03_gate":              "bgm_suspense_piano.mp3",  # 2026-09-15 改：现场搜查→悬疑
-        "d1s04_salon":              "bgm_hub_ambient.mp3",   # 会客室
+        "d1s04_salon":              "bgm_yyza_salon.ogg",   # 会客室
         "d1s05_case":              "bgm_eerie.mp3",           # 2026-09-15 改：案件调查→诡异
         "d1s06_case":              "bgm_suspense_piano.mp3",  # 2026-09-15 改：案件调查→悬疑
         "d2_morning":              "bgm_gentle_morning.mp3",  # Incompetech Morning 60bpm；2026-09-15 改：清晨→温柔晨曲
@@ -650,12 +650,12 @@ init python:
         "d2_dinner":              "bgm_hub_ambient.mp3",   # 第2日收束
         "d3_church":              "bgm_church.mp3",   # 教堂段：雾绘/巴赫/11月28日
         "d3_family_history":              "bgm_deduction.mp3",   # 今镜家变迁史：木更津讲解
-        "d3_interview":              "bgm_testimony.mp3",   # 问讯段：山部/日纱/遗属
+        "d3_interview":              "bgm_yyza_questioning.ogg",   # 问讯段：山部/日纱/遗属
         "d3_storage":              "bgm_suspense_piano.mp3",   # 储藏室现场：定时装置
         "d3_sugihiko":              "bgm_testimony.mp3",   # 菅彦访谈：梅德韦杰夫
         "d4_morning":              "bgm_hub_ambient.mp3",   # 第4日清晨：恐吓信分析
         "d4_bath":              "bgm_eerie.mp3",   # 浴室凶案：静马死，头身分离
-        "d4_yugao_testimony":              "bgm_testimony.mp3",   # 夕颜目击证词：十二月的幽灵
+        "d4_yugao_testimony":              "bgm_yyza_window.ogg",   # 夕颜目击证词：十二月的幽灵
         "d4_legenova":              "bgm_eerie.mp3",   # 勒克纳诺瓦书：耶稣孪生说
         "d4_lecture":              "bgm_deduction.mp3",   # 木更津讲义：藏木于林→开棺动机
         "d4_kisarazu_leave":       "bgm_journey.mp3",   # 2026-09-19 补：木更津离城·雪径黄昏空镜。原继承 search_ossuary 的 bgm_mystery_escape（神秘迷宫），与「安静的告别空镜」声画相抵；改用 Incompetech Leaving Home（与 ch1_arrive 赴馆同曲＝首尾呼应）。下游 ch02_start 的 MUSIC=None 接静默章题卡。

@@ -885,6 +885,8 @@ label search_storage_room:
 # ============================================================
 label d3_interview:
     $ play_bg("d3_interview")
+    if renpy.loadable("audio/bgm/bgm_yyza_questioning.ogg"):
+        $ unlock_music("bgm_yyza_questioning")
     "三十分钟后进行了相关人员的问讯，地点和前天一样，是某栋楼三楼的一个房间。这栋楼位于我俩房间的背面。"
     # [跨点咬合 2 · 2026-10-10] 去过伊都房间的人，会对「那封信」敏感
     #   ⛔ 只写「我记得」的现象层；⛔ 不点破委托信是伪造（归因留玩家）

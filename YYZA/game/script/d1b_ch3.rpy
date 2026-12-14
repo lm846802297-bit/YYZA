@@ -206,7 +206,8 @@ label d1s04_salon:
     $ unlock_diagram("mansion_2f")
     $ unlock_diagram("dinner_d1")
     $ play_bg("d1s04_salon")
-    $ unlock_music("bgm_hub_ambient")
+    if renpy.loadable("audio/bgm/bgm_yyza_salon.ogg"):
+        $ unlock_music("bgm_yyza_salon")
     scene bg_salon with dissolve
     # [立绘试点 · 执行单 SP-01] AVG 段铺立绘（透明底 PNG · spr_fit_alpha 等比适配）
     #   纪律：POV 香月不铺（第一人称镜头）；站位 art-bible §3.3（左0.12/中0.5/右0.88 · yalign 1.0）

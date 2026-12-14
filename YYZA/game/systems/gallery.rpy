@@ -417,6 +417,10 @@ init python:
     # ---- 音频目录 ----
     # 每条：(track_id, 显示名, 作者, 分类, 文件路径)
     MUSIC_CATALOG = {
+        # 主线原创配乐：仅在相应剧情听到后入册。
+        "bgm_yyza_salon": ("窗畔余烬", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_salon.ogg"),
+        "bgm_yyza_questioning": ("纸上的刻度", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_questioning.ogg"),
+        "bgm_yyza_window": ("寒窗微光", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_window.ogg"),
         # OP / ED：键 = 档案 track_id（save 稳定），值 = 文件名；均取 audio_map.rpy 的 CUE 表（换曲只改一处）
         OP_ID:                     ("主菜单主题曲",         "有翼之暗", "主题曲", OP_TRACK),
         ED_ID:                     ("片尾曲",               "有翼之暗", "主题曲", ED_TRACK),

@@ -97,7 +97,10 @@ define AUDIO_LEVEL = {
     # 2026-12-15 原创配乐扩展（手工补；生成器下次合并可覆盖）
     "audio/bgm/bgm_yyza_crypt.ogg": 1.4125,  # I=-21.0 TP=-8.8 → -18.0/-5.8
     "audio/bgm/bgm_yyza_dusk.ogg": 1.4125,  # I=-21.0 TP=-7.5 → -18.0/-4.5
+    "audio/bgm/bgm_yyza_questioning.ogg": 1.4125,  # I=-21.0 TP=-9.8 → -18.0/-6.8
+    "audio/bgm/bgm_yyza_salon.ogg": 1.4125,  # I=-21.0 TP=-10.0 → -18.0/-7.0
     "audio/bgm/bgm_yyza_snow.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
+    "audio/bgm/bgm_yyza_window.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1
     # ---- ambience（12 条）----
     "audio/sfx/ambience_cicada.ogg": 0.5623,  # I=-19.0 TP=-2.7 → -24.0/-7.7
     "audio/sfx/ambience_crowd_festival.ogg": 0.4519,  # I=-17.1 TP=-0.7 → -24.0/-7.6

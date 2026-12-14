@@ -370,16 +370,22 @@ testsuite yyza_smoke:
     #    要做「进正篇」的自动化，得先在引擎侧解决启动链的等待语义，不在本轮范围。
 
     testcase extra_bgm_wired_and_cataloged:
-        description "三首原创 BGM 已接段落、入画廊且文件可加载"
-        $ _extra_bgm_ids = ("bgm_yyza_crypt", "bgm_yyza_snow", "bgm_yyza_dusk")
+        description "六首原创 BGM 已接段落、入画廊且文件可加载"
+        $ _extra_bgm_ids = ("bgm_yyza_crypt", "bgm_yyza_snow", "bgm_yyza_dusk", "bgm_yyza_salon", "bgm_yyza_questioning", "bgm_yyza_window")
         assert eval all(_bid in MUSIC_CATALOG for _bid in _extra_bgm_ids)
         assert eval MUSIC.get("search_ossuary_crypt") == "bgm_yyza_crypt.ogg"
         assert eval MUSIC.get("d5_corridor_after") == "bgm_yyza_dusk.ogg"
         assert eval MUSIC.get("ch2_d6_dawn_snow") == "bgm_yyza_snow.ogg"
+        assert eval MUSIC.get("d1s04_salon") == "bgm_yyza_salon.ogg"
+        assert eval MUSIC.get("d3_interview") == "bgm_yyza_questioning.ogg"
+        assert eval MUSIC.get("d4_yugao_testimony") == "bgm_yyza_window.ogg"
         assert eval all(renpy.loadable("audio/bgm/" + MUSIC_CATALOG[_bid][3]) for _bid in _extra_bgm_ids)
         $ play_bg("search_ossuary_crypt")
         pause 0.5
         assert eval renpy.music.get_playing("music").endswith("bgm_yyza_crypt.ogg")
+        $ play_bg("d1s04_salon")
+        pause 0.5
+        assert eval renpy.music.get_playing("music").endswith("bgm_yyza_salon.ogg")
         $ stop_bg()
 
 

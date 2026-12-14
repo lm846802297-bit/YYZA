@@ -336,6 +336,8 @@ label d4_bath:
 # ============================================================
 label d4_yugao_testimony:
     $ play_bg("d4_yugao_testimony")
+    if renpy.loadable("audio/bgm/bgm_yyza_window.ogg"):
+        $ unlock_music("bgm_yyza_window")
     "这是要去夕颜的房间吗？"
     "我问道。"
     tsujimura "嗯。"
