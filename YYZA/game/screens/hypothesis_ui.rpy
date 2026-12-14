@@ -35,6 +35,14 @@ init python:
     def hs_result_mark(result):
         return {"rejected": "✗", "verified": "✓", "partial": "△"}.get(result, "・")
 
+    def hs_ui_result(sid):
+        """列表与详情的显示结果（2026-12-14）：旧存档若把正向说明型的卡
+        判成了 rejected，现在不再按「被驳回」陈列——那些条目不是反证。"""
+        _r = (hs_results or {}).get(sid)
+        if _r == "rejected" and not hs_can_reject(sid):
+            return "partial"
+        return _r
+
     def hs_card_conflict_mark(sid):
         """该卡是否与另一已提交驳回卡矛盾？返回 ⚡ 或空串。"""
         for _pair in hs_conflict_pairs():
@@ -44,7 +52,7 @@ init python:
 
     def hs_submit_button_label(sid):
         """根据当前状态动态生成提交按钮文案。"""
-        _r = (hs_results or {}).get(sid)
+        _r = hs_ui_result(sid)
         if _r == "rejected":
             _rev, _tot, _done = hs_revealed_rebuttals(sid)
             if _tot == 0:
@@ -60,6 +68,9 @@ init python:
 
     def hs_result_text(sid, result):
         """获取渐进式揭示的提交结果文本（含已揭示反证）。"""
+        if result == "rejected" and not hs_can_reject(sid):
+            # 老存档：这条从来没被反证驳倒过，不能按「撞到软肋」陈列。
+            return "（这些线索还没有推翻这个想法。）"
         if result == "rejected":
             _rev, _tot, _done = hs_revealed_rebuttals(sid)
             if not _rev:
@@ -492,7 +503,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             vbox:
                                 spacing 6
                                 for _sid, _cd in _cards:
-                                    $ _r = hs_results.get(_sid)
+                                    $ _r = hs_ui_result(_sid)
                                     $ _mark = (hs_result_mark(_r) + " ") if _r else ""
                                     $ _mark_col = hs_result_color(_r) if _r else "#a09588"
                                     # 排除三态角标（Portopia §1 P1）：excluded/revisited 静默加角标
@@ -522,9 +533,11 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                 text hs_escape(_cd.get("title", _sid)):
                                                     size 18
                                                     color "#e8e0d0"
-                                            text hs_escape(hs_short_nature(_cd.get("nature", ""))):
-                                                size 13
-                                                color "#8a8075"
+                                            $ _nat_lbl = hs_short_nature(_cd.get("nature", ""))
+                                            if _nat_lbl:
+                                                text hs_escape(_nat_lbl):
+                                                    size 13
+                                                    color "#8a8075"
 
                 # ===== 右：详情（时间线模式 / 组合模式 / 单卡模式）=====
                 frame:
@@ -889,7 +902,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             color "#4a4438"
                     elif not _hs_tool:
                         $ _cd = SOLUTION_CARDS[hs_sel]
-                        $ _r = hs_results.get(hs_sel)
+                        $ _r = hs_ui_result(hs_sel)
                         # 🔴 2026-10-09 真机截图发现的缺陷修复（两次迭代）：
                         #   ① 详情区原为**裸 vbox**，外层 frame 固定 `ysize 500` ⇒
                         #      内容（尤其展开证明后）超出即被**裁掉且无滚动条**。
@@ -912,9 +925,11 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                     id "hs_detail_title"
                                     size int(26 * _hs_scale)
                                     color "#e8e0d0"
-                                text hs_escape(hs_short_nature(_cd.get("nature", ""))):
-                                    size int(16 * _hs_scale)
-                                    color "#b8924a"
+                                $ _nat_lbl_d = hs_short_nature(_cd.get("nature", ""))
+                                if _nat_lbl_d:
+                                    text hs_escape(_nat_lbl_d):
+                                        size int(16 * _hs_scale)
+                                        color "#b8924a"
                                 text hs_escape(hs_proposer(_cd.get("proposer", ""))):
                                     size int(14 * _hs_scale)
                                     color "#8a8075"

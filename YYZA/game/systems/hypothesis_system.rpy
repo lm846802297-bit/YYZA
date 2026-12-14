@@ -378,6 +378,47 @@ init python:
             return "partial"
         return "none"
 
+    # 卡库的 rebuttals 字段也收录正向依据、背景事实和明确「无反证」的批注。
+    # 明文要求悬置的判断也不能据此驳回。按卡号区分。
+    # 有后续反证的阶段性读法、含实质反证的条目仍可被推翻。
+    HS_SUPPORT_ONLY = frozenset((
+        "U1-A2", "U1-B5", "U1-B6", "U1-C1", "U1-C2", "U1-C7", "U1-C8", "U1-C11",
+        "U1-C13", "U1-W7", "U1-W8", "U1-W9", "U1-M5", "U1-M7",
+        "U2-E3", "U2-E4", "U2-E11", "U2-E15", "U2-E18", "U2-F1", "U2-F4", "U2-F8",
+        "U2-F9", "U2-F10", "U2-G1", "U2-G4", "U2-G5", "U2-G6", "U2-G9", "U2-G14",
+        "U2-M1", "U2-M4", "U2-M5", "U2-M6", "U2-M7", "U2-M8", "U2-M9", "U2-M10",
+        "U2-M11", "U2-M14", "U2-S2", "U2-S4", "U2-S6", "U2-S9", "U2-W4", "U2-W5", "U2-W8",
+        "U3-E4", "U3-E5", "U3-E6", "U3-E8", "U3-E11", "U3-F1", "U3-F2", "U3-F3",
+        "U3-F5", "U3-F7", "U3-G2", "U3-G3", "U3-G7", "U3-G8", "U3-G9", "U3-G10",
+        "U3-W1", "U3-W3", "U3-W4", "U3-W5", "U3-W6", "U3-W7", "U3-W8",
+        "U4-E1", "U4-E3", "U4-E4", "U4-E5", "U4-E8", "U4-E10", "U4-E12", "U4-F1",
+        "U4-F2", "U4-F3", "U4-S1", "U4-S2", "U4-S5", "U4-M1", "U4-M2", "U4-M3", "U4-M4",
+        "U4-M8", "U4-M10", "U4-W1", "U4-W2",
+        "U5-E1", "U5-E3", "U5-E8", "U5-E9", "U5-E11", "U5-E12", "U5-F1", "U5-F3",
+        "U5-F4", "U5-F7", "U5-F8", "U5-F10", "U5-S1", "U5-S2", "U5-S3", "U5-S4",
+        "U5-S5", "U5-M1", "U5-M2", "U5-M3", "U5-M5", "U5-W2",
+        "U6-E1", "U6-E2", "U6-E3", "U6-E7", "U6-E8", "U6-E9", "U6-E11", "U6-F1",
+        "U6-F2", "U6-F4", "U6-F5", "U6-F7", "U6-F9", "U6-S1", "U6-S2", "U6-S3", "U6-S4",
+        "U6-S5", "U6-M2", "U6-M3", "U6-M4", "U6-M5", "U6-M9", "U6-M10", "U6-W1",
+        "U6-W2",
+        "U7-E1", "U7-E2", "U7-E3", "U7-E4", "U7-E7", "U7-E8", "U7-E9", "U7-E10",
+        "U7-F1", "U7-F2", "U7-F3", "U7-F4", "U7-F5", "U7-F6",
+        "U7-S3", "U7-S4", "U7-S5", "U7-M2", "U7-M3", "U7-M4", "U7-M5", "U7-M8",
+        "U7-M10", "U7-W1", "U7-W2", "U7-W3",
+    ))
+
+    def hs_can_reject(sid):
+        """当前卡是否有可用于驳回的证据，不取决于玩家是否已经收齐。"""
+        _card = SOLUTION_CARDS.get(sid) or {}
+        return bool(_card.get("drive") and _card.get("rebuttals")
+                    and "不可证伪" not in str(_card.get("nature", ""))
+                    and sid not in HS_SUPPORT_ONLY)
+
+    def _hs_rebuttal_rows(sid):
+        """提交和展示都按清洗后能看见的条目推进。"""
+        _card = SOLUTION_CARDS.get(sid) or {}
+        return [r for r in (_card.get("rebuttals") or []) if hs_player_text(str(r)).strip()]
+
     def hs_revealed_rebuttals(sid):
         """取当前已揭示的反证列表（渐进式）。
 
@@ -388,10 +429,11 @@ init python:
         _r = (hs_results or {}).get(sid)
         if _r != "rejected":
             return [], 0, False
-        card = SOLUTION_CARDS.get(sid) or {}
-        # 显示层过滤：有些反证原文整条都是研发批注，清洗后为空；不把空行算进玩家可见条目。
-        _all = [r for r in (card.get("rebuttals", []) or [])
-                if hs_player_text(str(r)).strip()]
+        # 老存档守卫（2026-12-14）：该类卡在新判定下已不可驳回，但旧存档可能
+        # 仍留着 rejected。此时 cards 里的条目是正向说明/研发批注，不能当反证陈列。
+        if not hs_can_reject(sid):
+            return [], 0, False
+        _all = _hs_rebuttal_rows(sid)
         if not _all:
             # 极少见：整条反证原文都是研发批注，清洗后没有可读文本。
             # 不显示空行，也不让驳回态只剩一个标题。
@@ -442,40 +484,25 @@ init python:
             hs_results[sid] = _res["result"]
             return _res
         _state = hs_drive_state(sid)
-        if _state == "full":
+        _rows = _hs_rebuttal_rows(sid) if _state == "full" and hs_can_reject(sid) else []
+        if _rows:
+            _total = len(_rows)
             _result = "rejected"
-            _all_rebuttals = list(card.get("rebuttals", []) or [])
-            _total = len(_all_rebuttals)
-            # 渐进式揭示：首次 rejected → count=1；再提交 → +1
-            _prev_revealed = int((hs_reveal_count or {}).get(sid, 0))
-            _was_rejected = (hs_results or {}).get(sid) == "rejected"
-            if _was_rejected and _total > 0:
-                # 已驳回过，再提交 → 揭示下一条
-                _new_count = min(_prev_revealed + 1, _total)
-                hs_reveal_count[sid] = _new_count
-            else:
-                # 首次驳回 → 揭示第 1 条（无反证时 count=0）
-                _new_count = 1 if _total > 0 else 0
-                hs_reveal_count[sid] = _new_count
-
-            # 计算新揭示的那条反证文本
-            if _total > 0:
-                _idx = _new_count - 1  # 当前这次揭示的是第 _new_count 条（0-indexed: _new_count-1）
-                _newly_revealed = _all_rebuttals[_idx]
-            else:
-                _newly_revealed = ""
-
-            if _total == 0:
-                _text = "（这张卡的反驳要点是空的——它本身就是答案。）"
-            elif _new_count >= _total:
-                # 全部揭示完毕 → 完整驳回摘要
-                _text = "✗ 被证据彻底驳倒。\n" + "\n".join(str(_r) for _r in _all_rebuttals)
-                if _newly_revealed and _new_count > 1:
-                    _text = "（最后一条反证——）\n" + str(_newly_revealed) + "\n\n" + _text
+            _prev = int((hs_reveal_count or {}).get(sid, 0)) if hs_results.get(sid) == "rejected" else 0
+            _new_count = min(max(0, _prev) + 1, _total)
+            hs_reveal_count[sid] = _new_count
+            _newly_revealed = str(_rows[_new_count - 1])
+            if _new_count >= _total:
+                _text = "✗ 被证据彻底驳倒。\n" + "\n".join(str(r) for r in _rows)
+                if _new_count > 1:
+                    _text = "（最后一条反证——）\n" + _newly_revealed + "\n\n" + _text
             elif _new_count == 1:
-                _text = "（你撞到了它的软肋——但远不止于此。）\n" + str(_newly_revealed)
+                _text = "（你撞到了它的软肋。）\n" + _newly_revealed
             else:
-                _text = "（又一个软肋——）\n" + str(_newly_revealed) + f"\n（还有 {_total - _new_count} 条没亮出来。）"
+                _text = "（又一处站不住——）\n" + _newly_revealed
+        elif _state == "full":
+            _result = "partial"
+            _text = "（这些线索还没有推翻这个想法。）"
         elif _state == "partial":
             _text = "（你的证据还差些关键一环，尚不足以戳破它。）"
             _result = "partial"
@@ -493,6 +520,10 @@ init python:
                 pb_note_overturn()
         except Exception:
             pass
+        if sid in HS_SUPPORT_ONLY:
+            hs_reveal_count.pop(sid, None)
+            if hs_excluded.get(sid) == "excluded":
+                hs_excluded.pop(sid)
         hs_results[sid] = _result
         return {"result": _result, "text": _text}
 
@@ -787,12 +818,19 @@ init python:
 
     def hs_short_nature(n):
         """列表行短标：nature 取「（」前段并截断；洗掉 L1–L6 层号（开发标记，玩家不看层号）。"""
-        _s = str(n or "").split("（")[0].strip()
+        _orig = str(n or "")
+        # 2026-12-14：✅ 类卡的 nature 只有层号（如「✅ L4」），清洗后剩空 ⇒
+        # 列表与详情会露出一个孤零零的「—」。给一个中性的方向词，⛔ 不提示真假。
+        _was_check = "✅" in _orig
+        _s = _orig.split("（")[0].strip()
         # 去掉 "L1".."L6" 层号（开发标记，玩家不看层号）
         import re
         _s = re.sub(r"L[1-6]\s*", "", _s)
         # 去掉定性装饰 emoji（✅❌🔴🔵⭕⛔等）——后面的文字已说清意思，暗黑手帐不挂花标
         _s = re.sub(r"[✅❌🔴🔵🟡🟢🔵⭕⛔🔺🏆✨\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]", "", _s).strip()
+        # 只剩章节号/编号（如「13.7」）时同样没有可读信息
+        if not _s or re.fullmatch(r"[\d.．\s\-]+", _s):
+            return "一种方向" if _was_check else ""
         if len(_s) > 14:
             _s = _s[:14] + "…"
         return _s
@@ -1030,6 +1068,26 @@ init python:
         _s = _s.replace("现象（", "现场（")
         _s = _s.replace("现象不可改", "现场不可改")
         _s = _s.replace("她是一种可能的读法", "她是一个可能的方向")
+        # 🔴 2026-12-14：删号/替换叠加产生的残句（实测自卡库反证条目）
+        _s = _s.replace("尚尚无定论", "尚无定论")
+        _s = _s.replace("无实施者承接", "没有人承接")
+        _s = _s.replace("呈现时须区分", "处理时须区分")
+        _s = _s.replace("呈现时不得把", "处理时不要把")
+        _s = _s.replace("它是的项", "它是没有说通的地方")
+        _s = re.sub(r"（\s*(?:强|弱|中|一般|良好)\s*）", "", _s)
+        _s = re.sub(r"（\s*对应关系见\s*）", "", _s)
+        _s = re.sub(r"^侧[：:]\s*", "", _s)
+        _s = re.sub(r"^目前[：:]\s*", "", _s)
+        _s = re.sub(r"^[：:，,、；;。\s]+", "", _s)
+        # 🔴 2026-12-14 第二轮扫描：人物卡的「实施者」是分类词，玩家面改口语。
+        _s = _s.replace("这一条的实施者", "这一条里动手的人")
+        _s = _s.replace("这一相关实施者", "相关的动手的人")
+        _s = _s.replace("实施者候选", "可能的动手的人")
+        _s = _s.replace("实施者", "动手的人")
+        _s = _s.replace("（人物层）", "（人物一侧）").replace("人物层", "人物")
+        _s = _s.replace("手法层", "手法").replace("本 WHY", "此处")
+        _s = re.sub(r"（\s*[—\-–]{1,3}\s*）", "", _s)
+        _s = re.sub(r"～\s*", "", _s)
         _s = _s.strip(" ，、；")
         if re.fullmatch(r"[—\-–\s]*", _s):
             return ""
