@@ -114,10 +114,13 @@ init python:
                 except Exception:
                     _note = ""
                 _buckets["revisited"].append((_sid, _title, _note))
+            elif _r == "verified":
+                # 🔴 先判 verified：一张卡可能先被驳回（hs_excluded=excluded），
+                #   后来完成推理链再提交成功（hs_results=verified）；hs_excluded
+                #   不会自动清掉，若先判 excluded 会把它永远留在“被你亲手驳倒的”。
+                _buckets["verified"].append((_sid, _title, ""))
             elif _st == "excluded":
                 _buckets["excluded"].append((_sid, _title, ""))
-            elif _r == "verified":
-                _buckets["verified"].append((_sid, _title, ""))
 
         _secs = [
             ("被你亲手驳倒的", "这些念头，你交出去过，又被证据挡了回来。",

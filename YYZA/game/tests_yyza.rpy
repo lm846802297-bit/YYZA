@@ -302,6 +302,22 @@ testsuite yyza_smoke:
         assert eval "ZZZ" not in _cl
         assert eval "H23" not in _ev
 
+    testcase trace_verified_after_rejection_shows_as_standing:
+        description "先驳回后验证成立的卡应归入站住了的，不得留在被驳倒区"
+        $ _trace_before_ex = dict(store.hs_excluded or {})
+        $ _trace_before_res = dict(store.hs_results or {})
+        $ store.hs_excluded = dict(store.hs_excluded or {})
+        $ store.hs_excluded["U1-A4"] = "excluded"
+        $ store.hs_results = dict(store.hs_results or {})
+        $ store.hs_results["U1-A4"] = "verified"
+        $ _trace_groups = sg_trace_groups()
+        $ _trace_ex = [sid for name, _sub, items in _trace_groups if name == "被你亲手驳倒的" for sid, _t, _n in items]
+        $ _trace_ok = [sid for name, _sub, items in _trace_groups if name == "站住了的" for sid, _t, _n in items]
+        assert eval "U1-A4" in _trace_ok
+        assert eval "U1-A4" not in _trace_ex
+        $ store.hs_excluded = _trace_before_ex
+        $ store.hs_results = _trace_before_res
+
     testcase solution_proof_counts_scrubbed:
         description "证明文本不出现覆盖率/x比x等内部统计口径"
         $ _pc = solution_proof_player_text("A1: 覆盖率不足——仅覆盖 1 案")
