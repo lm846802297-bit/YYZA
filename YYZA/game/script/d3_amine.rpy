@@ -550,7 +550,7 @@ label d3_amine_case:
     horii "要不要把他叫来？"
     tsujimura "不，现在还用不着。更重要的是……"
     "辻村正准备讨论当前的策略，门突然被猛力推开。进来的是中森刑警。"
-    "（注：中森刑警——报告在帽架上找到有马头颅的那位。看来这是一个霉运高照的男人。）"
+    "中森刑警——先前报告在帽架上找到有马头颅的，正是此人。看他这副慌张模样，运气实在谈不上好。"
     # [批 2] 第三人（中森）落点 · 2026-10-25 主人裁定方案① —— 切回本段实景 bg_hall。
     #   为什么切：装饰边条每条只容一人（555px），中森进来就成了第三个人，站哪儿都会
     #     把畝傍的肖像压在身下；而 bg_hall 是本段开场（:44）就在用的定场背景。
@@ -1520,7 +1520,8 @@ label d3_sugihiko:
     #   老人书房（书架·家族肖像墙·空扶手椅·异国身世的长谈舞台）。替代本段复用 bg_hall 作
     #   专属实景——该 label（d3_sugihiko）正是菅彦播放梅德韦杰夫钢琴五重奏、自述被抹杀身世段。
     scene bg_medvedev_room with dissolve
-    $ unlock_cg("bg_medvedev_room")
+    # 2026-12-15 审计：此处原有一行 unlock_cg("bg_medvedev_room")——背景不是 CG，
+    #   CG_CATALOG 无此键 ⇒ 历来静默无效；已删，避免误读为「这张背景已进图鉴」。
     show expression spr_fit_alpha("spr_kisarazu_01_ne") as spr_kisarazu at sprite_left
     show expression spr_fit_alpha("spr_sugihiko_01_ne") as spr_sugihiko at sprite_right
     kozuki "对不起，我随随便便就进来了。虽然我敲过门。"

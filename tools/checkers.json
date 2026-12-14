@@ -3767,6 +3767,18 @@
       "review_rc": [],
       "desc": "手帐三表引用完整性：成就↔解锁点／卡 drive↔线索授予点／门控表卡号与线索号",
       "note": "★ 2026-12-15 新增（设计内豁免与证明面两轮修复后固化）；同日升 gate（阳性对照 ctrl_handbook_consistency.py 实跑 ①②③ 全 PASS）。为什么：这三处都是「写错一个字 ⇒ 静默失效」——成就 id 拼错则永不解锁、卡 drive 引用了从不发放的线索则该卡永远到不了 full、HS_CASE_ARRIVAL／HS_CARD_GATE 里卡号或线索号拼错则卡要么永久隐藏要么提前上屏（剧透）。lint 均不报。口径：授予点认 add_clue／add_clue_alias／add_flag／collected.append／nohu_gain／collect_investigation_clue 第二参／chapter_reflect 的 cid／nohu_sites 的 clue_id（覆盖 2026-12-15 排查出的 11 张「表面零授予」误报）；HS_CASE_ARRIVAL 的键按案件号校验，其余表按键＝卡号校验。rc=1=有候选（列明细），rc=2=解析失败（卡<300／线索<150／成就<10，⛔ 不可信）。阳性对照（2026-12-15 实跑，沙箱 YYZA_CHECK_ROOT 指向 .rpy 副本）：基线 rc=0；注入成就 id 拼错 ⇒[A]；注入 drive=H99 假线索 ⇒[B]；注入 HS_CASE_ARRIVAL 键 U9Q ⇒[C]；三种均 rc=1 且逐条点名。"
+    },
+    {
+      "file": "check_cg_catalog.py",
+      "kind": "screen",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "desc": "CG 图鉴一致性：unlock_cg 的 id 全在册／目录图片文件存在／别名目标有效",
+      "note": "★ 2026-12-15 新增。为什么：`unlock_cg` 对未入册 id 是**静默空操作**（先判 `if cg_id in CG_CATALOG`）——2026-12-15 审计实测 12 张已 `scene` 上屏的 1920×1080 剧情 CG 因未入册而永远拿不到，另有 1 处把背景 `bg_medvedev_room` 当 CG 解锁；`renpy lint` 与既有门禁均不报。口径：A 解锁 id ∈ CG_CATALOG ∪ CG_ID_ALIASES；B 目录声明的文件名必须存在于 images/cg/；C 别名目标必须在册。⛔ 不判「目录条目有没有 unlock 引用」——牢房系列等按主人裁定**有意锁画廊**，以及「素材已备、挂点待接」属内容决策，不是引用错误。rc=2=解析失败（目录<200 条 ⇒ 不可信）。基线 2026-12-15：目录 265 条／解锁点 274 处／别名 2 条，rc=0。"
     }
   ]
 }
