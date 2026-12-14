@@ -157,6 +157,13 @@ testsuite yyza_smoke:
         $ unlock_sfx_file("sfx_musicbox_lullaby.mp3")
         assert eval is_music_unlocked("musicbox_lullaby")
 
+    testcase sfx_sound_name_aliases_unlock:
+        description "听觉谜题三条 sound_name 反查也能解锁音效鉴赏条目"
+        $ unlock_sfx_file("ambience_footsteps.wav")
+        $ unlock_sfx_file("dialogue_door.wav")
+        $ unlock_sfx_file("sfx_glass_break.wav")
+        assert eval all(is_music_unlocked(x) for x in ("ambience_footsteps", "dialogue_door", "glass_break"))
+
     testcase cg_gold_cross_visible_after_wiring:
         description "金十字架已接线，应出现在第七日图鉴列表"
         $ _gc = [cid for cid, _n, _ch, _img in cg_by_chapter("第七日") if cid == "cg_gold_cross"]
