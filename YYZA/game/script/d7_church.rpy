@@ -722,6 +722,8 @@ label ch2_l2_note:
 # ============================================================
 label d7_reunion:
     $ play_bg("d7_reunion")
+    if renpy.loadable("audio/bgm/bgm_yyza_day7_return.ogg"):
+        $ unlock_music("bgm_yyza_day7_return")
     # [B2 接线 · 2026-11-08] 丁29 bg_kisarazu_return_hall：母单备注「木更津归来·借宿返回的大厅」，
     #   替代本段通用 bg_hall 作重逢节拍专属实景（逐字对应「一回来就发现」「庆祝两人的重逢」）。
     #   原判据 35qr 已核 bg_hall 空大厅不压任何人 ⇒ 本图为同空间实景，立绘照旧不压人。
@@ -900,6 +902,8 @@ label d7_reunion:
 # ============================================================
 label d7_night:
     $ play_bg("d7_night")
+    if renpy.loadable("audio/bgm/bgm_yyza_day7_night.ogg"):
+        $ unlock_music("bgm_yyza_day7_night")
     scene bg_hall with fade
     "回到苍鸦城是在九点过后。眺望夜晚的苍鸦城，这还是第一次。"
     "或许是灯光的作用，建筑整体发青发白。这庞然大物让人感到了一种阴森之气。"

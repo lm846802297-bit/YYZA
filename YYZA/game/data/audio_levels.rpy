@@ -95,6 +95,9 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_void_mystery.mp3": 0.7762,  # I=-15.8 TP=-0.1 → -18.0/-2.3
     "audio/bgm/bgm_warm_waltz.mp3": 1.1614,  # I=-19.7 TP=-2.3 → -18.4/-1.0
     # 2026-12-15 原创配乐扩展（手工补；生成器下次合并可覆盖）
+    "audio/bgm/bgm_yyza_quiet_requiem.ogg": 1.4125,  # I=-21.0 TP=-8.6 -> -18.0/-5.6
+    "audio/bgm/bgm_yyza_day7_return.ogg": 1.4125,  # I=-21.0 TP=-9.7 -> -18.0/-6.7
+    "audio/bgm/bgm_yyza_day7_night.ogg": 1.4125,  # I=-21.0 TP=-10.0 -> -18.0/-7.0
     "audio/bgm/bgm_yyza_crypt.ogg": 1.4125,  # I=-21.0 TP=-8.8 → -18.0/-5.8
     "audio/bgm/bgm_yyza_dinner.ogg": 1.4125,  # I=-21.0 TP=-10.1 → -18.0/-7.1
     "audio/bgm/bgm_yyza_dusk.ogg": 1.4125,  # I=-21.0 TP=-7.5 → -18.0/-4.5

@@ -1,7 +1,7 @@
 # ============================================================================
 # systems/music_extra.rpy —— 原创配乐扩展（2026-12-15）
 # ----------------------------------------------------------------------------
-# 六首零版权程序化 BGM 的段落映射与音乐画廊条目。
+# 十二首程序合成原创 BGM 的段落映射与音乐画廊条目。
 # 放在独立文件、以 init 3 追加，避免改动并行会话正在编辑的 audio_map.rpy /
 # gallery.rpy 主体；MUSIC 在 init 0 定义、MUSIC_CATALOG 在 init -1 定义，
 # 到 init 3 时两者都已就位。
@@ -19,7 +19,10 @@ init 3 python:
         # 第三日储藏室：定时装置现场，换成带秒针感的低音拨弦。
         "d3_storage": "bgm_yyza_storage.ogg",
         # 第四日勒克纳诺瓦书：灯下读旧书，换成稀疏的钟琴与低音。
+        "d7_reunion": "bgm_yyza_day7_return.ogg",
+        "d7_night": "bgm_yyza_day7_night.ogg",
         "d4_legenova": "bgm_yyza_study.ogg",
+        "ch10_l4_motive": "bgm_yyza_quiet_requiem.ogg",
     }
     _music_extra_catalog = {
         "bgm_yyza_crypt": ("石阶之下", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_crypt.ogg"),
@@ -28,6 +31,9 @@ init 3 python:
         "bgm_yyza_dinner": ("长桌余温", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_dinner.ogg"),
         "bgm_yyza_storage": ("尘埃计时", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_storage.ogg"),
         "bgm_yyza_study": ("灯下书页", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_study.ogg"),
+        "bgm_yyza_day7_return": ("重逢的灯", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_day7_return.ogg"),
+        "bgm_yyza_day7_night": ("苍鸦城夜影", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_day7_night.ogg"),
+        "bgm_yyza_quiet_requiem": ("回声如挽歌", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_quiet_requiem.ogg"),
     }
     if isinstance(getattr(store, "MUSIC", None), dict):
         store.MUSIC.update(_music_extra_map)

@@ -1212,7 +1212,7 @@ label ch10_l4_motive_gate:
 # ==============================================================================
 label ch10_l4_motive:
     $ play_bg("ch10_l4_motive")
-
+    $ unlock_music("bgm_yyza_quiet_requiem") if renpy.loadable("audio/bgm/bgm_yyza_quiet_requiem.ogg") else None
     # ---- L8496 《イマカガミ》是一支镇魂曲 ----
     kazuki "「今镜家留存的唱片，米哈伊尔·伊凡诺维奇·梅德韦杰夫的钢琴五重奏曲第三乐章《イマカガミ》。」"
     kazuki "「那是一支镇魂曲，一首吊唁死者的挽歌。」"
