@@ -113,14 +113,29 @@ init python:
         except Exception:
             return False
 
+    def _formal_layer(value):
+        """合法层号（1–7）；非法返回 None。
+
+        B07（2026-12-14）：口径统一到 `systems/week.rpy::_week_int_or_none`——
+        周目恢复与正式结局必须用同一份合法性判断，否则 `4.9`／`"+5"` 会被周目算成
+        4／5 层，而陈列馆与回放算成「无」，两边显示不一致。
+        """
+        return _week_int_or_none(value)
+
+    def achieved_ending_layers():
+        """供标题、陈列馆和成就共用。旧记录的数字字符串也只算一次。"""
+        _raw = getattr(persistent, "achieved_endings", None) or ()
+        return {_lv for _lv in map(_formal_layer, _raw) if _lv is not None}
+
     def replay_layer_from(ending_history, layer=None):
         """从结局记录列表解析回放层；允许调用方传入运行态记录。"""
-        if layer in range(1, 8):
-            return layer
-        # 旧版 EX 可能误写 0；跳过它，保留最近的正式结局。
-        for _layer in reversed(ending_history or []):
-            if _layer in range(1, 8):
-                return _layer
+        explicit_layer = _formal_layer(layer)
+        if explicit_layer is not None:
+            return explicit_layer
+        for value in reversed(ending_history or []):
+            recorded_layer = _formal_layer(value)
+            if recorded_layer is not None:
+                return recorded_layer
         return None
 
     def replay_layer(layer=None):

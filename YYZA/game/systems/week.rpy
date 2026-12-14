@@ -18,6 +18,27 @@ init offset = -1
 
 init python:
 
+    def _week_int_or_none(value, lo=1, hi=7):
+        """把历史记录解析成合法层号/周目数；非法一律 None（B07 统一口径）。
+
+        口径与 `data/ending_replay.rpy` 的 `_formal_layer` 同一份：
+          · int（非 bool）在 [lo, hi] 内 → 本身
+          · str 去空白后必须是单个数字（不认 "+5"／"4.9"／"1e3"／全角数字）
+          · bool、float、None、其它类型 → None
+        ⛔ 不用 int() 宽松转换：int(4.9)=4／int("+5")=5 会让周目层比正式结局多算一层，
+           int(float("inf")) 更会抛 OverflowError 把读档打断。
+        """
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, int):
+            return value if lo <= value <= hi else None
+        if isinstance(value, str):
+            _s = value.strip()
+            if len(_s) == 1 and _s in "1234567":
+                _v = int(_s)
+                return _v if lo <= _v <= hi else None
+        return None
+
     def _ensure_week_persistent():
         """防御性兜底：确保周目层 persistent 键已初始化（幂等）。
 
@@ -30,17 +51,11 @@ init python:
         旧版 maid_kill 若是唯一 L4 证据，则清理它写入的假结局和假解锁，
         除非存档还证明玩家完成过正式 L4 或更高层结局。
         """
-        try:
-            _week = int(getattr(persistent, "week_ever_reached", 1) or 1)
-        except (TypeError, ValueError):
-            _week = 1
-        persistent.week_ever_reached = max(1, _week)
+        _week = _week_int_or_none(getattr(persistent, "week_ever_reached", 1), 1, 9)
+        persistent.week_ever_reached = max(1, _week or 1)
 
-        try:
-            _max_layer = int(getattr(persistent, "max_layer_ever", 0) or 0)
-        except (TypeError, ValueError):
-            _max_layer = 0
-        persistent.max_layer_ever = max(0, _max_layer)
+        _max_layer = _week_int_or_none(getattr(persistent, "max_layer_ever", 0), 0, 7)
+        persistent.max_layer_ever = max(0, _max_layer or 0)
 
         _features = getattr(persistent, "locked_features", None)
         try:
@@ -67,13 +82,8 @@ init python:
             if _source is None:
                 continue
             for _raw_layer in _source:
-                if isinstance(_raw_layer, bool):
-                    continue
-                try:
-                    _layer = int(_raw_layer)
-                except (TypeError, ValueError):
-                    continue
-                if 1 <= _layer <= 7:
+                _layer = _week_int_or_none(_raw_layer)
+                if _layer is not None:
                     _recorded_layers.add(_layer)
 
         # 旧版 maid_kill 曾错误调用 record_ending(4)，同时留下
@@ -91,7 +101,7 @@ init python:
             bool(getattr(persistent, "first_week_l4_complete", False))
             or any(
                 _variant in _l4_variants
-                for _variant in ("truth", "unresolved", "killed")
+                for _variant in ("truth", "unspoken", "unresolved", "killed")
             )
         )
         _has_higher_ending = any(_layer > 4 for _layer in _recorded_layers)
@@ -111,12 +121,7 @@ init python:
             # case where week/max metadata happened to be reset. A completed L4/L5+
             # marker above prevents this branch, preserving real progress.
             def _is_layer_four_record(_value):
-                if isinstance(_value, bool):
-                    return False
-                try:
-                    return int(_value) == 4
-                except (TypeError, ValueError):
-                    return False
+                return _week_int_or_none(_value) == 4
 
             persistent.achieved_endings = [
                 _value for _value in (persistent.achieved_endings or [])
@@ -214,8 +219,10 @@ init python:
            重读的前提是**读完了**（L4 是「拆穿你信过的东西」的分水岭）。
         """
         try:
-            _l = int(layer)
+            _l = _week_int_or_none(layer)
         except Exception:
+            _l = None
+        if _l is None:
             return 1
         if _l >= 5:
             return 3          # L5 及以上（E5/E6/E7）⇒ 三周目

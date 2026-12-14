@@ -43,9 +43,12 @@ init python:
             return "partial"
         return _r
 
-    def hs_card_conflict_mark(sid):
-        """该卡是否与另一已提交驳回卡矛盾？返回 ⚡ 或空串。"""
-        for _pair in hs_conflict_pairs():
+    def hs_card_conflict_mark(sid, pairs=None):
+        """同案是否有另一张同类卡也被驳回？返回 ⚡ 或空串。
+
+        O01：`pairs` 可传界面已算好的配对集合，避免每行重算（默认仍自算，兼容旧调用）。
+        """
+        for _pair in (pairs if pairs is not None else hs_conflict_pairs()):
             if sid in _pair:
                 return "⚡"
         return ""
@@ -60,6 +63,8 @@ init python:
             if _done:
                 return "再次提交（执念）"
             return "继续撞"
+        if _r == "verified":
+            return "重新核对"
         if _r == "partial":
             return "再来一次"
         if _r == "thought":
@@ -68,9 +73,6 @@ init python:
 
     def hs_result_text(sid, result):
         """获取渐进式揭示的提交结果文本（含已揭示反证）。"""
-        if result == "rejected" and not hs_can_reject(sid):
-            # 老存档：这条从来没被反证驳倒过，不能按「撞到软肋」陈列。
-            return "（这些线索还没有推翻这个想法。）"
         if result == "rejected":
             _rev, _tot, _done = hs_revealed_rebuttals(sid)
             if not _rev:
@@ -80,6 +82,8 @@ init python:
                 _lines.append("（还有没亮出来的。）")
             return "\n".join(_lines)
         elif result == "partial":
+            if sid in HS_SUPPORT_ONLY and hs_drive_state(sid) == "full":
+                return "（这些线索还没有推翻这个想法。）"
             return "（你的证据还差些关键一环，尚不足以戳破它。）"
         elif result == "verified":
             return "✓ 已被证实"
@@ -120,6 +124,12 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                  if hs_visible(_sid)
                  and (hs_case == "all" or SOLUTION_CARDS[_sid].get("case") == hs_case)]
 
+    # O01（2026-12-14）：并读配对**每次界面求值只算一次**，列表每行与详情只查集合。
+    #   原来每行都调 hs_conflict_pairs()（过滤→分组→组合），204 张已驳卡时单次约 59ms，
+    #   整屏要跑几十次。⚠️ 仍保留配对本身（摘区块要显示分组），只是不再重复计算。
+    $ _hs_pairs_cache = hs_conflict_pairs()
+    $ _hs_conflict_sids = {_s for _p in _hs_pairs_cache for _s in _p}
+
     add Solid("#0a0806ee")
 
     frame:
@@ -145,8 +155,8 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     text_size 30
                     xalign 1.0
 
-            # ---- 案件进度总览（P0 #11）----
-            $ _case_prog = hs_case_progress()
+            # ---- 已留下判断的案（零分母：只列已触及的案，不显示总数/进度/缺口）----
+            $ _case_prog = [cp for cp in hs_case_progress() if cp["submitted"] > 0]
             if _case_prog:
                 frame:
                     xfill True
@@ -155,50 +165,12 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     hbox:
                         spacing 10
                         for _cp in _case_prog:
-                            $ _rate = _cp["rate"]
-                            $ _bar_col = hs_progress_bar_color(_rate)
-                            # 🔴 2026-10-03 修复：容器 xsize 60，原写 int(_rate*0.8) 在
-                            #   rate>75 时填充条(最大 80px)溢出 60px 背景 → 改 *0.6（100→60 正好满格）
-                            $ _bar_w = int(_rate * 0.6) if _rate > 0 else 0
                             frame:
                                 background Solid("#1c1810")
                                 padding (8, 4)
-                                hbox:
-                                    spacing 6
-                                    text _cp["case"]:
-                                        size 13
-                                        color "#a09588"
-                                    # 进度条背景
-                                    frame:
-                                        xsize 60
-                                        ysize 10
-                                        background Solid("#2a2520")
-                                        # 进度条填充
-                                        if _bar_w > 0:
-                                            frame:
-                                                xsize _bar_w
-                                                ysize 10
-                                                background _bar_col
-                                    # 百分比
-                                    # 🔴 2026-10-03 修复：原写 "[{_rate}%]"——[...] 内是
-                                    #   Python 插值，`{_rate}%` 恒为非法语法 → 只要进度块
-                                    #   渲染（rate>0，即该案件提交过 ≥1 张卡）即 SyntaxError
-                                    #   崩溃。rate 为 0-100 整数（hs_case_progress），改
-                                    #   `[_rate]%` = 插值后接字面 %。
-                                    if _rate > 0:
-                                        text "[_rate]%":
-                                            size 11
-                                            color _bar_col
-                                    else:
-                                        text "—":
-                                            size 11
-                                            color "#4a4438"
-                                    # 难度标记（P3 #23）
-                                    $ _diff = hs_case_difficulty(_cp["case"])
-                                    if _diff[0]:
-                                        text _diff[0]:
-                                            size 10
-                                            color _diff[1]
+                                text hs_case_label(_cp["case"]):
+                                    size 13
+                                    color "#a09588"
 
             # ---- 案别筛选（全部 / U1…U7 / P）+ 组合模式开关 ----
             hbox:
@@ -215,7 +187,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     $ _heat_color = "#404040"
                     if _c != "all" and _heat > 0:
                         $ _heat_color = hs_case_heat_color(_heat)
-                        $ _heat_bar = " {}%".format(_heat)
+                        $ _heat_bar = " " + hs_case_heat_label(_heat)
                     button:
                         background _bg
                         hover_background Solid("#3a3530")
@@ -321,14 +293,14 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 if store.hs_achievement_toast:
                     $ _ach_names = hs_achievement_names()
                     if _ach_names:
-                        text "◎ {}（已解锁 {}）".format(_ach_names[-1], len(_ach_names)):
+                        text "◎ {}".format(_ach_names[-1]):
                             size 14
                             color "#6a8542"
                         timer 4.0 action SetVariable("hs_achievement_toast", "")
 
             # 反思摘要可以越来越长；独立滚动，不把下方的卡片和提交按钮推出画面。
             # 2026-12-11 真机走查：无摘要时不再固定占 210px，避免工具条与卡列表之间空裂。
-            $ _hs_conflict_pairs = hs_conflict_pairs()
+            $ _hs_conflict_pairs = _hs_pairs_cache
             $ _hs_rba_items = rba_audit()
             $ _hs_clue_hints = hs_clue_hints()
             $ _hs_summary_blocks = (1 if _hs_conflict_pairs else 0) + (1 if _hs_rba_items else 0) + (1 if quant_has_any() else 0) + (1 if hs_chain_link_toast else 0) + (1 if _hs_clue_hints else 0) + (1 if store.hs_style_label else 0) + (1 if store.hs_style_reaction else 0) + (1 if store.hs_resonance_toast else 0) + (1 if store.hs_resonance_text else 0)
@@ -342,8 +314,8 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 draggable True
                 vbox:
                     spacing 8
-                    # ---- 跨卡矛盾总览（提交过 >=2 张被驳卡且互相矛盾时显现）----
-                    $ _conflict_pairs = hs_conflict_pairs()
+                    # ---- 同案并读（提交过 >=2 张被驳的同类卡时显现）----
+                    $ _conflict_pairs = _hs_pairs_cache
                     if _conflict_pairs:
                         $ _cp_list = sorted(_conflict_pairs, key=lambda p: min(p))
                         frame:
@@ -352,10 +324,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             padding (12, 8)
                             hbox:
                                 spacing 8
-                                text "⚡ {} 组矛盾".format(len(_cp_list)):
+                                text "⚡ 有几种说法都没站住脚":
                                     size 16
                                     color "#e8b84a"
-                                text "（同案同族的判断互相打架——重新审视你的推理。）":
+                                text "（同一件事还有别的解释吗？）":
                                     size 14
                                     color "#8a8075"
 
@@ -512,7 +484,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                         $ _mark = _mark + "◈"
                                     elif _ex_st == "excluded":
                                         $ _mark = _mark + "◌"
-                                    $ _cmark = hs_card_conflict_mark(_sid)
+                                    $ _cmark = "⚡" if _sid in _hs_conflict_sids else ""
                                     $ _in_combo = _sid in (store.hs_combo_sel or [])
                                     $ _bg = Solid("#2a2520" if (hs_sel != _sid and not _in_combo) else "#3a4520")
                                     $ _action = Function(hs_combo_select, _sid) if store.hs_combo_mode else SetScreenVariable("hs_sel", _sid)
@@ -530,7 +502,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                 text "[_mark][_cmark]":
                                                     size 17
                                                     color _txt_col
-                                                text hs_escape(_cd.get("title", _sid)):
+                                                text hs_escape(hs_player_title(_cd.get("title") or "一张卡")):
                                                     size 18
                                                     color "#e8e0d0"
                                             $ _nat_lbl = hs_short_nature(_cd.get("nature", ""))
@@ -611,7 +583,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             padding (12, 8)
                                             vbox:
                                                 spacing 4
-                                                text "◎ 已解锁成就：":
+                                                text "◎ 已经记下的成就：":
                                                     size int(15 * _hs_scale)
                                                     color "#6a8542"
                                                 for _ach in _rep["achievements"]:
@@ -648,16 +620,16 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             #   ＝暴露计数（违「不暴露计数与缺口」）。
                                             #   ⇒ 去掉计数，只列**哪几个**案件共振（信息量不减，
                                             #      因为没有"共几个"的缺口暗示）。
-                                            text "◎ 共振事件：{}".format("、".join(_rep["resonance_cases"])):
+                                            text "◎ 共振事件：{}".format("、".join(hs_case_label(_c) for _c in _rep["resonance_cases"])):
                                                 size int(15 * _hs_scale)
                                                 color "#6a8542"
                                     # 时间线/笔记
                                     hbox:
                                         spacing 20
-                                        text "📅 时间线：{} 条记录".format(_rep["timeline_count"]):
+                                        text "📅 时间线":
                                             size int(14 * _hs_scale)
                                             color "#6a9ab8"
-                                        text "📝 推理笔记：{} 份".format(_rep["notes_count"]):
+                                        text "📝 推理笔记":
                                             size int(14 * _hs_scale)
                                             color "#b8a070"
 
@@ -788,13 +760,13 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             for _entry in _tl:
                                                 $ _ord = _entry.get("order", 0)
                                                 $ _sid = _entry.get("sid", "")
-                                                $ _ttl = _entry.get("title", "")
+                                                $ _ttl = hs_player_title(_entry.get("title", ""))
                                                 $ _res = _entry.get("result", "")
                                                 $ _case = _entry.get("case", "")
                                                 $ _is_combo = _sid.startswith("combo:")
                                                 $ _rc = hs_result_color(_res)
                                                 $ _rm = hs_result_mark(_res) if not _is_combo else ""
-                                                $ _rtype = {"synergy": "◎ 互补", "conflict": "⚡ 矛盾", "progression": "→ 递进", "isolated": "・孤立"}.get(_res, "") if _is_combo else ""
+                                                $ _rtype = {"synergy": "◎ 互补", "conflict": "⚡ 对照", "progression": "→ 递进", "isolated": "・孤立"}.get(_res, "") if _is_combo else ""
                                                 frame:
                                                     xfill True
                                                     background Solid("#141820")
@@ -826,7 +798,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                             xfill True
                                                         # 案件标签
                                                         if _case and _case != "combo":
-                                                            text _case:
+                                                            text hs_case_label(_case):
                                                                 size int(12 * _hs_scale)
                                                                 color "#5a5048"
 
@@ -851,7 +823,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             size int(16 * _hs_scale)
                                             color "#a09588"
                                         for _csid in _combo_sel:
-                                            $ _ctitle = hs_escape(SOLUTION_CARDS.get(_csid, {}).get("title", _csid))
+                                            $ _ctitle = hs_escape(hs_player_title(SOLUTION_CARDS.get(_csid, {}).get("title") or "一张卡"))
                                             text "  · {}".format(_ctitle):
                                                 size int(16 * _hs_scale)
                                                 color "#e8e0d0"
@@ -859,7 +831,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                         $ _type = _combo_res.get("type", "")
                                         $ _rtext = _combo_res.get("text", "")
                                         $ _rcolor = {"synergy": "#7fb8b8", "conflict": "#c07a7a", "progression": "#b8924a", "isolated": "#8a8075"}.get(_type, "#a09588")
-                                        $ _rtype = {"synergy": "◎ 互补", "conflict": "⚡ 矛盾", "progression": "→ 递进", "isolated": "・孤立"}.get(_type, "・")
+                                        $ _rtype = {"synergy": "◎ 互补", "conflict": "⚡ 对照", "progression": "→ 递进", "isolated": "・孤立"}.get(_type, "・")
                                         text "[_rtype]":
                                             size int(20 * _hs_scale)
                                             color _rcolor
@@ -921,7 +893,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                 spacing 10
 
                                 # ---- 标题 / 性质 / 提出者 ----
-                                text hs_escape(_cd.get("title", hs_sel)):
+                                text hs_escape(hs_player_title(_cd.get("title") or "一张卡")):
                                     id "hs_detail_title"
                                     size int(26 * _hs_scale)
                                     color "#e8e0d0"
@@ -1025,13 +997,13 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
 
                                 null height 2
 
-                                # ---- 跨卡矛盾警告 ----
-                                $ _cmark = hs_card_conflict_mark(hs_sel)
+                                # ---- 同案并读提示 ----
+                                $ _cmark = "⚡" if hs_sel in _hs_conflict_sids else ""
                                 if _r == "rejected" and _cmark:
                                     frame:
                                         background Solid("#1c1410")
                                         padding (10, 6)
-                                        text "⚡ 另一张同族卡也被驳回了——你的判断在互相打架。":
+                                        text "⚡ 同一案件里，另一种相近的说法也被驳回了。":
                                             size int(14 * _hs_scale)
                                             color "#e8b84a"
 
@@ -1049,7 +1021,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                     $ _rc = hs_result_color(_r)
                                     $ _rev, _tot, _done = hs_revealed_rebuttals(hs_sel)
                                     if _r == "rejected":
-                                        text "✗ 被驳回" + (f"（{_tot - len(_rev)} 条未揭示）" if not _done and _tot > 0 else ""):
+                                        text "✗ 被驳回":
                                             size int(18 * _hs_scale)
                                             color _rc
                                         # 已揭示的反证逐条显示
@@ -1059,7 +1031,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                 color _rc
                                                 line_leading 24
                                         if not _done and _tot > 0:
-                                            text "（还有反证没亮出来——再撞一次。）":
+                                            text "（再撞一次，看看它还能不能站住。）":
                                                 size int(14 * _hs_scale)
                                                 color "#6a6258"
                                     elif _r == "verified":
@@ -1067,10 +1039,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             size int(18 * _hs_scale)
                                             color _rc
                                     elif _r == "partial":
-                                        text "△ 还差些证据":
+                                        text "△ 尚未戳破":
                                             size int(18 * _hs_scale)
                                             color _rc
-                                        text "（你的证据还差些关键一环，尚不足以戳破它。）":
+                                        text "（这些证据没能戳破它。）":
                                             size int(15 * _hs_scale)
                                             color _rc
                                     else:

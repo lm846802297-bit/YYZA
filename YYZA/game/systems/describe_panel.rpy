@@ -26,38 +26,53 @@ init python:
     import unicodedata as _n1_ud
 
     # 接受同一个藏处的常见说法，不把「棺内」当成「遗体之内」。
-    _n1_coffin = r"(?:多侍摩的?)?(?:棺材|棺木|棺柩|棺)"
-    _n1_body = (r"(?:(?:多侍摩|(?:多侍摩的?)?棺材?(?:里|裏|裡|中|内|內|里面|裡面|内部)|无头|無頭)的?)?"
+    _n1_coffin = r"(?:入[殓殮]所的?)?(?:多侍摩的?)?(?:棺材|棺木|棺柩|棺)"
+    _n1_in = r"(?:里头|裏頭|裡頭|里面|裏面|裡面|内部|內部|之中|当中|當中|[里裏裡内內中])"
+    _n1_body = (r"(?:(?:多侍摩|" + _n1_coffin + _n1_in + r")的?)?"
                 r"(?:(?:那|这|這|一)(?:具|个|個))?(?:无头|無頭)?"
                 r"(?:死尸|死屍|尸体|屍體|尸身|屍身|遗体|遺體|死者|死人|尸|屍)")
-    _n1_inside = r"的?(?:(?:腹腔|胸腔|肚子|腹部)(?:里|裏|裡|内|內|中)?|里头|裏頭|裡頭|里面|裏面|裡面|内部|內部|之中|当中|當中|体内|體內|[里裏裡内內中])"
+    _n1_cavity = r"(?:[体體][内內]|(?:腹腔|胸腔|肚子|腹部)" + _n1_in + r"?)"
+    _n1_inside = r"的?(?:" + _n1_cavity + r"|" + _n1_in + r"|本身)"
     _n1_intro = r"(?:(?:我(?:想|猜|觉得|覺得|认为|認為)|其实|其實|应该|應該|大概|可能|就是|而是|而在|所以|就|应该是|應該是))*"
-    _n1_subject = r"(?:(?:凶手|兇手|他|她)?(?:把|将|將)?(?:那颗头|那顆頭|第三颗头|第三顆頭|人头|人頭|头|頭)?(?:被|给|給)?)"
+    _n1_subject = r"(?:(?:凶手|兇手|他|她)?(?:把|将|將)?(?:(?:那|第[三3])[颗顆])?(?:人?[头頭](?:颅|顱)?)?(?:被|给|給)?)"
+    _n1_start = _n1_intro + _n1_subject + r"(?:就|应该|應該|可能|大概)?(?:是|便是)?"
+    # 2026-12-14（B05）：「藏到了」里的「到」也是方向补语，不能只认「在/于」。
+    _n1_at = r"(?:(?:[藏塞放装裝置](?:在|于|於|到|进|入|進)|在)了?)?"
+    _n1_into = r"(?:[藏塞放装裝置][进進入到]了?)"
     _n1_loc = _n1_re.compile(
-        _n1_intro + _n1_subject + r"(?:就|应该|應該|可能|大概)?(?:是|便是)?"
-        r"(?:(?:[藏塞放装裝]在|在)?"
-        + _n1_body + _n1_inside
-        + r"(?:藏着|藏著)?|(?:[藏塞放装裝]进|[藏塞放装裝]進|置入|藏入)(?:了)?"
-        + _n1_body + r"(?:" + _n1_inside + r")?)(?:吧|呢|的)?"
+        _n1_start + r"(?:"
+        + _n1_at + r"(?:" + _n1_body + _n1_inside + r"|多侍摩的?" + _n1_cavity + r")(?:藏着|藏著)?"
+        + r"|" + _n1_into + _n1_body + r"(?:" + _n1_inside + r")?"
+        + r"|藏[尸屍][于於][尸屍])(?:吧|呢|的)?"
     )
-
     _n1_container = _n1_re.compile(
-        _n1_intro + _n1_subject + r"(?:是)?(?:藏在|在)?" + _n1_coffin
-        + r"(?:里头|裏頭|裡頭|里面|裏面|裡面|之中|[里裏裡内內中])?(?:吧|呢|的)?"
+        _n1_start + r"(?:" + _n1_at + r"|" + _n1_into + r")" + _n1_coffin + _n1_in + r"?(?:吧|呢|的)?"
     )
 
-    def n1_matches_container_location(answer):
-        """Correct container, but not yet the location inside it."""
+    def _n1_answer_clauses(answer):
+        """去掉语气前缀后按标点切句；两张输入表共用同一套切分。"""
         token = _n1_re.sub(r"\s+", "", _n1_ud.normalize("NFKC", answer))
         token = token.strip('“”「」『』"。！!')
-        return _n1_container.fullmatch(token) is not None
+        if not token:
+            return []
+        clauses = [c.strip('“”「」『』"') for c in _n1_re.split(r"[,。.!！;；:：、]|(?:而是)", token) if c]
+        if len(clauses) >= 2 and _n1_re.fullmatch(_n1_intro, clauses[0]):
+            clauses.pop(0)
+        return clauses
+
+    def n1_matches_container_location(answer):
+        """只说中了容器时继续追问，不算一次答错。"""
+        clauses = _n1_answer_clauses(answer)
+        while len(clauses) == 2 and clauses[1].startswith(("因为", "因為")):
+            clauses.pop()
+        return len(clauses) == 1 and _n1_container.fullmatch(clauses[0]) is not None
 
     def n1_matches_body_location(answer):
         """一条肯定的藏处描述；允许先排除另一处，再给出答案。"""
         answer = _n1_re.sub(r"\s+", "", _n1_ud.normalize("NFKC", answer))
         if not answer or "?" in answer or "还是" in answer or "還是" in answer:
             return False
-        clauses = [c.strip('“”「」『』"') for c in _n1_re.split(r"[,。.!！;；:：、]|(?:而是)", answer) if c]
+        clauses = _n1_answer_clauses(answer)
         if not clauses:
             return False
         # 若有解释，允许「不是某处，而是……」或末尾「因为……」；不把提到答案当成选定答案。

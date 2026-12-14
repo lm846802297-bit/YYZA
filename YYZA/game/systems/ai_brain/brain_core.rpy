@@ -581,7 +581,13 @@ init -1 python:
         返回：【推理状态·你观察到的】块；异常或数据不足返回空串。
         """
         try:
-            _rs = getattr(store, "hs_results", {}) or {}
+            # B08（2026-12-14）：只看主线手帐可见的卡。⛔ 不能直接数 store.hs_results——
+            #   里面还有《鸦》DLC（C1）的记录，混进来会让主线角色说出玩家在鸦侧做过的事，
+            #   两边世界观与信息范围都不同（违 C1 隔离）。
+            try:
+                _rs = hs_main_results()
+            except Exception:
+                _rs = getattr(store, "hs_results", {}) or {}
             if not _rs:
                 return ""
             _rej = sum(1 for _r in _rs.values() if _r == "rejected")

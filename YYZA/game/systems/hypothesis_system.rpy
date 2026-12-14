@@ -34,9 +34,9 @@ default hs_retries = {}
 #   不持久化——每次 run 从 0 开始，玩家必须每次 playthrough 重新「撞」出全部反证。
 default hs_reveal_count = {}
 
-# ---- 跨卡矛盾检测：同案同族已提交的被驳卡片对（运行时计算）----
+# ---- 同案并读：同案同族已提交的被驳卡片对（运行时计算）----
 #   不存固定对——运行时扫描 hs_results，按 (case, family) 分组，
-#   组内 >=2 张 rejected 卡即标记矛盾。零硬编码，随卡库自动扩展。
+#   组内 >=2 张 rejected 卡即标记并读。零硬编码，随卡库自动扩展。
 
 # ---- 推理链联动通知标记 ----
 default hs_chain_link_toast = False
@@ -315,12 +315,55 @@ init python:
         store.hs_ai_reflect_fired[kg_id] = True
         return cid
 
+    # 2026-12-14（B01）：案件首现门槛——玩家还没走到案发现场时，该案的假设卡
+    #   不进手帐（⛔ 首日手帐不得出现后续案件、死者身份、终章文字）。
+    #   取每案**主线强制**的现场线索（script/d3–d7 的 add_clue）：任一持有＝本案已开始。
+    #   ⛔ 不按天数判：剧情里没有可靠的日期变量；也⛔ 不要求收齐，避免漏看一处就永久丢卡。
+    HS_CASE_ARRIVAL = {
+        "U2": ("H08",),            # 畝傍：白粉／死后斩首（d3_amine 现场）
+        "U3": ("H41", "H09"),      # 静马：浴室里第一次头身同处（d4_sizuma 现场）
+        "U4": ("H10", "H43"),      # 多侍摩：棺中斩首／死后三天才切（d4 开棺·d5 验尸）
+        "U5": ("H11",),            # 双胞胎：湖心二号船（d5_makkato 现场）
+        "U6": ("H12",),            # 日纱：唱片上的头颅（d6_kagamigi 现场）
+        "U7": ("H50", "H14"),      # 麦卡托／最终现场（d7_church）
+    }
+
+    # 2026-12-14（B01）：跨案叠加解（P 谱）把全案摊开说，L4 前不进手帐；
+    #   直接说破「香月＝麦卡托」「夕颜＝共犯」的几张留到 L5（epilogue 才给）。
+    HS_LATE_MIN_LAYER = {
+        "P-P1": 5, "P-P2": 5, "P-P11": 5,
+    }
+
+    # 2026-12-14（B02）：写明了「谁是凶手」的 L4 卡，要等玩家在 N4 亲口指认之后
+    #   才进手帐——n3_oppose 一升 L4 就能翻到手帐，否则指认前答案直接摊在眼前。
+    HS_ANSWER_CARDS = frozenset((
+        "U1-C7", "U2-S4", "U4-S1", "U5-S3", "U6-F2", "U6-S3", "U7-S3",
+    ))
+
+    # 2026-12-14（B01）：单卡揭示门槛（任一持有即可）——卡面自己写出了后面才发生的事，
+    #   就等那件事被读到再放行。逐张按卡文判定，⛔ 不按案号/天数一刀切。
+    HS_CARD_GATE = {
+        # U6：这几张都建立在「日纱＝椎月」的身份等式上，该等式在 L4 陈词（R21）里才成立。
+        "U6-F1": ("R21",), "U6-F3": ("R21",), "U6-F8": ("R21",),
+        "U6-F9": ("R21",), "U6-F10": ("R21",),
+        # U2：椎月作为 U-2 实施者＝L4 归因。
+        "U2-S12": ("R21", "U95"),
+        # U7：菅彦／雾绘的死、三人名单与「闭幕」都在最终现场之后。
+        "U7-E2": ("H14",), "U7-E3": ("H14",), "U7-E4": ("H14",),
+        "U7-M8": ("H14",), "U7-M4": ("H14",), "U7-M6": ("H14",),
+        "U7-W2": ("H14",), "U7-S6": ("H14",), "U7-S1": ("H14",),
+        "U7-S2": ("H14",), "U7-F5": ("H14",),
+        "U7-E10": ("H15", "R32"), "U7-E11": ("H15",),
+        "U7-F6": ("R13",), "U7-M9": ("R13",), "U7-M10": ("R13",),
+    }
+
     def hs_visible(sid):
         """该假设卡当前是否对手帐可见。
 
         · status 含 ⛔（⛔不投放／⛔已回退）→ False（UI 中永不出现）
         · status 含 pending/not_implemented（开发占位卡，文案未写）→ False（2026-10-07 四不准则）
         · layer > 0（真解卡）→ current_layer() >= layer 才可见（未到层前不剧透）
+        · 本案现场未到（HS_CASE_ARRIVAL）／单卡点名的后期事实未读到（HS_CARD_GATE）→ False
         · 其余（伪解/预设/背景，layer=0）→ True
         """
         card = SOLUTION_CARDS.get(sid)
@@ -340,6 +383,25 @@ init python:
             return False
         _layer = int(card.get("layer", 0) or 0)
         if _layer > 0 and current_layer() < _layer:
+            return False
+        # 2026-12-14（B01）：本案还没开始（没看到该案现场）⇒ 整案卡不出现。
+        _arrival = HS_CASE_ARRIVAL.get(str(card.get("case", "")))
+        if _arrival and not any(has(_f) for _f in _arrival):
+            return False
+        # 2026-12-14（B01）：P 谱跨案叠加解按层放行（默认 L4；说破主谋的几张 L5）。
+        if str(card.get("case", "")) == "P":
+            if current_layer() < HS_LATE_MIN_LAYER.get(sid, 4):
+                return False
+        # 2026-12-14（B01）：AP 的「空棺／第三人／未拆之信／旅行包」等晚期旁支，
+        #   drive 为空也不能首日出现（它们谈的都是后面才读到的东西）。
+        if sid in ("AP-X1", "AP-X2", "AP-X3", "AP-X4", "AP-X5") and current_layer() < 4:
+            return False
+        # 2026-12-14（B02）：指认前不摊答案卡。
+        if sid in HS_ANSWER_CARDS and not getattr(store, "n4_identified", False):
+            return False
+        # 2026-12-14（B01）：单卡揭示门槛——卡面点名的后期事实尚未读到 ⇒ 先不出现。
+        _cg = HS_CARD_GATE.get(sid)
+        if _cg and not any(has(_f) for _f in _cg):
             return False
         # 🆕 2026-10-27（判据 35vk）：**可见性门槛 `gate`**（与驳回驱动 drive 分工）。
         #   丙型卡（创作性解答）不得用 drive 兼做门槛，否则玩家一持线索就被判 rejected
@@ -379,8 +441,8 @@ init python:
         return "none"
 
     # 卡库的 rebuttals 字段也收录正向依据、背景事实和明确「无反证」的批注。
-    # 明文要求悬置的判断也不能据此驳回。按卡号区分。
-    # 有后续反证的阶段性读法、含实质反证的条目仍可被推翻。
+    # 明文要求悬置的判断（如 U1-M7、U3-W3）也不能据此驳回。按卡号区分。
+    # U1-A1 等有后续反证的阶段性读法、U5-M1 等含实质反证的条目仍可被推翻。
     HS_SUPPORT_ONLY = frozenset((
         "U1-A2", "U1-B5", "U1-B6", "U1-C1", "U1-C2", "U1-C7", "U1-C8", "U1-C11",
         "U1-C13", "U1-W7", "U1-W8", "U1-W9", "U1-M5", "U1-M7",
@@ -391,10 +453,10 @@ init python:
         "U3-E4", "U3-E5", "U3-E6", "U3-E8", "U3-E11", "U3-F1", "U3-F2", "U3-F3",
         "U3-F5", "U3-F7", "U3-G2", "U3-G3", "U3-G7", "U3-G8", "U3-G9", "U3-G10",
         "U3-W1", "U3-W3", "U3-W4", "U3-W5", "U3-W6", "U3-W7", "U3-W8",
-        "U4-E1", "U4-E3", "U4-E4", "U4-E5", "U4-E8", "U4-E10", "U4-E12", "U4-F1",
+        "U4-E1", "U4-E3", "U4-E4", "U4-E5", "U4-E7", "U4-E8", "U4-E9", "U4-E10", "U4-E12", "U4-F1",
         "U4-F2", "U4-F3", "U4-S1", "U4-S2", "U4-S5", "U4-M1", "U4-M2", "U4-M3", "U4-M4",
         "U4-M8", "U4-M10", "U4-W1", "U4-W2",
-        "U5-E1", "U5-E3", "U5-E8", "U5-E9", "U5-E11", "U5-E12", "U5-F1", "U5-F3",
+        "U5-E1", "U5-E3", "U5-E6", "U5-E8", "U5-E9", "U5-E11", "U5-E12", "U5-F1", "U5-F3",
         "U5-F4", "U5-F7", "U5-F8", "U5-F10", "U5-S1", "U5-S2", "U5-S3", "U5-S4",
         "U5-S5", "U5-M1", "U5-M2", "U5-M3", "U5-M5", "U5-W2",
         "U6-E1", "U6-E2", "U6-E3", "U6-E7", "U6-E8", "U6-E9", "U6-E11", "U6-F1",
@@ -415,7 +477,7 @@ init python:
                     and sid not in HS_SUPPORT_ONLY)
 
     def _hs_rebuttal_rows(sid):
-        """提交和展示都按清洗后能看见的条目推进。"""
+        """提交和展示都按清洗后能看见的条目推进。鸦侧先按章节筛选。"""
         _card = SOLUTION_CARDS.get(sid) or {}
         return [r for r in (_card.get("rebuttals") or []) if hs_player_text(str(r)).strip()]
 
@@ -443,40 +505,40 @@ init python:
         _revealed = _all[:_cnt]
         return _revealed, _total, (_cnt >= _total)
 
-    def hs_conflict_pairs():
-        """运行时扫描已提交卡片，检测同案同族的矛盾组合。
+    def hs_main_results():
+        """主线统计只看手帐当前可见的卡。《鸦》沿用原记录格式，另在村中手帐查阅。"""
+        return {s: r for s, r in (hs_results or {}).items() if hs_visible(s)}
 
-        逻辑：同 (case, family) 下已提交 >=2 张 rejected 卡 → 互相矛盾。
-        返回 set of frozenset({sid1, sid2})，供 UI 标记 ⚡。
-        """
+    def _hs_main_retries():
+        return {s: int(n) for s, n in (hs_retries or {}).items() if hs_visible(s)}
+
+    def hs_conflict_pairs(case_id=None):
+        """同一案件里同类且都被驳回的卡，用于并读提示，不能据此断言命题矛盾。"""
         from collections import defaultdict
+        from itertools import combinations
         groups = defaultdict(list)
-        for _sid, _r in (hs_results or {}).items():
-            if _r != "rejected":
+        for sid, result in hs_main_results().items():
+            if result != "rejected":
                 continue
-            _card = SOLUTION_CARDS.get(_sid) or {}
-            _case = _card.get("case", "")
-            _fam = _card.get("fam", "")
-            groups[(_case, _fam)].append(_sid)
-        pairs = set()
-        for _ids in groups.values():
-            if len(_ids) >= 2:
-                for i in range(len(_ids)):
-                    for j in range(i + 1, len(_ids)):
-                        pairs.add(frozenset({_ids[i], _ids[j]}))
-        return pairs
+            card = SOLUTION_CARDS[sid]
+            case, fam = card.get("case"), card.get("fam")
+            if case and fam and (case_id is None or case == case_id):
+                groups[(case, fam)].append(sid)
+        return {frozenset(pair) for ids in groups.values() for pair in combinations(ids, 2)}
 
     def hs_submit(sid):
-        """提交一个解答假设（现象层判定，纯函数式）。
+        """提交一个解答假设，根据本次掌握的证据更新判定。
 
         渐进式揭示机制：
+        · 已亲手完成直接证实该卡的推理链 → verified
+        · 只有正向依据或尚未找到有效反证 → partial
         · drive 全持有 + 首次驳回 → result="rejected"，揭示第 1 条反证
         · drive 全持有 + 再提交 → reveal_count+1，揭示下一条反证
         · drive 全持有 + 反证已显尽 → 显示完整驳回摘要
         · drive 部分持有 → result="partial"
         · drive 为空 → result="thought"
         写入 hs_results[sid]；返回 {"result": str, "text": str}。
-        ⛔ 不动其他系统状态（幂等可重复提交，重提交按当前证据重算）。
+        只有主线的改判会写入玩家行为；村中手帐的提交与重提单独统计。
         """
         card = SOLUTION_CARDS.get(sid)
         if card is None:
@@ -485,7 +547,10 @@ init python:
             return _res
         _state = hs_drive_state(sid)
         _rows = _hs_rebuttal_rows(sid) if _state == "full" and hs_can_reject(sid) else []
-        if _rows:
+        if _state == "full" and rc_confirms_hypothesis(sid):
+            _result = "verified"
+            _text = "（你已经把这条判断推了出来。）"
+        elif _rows:
             _total = len(_rows)
             _result = "rejected"
             _prev = int((hs_reveal_count or {}).get(sid, 0)) if hs_results.get(sid) == "rejected" else 0
@@ -504,7 +569,7 @@ init python:
             _result = "partial"
             _text = "（这些线索还没有推翻这个想法。）"
         elif _state == "partial":
-            _text = "（你的证据还差些关键一环，尚不足以戳破它。）"
+            _text = "（这些证据没能戳破它。）"
             _result = "partial"
         else:
             _text = "（你把这个念头记了下来。）"
@@ -516,7 +581,8 @@ init python:
         #   这次证据凑齐被亲手否成 rejected —— 玩家亲手推翻过自己的说法（不判对错，只留痕）。
         try:
             _old_state = (hs_results or {}).get(sid)
-            if _result == "rejected" and _old_state in ("partial", "verified", "thought"):
+            if (card.get("case") != "C1" and _result == "rejected"
+                    and _old_state in ("partial", "verified", "thought")):
                 pb_note_overturn()
         except Exception:
             pass
@@ -529,18 +595,17 @@ init python:
 
     def hs_retry_total():
         """重提总次数（∑ hs_retries；供 L6/E6 收据条件行——零分母：仅阈值达标才显现）。"""
-        return sum(int(v) for v in (hs_retries or {}).values())
+        return sum(_hs_main_retries().values())
 
     def hs_stats():
         """手帐统计（供探针／未来复盘页；不向玩家暴露计数——零分母铁律）。"""
-        _sub = [(_sid, _r) for _sid, _r in (hs_results or {}).items()
-                if _sid in SOLUTION_CARDS]
+        _sub = hs_main_results().values()
         return {
-            "total": len(SOLUTION_CARDS),
+            "total": sum(1 for c in SOLUTION_CARDS.values() if c.get("case") != "C1"),
             "visible": sum(1 for _sid in SOLUTION_CARDS if hs_visible(_sid)),
             "submitted": len(_sub),
-            "rejected": sum(1 for _s, _r in _sub if _r == "rejected"),
-            "verified": sum(1 for _s, _r in _sub if _r == "verified"),
+            "rejected": sum(1 for _r in _sub if _r == "rejected"),
+            "verified": sum(1 for _r in _sub if _r == "verified"),
         }
 
     def hs_cases():
@@ -555,19 +620,25 @@ init python:
 
     # 🆕 2026-10-09：案别的**显示名**（⛔ case 值是内部编号，不得原样露给玩家）
     #    AP＝外部《解答总集》谱（跨案的全书性猜想）→ 显示为「另解」
-    _CASE_LABELS = {"AP": "另解",
+    _CASE_LABELS = {"U1": "第一案",
+                    "U2": "第二案",
+                    "U3": "第三案",
+                    "U4": "第四案",
+                    "U5": "第五案",
+                    "U6": "第六案",
+                    "U7": "第七案",
+                    "AP": "另解",
+                    "P": "叠加解",
                     # 🆕 2026-10-16 · 鸦 DLC 谱（case 域 `C1`）：案别显示名。
                     #    ⛔ 中性措辞（⛔ 不剧透：不得点出「鸦」或任何村名／案件名）。
                     "C1": "村中所见"}
 
     def hs_case_label(case_id):
-        """案别在 UI 上的显示名（缺省＝原值）。"""
-        return _CASE_LABELS.get(str(case_id), str(case_id))
+        """案别在 UI 上的显示名（未知案别回退中性称呼，⛔ 不把内部码抛上屏）。"""
+        return _CASE_LABELS.get(str(case_id), "一个案件")
 
     def hs_has_any():
         """手帐「假设」条件页是否存在（零吸引：无可见卡且无提交记录 → 整页不存在）。"""
-        if hs_results:
-            return True
         for _sid in SOLUTION_CARDS:
             if hs_visible(_sid):
                 return True
@@ -603,6 +674,8 @@ init python:
         ⛔ Function action 返回非 None 值会被 Ren'Py 放大为「结束当前交互」
         （notebook_3d 翻页同款教训）——hs_submit 返回 dict，UI 必须走本包装。
         """
+        if not hs_visible(sid):
+            return None
         _r = hs_submit(sid)
         hs_timeline_add(sid)
         hs_record_speed(sid)
@@ -767,6 +840,8 @@ init python:
         ⛔ Function action 返回非 None 会被 Ren'Py 放大为结束交互 —— 必须返回 None。
         """
         _card = SOLUTION_CARDS.get(sid) or {}
+        if _card.get("case") != "C1":
+            return None
         _orig = list(_card.get("rebuttals") or [])
         _visible = bird_rebuttals_visible(sid)
 
@@ -817,20 +892,45 @@ init python:
         return None
 
     def hs_short_nature(n):
-        """列表行短标：nature 取「（」前段并截断；洗掉 L1–L6 层号（开发标记，玩家不看层号）。"""
+        """列表行短标：nature 取「（」前段并截断；洗掉卡号/层号等开发标记。"""
         _orig = str(n or "")
-        # 2026-12-14：✅ 类卡的 nature 只有层号（如「✅ L4」），清洗后剩空 ⇒
+        # 2026-12-14：✅ 类卡的 nature 只有层号（如「✅ L4 支点」），清洗后剩空 ⇒
         # 列表与详情会露出一个孤零零的「—」。给一个中性的方向词，⛔ 不提示真假。
         _was_check = "✅" in _orig
         _s = _orig.split("（")[0].strip()
-        # 去掉 "L1".."L6" 层号（开发标记，玩家不看层号）
-        import re
-        _s = re.sub(r"L[1-6]\s*", "", _s)
-        # 去掉定性装饰 emoji（✅❌🔴🔵⭕⛔等）——后面的文字已说清意思，暗黑手帐不挂花标
-        _s = re.sub(r"[✅❌🔴🔵🟡🟢🔵⭕⛔🔺🏆✨\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]", "", _s).strip()
-        # 只剩章节号/编号（如「13.7」）时同样没有可读信息
-        if not _s or re.fullmatch(r"[\d.．\s\-]+", _s):
-            return "一种方向" if _was_check else ""
+        _s = hs_player_text(_s)
+        # 裸露卡号（U2-P19／P4／Q5）与「与 U2-E3 同族」这类引用
+        _s = re.sub(r"^\s*[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", _s)
+        _s = re.sub(r"^[A-Z]{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", _s)
+        _s = re.sub(r"^(?:与|同)\s*[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", _s)
+        _s = re.sub(r"已被\s*[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "已被", _s)
+        _s = re.sub(r"\s*[（(]\s*[）)]\s*", "", _s)
+        _s = re.sub(r"[ \t]{2,}", " ", _s).strip(" ，、；—-–")
+        # 2026-12-11 玩家面短标白名单：nature 在卡库里同时承担研发分类，
+        # 不能原样上屏（「正解／陷阱／8.4③／宪法 #3」会剧透或出戏）。
+        _nature_labels = {
+            "伪解答": "一种说法",
+            "叠加解": "另一种读法",
+            "创作性解答": "一种读法",
+            "一种说法": "一种说法",
+            "一种读法": "一种读法",
+            "另一种读法": "另一种读法",
+            "陷阱": "一种说法",
+            "正解": "一种说法",
+            "已定论": "一种说法",
+            "悬置": "尚无定论",
+            "尚无定论": "尚无定论",
+            "待查": "尚无定论",
+            "待定": "尚无定论",
+            "待补": "尚无定论",
+            "原作明示": "书中明写",
+            "原作既定": "书中明写",
+            "圣经既有定性": "书中明写",
+            "线索相关": "与线索相关",
+        }
+        _s = _nature_labels.get(_s, "一种方向" if _was_check else "")
+        if not _s:
+            return ""
         if len(_s) > 14:
             _s = _s[:14] + "…"
         return _s
@@ -1079,7 +1179,7 @@ init python:
         _s = re.sub(r"^侧[：:]\s*", "", _s)
         _s = re.sub(r"^目前[：:]\s*", "", _s)
         _s = re.sub(r"^[：:，,、；;。\s]+", "", _s)
-        # 🔴 2026-12-14 第二轮扫描：人物卡的「实施者」是分类词，玩家面改口语。
+        # 🔴 2026-12-14 第二轮扫描：人物卡的「实施者」是人物层表分类词，玩家面改口语。
         _s = _s.replace("这一条的实施者", "这一条里动手的人")
         _s = _s.replace("这一相关实施者", "相关的动手的人")
         _s = _s.replace("实施者候选", "可能的动手的人")
@@ -1093,14 +1193,44 @@ init python:
             return ""
         return _s.strip()
 
+    def hs_player_title(s):
+        """标题显示层清洗：去掉卡号、层号与研发括注（⛔ 不改数据）。"""
+        _s = str(s or "")
+        # 含卡号/层号的括注整段删（（U3-P06）（H28）（L4）（与 H28 便笺…同族））
+        _s = re.sub(r"[（(][^）)]*[HPURQ]\s*[-－]\s*\d{1,3}[^）)]*[）)]", "", _s)
+        _s = re.sub(r"[（(][^）)]*(?:[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}|[A-Z]{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}|[A-Z]{1,3}\d{1,3}|L[1-6])[^）)]*[）)]", "", _s)
+        # 裸露卡号/层号
+        _s = re.sub(r"[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}", "", _s)
+        _s = re.sub(r"[A-Z]{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}", "", _s)
+        _s = re.sub(r"(?<![A-Za-z])[A-Z]{1,3}\d{1,3}(?![A-Za-z0-9])", "", _s)
+        _s = hs_player_text(_s)
+        _s = re.sub(r"[ \t]{2,}", " ", _s)
+        return _s.strip(" —-–·")
+
     def hs_proposer(s):
         """提出者（玩家可见）：只留第一个「（」之前的角色名；纯开发词则隐藏。"""
         if not s:
             return ""
         p = re.split(r"[（(]", str(s))[0].strip(" —-–；;＋+")
-        if p in ("", "—", "-", "可提出", "原作文本", "系统级"):
+        p = re.sub(r"^\s*[A-Z]{1,3}\d{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", p)
+        p = re.sub(r"^\s*[A-Z]{1,3}\s*[-－]\s*[A-Z]{1,3}\d{1,3}\s*", "", p)
+        p = hs_player_text(p)
+        if p in ("", "—", "-", "可提出", "原作文本", "系统级", "层", "解答", "新洞察"):
             return ""
-        return hs_player_text(p)
+        # 2026-12-11 玩家面白名单：研发批注（8.4③／not in runtime／上游本批…）
+        # 不能原样当作「提出者」上屏。
+        if re.search(r"[0-9A-Za-z]", p):
+            return ""
+        if any(_bad in p for _bad in ("上游", "本批", "洞察", "判据", "层", "解答",
+                                      "系统", "原作", "圣经", "真相", "权威", "定性",
+                                      "明示", "书中明写", "既定规则", "设定",
+                                      "待", "设计", "实装", "投放",
+                                      "绑定", "裁定", "默认", "条款", "核心", "支点",
+                                      "前提", "母题", "挂科")):
+            return ""
+        if len(p) > 12:
+            return ""
+        return p
 
     def hs_player_unit_coverage_list():
         """玩家视角覆盖率（2026-10-07 重做·对齐设计文档《推理游戏借鉴机制总报告》§3.1）：
@@ -1145,7 +1275,7 @@ init python:
         sids = hs_combo_visible_selection()
         if len(sids) < 2 or sids != result.get("sids"):
             return None
-        return result
+        return hs_combo_analyze(sids)
 
     def hs_combo_select(sid):
         """组合模式下选/取消一张卡（最多 3 张）。"""
@@ -1181,22 +1311,19 @@ init python:
         if len(_cards) < 2:
             return None
 
-        _titles = [hs_escape(_c.get("title", s)) for s, _c in zip(sids, _cards)]
+        _titles = [hs_escape(hs_player_title(_c.get("title", ""))) for s, _c in zip(sids, _cards)]
         _cases = [_c.get("case", "") for _c in _cards]
         _fams = [_c.get("fam", "") for _c in _cards]
-        _natures = [str(_c.get("nature", "")) for _c in _cards]
 
         # ---- 关系检测 ----
         _all_same_case = len(set(_cases)) == 1
         _all_same_fam = len(set(_fams)) == 1
-        _any_correct = any("✅" in n for n in _natures)
-        _any_wrong = any("⭕" in n for n in _natures)
 
         if _all_same_case and _all_same_fam:
-            # 同案同族 → 矛盾（互斥判断）
+            # 同案同类只说明可比较，不代表两种说法互斥。
             return {
                 "type": "conflict",
-                "text": "这两张卡在看同一件事——但结论互相排斥。你不可能同时信两个。",
+                "text": "这些说法谈的是同一件事。把它们放在一起，看看各自能解释什么。",
                 "sids": list(sids),
                 "titles": _titles,
             }
@@ -1236,7 +1363,7 @@ init python:
         _titles = []
         for _s in _sids:
             _c = SOLUTION_CARDS.get(_s, {})
-            _titles.append(_c.get("title", _s))
+            _titles.append(hs_player_title(_c.get("title", "")))
         store.hs_timeline.append({
             "order": len(store.hs_timeline) + 1,
             "sid": "combo:" + ",".join(_sids),
@@ -1244,6 +1371,7 @@ init python:
             "result": _result.get("type", ""),
             "case": "combo",
         })
+        hs_check_achievements()
         return None
 
     # ================================================================
@@ -1257,7 +1385,7 @@ init python:
         },
         "contradiction_finder": {
             "name": "矛盾之眼",
-            "desc": "发现同案同族的两张卡互相矛盾。",
+            "desc": "发现同一案件的两种同类说法都被证据驳回。",
             "trigger": "conflict >= 1",
         },
         "thorough": {
@@ -1282,7 +1410,7 @@ init python:
         },
         "layer_breaker": {
             "name": "破层者",
-            "desc": "在当前层提交并驳回了所有可见假设。",
+            "desc": "驳回了当前能看到、也能被证据推翻的所有假设。",
             "trigger": "layer_full_reject",
         },
         "cross_case": {
@@ -1302,7 +1430,7 @@ init python:
         },
         "contradiction_ender": {
             "name": "矛盾终结者",
-            "desc": "解决两组以上跨案矛盾。",
+            "desc": "在两组不同案件里，找到一边证实猜想、一边推翻猜想的同一条线索。",
             "trigger": "cross_conflict >= 2",
         },
         "deep_diver": {
@@ -1330,11 +1458,11 @@ init python:
     def hs_check_achievements():
         """扫描当前状态，解锁新成就。返回新解锁的成就列表。"""
         _new = []
-        _total_submitted = len([s for s, r in (hs_results or {}).items() if r in ("rejected", "verified", "partial")])
+        _total_submitted = sum(r in ("rejected", "verified", "partial") for r in hs_main_results().values())
         _conflicts = len(hs_conflict_pairs())
-        _retries = {k: int(v) for k, v in (hs_retries or {}).items()}
+        _retries = _hs_main_retries()
         _max_retry = max(_retries.values()) if _retries else 0
-        _combo_count = 1 if store.hs_combo_result else 0
+        _combo_count = 1 if hs_combo_visible_result() else 0
 
         # 1. first_doubt
         if _total_submitted >= 1 and "first_doubt" not in store.hs_achievements:
@@ -1355,8 +1483,8 @@ init python:
             _case = _c.get("case", "")
             if hs_visible(_sid):
                 case_total[_case].add(_sid)
-            if _sid in (hs_results or {}):
-                case_submitted[_case].add(_sid)
+                if _sid in (hs_results or {}):
+                    case_submitted[_case].add(_sid)
         for _case in case_total:
             if case_submitted[_case] == case_total[_case] and len(case_total[_case]) >= 3:
                 if "thorough" not in store.hs_achievements:
@@ -1369,19 +1497,25 @@ init python:
             store.hs_achievements["stubborn"] = True
             _new.append("stubborn")
 
-        # 5. combo_master
+        # 提交时尚无线索，后来被直接证实。
+        if "intuitive" not in store.hs_achievements and any(
+                entry.get("first_result") == "thought" and entry.get("result") == "verified"
+                and rc_confirms_hypothesis(entry.get("sid")) for entry in hs_timeline_get()):
+            store.hs_achievements["intuitive"] = True
+            _new.append("intuitive")
+
         if _combo_count >= 1 and "combo_master" not in store.hs_achievements:
             store.hs_achievements["combo_master"] = True
             _new.append("combo_master")
 
-        # 6. layer_breaker (当前层所有可见卡已驳回)
+        # 不可证伪、只提供正向依据、没有驱动线索的卡不能作为驳回目标。
         _cur_layer = current_layer()
         layer_visible = set()
         layer_rejected = set()
         for _sid in SOLUTION_CARDS:
             _c = SOLUTION_CARDS[_sid]
             _l = int(_c.get("layer", 0) or 0)
-            if _l <= _cur_layer and hs_visible(_sid):
+            if _l <= _cur_layer and hs_visible(_sid) and hs_can_reject(_sid):
                 layer_visible.add(_sid)
                 if (hs_results or {}).get(_sid) == "rejected":
                     layer_rejected.add(_sid)
@@ -1391,25 +1525,18 @@ init python:
                 _new.append("layer_breaker")
 
         # 7. cross_case (≥3个案件有提交)
-        _case_count = len(set(
-            SOLUTION_CARDS[s].get("case", "") for s in (hs_results or {})
-            if SOLUTION_CARDS.get(s, {}).get("case")
-        ))
+        _case_count = sum(bool(case) and bool(ids) for case, ids in case_submitted.items())
         if _case_count >= 3 and "cross_case" not in store.hs_achievements:
             store.hs_achievements["cross_case"] = True
             _new.append("cross_case")
 
         # 8. perfect_case (某案件全部可见卡已提交，与 thorough 类似但不限≥3)
-        if "thorough" not in store.hs_achievements:
-            # 如果没有 thorough（≥3），检查是否有较小案件的完美提交
-            for _case in case_total:
-                if case_submitted[_case] == case_total[_case] and len(case_total[_case]) >= 1:
-                    if "perfect_case" not in store.hs_achievements:
-                        store.hs_achievements["perfect_case"] = True
-                        _new.append("perfect_case")
-                    break
+        if "perfect_case" not in store.hs_achievements and any(
+                case_submitted[c] == case_total[c] for c in case_total):
+            store.hs_achievements["perfect_case"] = True
+            _new.append("perfect_case")
 
-        # 9. speed_demon (平均间隔 < 20 秒)
+        # 9. speed_demon
         _speed_label, _ = hs_analyze_speed()
         if _speed_label == "直觉派" and "speed_demon" not in store.hs_achievements:
             # 二次确认：检查实际平均间隔
@@ -1420,11 +1547,8 @@ init python:
                     store.hs_achievements["speed_demon"] = True
                     _new.append("speed_demon")
 
-        # 10. contradiction_ender (≥2组跨案矛盾)
-        _cross_conflicts = sum(
-            1 for _pair in hs_conflict_pairs()
-            if SOLUTION_CARDS.get(list(_pair)[0], {}).get("case") != SOLUTION_CARDS.get(list(_pair)[1], {}).get("case")
-        )
+        # 10. 两组不同的跨案对照。hs_conflict_pairs 只统计同案卡片。
+        _cross_conflicts = sum(c["type"] == "verified" for c in hs_case_graph())
         if _cross_conflicts >= 2 and "contradiction_ender" not in store.hs_achievements:
             store.hs_achievements["contradiction_ender"] = True
             _new.append("contradiction_ender")
@@ -1459,7 +1583,7 @@ init python:
         返回 list of (hint_text, sid) 对，最多 3 条。
         仅在提交过 >= 3 张卡后显现。
         """
-        _total_submitted = len([s for s, r in (hs_results or {}).items() if r in ("rejected", "verified", "partial")])
+        _total_submitted = sum(r in ("rejected", "verified", "partial") for r in hs_main_results().values())
         if _total_submitted < 3:
             return []
 
@@ -1506,13 +1630,14 @@ init python:
         6. 独行型：总提交 <5
         7. 默认：推理者
         """
-        _total_sub = len([s for s, r in (hs_results or {}).items() if r in ("rejected", "verified", "partial")])
-        _rejected = len([s for s, r in (hs_results or {}).items() if r == "rejected"])
-        _verified = len([s for s, r in (hs_results or {}).items() if r == "verified"])
+        _results = hs_main_results().values()
+        _total_sub = sum(r in ("rejected", "verified", "partial") for r in _results)
+        _rejected = sum(r == "rejected" for r in _results)
+        _verified = sum(r == "verified" for r in _results)
         _conflicts = len(hs_conflict_pairs())
-        _retries = {k: int(v) for k, v in (hs_retries or {}).items()}
+        _retries = _hs_main_retries()
         _max_retry = max(_retries.values()) if _retries else 0
-        _combo_count = 1 if store.hs_combo_result else 0
+        _combo_count = 1 if hs_combo_visible_result() else 0
         _visible = len([s for s in SOLUTION_CARDS if hs_visible(s)])
         _rate = _total_sub / max(_visible, 1)
 
@@ -1582,7 +1707,7 @@ init python:
                 _partial += 1
 
         _rate = _submitted / max(_total_visible, 1) * 40
-        _conf = min(len(hs_conflict_pairs()) * 20, 40)  # 矛盾贡献，上限 40
+        _conf = min(len(hs_conflict_pairs(case_id)) * 20, 40)  # 只计算本案的并读提示
         _ver = min(_verified * 20, 40)
         _rej = min(_rejected * 10, 20)
         _heat = min(int(_rate + _conf + _ver + _rej), 100)
@@ -1700,7 +1825,7 @@ init python:
                 continue
             if _st["total"] >= 3 and _st["submitted"] / _st["total"] >= 0.8 and _st["has_conflict"]:
                 store.hs_resonance_triggered[_case] = True
-                _new_toast = "◎ 共振（{}）：这个案件在你说出全部判断之后，开始自己说话了。".format(_case)
+                _new_toast = "◎ 共振（{}）：这个案件在你说出全部判断之后，开始自己说话了。".format(hs_case_label(_case))
                 # 发放共振奖励线索
                 if not has("C_推理共振"):
                     add_clue("C_推理共振", title="推理共振", text="当你把全部判断说出来之后，案件本身开始回应你。", category="C", silent=True)
@@ -1721,11 +1846,12 @@ init python:
         """
         _card = SOLUTION_CARDS.get(sid) or {}
         _r = (hs_results or {}).get(sid, "")
-        _title = _card.get("title", sid)
+        _title = hs_player_title(_card.get("title", ""))
         _case = _card.get("case", "")
         # 查找是否已有该 sid 的条目 → 更新结果
         for _entry in store.hs_timeline:
             if _entry.get("sid") == sid:
+                _entry.setdefault("first_result", _entry.get("result"))
                 _entry["result"] = _r
                 _entry["title"] = _title
                 return  # 已存在，仅更新
@@ -1734,6 +1860,7 @@ init python:
             "order": len(store.hs_timeline) + 1,
             "sid": sid,
             "title": _title,
+            "first_result": _r,
             "result": _r,
             "case": _case,
         })
@@ -1764,7 +1891,7 @@ init python:
                     rows.append(entry)
             elif hs_visible(sid):
                 rows.append(entry)
-        return rows
+        return [dict(entry, order=i) for i, entry in enumerate(rows, 1)]
 
     # ================================================================
     # 案件进度总览（P0 #11）
@@ -1840,7 +1967,7 @@ init python:
                 continue
             _total_visible += 1
             _r = (hs_results or {}).get(_sid)
-            _title = _c.get("title", _sid)
+            _title = hs_player_title(_c.get("title", ""))
             if _r == "rejected":
                 _submitted.append(_title)
                 _rejected.append(_title)
@@ -1854,7 +1981,7 @@ init python:
             return None
 
         # 构建摘要文本
-        _lines = ["【推理摘要 — {}】".format(case_id)]
+        _lines = ["【推理摘要 — {}】".format(hs_case_label(case_id))]
         _lines.append("")
         if _verified:
             _lines.append("✓ 已证实：")
@@ -1866,15 +1993,8 @@ init python:
             for _t in _rejected:
                 _lines.append("  · {}".format(hs_escape(_t)))
             _lines.append("")
-        _conflicts = 0
-        for _p in hs_conflict_pairs():
-            for _s in _p:
-                _c = SOLUTION_CARDS.get(_s, {})
-                if _c.get("case") == case_id:
-                    _conflicts += 1
-                    break
-        if _conflicts > 0:
-            _lines.append("⚡ 矛盾交叉：{} 组判断互相矛盾".format(_conflicts))
+        if hs_conflict_pairs(case_id):
+            _lines.append("⚡ 这起案子里，同一个问题有不止一种说法被驳回了。")
             _lines.append("")
         _lines.append("（这份摘要是你所有判断的切片——案件的面貌，正在你的推理中成形。）")
         return "\n".join(_lines)
@@ -1938,7 +2058,7 @@ init python:
         # 随机选一张
         _sid = renpy.random.choice(_unused)
         _card = SOLUTION_CARDS.get(_sid) or {}
-        _title = _card.get("title", _sid)
+        _title = hs_player_title(_card.get("title", ""))
         _template = renpy.random.choice(_RESONANCE_TEMPLATES)
         _text = _template.format(title=hs_escape(_title))
 
@@ -1982,7 +2102,7 @@ init python:
         }
         """
         _total_visible = len([s for s in SOLUTION_CARDS if hs_visible(s)])
-        _results = hs_results or {}
+        _results = hs_main_results()
         _submitted = [s for s, r in _results.items() if r in ("rejected", "verified", "partial")]
         _rejected = len([s for s, r in _results.items() if r == "rejected"])
         _verified = len([s for s, r in _results.items() if r == "verified"])
@@ -1990,7 +2110,7 @@ init python:
         _achievements = hs_achievement_names()
         _resonance_cases = sorted(store.hs_resonance_triggered.keys())
         _notes_count = len(store.hs_case_notes)
-        _timeline_count = len(store.hs_timeline)
+        _timeline_count = len(hs_timeline_get())
 
         _mode_label, _mode_desc = hs_classify_mode()
         _speed_label, _speed_desc = hs_analyze_speed()
@@ -2150,135 +2270,56 @@ init python:
         return None
 
     def hs_case_graph():
-        """计算案件之间的关联关系。
-
-        返回 list of dict: {case_a, case_b, type, detail}
-        关联类型：
-        · conflict — 跨案矛盾对（不同案件的卡片互相矛盾）
-        · family   — 同族判断（不同案件的卡片共享 family）
-        · verified — 一案件有 verified 卡，另一案件有 rejected 卡且同族
-        """
-        _connections = []
-        _seen = set()
-
-        # 1. 跨案矛盾
-        for _pair in hs_conflict_pairs():
-            _sid_a, _sid_b = list(_pair)[0], list(_pair)[1]
-            _card_a = SOLUTION_CARDS.get(_sid_a) or {}
-            _card_b = SOLUTION_CARDS.get(_sid_b) or {}
-            _case_a = _card_a.get("case", "")
-            _case_b = _card_b.get("case", "")
-            if _case_a and _case_b and _case_a != _case_b:
-                _key = frozenset([_case_a, _case_b])
-                if _key not in _seen:
-                    _connections.append({
-                        "case_a": _case_a,
-                        "case_b": _case_b,
-                        "type": "conflict",
-                        "detail": "跨案矛盾",
-                    })
-                    _seen.add(_key)
-
-        # 2. 同族判断（不同案件、同 family、都有提交记录）
-        _family_cases = {}
-        for _sid in SOLUTION_CARDS:
-            _card = SOLUTION_CARDS[_sid]
-            _fam = _card.get("fam", "")
-            _case = _card.get("case", "")
-            _r = (hs_results or {}).get(_sid)
-            if not _fam or not _case or not _r:
+        """只关联玩家查过的卡。同一对案件保留最具体的关联，不从不同案件的正反结论推断矛盾。"""
+        from collections import defaultdict
+        from itertools import combinations
+        families = defaultdict(set)
+        evidence = defaultdict(set)
+        verified = defaultdict(set)
+        rejected = defaultdict(set)
+        for sid, result in hs_main_results().items():
+            if result not in ("rejected", "verified", "partial"):
                 continue
-            if _r not in ("rejected", "verified", "partial"):
+            card = SOLUTION_CARDS[sid]
+            case, family = card.get("case"), card.get("fam")
+            if not case:
                 continue
-            key = (_fam, _case)
-            if key not in _family_cases:
-                _family_cases[key] = []
-            _family_cases[key].append(_sid)
+            if family:
+                families[family].add(case)
+            for clue in card.get("drive") or ():
+                if not has(clue):
+                    continue
+                evidence[clue].add(case)
+                if result == "verified":
+                    verified[clue].add(case)
+                elif result == "rejected":
+                    rejected[clue].add(case)
 
-        for (_fam, _case), _sids in _family_cases.items():
-            # 找同 family 的其他案件
-            for (_fam2, _case2), _sids2 in _family_cases.items():
-                if _fam == _fam2 and _case2 > _case:
-                    _key = frozenset([_case, _case2])
-                    if _key not in _seen:
-                        _connections.append({
-                            "case_a": _case,
-                            "case_b": _case2,
-                            "type": "family",
-                            "detail": "同族判断",
-                        })
-                        _seen.add(_key)
+        links = {}
+        for groups, kind in ((families, "family"), (evidence, "chain")):
+            for cases in groups.values():
+                for pair in combinations(sorted(cases), 2):
+                    links[pair] = kind
 
-        # 3. 一有 verified 一有 rejected（不同案件）
-        _verified_cases = set()
-        _rejected_cases = set()
-        for _sid, _r in (hs_results or {}).items():
-            _card = SOLUTION_CARDS.get(_sid) or {}
-            _case = _card.get("case", "")
-            if not _case:
-                continue
-            if _r == "verified":
-                _verified_cases.add(_case)
-            elif _r == "rejected":
-                _rejected_cases.add(_case)
+        # 必须是同一条已获证据在不同案中，一边有证实，一边有驳回。
+        # 不按卡片数量计数，重复提交和同一案的多种说法都不能重复计功。
+        for clue, cases in verified.items():
+            for a in cases:
+                for b in rejected.get(clue, ()):
+                    if a != b:
+                        links[tuple(sorted((a, b)))] = "verified"
 
-        for _vc in _verified_cases:
-            for _rc in _rejected_cases:
-                if _vc != _rc:
-                    _key = frozenset([_vc, _rc])
-                    if _key not in _seen:
-                        _connections.append({
-                            "case_a": _vc,
-                            "case_b": _rc,
-                            "type": "verified",
-                            "detail": "真相与幻梦",
-                        })
-                        _seen.add(_key)
-
-        # 4. 跨案推理链（不同案件的卡片共享 drive flag）
-        _drive_cases = {}  # drive_flag → set of cases
-        for _sid in SOLUTION_CARDS:
-            _card = SOLUTION_CARDS[_sid]
-            _case = _card.get("case", "")
-            _drive = list(_card.get("drive", []) or [])
-            if not _case or not _drive:
-                continue
-            if (hs_results or {}).get(_sid) not in ("rejected", "verified", "partial"):
-                continue
-            for _d in _drive:
-                if _d not in _drive_cases:
-                    _drive_cases[_d] = set()
-                _drive_cases[_d].add(_case)
-
-        for _d, _cases in _drive_cases.items():
-            if len(_cases) >= 2:
-                _sorted = sorted(_cases)
-                for i in range(len(_sorted)):
-                    for j in range(i + 1, len(_sorted)):
-                        _key = frozenset([_sorted[i], _sorted[j]])
-                        if _key not in _seen:
-                            _connections.append({
-                                "case_a": _sorted[i],
-                                "case_b": _sorted[j],
-                                "type": "chain",
-                                "detail": "推理链",
-                            })
-                            _seen.add(_key)
-
-        return sorted(_connections, key=lambda c: (c["case_a"], c["case_b"]))
+        labels = {"family": "同类判断", "chain": "用到了同一条线索",
+                  "verified": "同一条线索，一处证实了猜想，一处推翻了猜想"}
+        return [{"case_a": a, "case_b": b, "type": kind, "detail": labels[kind]}
+                for (a, b), kind in sorted(links.items())]
 
     def hs_graph_connections_text():
-        """生成关联图的文本描述列表。"""
-        _conns = hs_case_graph()
-        if not _conns:
-            return []
-        _lines = []
-        _type_marks = {"conflict": "⚡", "family": "≈", "verified": "◐", "chain": "⇢"}
-        for _c in _conns:
-            _mark = _type_marks.get(_c["type"], "·")
-            _lines.append("{} {} ↔ {} {}（{}）".format(
-                _mark, _c["case_a"], _c["case_b"], _c["detail"], _c["type"]))
-        return _lines
+        """玩家只看到案件名称与实际关联。"""
+        marks = {"family": "≈", "verified": "◐", "chain": "⇢"}
+        return ["{} {} ↔ {}  {}".format(marks[c["type"]], hs_case_label(c["case_a"]),
+                                        hs_case_label(c["case_b"]), c["detail"])
+                for c in hs_case_graph()]
 
     # ================================================================
     # 推理模式分类（P2 #17）
@@ -2303,7 +2344,7 @@ init python:
         · 直觉型：提交顺序无明显规律
         · 平衡型：默认
         """
-        _tl = store.hs_timeline or []
+        _tl = hs_timeline_get()
         _case_seq = [e.get("case", "") for e in _tl if e.get("case") and not e.get("sid", "").startswith("combo:")]
         if len(_case_seq) < 3:
             return "", ""
@@ -2347,10 +2388,10 @@ init python:
     # ================================================================
 
     _ECHO_TEMPLATES = [
-        "你写下了{submitted}个判断——其中{rejected}个被现实驳回了，{verified}个被现实印证了。",
-        "在这{submitted}次提交里，你{rejected}次看走了眼，{verified}次看对了方向。",
-        "你试过{submitted}个假设。{rejected}个碎了，{verified}个立住了。",
-        "你的手帐里记着{submitted}个念头。{rejected}个已被划掉，{verified}个还在发光。",
+        "你写下的判断，有的被现实驳回，有的被现实印证——每一笔都在替你排除一种可能。",
+        "一次次提交里，你看走过眼，也看对过方向——手帐都记着。",
+        "你试过的假设，有的碎了，有的立住了——它们都成了你脚下的路。",
+        "手帐里的念头，有的已被划掉，有的还在发光——那都是你走过的地方。",
     ]
 
     _ECHO_VERSED = [
@@ -2388,16 +2429,15 @@ init python:
         _case_notes = store.hs_case_notes
         if _case_notes:
             _case_list = "、".join(sorted(_case_notes.keys()))
-            _lines.append("你深入了 {} 个案件（{}）——每个案件的面貌，都是你推理的切片。".format(
-                len(_case_notes), _case_list))
+            _lines.append("你深入了这些案件：{}——每个案件的面貌，都是你推理的切片。".format(
+                _case_list))
 
         # 段落三：风格与成就
         if _rep["style_label"]:
             _lines.append("（{}）——这不是评判，这是你的推理在回响。".format(_rep["style_desc"]))
 
         if _rep["achievements"]:
-            _lines.append("◎ {} 个成就已在暗中解锁——它们记录着你不一定察觉到的坚持。".format(
-                len(_rep["achievements"])))
+            _lines.append("◎ 有些成就已在暗中亮起——它们记录着你不一定察觉到的坚持。")
 
         # 段落四：诗意收尾
         _lines.append("")
@@ -2419,12 +2459,12 @@ init python:
         _card = SOLUTION_CARDS.get(sid) or {}
         _case = _card.get("case", "")
         _fam = _card.get("fam", "")
-        if not _case:
+        if not _case or not hs_visible(sid):
             return []
 
         _mirrors = []
         for _sid2 in SOLUTION_CARDS:
-            if _sid2 == sid:
+            if _sid2 == sid or not hs_visible(_sid2):
                 continue
             _card2 = SOLUTION_CARDS.get(_sid2) or {}
             _r2 = (hs_results or {}).get(_sid2)
@@ -2436,7 +2476,7 @@ init python:
             _same_fam = (_card2.get("fam", "") == _fam and _fam)
             _mirrors.append({
                 "sid": _sid2,
-                "title": _card2.get("title", _sid2),
+                "title": hs_player_title(_card2.get("title", "")),
                 "text": _card2.get("summary", ""),
                 "_same_fam": _same_fam,
             })
@@ -2512,7 +2552,7 @@ init python:
         "first":    ("🌱", "首次触及"),
         "reject":   ("✗",  "被驳倒"),
         "verify":   ("✓",  "被证实"),
-        "conflict": ("⚡", "矛盾出现"),
+        "conflict": ("⚡", "跨案对照"),
         "retry":    ("↻",  "反复推敲"),
     }
 
@@ -2527,7 +2567,7 @@ init python:
         按时间线顺序展示案件跳转序列，每个节点标记关键事件。
         返回 list of str（每行一个文本元素）。
         """
-        _tl = store.hs_timeline or []
+        _tl = [e for e in hs_timeline_get() if e.get("case") and not e.get("sid", "").startswith("combo:")]
         _lines = []
         if not _tl:
             _lines.append("（还没有提交过任何假设——路线图还是空白的。）")
@@ -2540,11 +2580,8 @@ init python:
 
         for _entry in _tl:
             _case = _entry.get("case", "")
-            _sid = _entry.get("sid", "")
             _res = _entry.get("result", "")
             _order = _entry.get("order", 0)
-            if not _case or _sid.startswith("combo:"):
-                continue
 
             if _case not in _case_map:
                 _idx = len(_nodes)
@@ -2567,22 +2604,15 @@ init python:
 
             _prev_case = _case
 
-        # 检测矛盾事件
-        _conflict_cases = set()
-        for _pair in hs_conflict_pairs():
-            _sid_a, _sid_b = list(_pair)[0], list(_pair)[1]
-            _card_a = SOLUTION_CARDS.get(_sid_a) or {}
-            _card_b = SOLUTION_CARDS.get(_sid_b) or {}
-            if _card_a.get("case") != _card_b.get("case"):
-                _conflict_cases.add(_card_a.get("case", ""))
-                _conflict_cases.add(_card_b.get("case", ""))
-
+        # 与关联图、成就共用同一批有实际线索交集的案件对。
+        _conflict_cases = {c[k] for c in hs_case_graph() if c["type"] == "verified"
+                           for k in ("case_a", "case_b")}
         for _case in _conflict_cases:
             if _case in _case_map:
                 _nodes[_case_map[_case]]["events"]["conflict"] = 1
 
         # 检测重试事件
-        for _sid, _cnt in (hs_retries or {}).items():
+        for _sid, _cnt in _hs_main_retries().items():
             if int(_cnt) >= 2:
                 _card = SOLUTION_CARDS.get(_sid) or {}
                 _case = _card.get("case", "")
@@ -2607,13 +2637,13 @@ init python:
                 if "verify" in _events:
                     _marks.append("✓")
                 if "reject" in _events:
-                    _marks.append("✗×{}".format(_events["reject"]))
+                    _marks.append("✗")
                 if "conflict" in _events:
                     _marks.append("⚡")
                 if "retry" in _events:
-                    _marks.append("↻×{}".format(_events["retry"]))
+                    _marks.append("↻")
                 _mark_str = " ".join(_marks) if _marks else "・"
-                _route_parts.append("{} [{}]".format(_case, _mark_str))
+                _route_parts.append("{} [{}]".format(hs_case_label(_case), _mark_str))
             _lines.append("  ".join(_route_parts))
         else:
             # 长路线：分行展示
@@ -2631,7 +2661,7 @@ init python:
                     _marks.append("↻×{}".format(_events["retry"]))
                 _mark_str = " ".join(_marks) if _marks else "・"
                 _arrow = "  ↓" if _i < len(_nodes) - 1 else ""
-                _lines.append("  {} {}{}".format(_case, _mark_str, _arrow))
+                _lines.append("  {} {}{}".format(hs_case_label(_case), _mark_str, _arrow))
 
         _lines.append("")
 
@@ -2645,16 +2675,16 @@ init python:
             _case = _node["case"]
             _details = []
             if "first" in _events:
-                _details.append("🌱 首次触及（第 {} 次提交）".format(_node["first_order"]))
+                _details.append("🌱 首次触及")
             if "reject" in _events:
-                _details.append("✗ 被驳倒 {} 次".format(_events["reject"]))
+                _details.append("✗ 被驳倒过")
             if "verify" in _events:
-                _details.append("✓ 被证实 {} 次".format(_events["verify"]))
+                _details.append("✓ 被证实过")
             if "conflict" in _events:
-                _details.append("⚡ 矛盾出现")
+                _details.append("⚡ 同一线索在两案中得出了不同结论")
             if "retry" in _events:
-                _details.append("↻ 反复推敲 {} 次".format(_events["retry"]))
-            _lines.append("{}: {}".format(_case, " ｜ ".join(_details)))
+                _details.append("↻ 反复推敲过")
+            _lines.append("{}: {}".format(hs_case_label(_case), " ｜ ".join(_details)))
 
         if not _has_events:
             _lines.append("（还没有关键事件。）")
@@ -2663,6 +2693,6 @@ init python:
         _total_nodes = len(_nodes)
         _total_events = sum(sum(n["events"].values()) for n in _nodes)
         _lines.append("")
-        _lines.append("跨 {} 个案件 · {} 个关键事件".format(_total_nodes, _total_events))
+        _lines.append("这些就是你走过的路。")
 
         return _lines

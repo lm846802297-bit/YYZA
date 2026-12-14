@@ -39,6 +39,7 @@ default hidden_clue_positions = {}  # M3 隐藏位置：cid -> 被 remove 前的
                                 #   clue_rows_by_cat 按 (visible+hidden 合并、按原位置重排、再按 category 过滤)
                                 #   渲染，占位行出现在原 cid 位置而非列表末
 default layer = 0               # 当前抵达的解答层（0–6，对应 L0–L6 六层；⛔ 2026-09-13 更正：原注释"0–5"为五层旧口径）
+default n4_identified = False   # 2026-12-14（B02）：玩家在 N4 亲口指认真凶后置真；写答案的 L4 卡以此为放行门槛
 default trust_kazuki = 70       # 对叙述者香月的信任度（0–100，不显示给玩家）
 default evidence_score = 0      # 已确证线索数（0–40，只做进度反馈，不参与结局判定）
 
@@ -66,31 +67,70 @@ init python:
     import re as _ng_re
     import unicodedata as _ng_ud
 
-    _ng_split = _ng_re.compile(r"[,。.!?;:、!\n]|而是|但是|不过")
+    # 只归一化这道题涉及的字。保留疑问语气，避免「她怎么可能不懂日文？」反而通过。
+    _ng_traditional = str.maketrans("識語國會認讀這證說為並對錯寫雲繪", "识语国会认读这证说为并对错写云绘")
+    # 2026-12-14（B04）：切句时保留分隔符类型——「而是/但是」是立场转折，
+    #   否定不能跨过它；逗号/句号只是停顿，前一段的否定仍管到后一段。
+    _ng_parts = _ng_re.compile(r"(而是|但是|但|不过|然而|[,\.!;:、\n])")
+    _ng_turn = frozenset(("而是", "但是", "但", "不过", "然而"))
     _ng_denial = _ng_re.compile(
-        r"(?:不是(?:说|說)?|并非|並非|而非|不能(?:说|說|说明|說明|断定|斷定)|"
+        r"(?:不是(?:说)?|不在于|并非|而非|不是因为|不认为|不相信|未必|不可能|怎么可能|"
+        r"没(?:有)?说过?|(?:不能|无法|不足以)(?:说|说明|证明|断定|推断|得出|表明|认定)|"
         r"不代表|不等于|不等於|不意味着|不意味著)"
-        r"(?:因为|因為)?(?:凶手|她|他|对方|對方)?(?:真的|确实|確實)?[「『“\"']*$"
+        r"(?:因为)?(?:凶手|她|他|对方|雾绘|霧绘)?(?:是个?|真的|确实|確實|根本|其实|完全)?[「『“\"']*$"
     )
-
-    # 接受语义相同的口语和常见繁体，不要求玩家猜中关键词。
+    _ng_retracted = _ng_re.compile(
+        r"^[」』”\"']*(?:这(?:个|种)?|的)?(?:说法|猜想|推断|判断|想法)?"
+        r"(?:根本|并)?(?:不成立|不对|不正确|是错的|是假的|不是真的|没有依据|没道理|不可信)"
+    )
+    _ng_language = r"(?:日语|日文|日本语|日本字|平假名|片假名|假名)"
+    _ng_gap = r"(?:[看读](?:不懂|不明白|不了|不来)|不(?:会|能)[看读写]|不认识|不认得|认不得|不识|不懂|不会)"
     _ng_reading_gap = _ng_re.compile(
-        r"(?:[看读讀](?:不懂|不明白)|不(?:会|能)[看读讀])(?:这|這)?(?:日语|日文|日本语|假名|平假名)"
+        _ng_gap + r"(?:(?:这|那)?(?:封)?信(?:封)?(?:上|里|中)?的?|这|一点)?" + _ng_language
+        + r"|" + _ng_language + r"(?:她|他|凶手)?(?:根本|完全|一点|一个字)?(?:都|也)?" + _ng_gap
     )
-    _ng_traditional = str.maketrans("識語國會認", "识语国会认")
+    # 「外国」「外语」可作简答，不能仅凭「外国小说」「精通外语」中的两个字判对。
+    _ng_origin = _ng_re.compile(r"(?:来自|来自于|从|生在|出生在)外国|外国(?:来的|人(?![的之])|籍)|(?:日文|日语)(?:对她来说)?是外语")
 
     def n3_matches_language_gap(answer):
-        """接受自然表述，但不会把明确否定的说法判为答案。"""
+        """接受不识日文或外籍的明确判断，排除否定、撤回和单纯提问。
+
+        2026-12-14（B04）：否定的作用范围要跨标点算——
+        「我不认为，她不懂日语」「她不懂日文，这个说法不成立」都不能判对；
+        「外国人的小说」讲的是书的主人，不是她的国籍。
+        """
         clean = _ng_re.sub(r"[^\S\n]+", "", _ng_ud.normalize("NFKC", answer))
         clean = clean.translate(_ng_traditional)
-        for clause in _ng_split.split(clean):
-            phrases = list(_ng_reading_gap.finditer(clause))
-            hits = [m.start() for m in phrases]
-            for marker in KEYWORDS_CONCLUSION:
-                hits.extend(m.start() for m in _ng_re.finditer(_ng_re.escape(marker), clause)
-                            if not any(p.start() <= m.start() < p.end() for p in phrases))
-            if any(not _ng_denial.search(clause[:start]) for start in hits):
+        parts = _ng_parts.split(clean)
+        clauses = parts[0::2]
+        seps = parts[1::2] + [""]
+        for i, clause in enumerate(clauses):
+            clause = clause.strip('“”「」『』"')
+            if not clause or "?" in clause or clause.endswith(("吗", "嗎", "么", "麼")):
+                continue
+            # 上一段以否定收尾（「我不认为，……」）⇒ 这一段仍在该否定范围里。
+            if i > 0 and seps[i - 1] not in _ng_turn:
+                if _ng_denial.search(clauses[i - 1].strip('“”「」『』"')):
+                    continue
+            # 下一段直接撤回（「……，这个说法不成立」）⇒ 这一段不算数。
+            if i + 1 < len(clauses):
+                if _ng_retracted.search(clauses[i + 1].strip('“”「」『』"')):
+                    continue
+            if clause in ("外国", "外语"):
                 return True
+            spans = [m.span() for regex in (_ng_reading_gap, _ng_origin) for m in regex.finditer(clause)]
+            for marker in KEYWORDS_CONCLUSION:
+                if marker in ("外国", "外语"):
+                    continue
+                for match in _ng_re.finditer(_ng_re.escape(marker), clause):
+                    if not any(a <= match.start() < b for a, b in spans):
+                        spans.append(match.span())
+            # 「外国人的小说」＝书的主人；只有说她本人是外国人才算。
+            spans = [(a, b) for a, b in spans
+                     if not (clause[a:b].endswith("外国人") and clause[b:b + 1] in ("的", "之"))]
+            for start, end in spans:
+                if not _ng_denial.search(clause[:start]) and not _ng_retracted.search(clause[end:]):
+                    return True
         return False
 
 

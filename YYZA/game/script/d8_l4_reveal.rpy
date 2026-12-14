@@ -420,6 +420,8 @@ label n4_correct:
     if not check_layer_lock(4):
         jump node_n4
     $ set_layer(4)
+    # 2026-12-14（B02）：玩家已亲口指认 ⇒ 写答案的 L4 假设卡此时才进手帐。
+    $ store.n4_identified = True
     # 成功指认——清掉跨周目"卡在这"的记忆
     $ persistent.n4_prev_missed = False
     $ e4_var = e4_variant()
@@ -1817,7 +1819,7 @@ label n4_stuck:
     scene black with dissolve
     pause 2.0
     # 2026-09-15 G-05：终局画面统一走 ending_screen（stuck 型补「返回选择点」→ node_n4 重判）
-    $ _ending_ret = renpy.call_screen("ending_screen", layer=_cur)
+    $ _ending_ret = renpy.call_screen("ending_screen", layer=_cur, branch="unspoken")
     if _ending_ret == "retry":
         scene black with dissolve
         $ play_bg("node_n4")
@@ -1825,6 +1827,7 @@ label n4_stuck:
     else:
         # [结局剧情区] 停层收束后、重启前——主人后续填写（空壳零副作用）
         call e4_outro
+        $ persistent.l4_variants = list(set((persistent.l4_variants or []) + ["unspoken"]))
         $ renpy.full_restart()
     return
 
@@ -1883,10 +1886,9 @@ label n4_unresolved_outro:
     pause 1.5
     scene black with fade
     $ persistent.l4_variants = list(set((persistent.l4_variants or []) + ["unresolved"]))
-    $ record_ending(4)
-    call show_ending(layer=4)
+    call show_ending(layer=4, branch="unresolved")
     # show_ending 只登记结局；此终结路线重启前仍须显示统一结局画面。
-    $ _ending_ret = renpy.call_screen("ending_screen", layer=4, allow_retry=False)
+    $ _ending_ret = renpy.call_screen("ending_screen", layer=4, allow_retry=False, branch="unresolved")
     $ renpy.full_restart()
     return
 
@@ -1928,10 +1930,9 @@ label n4_killed_outro:
     pause 2.0
     scene black with fade
     $ persistent.l4_variants = list(set((persistent.l4_variants or []) + ["killed"]))
-    $ record_ending(4)
-    call show_ending(layer=4)
+    call show_ending(layer=4, branch="killed")
     # show_ending 只登记结局；此终结路线重启前仍须显示统一结局画面。
-    $ _ending_ret = renpy.call_screen("ending_screen", layer=4, allow_retry=False)
+    $ _ending_ret = renpy.call_screen("ending_screen", layer=4, allow_retry=False, branch="killed")
     $ renpy.full_restart()
     return
 #   位置：（改编）动机段之前
