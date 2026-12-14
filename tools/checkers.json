@@ -3744,6 +3744,19 @@
       ],
       "desc": "探针副本必须隔离 config.save_directory（⛔ 写进玩家真实 persistent／顺序漂移）",
       "note": "★ 2026-11-21 新增（判据 ⑳）。背景：copytree 型探针默认继承生产 save_directory=WingedDarkness-1788970333，探针 persistent 会落进玩家真实目录且彼此共享（实测顺序敏感）。修法：`tests/_probe_helpers.isolate_probe_saves(dst, tag)` 在副本 options.rpy 里改定义行；本器统计「已隔离/未隔离」。rc=1=有候选（人工迁移），rc=2=扫描面为空（⛔ 不可信）。阳性对照 ctrl_probe_save_isolation.py（混合⇒1／全隔离⇒0／空⇒2）。"
+    },
+    {
+      "file": "check_player_text_render.py",
+      "kind": "screen",
+      "tier": "fast",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "desc": "卡面上屏后残句/研发记号筛查：从 hypothesis_system.rpy 抽 hs_player_text/hs_player_title 真函数，对 396 卡的 title/summary/rebuttals 逐条模拟渲染",
+      "note": "★ 2026-12-14 新增（F03 收口）。做法：正则抽函数体 → textwrap.dedent → exec，⛔ 不复制清洗逻辑（复制即漂移）；可见性同 hs_visible 口径（status 含 ⛔/pending/not_implemented 跳过，实测隐藏 19 张）。判据五类：括号残句/行首标点/叠字/数学记号/英文占位。rc=2=函数抽取或卡库解析失败（⛔ 不可信，别当零候选）。阳性对照 ctrl_player_text_render.py（基线 rc=0／注入 ZZ-X1 残句 rc=1 逐条点名／真卡库 md5 不变）。"
     }
   ]
 }

@@ -45,3 +45,10 @@ testsuite yyza_player_text:
         assert eval "——的" not in hs_player_text("唯一有能力拆穿者——L5 的「最大受益者」")
         assert eval "—— 的" not in hs_player_text("唯一有能力拆穿者——L5 的「最大受益者」")
         assert eval "最大受益者" in hs_player_text("唯一有能力拆穿者——L5 的「最大受益者」")
+
+    # ---- ⑥ 数学记号 / 研发括注 --------------------------------------------
+    testcase math_marks_and_dev_parens:
+        assert eval "≥" not in hs_player_text("需给出 ≥2 个明示支点")
+        assert eval "至少 2" in hs_player_text("需给出 ≥2 个明示支点")
+        assert eval "检验第" not in hs_player_text("并给出支点（防守条款／检验第 7 项）。")
+        assert eval "防守条款" not in hs_player_text("并给出支点（防守条款／检验第 7 项）。")
