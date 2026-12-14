@@ -1522,28 +1522,28 @@ screen music_gallery():
                             selected (loop_mode == "single")
                             action [
                                 SetScreenVariable("loop_mode", "single"),
-                                If(playing is not None, true=Function(music_gallery_play, playing, category, "single"), false=NullAction()),
+                                If(playing is not None, true=Function(music_gallery_play, playing, store.music_category, "single"), false=NullAction()),
                             ]
                         textbutton "列表":
                             style "music_loop_btn"
                             selected (loop_mode == "list")
                             action [
                                 SetScreenVariable("loop_mode", "list"),
-                                If(playing is not None, true=Function(music_gallery_play, playing, category, "list"), false=NullAction()),
+                                If(playing is not None, true=Function(music_gallery_play, playing, store.music_category, "list"), false=NullAction()),
                             ]
                         textbutton "随机":
                             style "music_loop_btn"
                             selected (loop_mode == "shuffle")
                             action [
                                 SetScreenVariable("loop_mode", "shuffle"),
-                                If(playing is not None, true=Function(music_gallery_play, playing, category, "shuffle"), false=NullAction()),
+                                If(playing is not None, true=Function(music_gallery_play, playing, store.music_category, "shuffle"), false=NullAction()),
                             ]
 
     ## 自动切曲检测（2026-09-13 实现列表/随机循环）：
     ## list/shuffle 模式且用户在播（autoplay），音乐自然播完（get_playing None）→ 切下一曲
     ## 2026-11-07：音效分类**不自动切**——音效时长 0.2–2s，自动切会变成闪烁式连播（听得见但听不清）；
     ##   音效一律「点一下放一次」，播完停住。
-    if autoplay and loop_mode != "single" and category != "音效":
+    if autoplay and loop_mode != "single" and playing is not None and not music_is_sfx(playing):
         timer 0.5 repeat True action Function(music_eof_advance, _update_screens=False)
 
     ## 底部关闭（2026-09-13 修复：放底部中央 x=960，完全避开四角装饰；
