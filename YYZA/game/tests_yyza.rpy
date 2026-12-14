@@ -141,6 +141,38 @@ testsuite yyza_smoke:
         assert eval _cg_all_with_role == _cg_all_total
         assert eval _cg_day1_with_role == _cg_day1_total
 
+    testcase cg_fullscreen_remembers_tab_and_role:
+        description "全屏返回保留页签与角色筛选"
+        $ cg_fullscreen_prepare("cg_test_fullscreen", "第一日", "kisarazu")
+        assert eval cg_fullscreen_id == "cg_test_fullscreen"
+        assert eval cg_fullscreen_back_chapter == "第一日"
+        assert eval cg_fullscreen_back_role == "全部"
+        $ cg_fullscreen_prepare("cg_test_fullscreen", "角色特写", "kisarazu")
+        assert eval cg_fullscreen_back_chapter == "角色特写"
+        assert eval cg_fullscreen_back_role == "kisarazu"
+        $ cg_fullscreen_id = None
+        $ cg_fullscreen_back_chapter = "全部"
+        $ cg_fullscreen_back_role = "全部"
+
+    testcase cg_fullscreen_returns_to_same_tab:
+        description "全屏关闭后回到原页签与原选中 CG"
+        $ _cg_fs_unlocked_before = dict(persistent.unlocked_cg or {})
+        $ persistent.unlocked_cg = dict(_cg_fs_unlocked_before)
+        $ persistent.unlocked_cg["cg_ito_unebi_14_argument"] = True
+        run ShowMenu("cg_gallery", initial_chapter="第一日", initial_sel="cg_ito_unebi_14_argument")
+        pause until screen "cg_gallery" timeout 8.0
+        assert eval renpy.get_screen_variable("chapter", screen="cg_gallery") == "第一日"
+        assert eval renpy.get_screen_variable("sel", screen="cg_gallery") == "cg_ito_unebi_14_argument"
+        click pos (930, 566)
+        pause until screen "cg_fullscreen" timeout 8.0
+        keysym "K_ESCAPE"
+        pause until screen "cg_gallery" timeout 8.0
+        assert eval renpy.get_screen_variable("chapter", screen="cg_gallery") == "第一日"
+        assert eval renpy.get_screen_variable("sel", screen="cg_gallery") == "cg_ito_unebi_14_argument"
+        click "× 关闭"
+        pause until screen "main_menu" timeout 8.0
+        $ persistent.unlocked_cg = _cg_fs_unlocked_before
+
     testcase film_shader_renders:
         description "胶片颗粒 shader 出图"
         # frame_cg_* 是 declare_cg_frame() 在 init 期就构造好的 Composite，

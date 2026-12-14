@@ -594,8 +594,18 @@ init python:
     def is_music_unlocked(track_id):
         return persistent.unlocked_music.get(track_id, False)
 
-    ## 全屏预览状态（跨 screen 共享；通过 SetVariable + ShowMenu 组合 action 写入）
+    ## 全屏预览状态（跨 screen 共享；通过 Function + ShowMenu 组合 action 写入）
     store.cg_fullscreen_id = None
+    store.cg_fullscreen_back_chapter = "全部"
+    store.cg_fullscreen_back_role = "全部"
+
+    def cg_fullscreen_prepare(cg_id, chapter="全部", role="全部"):
+        """记录进入全屏前的页签/角色筛选，关闭全屏时原样返回。"""
+        if chapter != "角色特写":
+            role = "全部"
+        store.cg_fullscreen_id = cg_id
+        store.cg_fullscreen_back_chapter = chapter
+        store.cg_fullscreen_back_role = role
 
     ## 等比 fit 尺寸计算（显式保持原图比例，不依赖 Transform 的 fit 语义）
     def compute_fit_size(image_path, max_w, max_h):
@@ -985,7 +995,7 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
                 button:
                     xsize 868
                     ysize 800
-                    action [SetVariable("cg_fullscreen_id", sel), ShowMenu("cg_fullscreen")]
+                    action [Function(cg_fullscreen_prepare, sel, chapter, role_filter), ShowMenu("cg_fullscreen")]
                     style "gallery_zoom_btn"
 
                     add Transform(_img_path, xsize=_mw, ysize=_mh):
@@ -1064,7 +1074,13 @@ screen cg_fullscreen():
 
     ## Esc 返回 CG 鉴赏列表（F 键保留给窗口全屏快捷键，不占用）
     ## 2026-09-13 修复：on "key" 语法在 Ren'Py 8.5 无效，改用 renpy.Keymap(K_ESCAPE=...)
-    add renpy.Keymap(K_ESCAPE=ShowMenu("cg_gallery"))
+    ## 2026-12-15：带 initial_* 返回，保留进入全屏前的页签、角色筛选与选中项。
+    add renpy.Keymap(K_ESCAPE=ShowMenu(
+        "cg_gallery",
+        initial_chapter=cg_fullscreen_back_chapter,
+        initial_role=cg_fullscreen_back_role,
+        initial_sel=cg_fullscreen_id,
+    ))
 
     if store.cg_fullscreen_id is not None and is_cg_unlocked(store.cg_fullscreen_id):
         ## 全屏图片（compute_fit_size 手动等比 fit，不依赖 Transform.fit 语义；
@@ -1089,7 +1105,11 @@ screen cg_fullscreen():
                 color "#b8924a"
 
         ## 右上角：关闭按钮
-        textbutton "× 关闭" action ShowMenu("cg_gallery"):
+        textbutton "× 关闭" action ShowMenu(
+                "cg_gallery",
+                initial_chapter=cg_fullscreen_back_chapter,
+                initial_role=cg_fullscreen_back_role,
+                initial_sel=cg_fullscreen_id):
             xpos 1880
             xanchor 1.0
             ypos 20
@@ -1109,7 +1129,11 @@ screen cg_fullscreen():
             yalign 0.4
             color "#555"
             size 32
-        textbutton "× 关闭" action ShowMenu("cg_gallery"):
+        textbutton "× 关闭" action ShowMenu(
+                "cg_gallery",
+                initial_chapter=cg_fullscreen_back_chapter,
+                initial_role=cg_fullscreen_back_role,
+                initial_sel=cg_fullscreen_id):
             xalign 0.5
             yalign 0.55
             style "gallery_fullscreen_close"
