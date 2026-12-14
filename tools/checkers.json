@@ -3577,7 +3577,7 @@
         1
       ],
       "desc": "has 引用的线索是否全库真有授予点（零授予 ⇒ 分支对玩家永不可达）",
-      "note": "★ 2026-11-07 新建。引用 28 个 ID／授予 150 个 ID ⇒ **0**。关键口径：`attempt_combination` 遍历 `CLUE_COMBINATIONS`、表键即授予源（`clues.rpy:147` 明示 R15/R16「组合产出、⛔ 勿补字面挂点」）⇒ 组合表键与 `reward_flag` 必须计入授予，否则 R15/R16 假报；`R%02d` 等模板串跳过；`H_NONE` 设计上恒 False（写进 EXEMPT 并在输出标注）。阳性对照 3/3。"
+      "note": "★ 2026-11-07 新建。引用 28 个 ID／授予 150 个 ID ⇒ **0**。关键口径：`attempt_combination` 遍历 `CLUE_COMBINATIONS`、表键即授予源（`clues.rpy:147` 明示 R15/R16「组合产出、⛔ 勿补字面挂点」）⇒ 组合表键与 `reward_flag` 必须计入授予，否则 R15/R16 假报；`R%02d` 等模板串跳过；`H_NONE` 设计上恒 False（写进 EXEMPT 并在输出标注）。阳性对照 3/3。⭐ 2026-12-14 补两路动态授予：现场勘验 `clue_id`／`result_clue`（旧版漏收 ⇒ H19 假报零授予，取证 investigation_sites.rpy:45；修后 182 授予 ID／0 候选，临时根注入 H99 仍能报红）。"
     },
     {
       "file": "check_call_screen_exit.py",

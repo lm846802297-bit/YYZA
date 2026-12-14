@@ -103,6 +103,19 @@ def main():
             if m:
                 grants.setdefault(m.group(1), []).append((rel + "（动态 clue 字段）", idx))
 
+    # ⭐ 现场勘验授予：investigation_sites / nohu_sites 的 `clue_id` 由
+    #   `collect_investigation_clue` 投放；`result_clue` 是「用物证开启热点后」的附加产出。
+    #   旧版只认字面 add_clue ⇒ H19（箭眼无暗道，唯一入口是 hellgate 的 hs_h19）被误报
+    #   「零授予点」（2026-12-14 取证：investigation_sites.rpy:45）。
+    for rel, lines in files.items():
+        for idx, raw in enumerate(lines, 1):
+            if raw.lstrip().startswith("#"):
+                continue
+            for key in ("clue_id", "result_clue"):
+                m = re.search(r'"%s"\s*:\s*"([^"]+)"' % key, raw)
+                if m and m.group(1) != "None":
+                    grants.setdefault(m.group(1), []).append((rel + "（现场勘验 " + key + "）", idx))
+
     refs = collect(files, RE_REF)
 
     print("扫描 .rpy: %d 个文件" % len(files))
