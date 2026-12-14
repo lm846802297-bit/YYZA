@@ -597,6 +597,18 @@ init python:
         elif _state == "full":
             _result = "partial"
             _text = "（这些线索还没有推翻这个想法。）"
+            # 2026-12-15：证明库判成「事实／边界／挂起」的卡，说「还没推翻」会像玩家漏了证据。
+            #   按形态换一句，措辞留在现象层（⛔ 不出现「条款」「未决」这类研发词）。
+            try:
+                _kind = str(solution_proof(sid).get("kind", ""))
+            except Exception:
+                _kind = ""
+            if _kind == "fact":
+                _text = "（这是书里已经写明的事。）"
+            elif _kind == "boundary":
+                _text = "（这不是一条线索能推翻的东西。）"
+            elif _kind == "pending":
+                _text = "（这一条还没有定论。）"
         elif _state == "partial":
             _text = "（这些证据没能戳破它。）"
             _result = "partial"
