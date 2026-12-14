@@ -239,9 +239,9 @@ init python:
         "cg_two_footprint_lines_snow": ("两行脚印","第五日", "cg_two_footprint_lines_snow.jpg"),
         # ---- 2026-10-29 恢复：并行会话已完成的条目（yugao/kozuki/n3/密室庄等）----
         # ⚠️ 同上，误伤恢复。这些条目来自其他会话的成果，⛔ 不要因为「看着陌生」删掉。
-        "cg_e7_reveal_record":             ("唱片与尖塔","结局", "cg_e7_reveal_record.jpg"),
+        "cg_e7_reveal_record":             ("唱片与尖塔","尾声", "cg_e7_reveal_record.jpg"),
         "cg_storage_cement_floor":         ("水泥地","第三日", "cg_storage_cement_floor.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
-        "cg_anastasia_corner_figure":      ("暗处的身影","终局", "cg_anastasia_corner_figure.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
+        "cg_anastasia_corner_figure":      ("暗处的身影","尾声", "cg_anastasia_corner_figure.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
         "cg_catscradle_star":              ("挑绷子","第一日", "cg_catscradle_star.jpg"),
         "cg_gold_cross":                   ("金十字架","第六日", "cg_gold_cross.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
         "cg_armor_pair_stair":             ("楼梯甲胄","第一日", "cg_armor_pair_stair.jpg"),
