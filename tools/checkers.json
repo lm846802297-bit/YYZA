@@ -3779,6 +3779,18 @@
       ],
       "desc": "CG 图鉴一致性：unlock_cg 的 id 全在册／目录图片文件存在／别名目标有效",
       "note": "★ 2026-12-15 新增。为什么：`unlock_cg` 对未入册 id 是**静默空操作**（先判 `if cg_id in CG_CATALOG`）——2026-12-15 审计实测 12 张已 `scene` 上屏的 1920×1080 剧情 CG 因未入册而永远拿不到，另有 1 处把背景 `bg_medvedev_room` 当 CG 解锁；`renpy lint` 与既有门禁均不报。口径：A 解锁 id ∈ CG_CATALOG ∪ CG_ID_ALIASES；B 目录声明的文件名必须存在于 images/cg/；C 别名目标必须在册。⛔ 不判「目录条目有没有 unlock 引用」——牢房系列等按主人裁定**有意锁画廊**，以及「素材已备、挂点待接」属内容决策，不是引用错误。rc=2=解析失败（目录<200 条 ⇒ 不可信）。基线 2026-12-15：目录 265 条／解锁点 274 处／别名 2 条，rc=0。"
+    },
+    {
+      "file": "check_diagram_journal.py",
+      "kind": "screen",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "desc": "图解一致性：unlock_diagram 目标在 DIAGRAM_DATA／图片存在／手帐遍历数据表",
+      "note": "★ 2026-12-15 新增。为什么：`unlock_diagram` 对未登记 id 直接 return False（静默），而 `diagram_ids_for_journal()` 原先**手抄 9 个键**——实测 `nohu_cinnabar_cycle` 已在 nohu_ch03 解锁却永远不出现在手帐。修法＝策展顺序＋`store.DIAGRAM_DATA` 兜底。口径：A 全库 unlock_diagram id ∈ DIAGRAM_DATA；B 每条 image/thumbnail 文件存在；C 函数体（剥掉文档串/注释后）必须遍历 DIAGRAM_DATA，防止退回硬编码。基线 2026-12-15：图解 10 条／解锁点 18 处（10 个 id），rc=0。"
     }
   ]
 }

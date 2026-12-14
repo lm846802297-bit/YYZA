@@ -174,7 +174,18 @@ init python:
         store.diagram_unlocked = set(store.DIAGRAM_DATA.keys())
 
     def diagram_ids_for_journal():
-        return [did for did in ("mansion_1f", "mansion_2f", "dinner_d1", "a3_mephisto_4f", "b1_guillotine", "b2_spare_key", "b3_wig_head_swap", "b4_ash_restore", "seat_c2_funeral") if is_diagram_unlocked(did)]
+        """手帐里可查看的图解 id（按展示顺序）。
+
+        2026-12-15：原先手抄 9 个键，新增的 `nohu_cinnabar_cycle` 虽已 unlock、
+        却永远不出现在手帐（解锁静默失效的同族）。改为「策展顺序 + 数据表兜底」：
+        新图解只要进 DIAGRAM_DATA 就自动可见，⛔ 不再需要手抄名单。
+        """
+        _order = ("mansion_1f", "mansion_2f", "dinner_d1", "a3_mephisto_4f",
+                  "b1_guillotine", "b2_spare_key", "b3_wig_head_swap",
+                  "b4_ash_restore", "seat_c2_funeral")
+        _ids = [did for did in _order if did in store.DIAGRAM_DATA]
+        _ids += [did for did in store.DIAGRAM_DATA if did not in _order]
+        return [did for did in _ids if is_diagram_unlocked(did)]
 
     def theater_tri_image(key):
         """剧场 `renpy.show` 用的**图像名**（不带扩展名）。
