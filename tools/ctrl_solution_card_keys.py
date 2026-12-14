@@ -32,12 +32,12 @@ GATE = "check_solution_card_keys.py"
 SYS_REL = os.path.join("YYZA", "game", "systems", "hypothesis_system.rpy")
 CARDS_REL = os.path.join("YYZA", "game", "data", "solution_cards.rpy")
 
-# 注入锚点：hs_mirror_get（:1890）里那两行——
-#   单行形态 `_fam = _card.get("fam", "")` 在文件里出现 3 次（:392/:1655/:1890），
-#   ⛔ 只匹配缩进 8 空格的那行仍不唯一（12 空格的行包含它作为子串）
-#   ⇒ 锚点必须**带上紧跟的下一行** `        if not _case:` 且按**整行**锚定（re.M 的 ^…$）。
-OLD_RE = re.compile(r'(?m)^        _fam = _card\.get\("fam", ""\)\n        if not _case:$')
-NEW = '        _fam = _card.get("family", "")\n        if not _case:'
+# 注入锚点：hs_mirror_get 里那两行——`_fam = _card.get("fam", "")` 紧跟
+#   `if not _case…:`（2026-12-15 实测该条件已扩为 `if not _case or not hs_visible(sid):`）
+#   ⇒ 锚点带下一行且按整行锚定（re.M 的 ^…$），只替换第一行里的键名。
+OLD_RE = re.compile(
+    r'(?m)^(        _fam = _card\.get\()"fam"(, ""\)\n        if not _case[^\n]*:)$')
+NEW = r'\1"family"\2'
 
 
 def _build_sandbox(dst):

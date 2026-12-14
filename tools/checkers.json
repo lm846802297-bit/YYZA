@@ -3760,15 +3760,13 @@
     },
     {
       "file": "check_handbook_consistency.py",
-      "kind": "screen",
+      "kind": "gate",
       "ok_rc": [
         0
       ],
-      "review_rc": [
-        1
-      ],
+      "review_rc": [],
       "desc": "手帐三表引用完整性：成就↔解锁点／卡 drive↔线索授予点／门控表卡号与线索号",
-      "note": "★ 2026-12-15 新增（设计内豁免与证明面两轮修复后固化）。为什么：这三处都是「写错一个字 ⇒ 静默失效」——成就 id 拼错则永不解锁、卡 drive 引用了从不发放的线索则该卡永远到不了 full、HS_CASE_ARRIVAL／HS_CARD_GATE 里卡号或线索号拼错则卡要么永久隐藏要么提前上屏（剧透）。lint 均不报。口径：授予点认 add_clue／add_clue_alias／add_flag／collected.append／nohu_gain／collect_investigation_clue 第二参／chapter_reflect 的 cid／nohu_sites 的 clue_id（覆盖 2026-12-15 排查出的 11 张「表面零授予」误报）；HS_CASE_ARRIVAL 的键按案件号校验，其余表按键＝卡号校验。rc=1=有候选（列明细），rc=2=解析失败（卡<300／线索<150／成就<10，⛔ 不可信）。阳性对照（2026-12-15 实跑，沙箱 YYZA_CHECK_ROOT 指向 .rpy 副本）：基线 rc=0；注入成就 id 拼错 ⇒[A]；注入 drive=H99 假线索 ⇒[B]；注入 HS_CASE_ARRIVAL 键 U9Q ⇒[C]；三种均 rc=1 且逐条点名。"
+      "note": "★ 2026-12-15 新增（设计内豁免与证明面两轮修复后固化）；同日升 gate（阳性对照 ctrl_handbook_consistency.py 实跑 ①②③ 全 PASS）。为什么：这三处都是「写错一个字 ⇒ 静默失效」——成就 id 拼错则永不解锁、卡 drive 引用了从不发放的线索则该卡永远到不了 full、HS_CASE_ARRIVAL／HS_CARD_GATE 里卡号或线索号拼错则卡要么永久隐藏要么提前上屏（剧透）。lint 均不报。口径：授予点认 add_clue／add_clue_alias／add_flag／collected.append／nohu_gain／collect_investigation_clue 第二参／chapter_reflect 的 cid／nohu_sites 的 clue_id（覆盖 2026-12-15 排查出的 11 张「表面零授予」误报）；HS_CASE_ARRIVAL 的键按案件号校验，其余表按键＝卡号校验。rc=1=有候选（列明细），rc=2=解析失败（卡<300／线索<150／成就<10，⛔ 不可信）。阳性对照（2026-12-15 实跑，沙箱 YYZA_CHECK_ROOT 指向 .rpy 副本）：基线 rc=0；注入成就 id 拼错 ⇒[A]；注入 drive=H99 假线索 ⇒[B]；注入 HS_CASE_ARRIVAL 键 U9Q ⇒[C]；三种均 rc=1 且逐条点名。"
     }
   ]
 }

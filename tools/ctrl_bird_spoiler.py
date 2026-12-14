@@ -90,8 +90,8 @@ INJECTIONS = [
      "new": 'text _bird_escape(_c.get("summary", "")):  # [ctrl 注入]'},
     # 11 手账屏反证退回裸渲染（断言 17 调用点二——收紧后查两调用点，35my）
     {"rel": SCREEN,
-     "old": 'text _bird_escape(hs_player_text(str(_r))):',
-     "new": 'text _bird_escape(str(_r)):  # [ctrl 注入]'},
+     "old": '$ _rt = _bird_escape(hs_player_text(str(_r)))',
+     "new": '$ _rt = _bird_escape(str(_r))  # [ctrl 注入]'},
     # 12 再提交引导丢状态门（断言 18：删「未提交不许 True」的 rejected 前置——
     #    真机实证的回归形态：探针残留 reveal 计数会让未提交卡误 True）
     {"rel": HS,
