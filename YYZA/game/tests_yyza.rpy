@@ -132,6 +132,15 @@ testsuite yyza_smoke:
     #    引擎的 screenshot 能力本身是好的（能落盘、能生成 .diff.png 定位），只是本机环境
     #    不稳定，留着这条记录比留一条恒红的假门禁有价值。
 
+    testcase cg_role_filter_only_applies_to_portrait_chapter:
+        description "角色筛选不得把其他章节的 CG 列表清空"
+        $ _cg_all_with_role = len(cg_by_chapter("全部", "kisarazu"))
+        $ _cg_all_total = len(CG_CATALOG)
+        $ _cg_day1_with_role = len(cg_by_chapter("第一日", "kisarazu"))
+        $ _cg_day1_total = len([1 for _cid, (_n, _ch, _img) in CG_CATALOG.items() if _ch == "第一日"])
+        assert eval _cg_all_with_role == _cg_all_total
+        assert eval _cg_day1_with_role == _cg_day1_total
+
     testcase film_shader_renders:
         description "胶片颗粒 shader 出图"
         # frame_cg_* 是 declare_cg_frame() 在 init 期就构造好的 Composite，

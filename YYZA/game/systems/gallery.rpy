@@ -700,6 +700,10 @@ init python:
     def cg_by_chapter(chapter, role=None):
         """返回该章节的所有 CG 条目（保持目录顺序）。
         role：仅 "角色特写" 分类生效（None/"全部" = 全部角色；否则按 PORTRAIT_ROLE 过滤）。"""
+        ## 2026-12-15 修复：切出「角色特写」后 role_filter 仍留在 screen 变量里，
+        ## 旧实现会把非特写章节也按角色过滤 ⇒ 其他章节列表全空。
+        if chapter != "角色特写":
+            role = "全部"
         result = []
         for cg_id, (name, ch, img) in CG_CATALOG.items():
             if chapter == "全部" or ch == chapter:
