@@ -157,6 +157,15 @@ testsuite yyza_smoke:
         $ unlock_sfx_file("sfx_musicbox_lullaby.mp3")
         assert eval is_music_unlocked("musicbox_lullaby")
 
+    testcase music_category_switch_clears_stale_selection:
+        description "音乐鉴赏切分类时不保留旧分类的选中项"
+        $ unlock_music("heartbeat")
+        $ _m_sel = music_category_select("音效", "bgm_journey")
+        $ _m_visible = [t[0] for t in music_by_category("音效") if is_music_unlocked(t[0])]
+        assert eval _m_sel in _m_visible
+        assert eval _m_sel != "bgm_journey"
+        assert eval music_category_select("音效", "heartbeat") == "heartbeat"
+
     testcase sfx_sound_name_aliases_unlock:
         description "听觉谜题三条 sound_name 反查也能解锁音效鉴赏条目"
         $ unlock_sfx_file("ambience_footsteps.wav")
