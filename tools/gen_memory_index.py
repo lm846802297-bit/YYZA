@@ -208,9 +208,12 @@ def main():
           f"FFFD={r2.decode('utf-8').count(chr(0xFFFD))}")
 
     # 自检：写入后再生成一次，应逐字相同（幂等自证）
-    txt3 = open(DETAIL, encoding="utf-8").read()
+    # ⚠️ 必须按字节读（不经 universal newlines 翻译）：本文件正文 CRLF、索引块 LF，
+    #    用 open(..., encoding=...) 读会把 CRLF→LF，重算行号整体偏 6 ⇒ 永远假报 ❌（2026-12-14 修）
+    txt3 = open(DETAIL, "rb").read().decode("utf-8")
     again, _ = build(txt3)
-    print("  幂等自检:", "✅ 一致" if again.rstrip("\n") == new_block.rstrip("\n") else "❌ 不一致")
+    same = again.replace("\r\n", "\n").rstrip("\n") == new_block.replace("\r\n", "\n").rstrip("\n")
+    print("  幂等自检:", "✅ 一致" if same else "❌ 不一致")
 
     from collections import defaultdict
     num = defaultdict(list)

@@ -511,15 +511,15 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             hbox:
                                                 spacing 6
                                                 text "[_mark][_cmark]":
-                                                    size 17
+                                                    size int(17 * _hs_scale)
                                                     color _txt_col
                                                 text hs_escape(hs_player_title(_cd.get("title") or "一张卡")):
-                                                    size 18
+                                                    size int(18 * _hs_scale)
                                                     color "#e8e0d0"
                                             $ _nat_lbl = hs_short_nature(_cd.get("nature", ""))
                                             if _nat_lbl:
                                                 text hs_escape(_nat_lbl):
-                                                    size 13
+                                                    size int(13 * _hs_scale)
                                                     color "#8a8075"
 
                 # ===== 右：详情（时间线模式 / 组合模式 / 单卡模式）=====
@@ -900,6 +900,8 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             ysize 460
                             scrollbars "vertical"
                             mousewheel True
+                            # 探针可预置 store._hs_probe_yinit（默认 0.0＝从顶开始，生产零行为变更）
+                            yinitial getattr(store, "_hs_probe_yinit", 0.0)
                             vbox:
                                 spacing 10
 
