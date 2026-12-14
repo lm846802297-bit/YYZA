@@ -135,11 +135,42 @@ testsuite yyza_smoke:
     testcase cg_role_filter_only_applies_to_portrait_chapter:
         description "角色筛选不得把其他章节的 CG 列表清空"
         $ _cg_all_with_role = len(cg_by_chapter("全部", "kisarazu"))
-        $ _cg_all_total = len(CG_CATALOG)
+        $ _cg_all_total = len(cg_by_chapter("全部"))
         $ _cg_day1_with_role = len(cg_by_chapter("第一日", "kisarazu"))
-        $ _cg_day1_total = len([1 for _cid, (_n, _ch, _img) in CG_CATALOG.items() if _ch == "第一日"])
+        $ _cg_day1_total = len(cg_by_chapter("第一日"))
         assert eval _cg_all_with_role == _cg_all_total
         assert eval _cg_day1_with_role == _cg_day1_total
+
+    testcase sfx_gallery_catalog_not_empty:
+        description "音效分类必须真的入册（本文件 init offset=-1 曾导致整类为空）"
+        $ _sfx_cat = music_by_category("音效")
+        $ _sfx_ids = [t[0] for t in _sfx_cat]
+        assert eval len(_sfx_cat) == len(SFX_GALLERY_NAMES)
+        assert eval "musicbox_lullaby" in _sfx_ids
+        assert eval "church_bell" in _sfx_ids
+
+    testcase musicbox_alias_unlocks_gallery_entry:
+        description "声音错位层 musicbox 走文件名反查，能解锁八音盒·摇篮"
+        $ _mb_id = _SFX_FILE2ID.get("sfx_musicbox_lullaby.mp3")
+        assert eval _mb_id == "musicbox_lullaby"
+        assert eval _mb_id in MUSIC_CATALOG
+        $ unlock_sfx_file("sfx_musicbox_lullaby.mp3")
+        assert eval is_music_unlocked("musicbox_lullaby")
+
+    testcase cg_gold_cross_visible_after_wiring:
+        description "金十字架已接线，应出现在第七日图鉴列表"
+        $ _gc = [cid for cid, _n, _ch, _img in cg_by_chapter("第七日") if cid == "cg_gold_cross"]
+        assert eval _gc == ["cg_gold_cross"]
+        assert eval "cg_gold_cross" not in CG_GALLERY_HIDDEN
+
+    testcase cg_gallery_hides_unhooked_entries:
+        description "无剧本挂点的 CG 不出现在任何图鉴列表"
+        $ _cg_hidden_leaks = [cid for cid, _n, _ch, _img in cg_by_chapter("全部") if cid in CG_GALLERY_HIDDEN]
+        $ _cg_hidden_valid = [cid for cid in CG_GALLERY_HIDDEN if cid in CG_CATALOG]
+        $ _cg_hidden_sel = cg_chapter_select("第三日", "cg_storage_cement_floor")
+        assert eval _cg_hidden_leaks == []
+        assert eval len(_cg_hidden_valid) == len(CG_GALLERY_HIDDEN)
+        assert eval _cg_hidden_sel is None
 
     testcase cg_fullscreen_remembers_tab_and_role:
         description "全屏返回保留页签与角色筛选"

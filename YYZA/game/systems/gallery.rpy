@@ -77,9 +77,9 @@ init python:
         #   ⇒ 归「尾声」，与同段 arima_twins_17 一致。标题过玩家面四不：⛔ 无机制词、⛔ 不剧透
         #   （只写「肖像」，⛔ 不写「绢代」「日纱」，玩家未到 L4 前不该从图鉴读出身份）。
         "cg_kinuyo_stair_portrait":        ("楼梯平台的肖像","尾声", "cg_kinuyo_stair_portrait.jpg"),
-        "cg_shizuki_01_cell_kneel":        ("牢房跪坐","第一日", "cg_shizuki_01_cell_kneel.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
-        "cg_shizuki_02_cell_chains":       ("牢房铁链","第一日", "cg_shizuki_02_cell_chains.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
-        "cg_shizuki_kinu_15_confrontation":("对质",    "第六日", "cg_shizuki_kinu_15_confrontation.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
+        "cg_shizuki_01_cell_kneel":        ("牢房跪坐","第一日", "cg_shizuki_01_cell_kneel.jpg"),  # 🔒 已上屏 d8_l4_reveal:1303；按主人裁定锁画廊（无 unlock_cg）⇒ 保留灰档，⛔ 勿补解锁
+        "cg_shizuki_02_cell_chains":       ("牢房铁链","第一日", "cg_shizuki_02_cell_chains.jpg"),  # 🔒 已上屏 manor:984；按主人裁定锁画廊（无 unlock_cg）⇒ 保留灰档，⛔ 勿补解锁
+        "cg_shizuki_kinu_15_confrontation":("对质",    "第六日", "cg_shizuki_kinu_15_confrontation.jpg"),  # 🔒 已上屏 d8_l4_reveal:544/557；按主人裁定锁画廊（无 unlock_cg）⇒ 保留灰档，⛔ 勿补解锁
         "cg_unebi_20_portrait_monologue":  ("畝傍独白","第三日", "cg_unebi_20_portrait_monologue.jpg"),
         # ---- 2026-10-29 nohu_ch10 补图批（2 张 · 该章 CG 密度最低：176 句 / 1 CG）----
         # 标题过玩家面四不：⛔ 无机制词；「殿中的钟」不点破「时间被谁掌管」，留给正文。
@@ -240,12 +240,12 @@ init python:
         # ---- 2026-10-29 恢复：并行会话已完成的条目（yugao/kozuki/n3/密室庄等）----
         # ⚠️ 同上，误伤恢复。这些条目来自其他会话的成果，⛔ 不要因为「看着陌生」删掉。
         "cg_e7_reveal_record":             ("唱片与尖塔","尾声", "cg_e7_reveal_record.jpg"),
-        "cg_storage_cement_floor":         ("水泥地","第三日", "cg_storage_cement_floor.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
-        "cg_anastasia_corner_figure":      ("暗处的身影","尾声", "cg_anastasia_corner_figure.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
+        "cg_storage_cement_floor":         ("水泥地","第三日", "cg_storage_cement_floor.jpg"),  # ⏸ 素材已备、剧本无挂点；2026-12-15 起暂从图鉴隐藏（CG_GALLERY_HIDDEN），接线后移除
+        "cg_anastasia_corner_figure":      ("暗处的身影","尾声", "cg_anastasia_corner_figure.jpg"),  # ⏸ 素材已备、剧本无挂点；2026-12-15 起暂从图鉴隐藏（CG_GALLERY_HIDDEN），接线后移除
         "cg_catscradle_star":              ("挑绷子","第一日", "cg_catscradle_star.jpg"),
-        "cg_gold_cross":                   ("金十字架","第六日", "cg_gold_cross.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
+        "cg_gold_cross":                   ("金十字架","第七日", "cg_gold_cross.jpg"),  # ✅ 2026-12-15 接线：d8_l4_reveal:1507「我取出一个十字架」；show + unlock_cg
         "cg_armor_pair_stair":             ("楼梯甲胄","第一日", "cg_armor_pair_stair.jpg"),
-        "cg_nohu_sakura_empty_room":       ("农家的屋子","鸦", "cg_nohu_sakura_empty_room.jpg"),  # ⏸ 2026-11-08 素材已备、剧本挂点待接（本轮审计：从未上屏 ⇒ 图鉴永远拿不到）
+        "cg_nohu_sakura_empty_room":       ("农家的屋子","鸦", "cg_nohu_sakura_empty_room.jpg"),  # ⏸ 素材已备、剧本无挂点；2026-12-15 起暂从图鉴隐藏（CG_GALLERY_HIDDEN），接线后移除
         "cg_yugao_12_hand_holding": ('执起的手', '第三日', 'cg_yugao_12_hand_holding.jpg'),
         "cg_yugao_18_fable_reading": ('寓言讲述', '第三日', 'cg_yugao_18_fable_reading.jpg'),
         "cg_yugao_02_balcony_butterfly": ('倚栏望蝶', '第三日', 'cg_yugao_02_balcony_butterfly.jpg'),
@@ -478,7 +478,9 @@ init python:
     #    musicbox_toy（全库无「玩具八音盒」场面）。
     #    ⇒ 硬接＝凭空出声，撞保真度⑤；留库存，等真写到对应场面再加一行即可。
     # 已接进剧本并可达：glass_break（听觉谜题线索真发声）、shoji_slide（《鸦》纸门三处）、
-    #    musicbox_lullaby（二周目温室错位声层）、breath_thin（两处「只剩呼吸声」＋《鸦》掐杀段底噪）。
+    #    musicbox_lullaby（二周目温室错位声层：`d1_arrival` 的 sound_dissonance("musicbox")
+    #    → DISSONANCE_LAYERS → `unlock_sfx_file` 按文件名反查回本 id）、
+    #    breath_thin（两处「只剩呼吸声」＋《鸦》掐杀段底噪）。
     # 解锁语义＝**听过即解锁**：play_sfx / play_sfx_v / sound_dissonance / sound_absence /
     #    听觉谜题线索 五类播放入口都会调 unlock_music（幂等）。
     SFX_GALLERY_NAMES = {
@@ -535,18 +537,6 @@ init python:
         "clock_tower":      ("钟声·三响",      "有翼之暗"),
     }
 
-    # 派生：只有 SFX 表里真有文件的 id 才进目录（缺文件的自然不入册，⛔ 不显示空条目）
-    try:
-        _sfx_files = dict(SFX)
-    except NameError:
-        _sfx_files = {}      # audio_map 未先跑时静默降级（不报错、只是本分类为空）
-    for _sid in SFX_GALLERY_NAMES:
-        _sf_file = _sfx_files.get(_sid)
-        if _sf_file:
-            _nm, _src = SFX_GALLERY_NAMES[_sid]
-            MUSIC_CATALOG[_sid] = (_nm, _src, "音效", "audio/sfx/" + _sf_file)
-    del _sfx_files
-
     MUSIC_CATEGORIES = ["主题曲", "BGM", "音效"]
 
     ## 解锁函数 ----
@@ -558,6 +548,16 @@ init python:
         "cg_nohu_body": "cg_nohu_yuki_body_at_pond",
         "cg_nohu_body_lighter": "cg_nohu_ebisu_body_by_lighter",
         # ⚠️ 新改名追加于此；⛔ 不要删旧条目（删了老存档丢解锁）。
+    }
+
+    ## 2026-12-15：素材已备但剧本**无挂点**的条目，暂不列入图鉴列表——
+    ## 图鉴不再显示永远拿不到的灰格（零分母）。接线后从本集合移除即可；
+    ## 注意：牢房系列（shizuki_01/02、kinu_15）**不在此列**，它们是已上屏
+    ## 但按主人裁定锁画廊，仍保留灰档。
+    CG_GALLERY_HIDDEN = {
+        "cg_storage_cement_floor",
+        "cg_anastasia_corner_figure",
+        "cg_nohu_sakura_empty_room",
     }
 
     def unlock_cg(cg_id):
@@ -716,6 +716,8 @@ init python:
             role = "全部"
         result = []
         for cg_id, (name, ch, img) in CG_CATALOG.items():
+            if cg_id in CG_GALLERY_HIDDEN:
+                continue
             if chapter == "全部" or ch == chapter:
                 if role is None or role == "全部" or PORTRAIT_ROLE.get(cg_id) == role:
                     result.append((cg_id, name, ch, img))
@@ -784,6 +786,27 @@ init python:
         prev_tid = cur_list[idx - 1][0] if idx > 0 else None
         next_tid = cur_list[idx + 1][0] if idx < len(cur_list) - 1 else None
         return (prev_tid, next_tid)
+
+
+## ===========================================================================
+## SFX 目录后置合并（2026-12-15 修复）
+## ----------------------------------------------------------------------------
+## 本文件 `init offset = -1` ⇒ 上面的 init python 跑在 audio_map 的 init python(0) 之前，
+## 那时 `SFX` 还没定义，`except NameError` 把 _sfx_files 降级成 {} ⇒ **音效分类整类为空**
+## （实测 MUSIC_CATALOG 只有 42 条 BGM/OP/ED，0 条 SFX，music_gallery 的「音效」页签永远空）。
+## 修法：把合并挪到 init 2（有效优先级 1），此时 SFX 已就绪；只加不覆盖。
+## ===========================================================================
+init 2 python:
+    try:
+        _sfx_files = dict(SFX)
+    except NameError:
+        _sfx_files = {}
+    for _sid in SFX_GALLERY_NAMES:
+        _sf_file = _sfx_files.get(_sid)
+        if _sf_file and _sid not in MUSIC_CATALOG:
+            _nm, _src = SFX_GALLERY_NAMES[_sid]
+            MUSIC_CATALOG[_sid] = (_nm, _src, "音效", "audio/sfx/" + _sf_file)
+    del _sfx_files
 
 
 ## ===========================================================================
