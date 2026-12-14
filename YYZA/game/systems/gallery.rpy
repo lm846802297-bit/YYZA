@@ -721,6 +721,15 @@ init python:
                     result.append((cg_id, name, ch, img))
         return result
 
+    def cg_chapter_select(chapter, current_sel, role="全部"):
+        """切章节页签时保留仍属于新章节的选中项；不属于则清空，避免右栏残留上一章节的 CG。"""
+        if current_sel is None:
+            return None
+        for cid, _name, _ch, _img in cg_by_chapter(chapter, role):
+            if cid == current_sel:
+                return current_sel
+        return None
+
     def unlocked_chapters():
         """返回已出现至少 1 张 CG 的章节列表（用于分类页签）。"""
         seen = set()
@@ -877,11 +886,15 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
         ypos 90
         spacing 6
 
-        textbutton gallery_symbol("neutral") + " 全部" action SetScreenVariable("chapter", "全部"):
+        textbutton gallery_symbol("neutral") + " 全部" action [
+                SetScreenVariable("chapter", "全部"),
+                SetScreenVariable("sel", cg_chapter_select("全部", sel, role_filter))]:
             style "gallery_tab"
             selected (chapter == "全部")
         for ch in CG_CHAPTERS:
-            textbutton gallery_symbol("neutral") + " " + ch action SetScreenVariable("chapter", ch):
+            textbutton gallery_symbol("neutral") + " " + ch action [
+                    SetScreenVariable("chapter", ch),
+                    SetScreenVariable("sel", cg_chapter_select(ch, sel, role_filter))]:
                 style "gallery_tab"
                 selected (chapter == ch)
 

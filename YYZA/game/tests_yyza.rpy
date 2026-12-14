@@ -173,6 +173,35 @@ testsuite yyza_smoke:
         pause until screen "main_menu" timeout 8.0
         $ persistent.unlocked_cg = _cg_fs_unlocked_before
 
+    testcase cg_tab_switch_clears_stale_selection:
+        description "切页签只保留仍属于新章节的选中项"
+        $ _cg_sel_same = cg_chapter_select("第一日", "cg_ito_unebi_14_argument")
+        $ _cg_sel_stale = cg_chapter_select("第二日", "cg_ito_unebi_14_argument")
+        $ _cg_sel_all = cg_chapter_select("全部", "cg_ito_unebi_14_argument")
+        $ _cg_sel_none = cg_chapter_select("第一日", None)
+        $ _cg_sel_role = cg_chapter_select("角色特写", "cg_ito_unebi_14_argument", "kisarazu")
+        assert eval _cg_sel_same == "cg_ito_unebi_14_argument"
+        assert eval _cg_sel_stale is None
+        assert eval _cg_sel_all == "cg_ito_unebi_14_argument"
+        assert eval _cg_sel_none is None
+        assert eval _cg_sel_role is None
+
+    testcase cg_tab_click_clears_stale_selection:
+        description "点击新章节页签后旧选中项被清空"
+        $ _cg_tab_unlocked_before = dict(persistent.unlocked_cg or {})
+        $ persistent.unlocked_cg = dict(_cg_tab_unlocked_before)
+        $ persistent.unlocked_cg["cg_ito_unebi_14_argument"] = True
+        run ShowMenu("cg_gallery", initial_chapter="第一日", initial_sel="cg_ito_unebi_14_argument")
+        pause until screen "cg_gallery" timeout 8.0
+        assert eval renpy.get_screen_variable("sel", screen="cg_gallery") == "cg_ito_unebi_14_argument"
+        click "第二日"
+        pause 0.3
+        assert eval renpy.get_screen_variable("chapter", screen="cg_gallery") == "第二日"
+        assert eval renpy.get_screen_variable("sel", screen="cg_gallery") is None
+        click "× 关闭"
+        pause until screen "main_menu" timeout 8.0
+        $ persistent.unlocked_cg = _cg_tab_unlocked_before
+
     testcase film_shader_renders:
         description "胶片颗粒 shader 出图"
         # frame_cg_* 是 declare_cg_frame() 在 init 期就构造好的 Composite，
