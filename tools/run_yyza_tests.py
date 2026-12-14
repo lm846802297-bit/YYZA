@@ -90,6 +90,46 @@ def main() -> int:
         env["RENPY_MULTIPERSISTENT"] = str(multi_persistent_dir)
         env.setdefault("SDL_AUDIODRIVER", "dummy")
 
+        # 🔴 2026-12-14（F06 实测）：干净副本（无 .rpyc）直接 `test` 会让 renpy.exe
+        # 以 0xC0000005 崩溃、无任何报告；同一副本先 `compile` 再 `test` 正常 PASS。
+        # 且本机 compile 进程本身高频在退出时 0xC0000005 ⇒ 优先**复用源工程已编译缓存**
+        # （这正是玩家/开发机平时的启动状态）；仅当副本存在未编译 .rpy 时才回退到 compile。
+        for src in PROJECT.rglob("*.rpyc"):
+            rel = src.relative_to(PROJECT)
+            if rel.parts[0] != "game":
+                continue
+            dst = clone / rel
+            if dst.parent.is_dir() and (clone / rel.with_suffix(".rpy")).is_file():
+                shutil.copy2(src, dst)
+
+        stale = []
+        for rpy in (clone / "game").rglob("*.rpy"):
+            rpyc = rpy.with_suffix(".rpyc")
+            if not rpyc.is_file() or rpyc.stat().st_mtime < rpy.stat().st_mtime:
+                stale.append(rpy)
+        compile_rc = 0
+        if stale:
+            print("NOTE: %d script(s) need compiling in the isolated copy." % len(stale))
+            for attempt in range(1, 4):
+                compile_result = subprocess.run(
+                    [str(renpy_exe), str(clone), "compile"],
+                    cwd=str(renpy_exe.parent),
+                    env=env,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    timeout=240,
+                )
+                compile_rc = compile_result.returncode
+                if compile_rc == 0:
+                    break
+                print("NOTE: compile attempt %d returned rc=%s; retrying." % (attempt, compile_rc))
+            if compile_rc != 0:
+                output = compile_result.stdout.decode("utf-8", "replace")
+                if output:
+                    print(output, end="" if output.endswith("\n") else "\n")
+                print("ERROR: Ren'Py compile failed in the isolated copy (rc=%s)." % compile_rc, file=sys.stderr)
+                return 2
+
         command = [
             str(renpy_exe),
             "--savedir",
@@ -104,15 +144,22 @@ def main() -> int:
         print(f"ISOLATED_PROFILE={isolated_profile}")
         print("COMMAND=" + subprocess.list2cmdline(command))
 
-        result = subprocess.run(
-            command,
-            cwd=str(renpy_exe.parent),
-            env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            timeout=240,
-        )
-        output = result.stdout.decode("utf-8", "replace")
+        result = None
+        output = ""
+        for attempt in range(1, 4):
+            result = subprocess.run(
+                command,
+                cwd=str(renpy_exe.parent),
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                timeout=240,
+            )
+            output = result.stdout.decode("utf-8", "replace")
+            if "[rpytest]" in output:
+                break
+            # 本机 renpy.exe 偶发启动/退出阶段 0xC0000005，且不落任何报告 ⇒ 有限重试。
+            print("NOTE: test attempt %d produced no report (rc=%s); retrying." % (attempt, result.returncode))
         if output:
             print(output, end="" if output.endswith("\n") else "\n")
     except subprocess.TimeoutExpired as exc:
@@ -135,7 +182,12 @@ def main() -> int:
         print(f"ERROR: Ren'Py created a traceback in the isolated copy: {clone / 'traceback.txt'}", file=sys.stderr)
         return result.returncode or 1
 
-    if result.returncode != 0 or "[rpytest] Status: PASSED" not in output:
+    # ⚠️ 2026-12-14 实测：本机 renpy.exe 偶发在**退出阶段**才 0xC0000005（报告先落 stdout）。
+    # 判定以报告为准：有 `[rpytest] Status: PASSED` 且无 traceback ⇒ 通过；
+    # rc≠0 只作附注（否则环境性退出崩溃会把整轮真回归判成失败）。
+    if result.returncode != 0 and "[rpytest] Status: PASSED" in output:
+        print("NOTE: renpy.exe exited with rc=%s after reporting PASSED (environmental exit crash)." % result.returncode)
+    if "[rpytest] Status: PASSED" not in output:
         print("ERROR: Ren'Py did not report a passing test run.", file=sys.stderr)
         return result.returncode or 1
 
