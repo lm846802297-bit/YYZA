@@ -299,6 +299,8 @@ label d2_morning:
 # ============================================================
 label d2_portraits:
     $ play_bg("d2_portraits")
+    if renpy.loadable("audio/bgm/bgm_yyza_portraits.ogg"):
+        $ unlock_music("bgm_yyza_portraits")
     "从铺设红地毯的楼梯下来时，迎面遇见了两幅画。"
     scene fit_cg_mansue_08_stair_railing with dissolve
     "昨天没能引起我的注意，现在一看，只见画被嵌在雕有百合花纹的框内，悬挂于一楼与二楼之间的楼梯平台的墙上，把整个墙面都铺满了。"

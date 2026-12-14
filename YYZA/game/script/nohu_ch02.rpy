@@ -526,6 +526,8 @@ label nohu_ch02_walk:
     # ---- 指着北边的山（照原作 L733；✅ 2026-10-24 W-D06 接线）----
     scene bg_nohu_palace_far with dissolve
     $ play_bg("nohu_ch02_palace_far")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_slope_shrine.ogg"):
+        $ unlock_music("bgm_yyza_nohu_slope_shrine")
     pause 1.5
     "（她抬手指着北边的山。）"
     pause 1.2

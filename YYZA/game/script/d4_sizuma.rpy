@@ -736,6 +736,8 @@ label d4_legenova:
 # ============================================================
 label d4_lecture:
     $ play_bg("d4_lecture")
+    if renpy.loadable("audio/bgm/bgm_yyza_hidden_in_plain_sight.ogg"):
+        $ unlock_music("bgm_yyza_hidden_in_plain_sight")
     scene frame_cg_horii_kisarazu_03_confrontation with dissolve
 
     $ unlock_cg("cg_horii_kisarazu_03_confrontation")

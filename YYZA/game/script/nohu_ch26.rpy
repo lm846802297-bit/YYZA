@@ -574,6 +574,8 @@ label nohu_ch26_walk:
     $ nohu_set_rain(True)
     scene bg_nohu_river_rain with fade
     $ play_bg("nohu_ch26_river_rain")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_mirror_river.ogg"):
+        $ unlock_music("bgm_yyza_nohu_mirror_river")
     pause 2.4
     "（雨水打在脖子上。）"
     pause 2.6
@@ -717,6 +719,8 @@ label nohu_ch26_walk:
     # [2026-10-23 批CG39 接线] CG-60
     scene cg_nohu_riverbed_end with dissolve
     $ play_bg("nohu_ch26_riverbed_end")
+    if renpy.loadable("audio/bgm/bgm_yyza_quiet_requiem.ogg"):
+        $ unlock_music("bgm_yyza_quiet_requiem")
     $ unlock_cg("cg_nohu_riverbed_end")
     "（弟弟在苍白的河底等待着我，脸上带着那不可思议的微笑。）"
     pause 3.4

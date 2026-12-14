@@ -49,6 +49,8 @@ label nohu_ch00_prologue:
     # ---- 夕阳与乡道（照原作 L87／L95）----
     scene bg_nohu_mountain_path with fade
     $ play_bg("nohu_ch0001_mountain_path")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_ridge.ogg"):
+        $ unlock_music("bgm_yyza_nohu_ridge")
     pause 1.2
     "（夕阳正在往山那边落下去。云被染成一片放射状的红。）"
     pause 1.5
@@ -219,6 +221,8 @@ label nohu_ch01_arrival:
     # ---- 冬日登场（照原作 L179–L199；✅ 2026-10-24 BG⑦ 冬日差分接线）----
     scene bg_nohu_senbon_room_winter with dissolve
     $ play_bg("nohu_ch0001_senbon_room_winter")
+    if renpy.loadable("audio/bgm/bgm_yyza_snow.ogg"):
+        $ unlock_music("bgm_yyza_snow")
     pause 1.5
     "（门外有脚步声。很慢。停在门口。）"
     pause 1.2

@@ -1,7 +1,7 @@
 # ============================================================================
 # systems/music_extra.rpy —— 原创配乐扩展（2026-12-15）
 # ----------------------------------------------------------------------------
-# 十二首程序合成原创 BGM 的段落映射与音乐画廊条目。
+# 十七首程序合成原创 BGM 的段落映射与音乐画廊条目。
 # 放在独立文件、以 init 3 追加，避免改动并行会话正在编辑的 audio_map.rpy /
 # gallery.rpy 主体；MUSIC 在 init 0 定义、MUSIC_CATALOG 在 init -1 定义，
 # 到 init 3 时两者都已就位。
@@ -34,9 +34,32 @@ init 3 python:
         "bgm_yyza_day7_return": ("重逢的灯", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_day7_return.ogg"),
         "bgm_yyza_day7_night": ("苍鸦城夜影", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_day7_night.ogg"),
         "bgm_yyza_quiet_requiem": ("回声如挽歌", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_quiet_requiem.ogg"),
+        "bgm_yyza_nohu_mirror_river": ("镜川回声", "鸦 DLC · 原创配乐", "BGM", "bgm_yyza_nohu_mirror_river.ogg"),
+        "bgm_yyza_portraits": ("画框内外", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_portraits.ogg"),
+        "bgm_yyza_nohu_ridge": ("山鸦之前", "鸦 DLC · 原创配乐", "BGM", "bgm_yyza_nohu_ridge.ogg"),
+        "bgm_yyza_hidden_in_plain_sight": ("藏木于林", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_hidden_in_plain_sight.ogg"),
+        "bgm_yyza_nohu_slope_shrine": ("山腰遥影", "鸦 DLC · 原创配乐", "BGM", "bgm_yyza_nohu_slope_shrine.ogg"),
     }
     if isinstance(getattr(store, "MUSIC", None), dict):
         store.MUSIC.update(_music_extra_map)
+        # Reuse main-story tracks; keep the native DLC cue if an asset is missing.
+        _nohu_shared_music = {
+            "nohu_ch0001_senbon_room_winter": "bgm_yyza_snow.ogg",
+            "nohu_ch26_riverbed_end": "bgm_yyza_quiet_requiem.ogg",
+        }
+        store.MUSIC.update({cue: name for cue, name in _nohu_shared_music.items()
+                            if renpy.loadable("audio/bgm/" + name)})
+        del _nohu_shared_music
+        if renpy.loadable("audio/bgm/bgm_yyza_nohu_slope_shrine.ogg"):
+            store.MUSIC["nohu_ch02_palace_far"] = "bgm_yyza_nohu_slope_shrine.ogg"
+        if renpy.loadable("audio/bgm/bgm_yyza_hidden_in_plain_sight.ogg"):
+            store.MUSIC["d4_lecture"] = "bgm_yyza_hidden_in_plain_sight.ogg"
+        if renpy.loadable("audio/bgm/bgm_yyza_nohu_ridge.ogg"):
+            store.MUSIC["nohu_ch0001_mountain_path"] = "bgm_yyza_nohu_ridge.ogg"
+        if renpy.loadable("audio/bgm/bgm_yyza_portraits.ogg"):
+            store.MUSIC["d2_portraits"] = "bgm_yyza_portraits.ogg"
+        if renpy.loadable("audio/bgm/bgm_yyza_nohu_mirror_river.ogg"):
+            store.MUSIC["nohu_ch26_river_rain"] = "bgm_yyza_nohu_mirror_river.ogg"
     # 切曲不打断清晨的风声：新段落沿用父段落的 ambience。
     if isinstance(getattr(store, "AMBIENCE_CALLS", None), dict):
         store.AMBIENCE_CALLS["ch2_d6_dawn_snow"] = "wind"
