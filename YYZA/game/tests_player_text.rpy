@@ -52,3 +52,38 @@ testsuite yyza_player_text:
         assert eval "至少 2" in hs_player_text("需给出 ≥2 个明示支点")
         assert eval "检验第" not in hs_player_text("并给出支点（防守条款／检验第 7 项）。")
         assert eval "防守条款" not in hs_player_text("并给出支点（防守条款／检验第 7 项）。")
+
+    # ---- ⑦ 逻辑证明四段上屏后同样不留研发记号 -----------------------------
+    #   proof 的 conclusion/symbols/axioms/derivation/steps 都直接上屏（见
+    #   hypothesis_ui 的「看它的逻辑证明」区块），清洗函数与卡面不同 ⇒ 单独钉。
+    testcase proof_surfaces_have_no_dev_marks:
+        python:
+            import io as _io
+            import os as _os
+            import re as _re
+            _proof_bad = ("L\\d{3,5}", "§\\s*\\d", "classified", "boundary",
+                          "Day\\s*\\d", "（\\s*的", "(——|—)\\s*的", "[≥≤]",
+                          r"\bA-\d")
+            _proof_hits = []
+            for _pid, _pf in SOLUTION_PROOFS.items():
+                _outs = [("conclusion", solution_proof_player_text(_pf.get("conclusion", "")))]
+                for _k, _v in _pf.get("symbols", {}).items():
+                    _outs.append(("symbol:" + str(_k), solution_proof_player_text(_v)))
+                for _i, _a in enumerate(_pf.get("axioms", [])):
+                    _outs.append(("axiom%d" % _i, solution_proof_player_text(_a)))
+                for _i, _d in enumerate(_pf.get("derivation", [])):
+                    _outs.append(("deriv%d" % _i, solution_proof_player_text(_d)))
+                for _i, _s in enumerate(_pf.get("steps", [])):
+                    _outs.append(("step%d" % _i, solution_proof_player_step(_s)))
+                for _field, _o in _outs:
+                    for _rx in _proof_bad:
+                        if _re.search(_rx, _o):
+                            _proof_hits.append((_pid, _field, _rx, _o[:60]))
+            try:
+                _ap = r"C:\Users\84680\Desktop\有翼之暗开发项目（副本）\tools\_proof_audit.txt"
+                with _io.open(_ap, "w", encoding="utf-8") as _f:
+                    for _h in _proof_hits:
+                        _f.write(repr(_h) + "\n")
+            except Exception:
+                pass
+        assert eval len(_proof_hits) == 0

@@ -1021,6 +1021,41 @@ init python:
     #   直接显示 —— 违反项目「玩家可见面四不」红线（⛔ 无开发者术语）。
     #   ⭐ 处置＝**渲染层清洗**（与既有 `hs_player_text` 同一思路）：
     #     数据保留开发信息供研发查阅，⛔ 不改数据（改数据＝丢失规范锚点）。
+    def solution_proof_scrub_ids(s):
+        """证明文本的内部编号 → 玩家可读指代（渲染层，⛔ 不改数据）。
+
+        2026-12-11 加：`solution_proof_player_text` 只洗了 A-/L####/F/P-A，
+        `U-1`、`R08`、`H7`、`H16`、`U14`、`L4 层` 等仍会直接上屏。
+        保留形式符号：R0／A1／S1／F1／D3／T2 等（无连字符、单字母+1 位数字，
+        或被本函数显式排除），只把**线索/案/层编号**换成指代。
+        """
+        import re as _re
+        _s = str(s or "")
+        _s = _re.sub(r"[ \t]*\bL[ \t]*([1-6])[ \t]*层[ \t]*", "那一层", _s)
+        _s = _re.sub(r"[ \t]*\bL[ \t]*([1-6])\b[ \t]*", "那一层", _s)
+        _s = _re.sub(r"[ \t]*\bU[ \t]*[-－]?[ \t]*\d{1,3}\b[ \t]*", "那一处", _s)
+        _s = _re.sub(r"[ \t]*\bR[ \t]*[-－]?[ \t]*\d{2,3}\b[ \t]*", "一处", _s)
+        _s = _re.sub(r"[ \t]*\bB[ \t]*[-－][ \t]*\d{1,3}\b[ \t]*", "这一幅", _s)
+        _s = _re.sub(r"[ \t]*\b[HUPQ][ \t]*\d{1,3}[ \t]*[／/][ \t]*[HUPQ][ \t]*\d{1,3}\b[ \t]*", "这些条目", _s)
+        _s = _re.sub(r"[ \t]*\b[HUPQ][ \t]*[-－]?[ \t]*\d{1,3}\b[ \t]*", "这一条", _s)
+        # 2026-12-11 补：证明里的「覆盖率／只覆盖 1 案」也是内部统计口径，
+        # 渲染层转写为定性说法；⛔ 不出现 x/N 或覆盖计数。
+        _s = _re.sub(r"覆盖率不足", "能解释的太少", _s)
+        _s = _re.sub(r"仅?覆盖\s*1\s*案", "只解释了一案", _s)
+        _s = _re.sub(r"覆盖率型", "只解释了一案", _s)
+        _s = _re.sub(r"覆盖率", "能解释的范围", _s)
+        # 2026-12-11：证明里残留的开发词（判据／附 B）也转写为读者用语。
+        _s = _s.replace("判据", "依据").replace("附 B", "附录")
+        # 2026-12-11 补：证明里的「归因/裁定」也是内部口径；先处理组合词，
+        # 再统一转写，避免「文本裁定」被拆成「文本定论」。
+        _s = _s.replace("文本裁定", "书中明写").replace("原作裁定", "书中明写")
+        _s = _s.replace("待归因裁定", "缘由待定")
+        _s = _s.replace("归因裁定", "缘由定论")
+        _s = _s.replace("归因挂起", "缘由暂且悬着")
+        _s = _s.replace("归因", "缘由")
+        _s = _s.replace("裁定", "定论")
+        return _s
+
     def solution_proof_player_conclusion(pf):
         """把 proof 的 conclusion 清洗为**玩家面可读**文本。
 
@@ -1032,7 +1067,7 @@ init python:
           ③ 收尾规范化：去多余空格与空括号。
         """
         import re as _re
-        _s = str(pf.get("conclusion", "∎") or "∎")
+        _s = solution_proof_scrub_ids(str(pf.get("conclusion", "∎") or "∎"))
         # ① 含开发标记的括注整段删（中英文括号都处理）
         _dev = (r"§|classified|is_step|A-\d|NeverAdjudicated|"
                 r"falsification_pending|unfalsifiable|pending_attribution|"
@@ -1067,7 +1102,7 @@ init python:
         另：把 `∎`（U+220E）映射为 `■`（U+25A0）——见 solution_proof_qed 说明。
         """
         import re as _re
-        _s = str(s or "")
+        _s = solution_proof_scrub_ids(str(s or ""))
         # 括注内含开发标记 → 整段删
         _dev = (r"§|classified|is_step|A-\d|NeverAdjudicated|falsification_pending|"
                 r"unfalsifiable|pending_attribution|fact_claim|boundary|refuted|"
@@ -1092,10 +1127,15 @@ init python:
         #     · `Day7`／`Day3` 等内部计时；
         #     · ⭐ `甲型`／`乙型`／`丙型` **保留**——它们是玩家面既有措辞
         #       （见 conclusion 清洗的注释：乙型是伪解答库三态，不算开发者术语）。
-        _s = _re.sub(r"\bL\d{3,5}([-–]\d{3,5})?\b", "", _s)      # L8412 / L7508–7574
+        _s = _re.sub(r"(?<![A-Za-z0-9])L\d{3,5}([-–]\d{3,5})?(?![0-9])", "", _s)      # L8412 / L7508–7574
         _s = _re.sub(r"\bF\d{1,2}\b", "", _s)                     # F23 / F7
         _s = _re.sub(r"\bP-[A-G]\d{1,2}\b", "", _s)               # P-A10
         _s = _re.sub(r"\bDay\s*\d+\b", "那一天", _s)               # Day7 → 那一天
+        # 数学记号（2026-12-14 补）：proof 的 symbols 实测含「≥2h／<1h」。
+        _s = _re.sub(r"≥\s*(\d+)", r"至少 \1", _s)
+        _s = _re.sub(r"≤\s*(\d+)", r"至多 \1", _s)
+        _s = _re.sub(r">\s*(\d+)", r"超过 \1", _s)
+        _s = _re.sub(r"<\s*(\d+)", r"不足 \1", _s)
         _s = _re.sub(r"[，,；;]\s*(?=[，,；;）)」』]|$)", "", _s)
         _s = _re.sub(r"（\s*）|\(\s*\)", "", _s)
         _s = _re.sub(r"\s{2,}", " ", _s).strip()
@@ -1119,10 +1159,14 @@ init python:
     def solution_proof_player_step(s):
         """把一条 `steps` 内部文档语言改写为**玩家可读的推理叙述**。"""
         import re as _re
-        _s = str(s or "")
+        _s = solution_proof_scrub_ids(str(s or ""))
 
         # ── ① 去 emoji 标记（🔴⛔⭐✅⚠️ 等一律删）──
         _s = _re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F\u2B00-\u2BFF]", "", _s)
+        # 2026-12-11：steps 里夹带的「2026-10-09 升级为文本裁定：」等研发批注
+        # 是内部改动记录，⛔ 不上屏；连同「裁定」等开发措辞一并转写。
+        _s = _re.sub(r"\s*20\d{2}-\d{2}-\d{2}[^：:。；]*[：:]\s*", "", _s)
+        _s = _s.replace("文本裁定", "书中明写").replace("原作裁定", "书中明写").replace("裁定", "定论")
 
         # ── ② 前缀改写：内部标签 → 玩家可读的叙述引导 ──
         _s = _re.sub(r"^\s*推理[：:]\s*", "推想：", _s)
@@ -1141,7 +1185,7 @@ init python:
         #        「T6 接力型」→「 接力型」（T6 是**作品编号**，玩家看得懂）
         #        「L435 为常识性表态」→「 为常识性表态」（删后残句）
         #      ⇒ 收紧为**只删原作行号 `L####`**（≥3 位数字），保留短编号。
-        _s = _re.sub(r"\bL\d{3,5}([-–]\d{3,5})?\b", "", _s)   # L8412 / L7508–7574
+        _s = _re.sub(r"(?<![A-Za-z0-9])L\d{3,5}([-–]\d{3,5})?(?![0-9])", "", _s)   # L8412 / L7508–7574
         _s = _re.sub(r"\bF\d{1,2}\b", "", _s)                  # F23 / F7（内部编号）
         _s = _re.sub(r"\bP-[A-G]\d{1,2}\b", "", _s)            # P-A10
         _s = _re.sub(r"\bDay\s*\d+\b", "那一天", _s)
@@ -1149,9 +1193,15 @@ init python:
         # ⚠️ 短条目编号 `L1`／`L2`／`L3`／`L4`／`H4`——**内部编号，该删**；
         #    ⛔ 但 `T6`／`B2`／`E2`／`A10`／`X1` 是**作品/类型编号**（玩家看得懂），
         #       **必须保留** ⇒ 只删 L／H 两类。
-        _s = _re.sub(r"(?<![A-Za-z])[LH]\d{1,2}(?![A-Za-z0-9])", "", _s)
+        _s = _re.sub(r"(?<![A-Za-z0-9])[LH]\d{1,2}(?![A-Za-z0-9])", "", _s)
 
         # ── ⑤ 逻辑符号 → 中文（玩家面不出现符号）──
+        #   数学记号（2026-12-14 补）：steps 实测含「k ≥ 3」「外出≥2h / 遇害<1h」。
+        _s = _re.sub(r"\bk\s*≥\s*(\d+)", r"至少 \1", _s)
+        _s = _re.sub(r"≥\s*(\d+)", r"至少 \1", _s)
+        _s = _re.sub(r"≤\s*(\d+)", r"至多 \1", _s)
+        _s = _re.sub(r">\s*(\d+)", r"超过 \1", _s)
+        _s = _re.sub(r"<\s*(\d+)", r"不足 \1", _s)
         #   ⚠️ `→` 在本数据里有**两种语义**，⛔ 不能一律换成「所以」：
         #     · 推理链里的**推出**（「预知身世 → 编造栽赃」）＝「于是」；
         #     · 条件句里的**蕴涵**（「若棺中有尸体 → 本解不成立」）＝「那么」。
