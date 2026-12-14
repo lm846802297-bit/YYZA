@@ -18,6 +18,7 @@
   PT-4 英文占位：apparatus / pending / TODO / TBD。
   PT-5 数学/变量记号：`k =`、`≥`、`≤`、`⇔`。
   PT-6 标点病：行首标点、连续标点。
+  PT-7 结构残：括号不配对（`（` 数 ≠ `）` 数）、句末悬空（以「，」「：」「、」收尾）。
 
 退出码：0=零候选｜1=有候选（人工复核）｜2=扫描面异常（函数取不到/卡数<350）。
 
@@ -139,6 +140,12 @@ def main():
             fields.append(("rebuttal%d" % i, player_text(rb)))
         for field, out in fields:
             if not out:
+                continue
+            if out.count("（") != out.count("）"):
+                candidates.append((sid, field, "括号不配对", out[:110]))
+                continue
+            if out.rstrip()[-1:] in ("，", "：", "、", "；"):
+                candidates.append((sid, field, "句末悬空", out[:110]))
                 continue
             for rx, label in COMPILED:
                 if rx.search(out):
