@@ -1,7 +1,7 @@
 # ============================================================================
 # systems/music_extra.rpy —— 原创配乐扩展（2026-12-15）
 # ----------------------------------------------------------------------------
-# 三首零版权程序化 BGM 的段落映射与音乐画廊条目。
+# 六首零版权程序化 BGM 的段落映射与音乐画廊条目。
 # 放在独立文件、以 init 3 追加，避免改动并行会话正在编辑的 audio_map.rpy /
 # gallery.rpy 主体；MUSIC 在 init 0 定义、MUSIC_CATALOG 在 init -1 定义，
 # 到 init 3 时两者都已就位。
@@ -14,11 +14,20 @@ init 3 python:
         "d5_corridor_after": "bgm_yyza_dusk.ogg",
         # 雪后清晨：尸体发现后从朝晨曲切到更冷的雪景专属曲。
         "ch2_d6_dawn_snow": "bgm_yyza_snow.ogg",
+        # 第二日长桌：从馆内通用氛围换成克制的室内乐。
+        "d2_dinner": "bgm_yyza_dinner.ogg",
+        # 第三日储藏室：定时装置现场，换成带秒针感的低音拨弦。
+        "d3_storage": "bgm_yyza_storage.ogg",
+        # 第四日勒克纳诺瓦书：灯下读旧书，换成稀疏的钟琴与低音。
+        "d4_legenova": "bgm_yyza_study.ogg",
     }
     _music_extra_catalog = {
         "bgm_yyza_crypt": ("石阶之下", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_crypt.ogg"),
         "bgm_yyza_snow": ("雪落无声", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_snow.ogg"),
         "bgm_yyza_dusk": ("暮色回廊", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_dusk.ogg"),
+        "bgm_yyza_dinner": ("长桌余温", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_dinner.ogg"),
+        "bgm_yyza_storage": ("尘埃计时", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_storage.ogg"),
+        "bgm_yyza_study": ("灯下书页", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_study.ogg"),
     }
     if isinstance(getattr(store, "MUSIC", None), dict):
         store.MUSIC.update(_music_extra_map)

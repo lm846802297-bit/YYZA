@@ -515,6 +515,8 @@ label d4_investigation_departure:
 # ============================================================
 label d4_legenova:
     $ play_bg("d4_legenova")
+    if renpy.loadable("audio/bgm/bgm_yyza_study.ogg"):
+        $ unlock_music("bgm_yyza_study")
     "给你这个！"
     "万里绘喜滋滋地递出一本书。"
     "大小和高中课本差不多，由三根细绳装订成册。如此古色古香，一看就知道颇有些年头了。"

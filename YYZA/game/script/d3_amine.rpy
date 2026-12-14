@@ -642,6 +642,8 @@ label d3_amine_case:
 # ============================================================
 label d3_storage:
     $ play_bg("d3_storage")
+    if renpy.loadable("audio/bgm/bgm_yyza_storage.ogg"):
+        $ unlock_music("bgm_yyza_storage")
     "我们听到日纱的尖叫、发现畝傍的首级是在十点四十分左右。警部一行人则是在十二点前赶到苍鸦城的。"
     "现在，十二点十分，找到了畝傍的身体。"
     "储藏室位于一楼食堂对侧的房舍中，如今已化作鲜血淋漓的现场。"

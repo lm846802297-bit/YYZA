@@ -949,6 +949,8 @@ label d2_gate_search:
 # ============================================================
 label d2_dinner:
     $ play_bg("d2_dinner")
+    if renpy.loadable("audio/bgm/bgm_yyza_dinner.ogg"):
+        $ unlock_music("bgm_yyza_dinner")
     scene bg_hall with dissolve
     # [CG 挂点 · cg_yugao_03 复活] 夕颜立于门厅红毯楼梯前冷眼旁观（夜景）
     #   背景底 bg_hall=bg_hall_night.jpg（门厅夜景，与 CG 同空间）；CG 为 1920x1080 全屏不透明横屏图。
