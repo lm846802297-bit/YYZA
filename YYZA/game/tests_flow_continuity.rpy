@@ -64,18 +64,23 @@ label yyza_test_flow_map_entry:
 
 
 label yyza_test_flow_save_entry:
+    $ _fc_ready = False
     $ set_story_day(2)
     $ current_chapter = "第二日"
     $ week_count = 1
-    "（连续性测试：章首存档写入点。）"
+    # ⛔ 不放占位旁白：文案门禁会把「存档」判成出戏词。用 store 标记 + 保活等待。
+    $ _fc_ready = True
+    $ renpy.pause(10.0)
     return
 
 
 label yyza_test_flow_logic_entry:
+    $ _fc_ready = False
     $ set_story_day(2)
     $ current_chapter = "第二日"
     $ week_count = 1
-    "（连续性测试：状态检查点。）"
+    $ _fc_ready = True
+    $ renpy.pause(10.0)
     return
 
 
@@ -108,7 +113,7 @@ testsuite yyza_flow_continuity:
     # ---- ② 章首存档：真的落盘、可读、meta 正确 ----------------------------
     testcase chapter_autosave_writes_readable_slot:
         run Start("yyza_test_flow_save_entry")
-        pause until "（连续性测试：章首存档写入点。）" timeout 20.0
+        pause until eval _fc_ready timeout 20.0
         $ chapter_autosave("第二日")
         assert eval renpy.can_load("chapter-d2") is True
         assert eval get_slot_meta("chapter-d2") == "第二日"
@@ -117,7 +122,7 @@ testsuite yyza_flow_continuity:
     # ---- ③ 现场重进：手帐不重复、离开/再进状态正确 ------------------------
     testcase site_reentry_keeps_journal_once:
         run Start("yyza_test_flow_logic_entry")
-        pause until "（连续性测试：状态检查点。）" timeout 20.0
+        pause until eval _fc_ready timeout 20.0
         $ _fc_collect_site("hellgate")
         assert eval has("H16") and has("H18") and has("H19")
         $ finish_investigation("hellgate")
@@ -135,7 +140,7 @@ testsuite yyza_flow_continuity:
     # ---- ④ 跨章节：剧情日推进后线索与章节不丢 ------------------------------
     testcase chapter_advance_keeps_clues:
         run Start("yyza_test_flow_logic_entry")
-        pause until "（连续性测试：状态检查点。）" timeout 20.0
+        pause until eval _fc_ready timeout 20.0
         $ set_story_day(1)
         $ current_chapter = "第一日"
         $ add_clue("H16", silent=True)
@@ -149,7 +154,7 @@ testsuite yyza_flow_continuity:
     # ---- ⑤ 自由输入：答错后可重试，否定/撤回不得判对 ----------------------
     testcase free_input_retry_accepts_correct:
         run Start("yyza_test_flow_logic_entry")
-        pause until "（连续性测试：状态检查点。）" timeout 20.0
+        pause until eval _fc_ready timeout 20.0
         # 第七日题：否定跨标点、撤回、提问都不算答对
         assert eval not n3_matches_language_gap("我不认为，她不懂日语")
         assert eval not n3_matches_language_gap("她不懂日文，这个说法不成立")
@@ -165,7 +170,7 @@ testsuite yyza_flow_continuity:
     # ---- ⑥ 连续指认：失败一次后不锁死，钥匙齐了仍可指认 ------------------
     testcase accusation_can_retry_after_fallback:
         run Start("yyza_test_flow_logic_entry")
-        pause until "（连续性测试：状态检查点。）" timeout 20.0
+        pause until eval _fc_ready timeout 20.0
         assert eval sm_route("N4_ACCUSE", {"collected": ["R08"], "layer": 4})["kind"] == "fallback"
         # 缺钥匙时不是「提交失败」而是**选项根本不出现**（state_machine.json 的
         # N4_ACCUSE 只有 choice 边、fallback 字段挂在边内；sm_fallback() 查的是
@@ -178,7 +183,7 @@ testsuite yyza_flow_continuity:
     # ---- ⑦ 多结局：归档并回看最高层，E4 分支标题正确 ----------------------
     testcase ending_archive_and_replay:
         run Start("yyza_test_flow_logic_entry")
-        pause until "（连续性测试：状态检查点。）" timeout 20.0
+        pause until eval _fc_ready timeout 20.0
         $ _fc_snap = _fc_persist_snapshot()
         $ persistent.achieved_endings = [4]
         $ persistent.l4_variants = ["killed"]
