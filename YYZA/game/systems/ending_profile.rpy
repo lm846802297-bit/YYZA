@@ -173,7 +173,7 @@ init python:
         # [P13 料及者]（2026-09-29 联动研究级别 2）——元层纹章：单周目驳回≥10 种假设。
         #   计量源＝hs_results（假设提交系统 runtime）；不改 perfect 达成（公平性：
         #   不提交也 perfect，只少纹章）。追记-only（无演出块——双源自检按单源处理）。
-        _hs_rj = sum(1 for _r in getattr(store, "hs_results", {}).values() if _r == "rejected")
+        _hs_rj = sum(r == "rejected" for r in hs_main_results().values())
         if _hs_rj >= 10:
             _out.append("p13")
         # ⛔ p12 已于 2026-09-29 回退（圣经《支线价值表》「P12 ｜ 假设数 4 ｜ ✗ 建议不做」）
@@ -216,7 +216,8 @@ init python:
                     store.hs_achievements["sacrificer"] = True
                     store.hs_achievement_toast = "sacrificer"
             # P17 共谋者（hs_reflect_fired >= 14，全部 14 条 C_ 反思，最严格；三周目门槛见矩阵 §51）
-            if int(getattr(store, "week_count", 1) or 1) >= 3 and len(_rf) >= 14:
+            if (int(getattr(store, "week_count", 1) or 1) >= 3 and len(_rf) >= 14
+                    and all_l5_required_endings_seen()):
                 _out.append("p17")
                 if "complicit_reader" not in (getattr(store, "hs_achievements", {}) or {}):
                     store.hs_achievements["complicit_reader"] = True
@@ -248,6 +249,43 @@ init python:
     # M2 · 结局收束（剧本唯一入口）
     # ========================================================================
 
+    def _ending_notes(layer):
+        """收束写入与结局回看共用同一份追记表。跨层追记复用原文。"""
+        _notes = dict(ENDING_VARIANTS.get(layer, {}) or {})
+        if layer in (5, 7):
+            for _key in ("p8", "p9", "p13"):
+                _notes.setdefault(_key, ENDING_VARIANTS[4][_key])
+            _notes.setdefault("pd1", ENDING_VARIANTS[7]["pd1"])
+        return _notes
+
+    def append_exploration_ending_note(key):
+        """只为实际选中的探索结局写追记，不用行动次数代替玩家选择。"""
+        _cid, _line = ENDING_VARIANTS[5][key]
+        append_annotation(_cid, 5, _line)
+
+    def _valid_ending_week(value):
+        if isinstance(value, bool):
+            return None
+        try:
+            _week = int(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return _week if _week > 0 else None
+
+    def _first_ending_week(layer):
+        _weeks = getattr(persistent, "ending_weeks", None) or {}
+        _known = [_valid_ending_week(_weeks.get(k)) for k in (int(layer), str(layer))]
+        return min((_w for _w in _known if _w), default=None)
+
+    def record_ending_week(layer):
+        """首次抵达的周目与解答分开登记，悬案和灭口也有抵达日期。"""
+        _wk = int(getattr(store, "week_count", 1) or 1)
+        _cur = _first_ending_week(layer)
+        if _cur is None or _wk < _cur:
+            if getattr(persistent, "ending_weeks", None) is None:
+                persistent.ending_weeks = {}
+            persistent.ending_weeks[int(layer)] = _wk
+
     def ending_apply_variant(layer, include_primary=True, record_week=True):
         """结局收束；未达成该层结局时可关闭跨存档的周目登记。"""
 
@@ -262,12 +300,9 @@ init python:
             store.ending_variant_log[_lv] = _vkey
 
         # 3) 达成周目（跨存档；「第几周一击达成」取最小周目＝最早的一次）
-        if getattr(persistent, "ending_weeks", None) is None:
-            persistent.ending_weeks = {}
         _wk = int(getattr(store, "week_count", 1) or 1)
-        _cur = persistent.ending_weeks.get(_lv)
-        if record_week and (_cur is None or _wk < int(_cur)):
-            persistent.ending_weeks[_lv] = _wk
+        if record_week:
+            record_ending_week(_lv)
 
         # 3.5) 变体跨周目记录（persistent · E 遗留「结局变体记录层」· 2026-10）——
         #   结构 {layer: {变体key: 首次达成周目}}：**按层嵌套**消解归层歧义
@@ -284,7 +319,7 @@ init python:
         # 4) 追加终局追问（trust 流仅在主变体模式下提前返回）
         if include_primary and _vkey == "trust":
             return _vkey
-        _variants = ENDING_VARIANTS.get(_lv, None) or {}
+        _variants = _ending_notes(_lv)
         # 4a) 主变体（互斥取一）
         if include_primary:
             _variant = _variants.get(_vkey)
@@ -306,12 +341,32 @@ init python:
         "l5_p5_writer", "l5_p7_unresolved", "l5_p8_body_swap",
         "l5_p9_unopened_letter", "l5_p11_innocent", "l5_p13",
         "l5_p14_deep_diver", "l5_p15_awakened", "l5_p16_sacrificer",
+        "l5_p18_spectator", "l5_p19_diligent",
         "e7_yugao_mastermind", "l6_p17_complicit",
     )
 
+    def _ending_variant_bucket(layer):
+        """旧版把料及者和主谋演出写进同一项。只处理副本，回看不改进度。"""
+        _all = getattr(persistent, "ending_variant_seen", None) or {}
+        _bucket = dict(_all.get(str(layer), {}) or {})
+        for _key, _date in (_all.get(int(layer), {}) or {}).items():
+            _old = _valid_ending_week(_bucket.get(_key))
+            _new = _valid_ending_week(_date)
+            if _old is None or (_new and _new < _old):
+                _bucket[_key] = _date
+        if (int(layer) == 5 and "l5_narrator" in _bucket and "l5_p13" not in _bucket
+                and getattr(persistent, "l5_p13_seen", False)):
+            # 旧记录只保留了共用项的首次周目。不能用自动触发的 p13 追记推断演出。
+            if getattr(persistent, "p13_mastermind_seen", False):
+                # 两条都见过，却只存下其中一条的周目。不能给两条都标上同一个日期。
+                _bucket["l5_p13"] = _bucket["l5_narrator"] = None
+            else:
+                _bucket["l5_p13"] = _bucket.pop("l5_narrator")
+        return _bucket
+
     def l5_collection_index():
         """返回二周目解答索引；未体验项目不暴露名称或条件。"""
-        _seen = getattr(persistent, "ending_variant_seen", {}) or {}
+        _seen = {lv: _ending_variant_bucket(lv) for lv in (5, 6, 7)}
         _rows = []
         for _key in L5_COLLECTION_KEYS:
             _layer = 6 if _key == "l6_p17_complicit" else (7 if _key == "e7_yugao_mastermind" else 5)
@@ -332,21 +387,58 @@ init python:
         """变体 key → 显示名（回看中心晒出用）。"""
         _m = {
             "p1": _p("孪生共谋"), "p2": _p("夕颜共谋"), "p5": _p("代言之解"),
-            "l5_p2_yugao_superseded": _p("夕颜共谋·已由E7覆盖"),
+            "l5_p2_yugao_superseded": _p("夕颜共谋·已被取代"),
             "p4": _p("遗言之解"), "p8": _p("首身错置"), "p9": _p("未拆之信"),
-            "p13": _p("料及者"), "l5_p13": _p("L5-P13·料及者"), "l5_narrator": _p("香月主谋·叙述者"), "p13_master": _p("香月主谋"), "l5_kiyohara": _p("香月主谋·清原执行"), "l5_p1_twin": _p("香月与麦卡托共谋"), "l5_p2_yugao": _p("香月与夕颜共谋"), "l5_p5_writer": _p("木更津代言"), "l5_p7_unresolved": _p("无人解"), "l5_p8_body_swap": _p("首身错置"), "l5_p9_unopened_letter": _p("未拆之信"), "l5_p11_innocent": _p("香月无辜"), "l5_p14_deep_diver": _p("深潜者"), "l5_p15_awakened": _p("清醒者"), "l5_p16_sacrificer": _p("献祭者"), "e7_yugao_mastermind": _p("E7·夕颜独谋"), "l6_p17_complicit": _p("共谋者"), "p14": _p("深潜者"), "p15": _p("清醒者"), "p16": _p("献祭者"), "p17": _p("共谋者"), "perfect": _p("完美收束"), "trust": _p("接纳"), "doubt": _p("追问"), "mk": _p("礼拜堂·那半步"),
+            "p13": _p("料及者"),
+            "l5_p13": _p("料及者"),
+            "l5_narrator": _p("香月主谋·叙述者"),
+            "p13_master": _p("香月主谋"),
+            "l5_kiyohara": _p("香月主谋·清原执行"),
+            "l5_p1_twin": _p("香月与麦卡托共谋"),
+            "l5_p2_yugao": _p("香月与夕颜共谋"),
+            "l5_p5_writer": _p("木更津代言"),
+            "l5_p7_unresolved": _p("无人解"),
+            "l5_p8_body_swap": _p("首身错置"),
+            "l5_p9_unopened_letter": _p("未拆之信"),
+            "l5_p11_innocent": _p("香月无辜"),
+            "l5_p14_deep_diver": _p("深潜者"),
+            "l5_p15_awakened": _p("清醒者"),
+            "l5_p16_sacrificer": _p("献祭者"),
+            "e7_yugao_mastermind": _p("夕颜独谋"),
+            "l6_p17_complicit": _p("共谋者"),
+            "p14": _p("深潜者"),
+            "p15": _p("清醒者"),
+            "p16": _p("献祭者"),
+            "p17": _p("共谋者"),
+            "perfect": _p("完美收束"),
+            "trust": _p("接纳"),
+            "doubt": _p("追问"),
+            "mk": _p("礼拜堂·那半步"),
+            "l5_p18_spectator": _p("看客"), "l5_p19_diligent": _p("勤勉者"),
+            "p18": _p("看客"), "p19": _p("勤勉者"),
+            "pd1": _p("雾绘之死的疑点"), "l5_e7_yugao_mastermind": _p("夕颜独谋"),
         }
-        return _m.get(key, key)
+        return _m.get(key, "")
 
     def ending_variant_seen_list(layer):
         """某结局层曾收束过的变体（跨周目累积 · 只读 · 零分母）。
 
-        Returns: [(显示名, 首次达成周目), ...] 按首次周目升序。
+        Returns: [(显示名, 首次达成周目), ...] 按首次周目升序，旧记录无法区分的周目为 None。
         ⛔ 只列 persistent 里已记录的（从未触发的变体不出现在任何输出里）。"""
-        _seen = (getattr(persistent, "ending_variant_seen", None) or {}).get(int(layer), {}) or {}
-        _out = [(ending_variant_name(k), int(w)) for k, w in _seen.items()]
-        _out.sort(key=lambda x: x[1])
-        return _out
+        _seen = _ending_variant_bucket(layer)
+        _first = {}
+        for _key, _week in _seen.items():
+            _name = ending_variant_name(_key)
+            if not _name:
+                continue
+            # 独立演出与手帐追记分别统计，旧键和新键同名时只列一次。
+            if _key in ("p8", "p9", "p13", "p14", "p15", "p16", "p17"):
+                _name += _p("·追记")
+            _week = _valid_ending_week(_week) or 0
+            _old = _first.setdefault(_name, None)
+            if _week > 0 and (_old is None or _week < _old):
+                _first[_name] = _week
+        return sorted(_first.items(), key=lambda x: (x[1] is None, x[1]))
 
     L5_REQUIRED_VARIANTS = (
         "l5_narrator", "l5_kiyohara", "l5_p1_twin", "l5_p2_yugao",
@@ -355,9 +447,8 @@ init python:
 
     def l5_e7_seen():
         """识别现行与旧版的 E7 完成记录。"""
-        seen = getattr(persistent, "ending_variant_seen", {}) or {}
-        old = seen.get(5, {}) or {}
-        return ("e7_yugao_mastermind" in (seen.get(7, {}) or {})
+        old = _ending_variant_bucket(5)
+        return ("e7_yugao_mastermind" in _ending_variant_bucket(7)
                 or "e7_yugao_mastermind" in old
                 or "l5_e7_yugao_mastermind" in old)
 
@@ -367,11 +458,10 @@ init python:
 
     def all_l5_required_endings_seen():
         """二周目主归因结局与E7隐藏结局均已体验；P2可由E7覆盖记录满足收集门槛。"""
-        _seen = (getattr(persistent, "ending_variant_seen", {}) or {}).get(5, {}) or {}
-        _p2_seen = "l5_p2_yugao" in _seen or "l5_p2_yugao_superseded" in _seen
-        return all(_key in _seen for _key in ("l5_narrator", "l5_kiyohara", "l5_p1_twin", "l5_p11_innocent")) \
-            and _p2_seen \
-            and l5_e7_seen()
+        _seen = _ending_variant_bucket(5)
+        if "l5_p2_yugao_superseded" in _seen:
+            _seen["l5_p2_yugao"] = _seen["l5_p2_yugao_superseded"]
+        return all(_key in _seen for _key in L5_REQUIRED_VARIANTS) and l5_e7_seen()
 
     def record_l5_p2_superseded():
         """记录P2支点已满足但被E7更高层读法覆盖；不伪记P2独立演出。"""
@@ -399,17 +489,21 @@ init python:
 
     def all_endings_and_p17_seen():
         """全部L5主归因+E7+P17均已完成；三周目密室庄的完整前置。"""
-        _seen6 = (getattr(persistent, "ending_variant_seen", {}) or {}).get(6, {}) or {}
+        _seen6 = _ending_variant_bucket(6)
         return all_l5_required_endings_seen() and "l6_p17_complicit" in _seen6
 
     def record_l5_variant(key, layer=5):
         """记录L5/L6独立解答；与主结局ending_variant分离，幂等取首次周目。"""
         _seen = dict(getattr(persistent, "ending_variant_seen", {}) or {})
         _lv = int(layer)
+        _known = _ending_variant_bucket(_lv)
+        if key in _known:
+            return key
         _bucket = dict(_seen.get(_lv, {}) or {})
-        _wk = int(getattr(store, "week_count", 1) or 1)
-        if key not in _bucket:
-            _bucket[key] = _wk
+        if _lv == 5 and key == "l5_narrator" and "l5_narrator" in _bucket:
+            # 旧档此前只达成了料及者。首次真正读到主谋时，分开保留两次的周目。
+            _bucket["l5_p13"] = _bucket.pop("l5_narrator")
+        _bucket[key] = int(getattr(store, "week_count", 1) or 1)
         _seen[_lv] = _bucket
         persistent.ending_variant_seen = _seen
         return key
@@ -431,19 +525,35 @@ init python:
         return key
 
     def l5_variant_seen(key, layer=5):
-        _seen = (getattr(persistent, "ending_variant_seen", {}) or {}).get(int(layer), {}) or {}
-        return key in _seen
+        return key in _ending_variant_bucket(layer)
 
     def ending_variant_label(layer):
         """变体流的显示名（回看中心标注用；零分母、零计数）。"""
-        _name = {"perfect": _p("完美收束"), "trust": _p("接纳"), "doubt": _p("追问"), "l5_p13": _p("L5-P13·料及者"), "l5_narrator": _p("香月主谋·叙述者"), "p13_master": _p("香月主谋"), "l5_kiyohara": _p("香月主谋·清原执行"), "l5_p1_twin": _p("香月与麦卡托共谋"), "l5_p2_yugao": _p("香月与夕颜共谋"), "l5_p5_writer": _p("木更津代言"), "l5_p7_unresolved": _p("无人解"), "l5_p8_body_swap": _p("首身错置"), "l5_p9_unopened_letter": _p("未拆之信"), "l5_p11_innocent": _p("香月无辜"), "l5_p14_deep_diver": _p("深潜者"), "l5_p15_awakened": _p("清醒者"), "l5_p16_sacrificer": _p("献祭者"), "e7_yugao_mastermind": _p("E7·夕颜独谋"), "l6_p17_complicit": _p("共谋者")}
-        return _name.get(ending_variant_log.get(int(layer)), "")
+        return ending_variant_name(ending_variant_log.get(int(layer)))
 
     # ========================================================================
     # M3 · 回看中心数据源（只读）
     # ========================================================================
 
-    def ending_line_text(layer):
+    def _l4_review_branch():
+        """回看合并同一层的足迹。缺失正式揭晓记录时不替玩家补出人名。"""
+        _seen = getattr(persistent, "l4_variants", None) or ()
+        if "truth" in _seen or getattr(persistent, "first_week_l4_complete", False):
+            return "truth"
+        if "unspoken" in _seen:
+            return "unspoken"
+        _missed = [key for key in ("unresolved", "killed") if key in _seen]
+        return _missed[0] if len(_missed) == 1 else "unknown"
+
+    def ending_title_text(layer):
+        _lv = int(layer)
+        if _lv == 4:
+            _branch = _l4_review_branch()
+            if _branch != "truth":
+                return ending_branch_mark_name(_branch) or _p("礼拜堂里的沉默")
+        return ENDING_TITLES.get(_lv) or _p("结局")
+
+    def ending_line_text(layer, branch=None):
         """取结局终局文案（调用时解析，避免跨文件 define 加载顺序依赖）。
 
         E1–E5 / E0 取 script/endings.rpy 的 ENDING_LINE；
@@ -451,6 +561,11 @@ init python:
         E7 取 data/ending_variants.rpy 的 ENDING_LINE_7。
         """
         _lv = int(layer)
+        if _lv == 4:
+            # 当场只看这一局，避免已通关玩家重走悬案时字幕仍指认凶手。
+            _branch = branch or _l4_review_branch()
+            if _branch != "truth":
+                return ENDING_L4_LINES.get(_branch, ENDING_L4_LINES["unknown"])
         if _lv == 6:
             return ENDING_SECRET_MANOR
         if _lv == 7:
@@ -466,36 +581,27 @@ init python:
         ⛔ E7 未达成前不出现在列表（隐藏结局的隐藏性不靠 UI 技巧维持）；
         ⛔ 未达成的层一律不占位（零分母：不写「——」「x/7」「未解锁」）。
         """
-        _ach = getattr(persistent, "achieved_endings", None) or []
-        _weeks = getattr(persistent, "ending_weeks", None) or {}
         _out = []
-        for _lv in sorted(set(int(x) for x in _ach)):
-            if _lv == 0 or _lv not in ENDING_TITLES:
-                continue          # E0 兜底文案不算达成；未知层不显示
-            _wk = _weeks.get(_lv)
-            _out.append((_lv,
-                         ENDING_TITLES[_lv],
-                         ending_line_text(_lv),
-                         int(_wk) if _wk is not None else None))
+        for _lv in sorted(achieved_ending_layers()):
+            if _lv in ENDING_TITLES:
+                _out.append((_lv, ending_title_text(_lv), ending_line_text(_lv),
+                             _first_ending_week(_lv)))
         return _out
 
     def ending_review_annotations(layer):
-        """取某结局层已追加的变体追问（回看中心重读用；只读）。
-
-        只收**本次变体表里挂在该层**的追问（同 (cid, layer) 且文案来自
-        ENDING_VARIANTS），避免把手帐里其它追记误当成结局批注一起展示。
-        """
+        """回到标题后运行时手帐已清空。按本层已取得的记录还原追记，不重算线索。"""
         _lv = int(layer)
-        _variants = ENDING_VARIANTS.get(_lv, None) or {}
+        _keys = set(_ending_variant_bucket(_lv))
+        if _lv == 5:
+            if "l5_p18_spectator" in _keys:
+                _keys.add("p18")
+            if "l5_p19_diligent" in _keys:
+                _keys.add("p19")
         _ann = getattr(store, "runtime_annotations", None) or {}
-        _want = set()
-        for _k, (_cid, _line) in _variants.items():
-            _want.add((_cid, _line))
-        _out = []
-        for (_cid, _line) in _want:
-            for (_thr, _t) in (_ann.get(_cid, None) or []):
-                if int(_thr) == _lv and _t == _line:
-                    _out.append(_t)
+        _out = set()
+        for _key, (_cid, _line) in _ending_notes(_lv).items():
+            if _key in _keys or (_lv, _line) in (_ann.get(_cid) or ()):
+                _out.add(_line)
         return sorted(_out)
 
     # ========================================================================
@@ -525,6 +631,7 @@ init python:
         "unwritten": "那一条，没有记",
         # l4_variants（L4 安娜斯塔西亚 · 与读档屏 `screens.rpy:2104-2115` 同义）
         "truth": "真",
+        "unspoken": "没有说出口的名字",
         "unresolved": "悬案",
         "killed": "灭口",
         "maid_watched": "门没锁",
@@ -544,7 +651,7 @@ init python:
         _layer = int(layer)
         # 灭口线会提前留下 L4 历史标记，但只有玩家后来真正达成 L4，
         # 才能在回看界面看到它；这个标记本身不解锁结局层。
-        if _layer == 4 and 4 not in (getattr(persistent, "achieved_endings", None) or []):
+        if _layer == 4 and 4 not in achieved_ending_layers():
             return []
         _key = ENDING_BRANCH_KEYS.get(_layer, "")
         if not _key:

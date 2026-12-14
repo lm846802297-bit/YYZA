@@ -1936,6 +1936,13 @@ screen file_slots(title, is_save=False):
     ## 只取"最近"的一个 checkpoint / 结局槽，按钮用叙事文案。
     default _cp_recent_slot = None
     default _end_recent_slot = None
+    ## F04（2026-12-14）：按钮实际进入的结局层与玩家面标题。
+    ##   分支标记必须只在 `_end_layer == 4` 时出现（旧版只看「曾达成 E4」，
+    ##   按钮若指向 E7 槽，旁边仍挂着 E4 的 ✓悬灭）。
+    default _end_layer = None
+    default _end_title = ""
+    ## F04：标题之外仍需以单字标记补充的 E4 分支（标题已是分支全名时不重复挂）。
+    default _end_marks = []
     ## 2026-10-25 甲10：章首直达（chapter-* 槽此前只写不读）
     ## 宪法 C3 零分母：只取**最近一个**，⛔ 不列全章、不显示数量
     default _chapter_recent_slot = None
@@ -1949,15 +1956,45 @@ screen file_slots(title, is_save=False):
             except Exception as _e:
                 renpy.log("[screens] 选择点槽探测失败: %r" % (_e,))
         _end_recent_slot = None
+        _end_layer = None
+        _end_title = ""
+        _end_marks = []
         if not is_save:
-            _achieved = getattr(persistent, "achieved_endings", None) or ()
-            # Keep highest-layer priority, but skip unlocked marks without a save.
-            for _ending_layer in range(7, 0, -1):
-                if _ending_layer in _achieved:
-                    _candidate = "ending-E{}".format(_ending_layer)
-                    if named_resume_slot_available(_candidate):
-                        _end_recent_slot = _candidate
-                        break
+            _achieved = achieved_ending_layers()
+            # F04：最高层优先（口径不变），但跳过没有可读命名槽的层；
+            #   选槽逻辑抽成 select_resumable_ending 以便回归（先 E7 后 E2／
+            #   仅 E4 各分支／最高槽缺失三类存档）。
+            try:
+                _end_layer, _end_recent_slot = select_resumable_ending(
+                    _achieved, named_resume_slot_available)
+            except Exception as _e:
+                renpy.log("[screens] 结局槽探测失败: %r" % (_e,))
+                _end_layer, _end_recent_slot = None, None
+            if _end_layer is not None:
+                try:
+                    _end_title = ending_title_text(_end_layer) or ""
+                except Exception:
+                    _end_title = ""
+                # E4 分支单字标记（旧版只有 ✓悬灭，漏 unspoken）。
+                # 标题本身已是该分支全名（悬案／灭口／没有说出口的名字）时
+                # 不再重复挂同义单字；truth 的标题是「安娜斯塔西亚」，✓ 仍保留。
+                if _end_layer == 4:
+                    _l4_compact = (
+                        ("truth", "✓"),
+                        ("unspoken", "未言"),
+                        ("unresolved", "悬"),
+                        ("killed", "灭"),
+                    )
+                    _l4_seen = persistent.l4_variants or []
+                    for _bk, _glyph in _l4_compact:
+                        if _bk not in _l4_seen:
+                            continue
+                        try:
+                            if ending_branch_mark_name(_bk) == _end_title:
+                                continue
+                        except Exception:
+                            pass
+                        _end_marks.append(_glyph)
         _chapter_recent_slot = None
         if not is_save:
             try:
@@ -2121,6 +2158,9 @@ screen file_slots(title, is_save=False):
                 ## record_ending 自动写入 ending-E{layer} 命名槽
                 ## 2026-10-07 四不准则：⛔ 不显示 E1~E4 编号（剧透"有 N 类结局"）。
                 ## 只显示一个"回到结局"按钮（取已达成且有存档的最深结局），变体文字保留。
+                ## F04（2026-12-14）：① 按钮后明示将进入的结局名（已达成、有槽才显示）；
+                ##   ② 分支标记只属于按钮实际指向的那一层——旧版只要历史上达成过 E4，
+                ##   哪怕按钮进的是 E7 也挂着 ✓悬灭；③ 补上 unspoken（未说出口）标记。
                 if CurrentScreenName() == "load" and _end_recent_slot is not None:
                     null height gui.page_spacing
 
@@ -2134,18 +2174,25 @@ screen file_slots(title, is_save=False):
                         textbutton _("回到结局"):
                             id "yyza_replay_ending"
                             action YYZASafeFileLoad(_end_recent_slot, confirm=False, slot=True)
-                        ## 变体标记：✓ 真 / 悬 悬案 / 灭 灭口（仅已达成时出现，不暴露层号）
-                        if 4 in set(getattr(persistent, "achieved_endings", []) or []):
-                            $ _l4v = persistent.l4_variants or []
-                            if "truth" in _l4v:
-                                text _("✓"):
-                                    style "page_button_text"
-                            if "unresolved" in _l4v:
-                                text _("悬"):
-                                    style "page_button_text"
-                            if "killed" in _l4v:
-                                text _("灭"):
-                                    style "page_button_text"
+
+                        if _end_title:
+                            text _end_title:
+                                style "page_button_text"
+                                color "#8d7a5a"
+                                yalign 0.5
+
+                            null width 12
+
+                        ## 变体单字标记：✓ 真 / 未言 沉默 / 悬 悬案 / 灭 灭口。
+                        ## 仅当按钮目标就是 E4 槽、且标题未表达同一分支时出现。
+                        if _end_marks:
+                            hbox:
+                                spacing 8
+                                yalign 0.5
+                                for _glyph in _end_marks:
+                                    text _glyph:
+                                        style "page_button_text"
+                                        yalign 0.5
 
                 if config.has_sync:
                     if CurrentScreenName() == "save":
@@ -3421,7 +3468,7 @@ screen investigation_closeup_overlay():
     if store.investigation_closeup:
         $ _cu = store.investigation_closeup
         $ _cu_is_video = bool(_cu.get("video"))
-        key "K_ESCAPE" action Function(close_investigation_closeup)
+        key "game_menu" action Function(close_investigation_closeup)
         $ _cu_hint = "（点击任意处关闭）" if _cu_is_video else "（点击任意处继续）"
         button:
             xfill True
@@ -3545,7 +3592,7 @@ screen evidence_bag():
                                             xsize 36
                                             ysize 36
                                             xalign 0.5
-                                    text _card.get("name", _cid):
+                                    text hs_player_title(_card.get("name") or "一件物证"):
                                         size 14
                                         color "#e0e0e0"
                                         xalign 0.5
@@ -3561,7 +3608,7 @@ screen evidence_bag():
                 vbox:
                     yalign 0.5
                     xsize 280
-                    text _sel_card.get("name", _selected_id):
+                    text hs_player_title(_sel_card.get("name") or "一件物证"):
                         size 16
                         color "#ffd700"
                     text _sel_card.get("front_text", ""):
@@ -3748,7 +3795,7 @@ screen evidence_present_screen(scene_id, persons):
                 xalign 0.5
             if _available_persons:
                 for _pid in _available_persons:
-                    $ _person = AI_CHARACTERS.get(_pid, {"display": EVIDENCE_PRESENT_NAMES.get(_pid, _pid)})
+                    $ _person = AI_CHARACTERS.get(_pid, {"display": EVIDENCE_PRESENT_NAMES.get(_pid) or "对面的人"})
                     $ _revisit_lines = _should_show_person_revisit(scene_id, _pid)
                     button:
                         xfill True
@@ -3762,7 +3809,7 @@ screen evidence_present_screen(scene_id, persons):
                             xoffset 20
                             yalign 0.5
                             spacing 15
-                            text _person.get("display", _pid):
+                            text (_person.get("display") or "对面的人"):
                                 size 20
                                 color "#e0e0e0"
                             if _revisit_lines:
@@ -3827,8 +3874,8 @@ screen evidence_pick_screen(scene_id, person_id):
         yalign 0.5
         spacing 12
         xsize 900
-        $ _who = AI_CHARACTERS.get(person_id, {"display": EVIDENCE_PRESENT_NAMES.get(person_id, person_id)})
-        text "（你打算出示什么？——%s）" % _who.get("display", person_id):
+        $ _who = AI_CHARACTERS.get(person_id, {"display": EVIDENCE_PRESENT_NAMES.get(person_id) or "对面的人"})
+        text "（你打算出示什么？——%s）" % (_who.get("display") or "对面的人"):
             size 22
             color "#cccccc"
             xalign 0.5
@@ -3838,7 +3885,7 @@ screen evidence_pick_screen(scene_id, person_id):
             $ _ev = _row.get("evidence")
             if _ev:
                 $ _shown += 1
-                $ _title = CLUES.get(_ev, {}).get("title", _ev)
+                $ _title = hs_player_title(CLUES.get(_ev, {}).get("title") or "一件物证")
                 button:
                     xfill True
                     ysize 64

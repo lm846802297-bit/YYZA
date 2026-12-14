@@ -127,6 +127,37 @@ init python:
         _raw = getattr(persistent, "achieved_endings", None) or ()
         return {_lv for _lv in map(_formal_layer, _raw) if _lv is not None}
 
+    def ending_slot_name(layer):
+        """结局层 → 自动命名存档槽（`record_ending` 的写入名，读档页同名读取）。"""
+        return "ending-E{}".format(int(layer))
+
+    def select_resumable_ending(achieved, slot_available):
+        """读档页「回到结局」按钮的唯一选槽口径（F04·2026-12-14）。
+
+        规则（⛔ 未经主人裁定**不**改成按时间排序——交接文档 F04 原注）：
+          1. 仍按层号 **7→1 取最高**；
+          2. 但该层必须同时「已达成」且「命名槽可读」，否则继续向下找——
+             旧版只看 achieved 就把槽名写死，最高层槽被坏档/覆盖/缺失时
+             按钮指向一个读不了的槽，且旁边的分支标记还停在别的层；
+          3. 选槽与「这是哪一层的分支标记」共用本函数返回的 layer，
+             UI 不得再用 `if 4 in achieved` 另判（否则按钮进 E7、标记却是 E4）。
+
+        `slot_available(slot)` 由调用方传入（真机＝`named_resume_slot_available`），
+        便于脱离 Ren'Py 存档系统做纯函数回归。
+
+        Returns: (layer, slot)；无可回结局时 (None, None)。
+        """
+        for _lv in range(7, 0, -1):
+            if _lv not in (achieved or ()):
+                continue
+            _slot = ending_slot_name(_lv)
+            try:
+                if slot_available(_slot):
+                    return _lv, _slot
+            except Exception:
+                continue
+        return None, None
+
     def replay_layer_from(ending_history, layer=None):
         """从结局记录列表解析回放层；允许调用方传入运行态记录。"""
         explicit_layer = _formal_layer(layer)

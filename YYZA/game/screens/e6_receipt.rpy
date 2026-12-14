@@ -16,12 +16,18 @@ screen e6_receipt():
     zorder 250
     add Solid("#050303", xysize=(config.screen_width, config.screen_height))
 
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)  # F05：收据字号随大字档缩放；阅读区本身是 viewport，超长可滚
+    ## F05：大字档同步加高收据框（封顶 1.6 倍避免超出 1080p）；1.0 及更小档保持原几何。
+    $ _geo = max(1.0, min(_xs, 1.6))
+    $ _fh = int(600 * _geo)
+    $ _vph = int(474 * _geo)
+
     # 用 scroll 装下所有行；收据是"摊开的手稿"，长是它的形态
     frame:
         xalign 0.5
         yalign 0.5
         xsize 720
-        ysize 600
+        ysize _fh
         background "#0d0b08"
         padding (36, 28, 36, 28)
 
@@ -30,7 +36,7 @@ screen e6_receipt():
 
             viewport:
                 xsize 648
-                ysize 474
+                ysize _vph
                 scrollbars "vertical"
                 mousewheel True
                 draggable True
@@ -40,13 +46,13 @@ screen e6_receipt():
                     xalign 0.5
 
                     text "控 诉 清 单":
-                        size 30
+                        size int(30 * _xs)
                         color "#f3e2bc"
                         bold True
                         xalign 0.5
 
                     text "（这不是结案报告。是你翻这本书的时候，做过的事。）":
-                        size 12
+                        size int(12 * _xs)
                         color "#6b5d48"
                         xalign 0.5
 
@@ -60,11 +66,11 @@ screen e6_receipt():
                             xalign 0.5
                             spacing 18
                             text "[row[0]]":
-                                size 15
+                                size int(15 * _xs)
                                 color "#cdbfa0"
                                 xalign 0.0
                             text "[row[1]]":
-                                size 16
+                                size int(16 * _xs)
                                 color "#f5e6c8"
                                 bold True
                                 xalign 1.0
@@ -76,13 +82,13 @@ screen e6_receipt():
                         add Solid("#3a3530", xsize=560, ysize=1):
                             xalign 0.5
                         text "—— 你开演前先猜过什么 ——":
-                            size 13
+                            size int(13 * _xs)
                             color "#8b7355"
                             xalign 0.5
                         for p in _pj:
                             $ _pj_line = "、".join(p["blocks"])
                             text "灯亮之前：[_pj_line]":
-                                size 13
+                                size int(13 * _xs)
                                 color "#cdbfa0"
                                 xalign 0.0
 
@@ -93,12 +99,12 @@ screen e6_receipt():
                         add Solid("#3a3530", xsize=560, ysize=1):
                             xalign 0.5
                         text "—— 你在哪几处没买账 ——":
-                            size 13
+                            size int(13 * _xs)
                             color "#8b7355"
                             xalign 0.5
                         for s in _st:
                             text "对[s['who']]，你心里[s['how']]":
-                                size 13
+                                size int(13 * _xs)
                                 color "#e0b8b8"
                                 xalign 0.0
 
@@ -109,12 +115,12 @@ screen e6_receipt():
                         add Solid("#3a3530", xsize=560, ysize=1):
                             xalign 0.5
                         text "—— 你嘴上说出口的 ——":
-                            size 13
+                            size int(13 * _xs)
                             color "#8b7355"
                             xalign 0.5
                         for s in _al:
                             text "对[s['who']]，你[s['how']]":
-                                size 13
+                                size int(13 * _xs)
                                 color "#b8c8e0"
                                 xalign 0.0
 
@@ -125,18 +131,18 @@ screen e6_receipt():
                         add Solid("#3a3530", xsize=560, ysize=1):
                             xalign 0.5
                         text "—— 你在对质里递过的证据 ——":
-                            size 13
+                            size int(13 * _xs)
                             color "#8b7355"
                             xalign 0.5
                         for r in _rl:
                             $ _proof_line = "、".join(r["proofs"]) if r["proofs"] else "（你抢着说了话）"
                             $ _led_mark = " 〔你主导了这次反驳〕" if r["led"] else ""
                             text "[r['scene']][_led_mark]":
-                                size 13
+                                size int(13 * _xs)
                                 color "#c8b8d8"
                                 xalign 0.0
                             text "    → [_proof_line]":
-                                size 12
+                                size int(12 * _xs)
                                 color "#b9a98c"
                                 xalign 0.0
 
@@ -147,35 +153,35 @@ screen e6_receipt():
                         add Solid("#3a3530", xsize=560, ysize=1):
                             xalign 0.5
                         text "—— 你当时是怎么想的 ——":
-                            size 13
+                            size int(13 * _xs)
                             color "#8b7355"
                             xalign 0.5
                         for d in _details:
                             text "你留下的：":
-                                size 13
+                                size int(13 * _xs)
                                 color "#b8924a"
                                 xalign 0.0
                             for k in d["kept"]:
                                 hbox:
                                     spacing 8
                                     text "留下":
-                                        size 12
+                                        size int(12 * _xs)
                                         color "#8fae7a"
                                     text "[k]":
-                                        size 13
+                                        size int(13 * _xs)
                                         color "#e8dcc8"
                             for e in d["eliminated"]:
                                 hbox:
                                     spacing 8
                                     text "排除":
-                                        size 12
+                                        size int(12 * _xs)
                                         color "#8b2635"
                                     text "[e[0]]":
-                                        size 13
+                                        size int(13 * _xs)
                                         color "#b9a98c"
                                     if e[1]:
                                         text "（据 [e[1]]）":
-                                            size 11
+                                            size int(11 * _xs)
                                             color "#6b5d48"
 
                     # 私人手札：玩家自己随手写过的猜想（纯记录，零评判）
@@ -185,13 +191,13 @@ screen e6_receipt():
                         add Solid("#3a3530", xsize=560, ysize=1):
                             xalign 0.5
                         text "—— 你自己随手写过的猜想 ——":
-                            size 13
+                            size int(13 * _xs)
                             color "#8b7355"
                             xalign 0.5
                         for i, note in enumerate(_pn):
                             $ _n_text, _n_layer, _n_week = note
                             text "（[_n_text!q]）":
-                                size 13
+                                size int(13 * _xs)
                                 color "#d8c8a0"
                                 xalign 0.0
 
@@ -201,7 +207,7 @@ screen e6_receipt():
 
                     # 固定最后一行
                     text "[e6_receipt_last_line()]":
-                        size 14
+                        size int(14 * _xs)
                         color "#8b2635"
                         italic True
                         xalign 0.5
@@ -213,7 +219,7 @@ screen e6_receipt():
                 padding (22, 9, 22, 9)
                 xalign 0.5
                 text "把这份控诉清单，折起来":
-                    size 15
+                    size int(15 * _xs)
                     color "#f5e6c8"
                     bold True
 

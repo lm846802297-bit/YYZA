@@ -287,7 +287,7 @@ init python:
     def e6_receipt_judgment_details():
         """私人推理链明细（供 E6 收据屏展开回看；空列表则外层整段不显示）。
         返回 [{"unit","kept":[...],"eliminated":[(候选文本, 依据可读名 or None)]}, ...]。
-        排除依据存的是 H 的 cid，这里翻成 clue_meta 里的标题；翻不回就显示原 cid。"""
+        排除依据存的是 H 的 cid，这里翻成 clue_meta 里的标题；翻不回就显示「一处现场」。"""
         out = []
         try:
             cm = store.clue_meta or {}
@@ -300,10 +300,11 @@ init python:
                         why = e[1] if len(e) >= 2 else None
                         why_name = None
                         if why:
-                            why_name = (cm.get(why) or {}).get("title") or str(why)
+                            why_name = (cm.get(why) or {}).get("title") or "一处现场"
                         elim.append((cand, why_name))
                 if kept or elim:
-                    out.append({"unit": j.get("unit", "?"), "kept": kept, "eliminated": elim})
+                    _unit_display = hs_case_label(str(j.get("unit", "?")).replace("-", ""))
+                    out.append({"unit": _unit_display, "kept": kept, "eliminated": elim})
         except Exception:
             pass
         return out

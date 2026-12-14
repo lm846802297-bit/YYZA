@@ -28,6 +28,9 @@ screen ending_gallery():
     tag menu
     modal True
 
+    ## F05（2026-12-14）：正文随「字号」档缩放；页签用共享 gallery_tab 样式，不在本屏改。
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
+
     add Solid("#0a0806")
 
     ## 顶部栏（与 cg_gallery / music_gallery / achievement_gallery 一致）
@@ -66,7 +69,7 @@ screen ending_gallery():
         null xfill True
 
         text "有翼之暗 · 档案":
-            size 18
+            size int(18 * _xs)
             color "#8a8075"
 
         textbutton "× 关闭":
@@ -95,7 +98,7 @@ screen ending_gallery():
 
             if not _endings:
                 text "——":
-                    size 30
+                    size int(30 * _xs)
                     color "#4a4239"
                     xalign 0.5
             else:
@@ -103,15 +106,15 @@ screen ending_gallery():
                     spacing 16
 
                     text "你抵达过的结局":
-                        size 22
+                        size int(22 * _xs)
                         color "#b8924a"
 
                     for _lv, _title, _body, _wk in _endings:
-                        $ _lbl = "〔E{}〕　{}".format(_lv, _title)
+                        $ _lbl = _title
                         $ _lbl = _lbl + "　　第{}周目".format(_wk) if _wk is not None else _lbl
 
                         textbutton _lbl:
-                            text_size 26
+                            text_size int(26 * _xs)
                             text_color "#d8cbb8"
                             xalign 0.0
                             xfill True
@@ -124,11 +127,11 @@ screen ending_gallery():
                     vbox:
                         spacing 8
                         text "走过的路":
-                            size 20
+                            size int(20 * _xs)
                             color "#8d7a5a"
                         for _iname, _idone in _l5_index:
                             text "·　{}".format(_iname):
-                                size 20
+                                size int(20 * _xs)
                                 color "#d8cbb8"
 
 
@@ -141,9 +144,11 @@ screen ending_review(layer=0):
 
     ## 全部显示串预计算（screen 语法内禁用三元 if/else）
     $ _lv = int(layer)
-    $ _head = "〔E{}〕 {}".format(_lv, ENDING_TITLES.get(_lv, ""))
+    $ _head = ending_title_text(_lv)
     $ _body = ending_line_text(_lv)
     $ _annos = ending_review_annotations(_lv)
+    ## F05：终局文案随字号档缩放；阅读区本身是 viewport，超长可滚。
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
 
     add Solid("#050403")
 
@@ -162,13 +167,13 @@ screen ending_review(layer=0):
             spacing 44
 
             text _head:
-                size 30
+                size int(30 * _xs)
                 color "#b8924a"
 
             text _body:
-                size 26
+                size int(26 * _xs)
                 color "#d8cbb8"
-                line_spacing 8
+                line_spacing int(8 * _xs)
 
             ## 该线收束时追加的追问（trust 流为空＝不显示此块）
             if _annos:
@@ -176,7 +181,7 @@ screen ending_review(layer=0):
                     spacing 14
                     for _t in _annos:
                         text _t:
-                            size 22
+                            size int(22 * _xs)
                             color "#8d7a5a"
                             italic True
 
@@ -188,12 +193,12 @@ screen ending_review(layer=0):
                 vbox:
                     spacing 10
                     text "这一结局，曾这样收束：":
-                        size 18
+                        size int(18 * _xs)
                         color "#6a6258"
                     for _vn, _vw in _vseen:
-                        $ _vrow = "·　{}　　第{}周目".format(_vn, _vw)
+                        $ _vrow = "·　{}　　第{}周目".format(_vn, _vw) if _vw else "·　{}".format(_vn)
                         text _vrow:
-                            size 20
+                            size int(20 * _xs)
                             color "#8d7a5a"
 
             ## 分支结案版本：这一层你**走的是哪一版**（跨周目累积 · 只列已留痕 · 零分母）
@@ -206,18 +211,18 @@ screen ending_review(layer=0):
                 vbox:
                     spacing 10
                     text "你交出的，是这一版：":
-                        size 18
+                        size int(18 * _xs)
                         color "#6a6258"
                     for _bm in _bmarks:
                         $ _brow = "·　{}".format(_bm)
                         text _brow:
-                            size 20
+                            size int(20 * _xs)
                             color "#8d7a5a"
 
     textbutton "（合上手帐）":
         xpos 200
         ypos 956
-        text_size 20
+        text_size int(20 * _xs)
         text_color "#8a8075"
         action ShowMenu("ending_gallery")
 
