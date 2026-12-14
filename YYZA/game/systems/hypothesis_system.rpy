@@ -453,6 +453,10 @@ init python:
     #   ① 本条名单；② 反证行全部带「设计内豁免／不可证伪」此类非证据批注（见 hs_can_reject）；
     #   ③ nature 自带「不可证伪」。
     # 本批补入：U1-C6（原文自述「不可证伪·与 C5 并悬」）、U5-E4／U5-M7（上游判据就是「无支撑／无判据」）。
+    # 2026-12-15 续：④ 卡有形式化证明且 kind ∈ {open, unfalsifiable, pending, boundary, fact}
+    #   ⇒ 规范 §3.5 判它「未决／不可检验／挂起／边界／事实」，玩家面就⛔ 不能出现「被证据彻底驳倒」。
+    #   实测命中 5 张：AP-A10（边界条款，反证行自述「这不是经验证伪」）、AP-B5／AP-C1／AP-D1／AP-F6
+    #   （叠加解，证明 kind 分别 open／pending／open／open，且 AP-D1 的反证自述「全部伪解答中唯一在文本内不被排除的一条」）。
     HS_SUPPORT_ONLY = frozenset((
         "U1-A2", "U1-B5", "U1-B6", "U1-C1", "U1-C2", "U1-C6", "U1-C7", "U1-C8", "U1-C11",
         "U1-C13", "U1-W7", "U1-W8", "U1-W9", "U1-M5", "U1-M7",
@@ -488,6 +492,13 @@ init python:
         if not (_card.get("drive") and _card.get("rebuttals")):
             return False
         if "不可证伪" in str(_card.get("nature", "")) or sid in HS_SUPPORT_ONLY:
+            return False
+        # 形式化证明说「未决／不可检验／挂起／边界／事实」的，就不是能被证据推翻的东西。
+        try:
+            _kind = str(solution_proof(sid).get("kind", ""))
+        except Exception:
+            _kind = ""
+        if _kind in ("open", "unfalsifiable", "pending", "boundary", "fact"):
             return False
         _raw = [str(r).strip() for r in (_card.get("rebuttals") or []) if str(r).strip()]
         if _raw and all(any(_m in r for _m in _HS_NON_EVIDENCE_MARKS) for r in _raw):
