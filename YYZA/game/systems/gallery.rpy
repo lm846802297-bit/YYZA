@@ -883,7 +883,7 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
         textbutton "CG 鉴赏":
             style "gallery_tab"
             selected True
-            action ShowMenu("cg_gallery")
+            action NullAction()
 
         textbutton "音乐鉴赏":
             style "gallery_tab"
@@ -1288,7 +1288,7 @@ screen music_gallery():
         textbutton "音乐鉴赏":
             style "gallery_tab"
             selected True
-            action ShowMenu("music_gallery")
+            action NullAction()
 
 
         textbutton "成就":
@@ -2104,7 +2104,7 @@ screen achievement_gallery():
         textbutton "成就":
             style "gallery_tab"
             selected True
-            action ShowMenu("achievement_gallery")
+            action NullAction()
 
         ## DLC 第二功能（2026-09-21）：第 4 页签「结局」——回看中心
         ## （屏在 screens/ending_gallery.rpy；零分母、E7 未达成前不出现在列表）

@@ -195,7 +195,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
         textbutton "解答":
             style "gallery_tab"
             selected True
-            action ShowMenu("solution_gallery")
+            action NullAction()
 
         null xfill True
 

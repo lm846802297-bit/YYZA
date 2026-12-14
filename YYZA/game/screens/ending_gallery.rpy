@@ -58,7 +58,7 @@ screen ending_gallery():
         textbutton "结局":
             style "gallery_tab"
             selected True
-            action ShowMenu("ending_gallery")
+            action NullAction()
 
         # 🆕 2026-10-09 档案第 5 页签「解答」——24 条无卡证明（L 系 4＋H 系 20）
         textbutton "解答":

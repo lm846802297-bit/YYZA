@@ -167,6 +167,19 @@ testsuite yyza_smoke:
         assert eval music_category_select("音效", "heartbeat") == "heartbeat"
         assert eval music_category_select("音效", "heartbeat", "heartbeat") == "heartbeat"
 
+    testcase music_active_tab_keeps_category:
+        description "点击音乐鉴赏的当前页签不应重置分类"
+        run ShowMenu("music_gallery")
+        pause until screen "music_gallery" timeout 8.0
+        click "BGM"
+        pause 0.3
+        assert eval renpy.get_screen_variable("category", screen="music_gallery") == "BGM"
+        click "音乐鉴赏"
+        pause 0.3
+        assert eval renpy.get_screen_variable("category", screen="music_gallery") == "BGM"
+        click "× 关闭"
+        pause until screen "main_menu" timeout 8.0
+
     testcase sfx_sound_name_aliases_unlock:
         description "听觉谜题三条 sound_name 反查也能解锁音效鉴赏条目"
         $ unlock_sfx_file("ambience_footsteps.wav")
@@ -249,6 +262,66 @@ testsuite yyza_smoke:
         click "× 关闭"
         pause until screen "main_menu" timeout 8.0
         $ persistent.unlocked_cg = _cg_tab_unlocked_before
+
+    testcase cg_active_tab_keeps_chapter:
+        description "点击 CG 鉴赏的当前页签不应重置章节"
+        run ShowMenu("cg_gallery")
+        pause until screen "cg_gallery" timeout 8.0
+        click "第二日"
+        pause 0.3
+        assert eval renpy.get_screen_variable("chapter", screen="cg_gallery") == "第二日"
+        click "CG 鉴赏"
+        pause 0.3
+        assert eval renpy.get_screen_variable("chapter", screen="cg_gallery") == "第二日"
+        click "× 关闭"
+        pause until screen "main_menu" timeout 8.0
+
+    testcase timeline_clue_ref_never_shown_as_id:
+        description "时间线视图挂的线索显示标题，不显示内部编号"
+        $ _tt = tl_clue_title("H17")
+        $ _tu = tl_clue_title("U07")
+        assert eval bool(_tt) and "H17" not in _tt
+        assert eval "U07" not in _tu
+
+    testcase clue_graph_labels_never_show_category_codes:
+        description "线索图不把 H/R/U 代码或 cid 送上屏"
+        $ _gl = clue_graph_label("H24")
+        assert eval "H24" not in _gl
+        assert eval "【H】" not in _gl and "【R】" not in _gl and "【U】" not in _gl
+
+    testcase player_labels_never_fall_back_to_ids:
+        description "缺名数据回退到自然称呼，不回退内部 id"
+        $ _rct = retro_case_text("H00")
+        $ _scn = scene_index_cast_names(["zzz"])[0]
+        $ _rtn = rt_display_name("zzz")
+        $ _cl = hs_case_label("ZZZ")
+        $ _ev = _format_evidence(["H23"])
+        assert eval "H00" not in _rct
+        assert eval "zzz" not in _scn
+        assert eval "zzz" not in _rtn
+        assert eval "ZZZ" not in _cl
+        assert eval "H23" not in _ev
+
+    testcase solution_proof_counts_scrubbed:
+        description "证明文本不出现覆盖率/x比x等内部统计口径"
+        $ _pc = solution_proof_player_text("A1: 覆盖率不足——仅覆盖 1 案")
+        $ _pd = solution_proof_player_conclusion(SOLUTION_PROOFS["H13"])
+        $ _ps = solution_proof_player_step("推翻条件：只处理 1/11 案")
+        $ _pdate = solution_proof_player_step("推翻条件：2026-10-09 升级为文本裁定：书中明写")
+        $ _pdev = solution_proof_player_text("支撑全在作者自述（已隔离附 B，不作判据）")
+        assert eval "覆盖率" not in _pc and "1 案" not in _pc
+        assert eval "覆盖率" not in _pd
+        assert eval "归因" not in _pd and "裁定" not in _pd
+        assert eval "1/11" not in _ps
+        assert eval "2026-10-09" not in _pdate and "裁定" not in _pdate
+        assert eval "判据" not in _pdev and "附 B" not in _pdev
+
+    testcase hs_player_text_counts_scrubbed:
+        description "卡库摘要清洗覆盖率/百分比/x比x与markdown"
+        $ _hs = hs_player_text("**支点**：H01–H15 全部死者；覆盖率约 57%（§6.2 检验）")
+        $ _hs2 = hs_player_text("只处理 1/11 案")
+        assert eval "H01" not in _hs and "57%" not in _hs and "**" not in _hs
+        assert eval "1/11" not in _hs2
 
     testcase film_shader_renders:
         description "胶片颗粒 shader 出图"
