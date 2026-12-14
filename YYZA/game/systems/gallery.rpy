@@ -767,16 +767,20 @@ init python:
         return [c for c in MUSIC_CATEGORIES if c in seen]
 
     # ---- 曲目上下切换（供音乐鉴赏屏的 ◀◀/▶▶ 按钮调用）----
-    def music_category_select(cat, current_sel):
+    def music_category_select(cat, current_sel, playing=None):
         """切分类时清理不属于新分类的旧选中项。
 
         2026-12-15：与 CG 页签同族 bug——原来分类 action 只改 category，
         `sel` 仍指向上一个分类的曲目 ⇒ 左栏列的是新分类、右栏还显示旧曲，
-        ◀◀/▶▶ 也因「找不到 tid」双双变灰。规则：旧选中仍在新分类且已解锁则保留；
-        否则落到新分类第一个已解锁条目；一个都没有则 None。
+        ◀◀/▶▶ 也因「找不到 tid」双双变灰。
+        规则：① 旧选中仍在新分类且已解锁 ⇒ 保留；
+        ② 旧选中就是**正在播放**的曲目 ⇒ 也保留（跨分类浏览时右栏播放状态不能失真）；
+        ③ 其余 ⇒ 落到新分类第一个已解锁条目；一个都没有则 None。
         """
         visible = [t[0] for t in music_by_category(cat) if is_music_unlocked(t[0])]
         if current_sel in visible:
+            return current_sel
+        if playing is not None and current_sel == playing and is_music_unlocked(current_sel):
             return current_sel
         return visible[0] if visible else None
 
@@ -1322,11 +1326,11 @@ screen music_gallery():
         ypos 90
         spacing 6
 
-        textbutton gallery_symbol("neutral") + " 全部" action [SetScreenVariable("category", "全部"), SetScreenVariable("sel", music_category_select("全部", sel))]:
+        textbutton gallery_symbol("neutral") + " 全部" action [SetScreenVariable("category", "全部"), SetScreenVariable("sel", music_category_select("全部", sel, playing))]:
             style "gallery_tab"
             selected (category == "全部")
         for cat in music_categories_visible():
-            textbutton gallery_symbol("neutral") + " " + cat action [SetScreenVariable("category", cat), SetScreenVariable("sel", music_category_select(cat, sel))]:
+            textbutton gallery_symbol("neutral") + " " + cat action [SetScreenVariable("category", cat), SetScreenVariable("sel", music_category_select(cat, sel, playing))]:
                 style "gallery_tab"
                 selected (category == cat)
 

@@ -165,6 +165,7 @@ testsuite yyza_smoke:
         assert eval _m_sel in _m_visible
         assert eval _m_sel != "bgm_journey"
         assert eval music_category_select("音效", "heartbeat") == "heartbeat"
+        assert eval music_category_select("BGM", "heartbeat", "heartbeat") == "heartbeat"
 
     testcase sfx_sound_name_aliases_unlock:
         description "听觉谜题三条 sound_name 反查也能解锁音效鉴赏条目"
