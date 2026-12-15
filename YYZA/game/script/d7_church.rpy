@@ -1658,7 +1658,7 @@ label ch3_church_arrive:
     # ⛔ 2026-10-15 vfx 接线清理：原 $ vfx_snow_off()——视频包裹死对收束，同上撤除
     $ play_bg("ch3_church_arrive")
     $ unlock_music("bell_big")
-    $ unlock_music("bgm_church")
+    $ unlock_music("bgm_yyza_church_steps" if renpy.loadable("audio/bgm/bgm_yyza_church_steps.ogg") else "bgm_church")
     scene cg_church_final with fade
     $ unlock_cg("cg_church_final")
     "我们紧紧跟着木更津。"
@@ -2335,6 +2335,8 @@ label e_makkato_outro:
     $ renpy.block_rollback()
     $ set_layer(2)
     $ play_bg("e_makkato_outro")
+    if renpy.loadable("audio/bgm/bgm_yyza_wrong_conclusion.ogg"):
+        $ unlock_music("bgm_yyza_wrong_conclusion")
 
     "（木更津是凶手。）"
     pause 1.0

@@ -505,6 +505,8 @@ label nohu_ch26_walk:
     pause 2.8
     scene bg_nohu_palace_dusk with dissolve
     $ play_bg("nohu_ch26_palace_dusk")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_palace_dusk.ogg"):
+        $ unlock_music("bgm_yyza_nohu_palace_dusk")
     pause 2.4
     "（脸颊一阵冰凉。下雨了。）"
     pause 2.8

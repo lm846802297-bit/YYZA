@@ -118,6 +118,10 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_yyza_portrait_memory.ogg": 0.8913,  # I=-20.9 TP=-9.3 → -21.9/-10.3
     "audio/bgm/bgm_yyza_nohu_underfloor.ogg": 0.8913,  # I=-21.0 TP=-10.9 → -22.0/-11.9
     "audio/bgm/bgm_yyza_arashiyama.ogg": 1.0,  # I=-20.9 TP=-9.7 → -20.9/-9.7
+    "audio/bgm/bgm_yyza_church_steps.ogg": 0.8913,  # I=-21.0 TP=-9.3 → -22.0/-10.3
+    "audio/bgm/bgm_yyza_wrong_conclusion.ogg": 0.8913,  # I=-20.9 TP=-10.5 → -21.9/-11.5
+    "audio/bgm/bgm_yyza_nohu_palace_dusk.ogg": 0.8913,  # I=-21.0 TP=-11.0 → -22.0/-12.0
+    "audio/bgm/bgm_yyza_nohu_palace_hall.ogg": 0.8913,  # I=-21.0 TP=-10.6 → -22.0/-11.6
     "audio/bgm/bgm_yyza_nohu_rain_gate.ogg": 0.8913,  # I=-21.0 TP=-11.1 → -22.0/-12.1
     "audio/bgm/bgm_yyza_nohu_heron_dawn.ogg": 0.8913,  # I=-21.0 TP=-11.1 → -22.0/-12.1
     "audio/bgm/bgm_yyza_nohu_crest.ogg": 0.8913,  # I=-21.0 TP=-10.4 → -22.0/-11.4

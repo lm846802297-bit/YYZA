@@ -121,6 +121,8 @@ label nohu_ch12_walk:
 
     scene bg_nohu_palace_naiden with dissolve
     $ play_bg("nohu_ch12_palace_naiden")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_palace_hall.ogg"):
+        $ unlock_music("bgm_yyza_nohu_palace_hall")
     pause 1.8
     "（神社前殿的屋顶上有美丽的千鸟破风装饰。）"
     pause 2.4
