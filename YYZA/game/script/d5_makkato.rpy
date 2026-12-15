@@ -633,8 +633,11 @@ label ch2_lake_scene:
     # [U18] 湖上的沉默（未解之物·无声写入——双胞胎遇害窗口，香月动线无第二证人，与 U11-U17 同构）
     $ add_clue("U18", title="湖上的沉默", text="双胞胎遇害的那一小时里，香月的动线没有任何第二位证人。", category="U", silent=True)
     $ play_bg("ch2_lake_scene")
+    if renpy.loadable("audio/bgm/bgm_yyza_lake_still.ogg"):
+        $ unlock_music("bgm_yyza_lake_still")
+    else:
+        $ unlock_music("bgm_death_quiet")
     $ unlock_music("water")
-    $ unlock_music("bgm_death_quiet")
     scene cg_lake_boat_scene with dissolve
 
     $ unlock_cg("cg_lake_boat_scene")

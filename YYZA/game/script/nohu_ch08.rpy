@@ -136,6 +136,8 @@ label nohu_ch08_walk:
     # [2026-10-23 P1 补接线] W-D16 鹭之池清晨BG（W-D16，2026-10-22 回图后零引用）
     scene bg_nohu_heron_pond_dawn with dissolve
     $ play_bg("nohu_ch08_heron_pond_dawn")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_heron_dawn.ogg"):
+        $ unlock_music("bgm_yyza_nohu_heron_dawn")
     pause 1.5
     # ⭐ 2026-10-29 补挂：cg_nohu_yuki_body_at_pond 的画面就是「水边泥岸俯卧的躯体」，
     #   本句正是它的原生场景（远臣倒在鹭之池畔）——此前该图被错挂在
