@@ -127,7 +127,13 @@ def main():
         out = opt.output / (key + ".ogg")
         if out.exists():
             raise FileExistsError(out)
-        y = normalize(render(score))
+        y = render(score)
+        if key in ("bgm_yyza_crypt", "bgm_yyza_snow"):
+            n = round(.035 * SR)
+            fade = np.sin(np.linspace(0, np.pi / 2, n)) ** 2
+            y[:n] *= fade[:, None]
+            y[-n:] *= fade[::-1, None]
+        y = normalize(y)
         # libsndfile's ctypes path can overflow the stack on a multi-million
         # frame array; write in bounded blocks instead.
         with sf.SoundFile(out, "w", samplerate=SR, channels=2,

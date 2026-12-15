@@ -5,6 +5,9 @@ testsuite dot_partial_letters_white:
     testcase save_after_white_letter:
         pause until screen "main_menu" timeout 15.0
         assert eval not renpy.can_load("1-1") and not renpy.can_load("chapter-d1")
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "◆ 开始游戏"
         advance until "（什么也不问，直接拆。）" timeout 45.0
         click "（什么也不问，直接拆。）"
@@ -52,6 +55,9 @@ testsuite dot_partial_letters_brown:
     testcase save_after_brown_letter:
         pause until screen "main_menu" timeout 15.0
         assert eval not renpy.can_load("1-1") and not renpy.can_load("chapter-d1")
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "◆ 开始游戏"
         advance until "（什么也不问，直接拆。）" timeout 45.0
         click "（什么也不问，直接拆。）"

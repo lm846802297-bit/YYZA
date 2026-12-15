@@ -237,6 +237,12 @@ init -1 python:
     _ZERO_DENOM_PATTERNS = (
         (_zero_denom_re.compile(r"\d+\s*/\s*\d+"), "若干"),           # 1/11、x/45、7/7
         (_zero_denom_re.compile(r"\d+(?:\.\d+)?\s*%"), "一定比例"),   # 64%、36%、93%
+        # 绝对计数（旧版只挡 a/b 与百分比，`45 组`/`3 人` 会漏过去）
+        (_zero_denom_re.compile(r"\d+(?:\.\d+)?\s*(?:组|个|人|位|名|条|种|处|次|份|张|格|枚|件)"), "若干"),
+        # 内部层号 / 单元号（AI 复述会直接剧透层名与解答编号）
+        (_zero_denom_re.compile(r"(?<![A-Za-z0-9])L\s*\d(?![0-9])"), "那一层"),
+        (_zero_denom_re.compile(r"(?<![A-Za-z0-9])[UHPQR]\s*-?\s*\d{1,3}(?![0-9])"), "那处"),
+        (_zero_denom_re.compile(r"(?<![A-Za-z0-9])\d+\.\d+(?![0-9])"), "一定比例"),
     )
 
     def _zero_denom_sanitize(s):

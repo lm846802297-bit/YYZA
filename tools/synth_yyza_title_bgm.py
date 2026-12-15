@@ -38,7 +38,12 @@ def main():
         out = opt.output / (key + ".ogg")
         if out.exists():
             raise FileExistsError(out)
-        y = normalize(render(score))
+        y = render(score)
+        n = round(.035 * SR)
+        fade = np.sin(np.linspace(0, np.pi / 2, n)) ** 2
+        y[:n] *= fade[:, None]
+        y[-n:] *= fade[::-1, None]
+        y = normalize(y)
         # Bounded blocks avoid the libsndfile ctypes stack overflow.
         with sf.SoundFile(out, "w", samplerate=SR, channels=2,
                           format="OGG", subtype="VORBIS") as f:

@@ -116,7 +116,13 @@ testsuite yyza_smoke:
         description "标题画面起·按钮在"
         pause 0.5
         assert screen "main_menu"
-        assert "开始" timeout 5.0
+        # 隔离副本无 persistent：首次进标题会先弹「阅读前须知」模态框，
+        # 它挡住底层导航按钮。按真实玩家路径先确认，再断标题按钮。
+        if eval not getattr(persistent, "content_warning_ack", False):
+            assert "我已了解" timeout 5.0
+            click "我已了解"
+            assert eval persistent.content_warning_ack
+        assert "开始游戏" timeout 5.0
         # ⛔ 这里**不截图**：标题画面自带动效（且每次运行相位不同），实测同一基线
         #    两次运行差 53,016 像素、抬到 8% 容差**仍红**——这种基线只会长期假红，
         #    把人训练成「看到红就忽略」，比没有更坏（判据：恒绿不可信 ⇄ 恒红也不可信）。
@@ -131,6 +137,16 @@ testsuite yyza_smoke:
     #      + 缩放 100%」这套环境钉死，属于另一件事，不在本轮范围。
     #    引擎的 screenshot 能力本身是好的（能落盘、能生成 .diff.png 定位），只是本机环境
     #    不稳定，留着这条记录比留一条恒红的假门禁有价值。
+
+    testcase solution_proof_ids_scrubbed:
+        description "证明文本不把内部编号送上屏"
+        assert eval "U-1" not in solution_proof_player_step("U-1 密室解：钥匙")
+        assert eval "R08" not in solution_proof_player_text("译名破绽 R08 于 L4 层")
+        assert eval "H7" not in solution_proof_player_text("H7 成立时")
+        assert eval "L4" not in solution_proof_player_text("L4 层")
+        assert eval "R0" in solution_proof_player_text("S1: S → R0")
+        assert eval "H16" not in solution_proof_player_conclusion({"conclusion": "H16 的强版本"})
+        assert eval "H1" not in solution_proof_player_conclusion({"conclusion": "H1／H17 无法翻案"})
 
     testcase cg_role_filter_only_applies_to_portrait_chapter:
         description "角色筛选不得把其他章节的 CG 列表清空"
@@ -542,16 +558,32 @@ testsuite yyza_knowledge_context:
         $ _ai_second_week = ai_gate_inject("kisarazu", "几人")
         $ persistent.week_ever_reached = _old_week_ever
         assert eval _first_week == ""
-        assert eval "共犯穷举·结构知识" not in _ai_first_week
-        assert eval "二人组共 45 组" in _second_week
-        assert eval "共犯穷举·结构知识" in _ai_second_week
+        assert eval "旧手记·共犯" not in _ai_first_week
+        assert eval "二人组" in _second_week
+        assert eval "45" not in _second_week
+        assert eval "旧手记·共犯" in _ai_second_week
+        assert eval "45" not in _ai_second_week
 
-    testcase conspiracy_counts_keep_total_and_full_coverage_order:
+    testcase conspiracy_context_stays_qualitative:
         $ _old_week_ever = getattr(persistent, "week_ever_reached", 1)
         $ persistent.week_ever_reached = 2
         $ _context = combo_kg_context("共犯")
         $ persistent.week_ever_reached = _old_week_ever
-        assert eval _context == "【共犯穷举·结构知识】二人组共 45 组，其中满覆盖 12 组；三人组共 120 组，其中满覆盖 66 组（抗单点失效者仅 3 组）；四人组共 210 组，其中满覆盖 160 组"
+        assert eval "二人组" in _context
+        assert eval "三人组" in _context
+        assert eval "四人组" in _context
+        assert eval "全对上" in _context
+        assert eval "45" not in _context
+        assert eval "120" not in _context
+        assert eval "210" not in _context
+
+    testcase conspiracy_context_has_no_internal_ids:
+        $ _coc = co_conspiracy_kg_context("香月和麦卡托能共犯吗", current_layer=5)
+        assert eval "香月 × 麦卡托" in _coc
+        assert eval "互为不在场证明" in _coc
+        assert eval "L5" not in _coc
+        assert eval "P1" not in _coc
+        assert eval "R08" not in _coc
 
     testcase coverage_context_respects_topic_and_truth_unlock:
         $ _old_max_layer = getattr(persistent, "max_layer_ever", 0) or 0
@@ -566,11 +598,49 @@ testsuite yyza_knowledge_context:
         $ persistent.max_layer_ever = _old_max_layer
         assert eval _locked == ""
         assert eval _off_topic == ""
-        assert eval "L5+P4 可覆盖" in _unlocked
-        assert eval "你当前层 L5" in _unlocked
-        assert eval "覆盖率结构知识" not in _ai_locked
-        assert eval "覆盖率结构知识" not in _ai_off_topic
-        assert eval "覆盖率结构知识" in _ai_unlocked
+        assert eval "没有全能解" in _unlocked
+        assert eval "你此刻的读法" in _unlocked
+        assert eval "L5" not in _unlocked
+        assert eval "P4" not in _unlocked
+        assert eval "64%" not in _unlocked
+        assert eval "旧手记·读法" not in _ai_locked
+        assert eval "旧手记·读法" not in _ai_off_topic
+        assert eval "旧手记·读法" in _ai_unlocked
+        assert eval "L5" not in _ai_unlocked
+        assert eval "U-7" not in _ai_unlocked
+        assert eval "64%" not in _ai_unlocked
+
+
+    testcase w_series_context_has_no_internal_ids:
+        $ _old_layer = getattr(store, "layer", 1)
+        $ _old_marks = getattr(store, "timeline_marks", {})
+        $ _old_falsified = getattr(store, "w_series_falsified_rings", [])
+        $ store.layer = 5
+        $ store.timeline_marks = {1: {0: True}, 3: {0: True}, 4: {0: True}}
+        $ store.w_series_falsified_rings = []
+        $ _w = w_series_kg_context("连环清算")
+        $ store.layer = _old_layer
+        $ store.timeline_marks = _old_marks
+        $ store.w_series_falsified_rings = _old_falsified
+        assert eval "U-1" not in _w
+        assert eval "U-7" not in _w
+        assert eval "可证伪" not in _w
+        assert eval "旧手记的边角" in _w
+
+    testcase player_text_strips_internal_case_ids:
+        $ _pt1 = hs_player_text("白粉是 U-2 特有的道具（H27）")
+        $ _pt2 = hs_player_title("（U-1 信封）白色粉末")
+        $ _pt3 = hs_player_text("结论：多侍摩的头被跨单元复用（U-2 柜子→U-3 头顶）")
+        assert eval "U-2" not in _pt1
+        assert eval "H27" not in _pt1
+        assert eval "U-1" not in _pt2
+        assert eval "U-2" not in _pt3
+        assert eval "U-3" not in _pt3
+
+    testcase relay_display_names_stay_plain:
+        $ _dr_names = " ".join(list(DEAD_RELAY_LATER_NAMES.values()) + list(DEAD_RELAY_EARLIER_NAMES.values()))
+        assert eval "U-" not in _dr_names
+        assert eval "＝" not in _dr_names
 
 
 testsuite yyza_ending_records:

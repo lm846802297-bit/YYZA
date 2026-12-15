@@ -13,7 +13,7 @@ init python:
         for sid, state in (hs_results or {}).items():
             if state in want and hs_visible(sid):
                 card = SOLUTION_CARDS[sid]
-                readings.append((card.get("case", ""), sid, hs_escape(card.get("title", sid))))
+                readings.append((hs_case_label(card.get("case", "")), sid, hs_escape(hs_player_title(card.get("title") or "一张卡"))))
         return sorted(readings)
 
 screen story_flowchart_screen():
@@ -112,7 +112,7 @@ screen story_flowchart_screen():
 
             if _hang:
                 null height 6
-                text "还悬着、没被裁定的读法":
+                text "还悬着、没被定论的读法":
                     size 17
                     color "#7a7468"
                 vbox:

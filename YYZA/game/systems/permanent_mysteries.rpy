@@ -28,7 +28,7 @@ screen permanent_mysteries_screen():
                     frame:
                         xfill True background "#1c1814" padding (14, 10, 14, 10)
                         has vbox
-                        text "[m['id']]　[m['question']]":
+                        text "[m['question']]":
                             size 16 color "#cdbfa0" bold True
                         text "[m['note']]":
                             size 12 color "#888"

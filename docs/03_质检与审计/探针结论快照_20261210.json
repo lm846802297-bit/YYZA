@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-10 23:48:25",
- "baseline": "探针结论快照_20261210.json",
+ "generated": "2026-12-10 19:26:55",
+ "baseline": "探针结论快照_20261207.json",
  "probes": [
   {
    "env": "YYZA_L5_HARDCORE_PROBE",
@@ -13,7 +13,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_l5_hardcore_probe_result.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_VIEW_C_PROBE",
@@ -26,7 +26,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_view_c_probe_result.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_SOLUTION_GALLERY_PROBE",
@@ -39,7 +39,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_solution_gallery_probe_result.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_SG_SHOT",
@@ -52,7 +52,7 @@
    "fails": [],
    "verdict": "截图产物（无断言文本）",
    "newest": "tools/_sg_shot_4_proof_H20.png",
-   "days": 33.4
+   "days": 33.2
   },
   {
    "env": "YYZA_SG_UNLOCK",
@@ -65,7 +65,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_sg_unlock_probe_result.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_SI_PROBE",
@@ -78,7 +78,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_si_probe_result.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_HS_SHOT",
@@ -91,7 +91,7 @@
    "fails": [],
    "verdict": "截图产物（无断言文本）",
    "newest": "tools/_hs_shot_4_proof_A10.png",
-   "days": 33.4
+   "days": 33.2
   },
   {
    "env": "YYZA_DRIVE_GAP",
@@ -104,7 +104,7 @@
    "fails": [],
    "verdict": "无断言（统计型/说明型产物）",
    "newest": "tools/_drive_gap_result.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_U2_DEPLOY",
@@ -117,7 +117,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_u2_deploy_result.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_DENOM",
@@ -130,7 +130,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_denom_result.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_SG_MIN",
@@ -143,7 +143,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_sg_min_test.txt",
-   "days": 34.5
+   "days": 34.3
   },
   {
    "env": "YYZA_BIRD_SHOT",
@@ -156,7 +156,7 @@
    "fails": [],
    "verdict": "截图产物（无断言文本）",
    "newest": "tools/_bird_shot_8_ch14_A1_after.png",
-   "days": 33.4
+   "days": 33.2
   },
   {
    "env": "YYZA_NOHU_AUDIO_PROBE",
@@ -169,7 +169,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "_nohu_audio_probe.txt",
-   "days": 24.1
+   "days": 23.9
   },
   {
    "env": "YYZA_W_SERIES_PROBE",
@@ -182,7 +182,7 @@
    "fails": [],
    "verdict": "PASS",
    "newest": "tools/_w_series_probe_result.txt",
-   "days": 32.8
+   "days": 32.6
   },
   {
    "env": "YYZA_MATRIX_SHOTS_PROBE",
@@ -195,7 +195,7 @@
    "fails": [],
    "verdict": "截图产物（无断言文本）",
    "newest": "tools/_matrix_shots_probe.log",
-   "days": 32.8
+   "days": 32.6
   }
  ]
 }

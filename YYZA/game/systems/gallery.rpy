@@ -632,16 +632,21 @@ init python:
         p = MUSIC_CATALOG[tid][3]
         return p if p.startswith("audio/") else "audio/bgm/" + p
 
+    def music_can_play(tid):
+        return (tid in MUSIC_CATALOG and is_music_unlocked(tid)
+                and renpy.loadable(music_track_path(tid)))
+
     def music_is_sfx(tid):
         return MUSIC_CATALOG[tid][2] == "音效"
 
     def music_play_volume(tid):
         """音效按 audio_levels 的系数播（与游戏内 play_sfx 同一响度）；
-        BGM 保持旧行为（不加系数），⛔ 不顺手改既有听感。"""
-        if not music_is_sfx(tid):
-            return 1.0
+        主线原创 BGM 也按剧情音量播；其他曲目保持原有响度。"""
         try:
-            return AUDIO_LEVEL.get(music_track_path(tid), 1.0)
+            path = music_track_path(tid)
+            if music_is_sfx(tid) or path.startswith("audio/bgm/bgm_yyza_"):
+                return AUDIO_LEVEL.get(path, 1.0)
+            return 1.0
         except Exception:
             return 1.0
 
@@ -662,16 +667,18 @@ init python:
     def music_gallery_play(tid, category, loop_mode):
         """音乐鉴赏统一播放入口：记录状态后播放。
         single → loop=True 单曲循环；list/shuffle → loop=False，播完由 timer 自动切曲。"""
-        store.music_cur = tid
-        store.music_category = category
-        store.music_loop_mode = loop_mode
+        if not music_can_play(tid):
+            return
         try:
             _sfx = music_is_sfx(tid)
             renpy.music.play(music_track_path(tid),
                              loop=(loop_mode == "single" and not _sfx),
                              fadein=0.5, relative_volume=music_play_volume(tid))
         except Exception:
-            pass
+            return
+        store.music_cur = tid
+        store.music_category = category
+        store.music_loop_mode = loop_mode
 
     def music_eof_advance():
         """在定时器执行时检查播放状态，再按当前模式切曲。"""
@@ -681,7 +688,7 @@ init python:
         if cur is None or music_is_sfx(cur):
             return
         ids = [tid for tid, *_ in music_by_category(store.music_category)
-               if is_music_unlocked(tid) and not music_is_sfx(tid)]
+               if music_can_play(tid) and not music_is_sfx(tid)]
         if not ids:
             return
         if store.music_loop_mode == "shuffle":
@@ -705,7 +712,12 @@ init python:
         if store.main_menu:
             try:
                 stop_ambience(fade=1.0)
-                play_cue("op", fadein=0.5)
+                title = config.main_menu_music
+                if title and renpy.loadable(title):
+                    if renpy.music.get_playing("music") != title:
+                        renpy.music.play(title, channel="music", loop=True, fadein=0.5)
+                else:
+                    play_cue("op", fadein=0.5)
             except Exception:
                 pass
         renpy.run(Return())
@@ -796,7 +808,7 @@ init python:
         # 2026-11-07：只在本分类**已解锁**的条目里切换。
         #   原来走全表 ⇒ ◀◀/▶▶ 能跳进没解锁的曲目（BGM 是既有小漏，音效则等于把「听过才出现」作废）；
         #   自动切曲 music_eof_advance 早就只取已解锁 ⇒ 此处对齐，两处口径一致。
-        cur_list = [t for t in music_by_category(cat) if is_music_unlocked(t[0])]
+        cur_list = [t for t in music_by_category(cat) if music_can_play(t[0])]
         idx = -1
         for i, t in enumerate(cur_list):
             if t[0] == tid:
@@ -1377,6 +1389,7 @@ screen music_gallery():
                                 SetScreenVariable("autoplay", True),
                                 Function(music_gallery_play, tid, category, loop_mode),
                             ]
+                            sensitive music_can_play(tid)
                             selected (sel == tid)
                             style "music_item"
                             hbox:
@@ -1492,6 +1505,7 @@ screen music_gallery():
                         else:
                             textbutton "▶ 播放":
                                 style "music_ctrl_btn"
+                                sensitive music_can_play(sel)
                                 action [
                                     SetScreenVariable("playing", sel),
                                     SetScreenVariable("autoplay", True),

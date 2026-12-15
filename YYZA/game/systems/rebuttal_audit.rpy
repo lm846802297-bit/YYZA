@@ -102,7 +102,7 @@ init python:
             _roles = []
             for _s in _hit:
                 _c = _cards.get(_s) or {}
-                _titles.append(str(_c.get("title", _s)))
+                _titles.append(str(_c.get("title") or "一条线索"))
                 _roles.append(str(_members.get(_s, "")))
             _out.append({
                 "rid": _rid,
@@ -184,7 +184,7 @@ init python:
                     "axis_name": str(_it.get("axis_name", "")),
                     "group": str(_it.get("group", "")),
                     "sids": [_a, _b],
-                    "titles": [str((_cards.get(_s) or {}).get("title", _s))
+                    "titles": [str((_cards.get(_s) or {}).get("title") or "一条线索")
                                for _s in (_a, _b)],
                     "roles": ["negate", "negate"],
                     "note": str(_it.get("note", "")),

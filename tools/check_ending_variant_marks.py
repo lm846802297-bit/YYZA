@@ -36,7 +36,7 @@
   ⑩ 兜底初始化在场（`data/variables.rpy`）
   ⑪ 本器自证（防「空 == 空」恒真）：写点键数 / 表键数 / 足迹 id 数 / speaker 字面量数
      均须 ≥ 阈值；⛔ 不得拿硬编码事实表当被比对象
-  ⑫ ⛔ 未新增 persistent 键（写入侧一字未动）：两键的**写入点数量与位置**仍是既有 6 处
+  ⑫ 两个已有的 persistent 键各分支按约定文件写入一次，含主动停下的 unspoken。
 
 用法：  python tools/check_ending_variant_marks.py
 退出码：0=全绿 / 1=有 FAIL
@@ -252,8 +252,15 @@ ck("⑪自证：登记表键数 ≥6", len(_tbl) >= 6, str(len(_tbl)))
 ck("⑪自证：足迹写点 id 数 ≥3", len(_wr) >= 3, str(sorted(_wr)))
 ck("⑪自证：speaker 字面量数 ≥4", len(_speakers) >= 4, str(sorted(_speakers)))
 
-# ── ⑫ 写入侧一字未动（写入点数量与键名仍是既有 6 处）──
-ck("⑫写入点数量 = 6（⛔ 本批未动写入侧）", len(_sites) == 6,
+# ── ⑫ 两个已有的 persistent 键。主动停下单列，不能误作指认。──
+_expected_sites = [
+    ("script/n3_branch_unwritten.rpy", "l3_variants", "unwritten"),
+    ("script/n3_vote.rpy", "l3_variants", "nobody"),
+    ("systems/maid_watch.rpy", "l4_variants", "maid_watched"),
+] + [("script/d8_l4_reveal.rpy", "l4_variants", key)
+     for key in ("truth", "unspoken", "unresolved", "killed")]
+ck("⑫每个结案版本均在对应文件中写入一次",
+   sorted((rel, field, key) for rel, _, field, key in _sites) == sorted(_expected_sites),
    "实际 %d：%s" % (len(_sites), _sites))
 ck("⑫写入点全在既定 4 文件",
    sorted({s[0] for s in _sites}) == sorted([

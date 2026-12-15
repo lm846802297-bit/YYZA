@@ -115,6 +115,14 @@ init -1 python:
             }),
         }
 
+    def co_conspiracy_player_label(label):
+        """把数据里的缩写/英文换成玩家面可读词。"""
+        _s = str(label or "")
+        _s = _s.replace("alibi", "不在场证明")
+        _s = _s.replace("（独·", "（单独·")
+        _s = _s.replace("主谋+执行", "主谋与执行")
+        return _s
+
     def co_conspiracy_guess_feedback(subject, target):
         """玩家点击格子的反馈：区分方向镜像、未知格、已揭示格。"""
         try:
@@ -124,17 +132,16 @@ init -1 python:
         key = (a, b) if a <= b else (b, a)
         cell = COCONSPIRACY_EDGES.get(key)
         if cell is None:
-            return {"ok": False, "kind": "unknown", "text": "这条组合尚未揭示，继续收集线索。"}
+            return {"ok": False, "kind": "unknown", "text": "这两个人之间，眼下还看不清。"}
         if a == b:
-            return {"ok": True, "kind": "solo", "text": "%s（单人解·%s）" % (cell["label"], cell.get("ref", ""))}
+            return {"ok": True, "kind": "solo", "text": co_conspiracy_player_label(cell["label"])}
         if subject > target:
-            return {"ok": True, "kind": "mirror", "text": "同（%s，%s）——对称格。" % (target, subject)}
-        return {"ok": True, "kind": "confirmed", "text": "%s（%s%s）已揭示。" % (
-            cell["label"], cell.get("type", ""), ("·" + cell["ref"]) if cell.get("ref") else "")}
+            return {"ok": True, "kind": "mirror", "text": "反过来看，是同一种关系。"}
+        return {"ok": True, "kind": "confirmed", "text": co_conspiracy_player_label(cell["label"])}
 
     def co_conspiracy_evidence_message(token):
         """证据 token 的安全反馈；不虚构剧情跳转。"""
-        return "证据来源 %s 暂未接入剧情跳转。" % str(token).strip()
+        return "这条证据，眼下还没有能翻到的地方。"
 
     def co_conspiracy_kg_context(player_text, current_layer=0):
         """AI 知识查询：玩家问"X 和 Y 能不能搭伙/共犯"时注入。
@@ -165,10 +172,14 @@ init -1 python:
                 continue
             name_a = COCONSPIRACY_NAMES.get(a, str(a))
             name_b = COCONSPIRACY_NAMES.get(b, str(b))
-            label = "%s × %s（%s%s）" % (name_a, name_b, c["type"], ("·" + ref) if ref else "")
-            rows.append(label + " 证据=" + ",".join(c["evidence"]))
+            _type_text = {
+                "独": "单独行动", "证": "互为不在场证明", "接": "接力", "使": "指使",
+                "=": "平等共谋", "M": "主谋与执行", "替": "顶替", "扮": "冒充", "轮": "轮演",
+            }.get(c.get("type", ""), "关系")
+            label = "%s × %s（%s）" % (name_a, name_b, _type_text)
+            rows.append(label + "，有材料可以对照")
         if not rows:
             if current_layer < 1:
-                return "【共犯潜力·结构知识】目前还没有足够线索来确认共犯关系，继续收集。"
+                return "【旧手记·共犯】目前还没有足够线索来确认共犯关系，继续收集。"
             return ""
-        return "【共犯潜力·结构知识】" + "；".join(rows)
+        return "【旧手记·共犯】" + "；".join(rows)

@@ -84,8 +84,9 @@ init python:
             6: ("清单上的名字", "你按下了不接受。控诉清单上，写的是你自己。"),
             7: ("写给死者的曲子", "藏起来的安魂曲——走到最后才听得见。"),
         }
-        _achieved = getattr(persistent, "achieved_endings", []) or []
-        for _l in sorted(set(_achieved)):
+        if _l4_review_branch() != "truth":
+            _end_names[4] = (ending_title_text(4), ending_line_text(4))
+        for _l in sorted(achieved_ending_layers()):
             if _l in _end_names:
                 _n, _d = _end_names[_l]
                 # 🔴 2026-10-11 补读取侧（判据 35dw）：该层的**分支结案版本**（哪一版落地）。
@@ -165,7 +166,7 @@ init python:
                 item_id=_c["id"],
                 name="被推翻的结论",
                 description="一周目你信过的读法——二周目被一条新证据掀翻。",
-                detail="%s → 归因塌回更早的一稿。" % (
+                detail="%s → 原来的说法，塌回更早的一稿。" % (
                     _c["falsify_question"],),
                 section="overturned",
             ))
@@ -174,7 +175,7 @@ init python:
         if _mem_unresolved_available():
             for _m in U_PERMANENT_MYSTERIES:
                 items.append(MemoryItem(
-                    item_id=_m["id"], name=_m["id"],
+                    item_id=_m["id"], name="永远的问号",
                     description=_m["question"],
                     detail=_m["note"], section="unresolved",
                 ))

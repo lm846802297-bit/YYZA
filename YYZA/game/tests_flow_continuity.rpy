@@ -166,6 +166,10 @@ testsuite yyza_flow_continuity:
         assert eval n1_matches_container_location("棺材")
         assert eval not n1_matches_body_location("棺材")
         assert eval n1_matches_body_location("藏在多侍摩的遗体里")
+        assert eval n1_matches_body_location("藏在死者的腹中")
+        assert eval n1_matches_body_location("塞到那具尸体的腹内")
+        assert eval not n1_matches_body_location("不在死者的腹中")
+        assert eval not n1_matches_body_location("藏在尸体腹旁")
 
     # ---- ⑥ 连续指认：失败一次后不锁死，钥匙齐了仍可指认 ------------------
     testcase accusation_can_retry_after_fallback:

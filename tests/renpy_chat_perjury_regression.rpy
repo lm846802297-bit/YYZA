@@ -1,6 +1,8 @@
 # Run in an isolated project copy with isolated saves. The AI provider below is local.
 init python:
-    def regression_chat_provider(messages):
+    def regression_chat_provider(messages, api_key=None):
+        # Accept the older one-argument provider and the session-key provider.
+        assert api_key in (None, "offline-test-only")
         import time
         time.sleep(0.4)
         return "回复[regression_missing_symbol] {b}文字{/b}"
@@ -48,6 +50,7 @@ testsuite regression_chat:
         pause until screen "ai_chat_screen" timeout 12.0
         pause 0.4
         $ ai_provider_chat = regression_chat_provider
+        $ _AIRuntime.api_key = "offline-test-only"
         $ ai_config["enabled"] = True
         $ ai_input_buffer = "ZZQ987650"
         click "发送"
@@ -59,6 +62,8 @@ testsuite regression_chat:
         pause until eval not _AIRuntime.pending.get("kisarazu") timeout 8.0
         pause 0.3
         assert eval renpy.get_screen("ai_chat_screen") and ai_sessions["kisarazu"][-1]["text"] == "回复[regression_missing_symbol] {b}文字{/b}"
+        $ _AIRuntime.api_key = ""
+        $ ai_config["enabled"] = False
         click "离开"
         pause until "REGRESSION_CHAT_RETURNED" timeout 12.0
 

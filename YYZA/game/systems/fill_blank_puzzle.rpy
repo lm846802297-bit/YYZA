@@ -248,7 +248,7 @@ init python:
         if not current_puzzle:
             return
         if not current_puzzle.is_complete():
-            renpy.notify("还有空位没填——先补完再说。")
+            renpy.notify("空位还没填满——先补完再说。")
             return
 
         all_correct, correct_count, wrong_ids = current_puzzle.check_answers()
@@ -325,7 +325,7 @@ screen fill_blank_puzzle():
 
     if current_puzzle:
         # 标题
-        text "🧩 推理拼图 · 第%d层" % current_puzzle.layer:
+        text "🧩 推理拼图":
             xalign 0.5
             yalign 0.05
             size 28

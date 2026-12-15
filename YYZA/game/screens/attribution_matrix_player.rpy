@@ -45,7 +45,7 @@ screen attribution_matrix_player(_as_overlay=False):
         spacing 6
 
         text "嫁祸关系图（跨周目）" size 26 color "#e8ddc8" xalign 0.5
-        text "行 → 列 ＝ 嫁祸方向；? ＝ 尚未揭示" size 14 color "#9a8f78" xalign 0.5
+        text "行 → 列 ＝ 嫁祸方向；? ＝ 还没看清" size 14 color "#9a8f78" xalign 0.5
         text "类型图例：替 设 影 接 共 互 借 指 误" size 12 color "#9a8f78" xalign 0.5
 
         # 🔴 2026-10-11 修（宪法 C3·不暴露计数与缺口）：
@@ -69,7 +69,7 @@ screen attribution_matrix_player(_as_overlay=False):
             spacing 4
             text "反查对象：" size 13 color "#9a8f78" yalign 0.5
             for _tid in _ids:
-                textbutton ATTRIBUTION_DLC_NAMES.get(_tid, str(_tid)):
+                textbutton (ATTRIBUTION_DLC_NAMES.get(_tid) or "某人"):
                     background Solid("#8f6f3b" if _target_filter == _tid else "#241d15")
                     text_size 11
                     action SetScreenVariable("_target_filter", _tid)
@@ -78,7 +78,7 @@ screen attribution_matrix_player(_as_overlay=False):
                 action SetScreenVariable("_target_filter", None)
         if _target_filter:
             text "对象%s：%s" % (
-                ATTRIBUTION_DLC_NAMES.get(_target_filter, str(_target_filter)),
+                (ATTRIBUTION_DLC_NAMES.get(_target_filter) or "某人"),
                 attribution_dlc_unlock_hint(_target_filter)):
                 size 13
                 color "#c9b98a"
@@ -92,7 +92,7 @@ screen attribution_matrix_player(_as_overlay=False):
             # 左上角空位 + 列头
             null width 56
             for t in _ids:
-                text ATTRIBUTION_DLC_NAMES.get(t, str(t)):
+                text (ATTRIBUTION_DLC_NAMES.get(t) or "某人"):
                     size 13
                     color "#b8a27c"
                     xminimum 52
@@ -109,7 +109,7 @@ screen attribution_matrix_player(_as_overlay=False):
                 for s in _ids:
                     hbox:
                         spacing 2
-                        text ATTRIBUTION_DLC_NAMES.get(s, str(s)):
+                        text ATTRIBUTION_DLC_NAMES.get(s, "某人"):
                             size 13
                             color "#b8a27c"
                             xminimum 56
@@ -153,17 +153,11 @@ screen attribution_matrix_player(_as_overlay=False):
                     text "%s（类型：%s）" % (_sel.get("label", "?"), _sel.get("type", "?")):
                         size 17
                         color ATTRIBUTION_DLC_TYPE_COLORS.get(_sel.get("type", "?"), "#e8ddc8")
-                    if _sel.get("evidence"):
-                        hbox:
-                            spacing 6
-                            text "证据：" size 13 color "#9a8f78"
-                            for _ev in _sel.get("evidence", []):
-                                textbutton str(_ev):
-                                    text_size 11
-                                    action SetScreenVariable("_feedback", attribution_dlc_evidence_message(_ev))
+                    # 🔴 2026-12-11：evidence 是 H/R/U/L 内部编号，⛔ 不上屏（C1/C4）
+                    text "这条关系已经被记下来了。" size 13 color "#9a8f78"
                     text "记录于第 %s 周目" % _sel.get("week", "?") size 12 color "#6b7280"
         else:
-            text "点击已解锁格子查看详情" size 13 color "#5c6470" xalign 0.5
+            text "点击亮起的格子查看详情" size 13 color "#5c6470" xalign 0.5
 
         null height 4
 

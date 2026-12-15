@@ -57,13 +57,13 @@ init -1 python:
         except (TypeError, ValueError):
             return {"ok": False, "kind": "invalid", "text": "这不是有效的角色方向。"}
         if key not in ATTRIBUTION_EDGES:
-            return {"ok": False, "kind": "direction", "text": "文件25不支持这条嫁祸方向：主体或对象资格不成立。"}
+            return {"ok": False, "kind": "direction", "text": "这个方向不成立：这两个人之间没有可指认的嫁祸关系。"}
         edge = ATTRIBUTION_EDGES[key]
         if guessed_type and guessed_type != edge.get("type"):
-            return {"ok": False, "kind": "type", "text": "方向成立，但类型判断不对：请区分替罪、设计、影子身份与接力。"}
+            return {"ok": False, "kind": "type", "text": "方向对了，但关系的性质不对——再想想是替罪、设计、影子身份，还是接力。"}
         if not attribution_dlc_is_unlocked(*key):
-            return {"ok": False, "kind": "locked", "text": "这条关系存在，但当前剧情证据尚未揭示。"}
-        return {"ok": True, "kind": "confirmed", "text": "归因成立：" + edge.get("label", "?")}
+            return {"ok": False, "kind": "locked", "text": "这条关系确实存在，只是眼下的证据还说不清。"}
+        return {"ok": True, "kind": "confirmed", "text": "这一处，说得通：" + edge.get("label", "?")}
 
     def attribution_p3_is_trap():
         """P3 的硬保护：只能作为陷阱/误导，不能成为正式解答终点。"""
@@ -104,7 +104,11 @@ init -1 python:
             if not attribution_dlc_is_unlocked(edge_subject, target):
                 locked_count += 1
                 continue
-            rows.append(edge["label"] + "（" + edge["type"] + "，证据=" + ",".join(evidence) + "）")
+            _etype = {
+                "共": "共谋", "替": "替罪", "影": "影子", "误": "误认",
+                "互": "互相嫁祸", "指": "指使", "接": "接力", "借": "借势", "设": "设局",
+            }.get(edge.get("type", ""), "关系")
+            rows.append(edge["label"] + "（" + _etype + "，有材料可以对照）")
         if not rows and locked_count:
-            return "【嫁祸关系·结构知识】你尚未揭示任何一条确切的嫁祸方向，继续收集线索。"
-        return "【嫁祸关系·结构知识】" + "；".join(rows) if rows else ""
+            return "【旧手记·嫁祸】你尚未揭示任何一条确切的嫁祸方向，继续收集线索。"
+        return "【旧手记·嫁祸】" + "；".join(rows) if rows else ""

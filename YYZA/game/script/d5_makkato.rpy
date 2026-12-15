@@ -449,8 +449,7 @@ label d5_corridor_warning:
     elif style_warm_level() == -1:
         makkato "你把他们都当线索看。"
         makkato "省事啊。不过省事的人，常常也会漏掉点东西。"
-    # [U97] 麦卡托的警告（未解之物·无声写入——警告动机零回收，不坐实共犯/知情/演戏）
-    $ add_clue("U97", title="麦卡托的警告", text="麦卡托提醒香月：「你最好注意一下双胞胎。」事后得知，他说这话时早已撞见湖心的无头尸，却未报警。被追问为何警告，他只答「因为我麦卡托是天才嘛」。警告的依据，原作再未交代。", category="U", silent=True)
+    # R29 holds the warning; U97 waits until Makkato gives his account.
     jump ch2_twins
 
 
@@ -635,8 +634,6 @@ label ch2_lake_scene:
     $ add_timeline_mark(5, 1, True)
     "[DARK_LINES['BLANK_10']]"
     $ unit2d_reveal_unit(5)  # 22.3 矩阵：U-5 共犯可行性解锁
-    # [U18] 湖上的沉默（未解之物·无声写入——双胞胎遇害窗口，香月动线无第二证人，与 U11-U17 同构）
-    $ add_clue("U18", title="湖上的沉默", text="双胞胎遇害的那一小时里，香月的动线没有任何第二位证人。", category="U", silent=True)
     $ play_bg("ch2_lake_scene")
     if renpy.loadable("audio/bgm/bgm_yyza_lake_still.ogg"):
         $ unlock_music("bgm_yyza_lake_still")
@@ -758,7 +755,9 @@ label ch2_lake_boat:
     show expression spr_fit_alpha("spr_hiasa_01_ne") as spr_hiasa at sprite_center
     horii "时间是下午一点半至二点半之间。"
     "检视过尸体的堀井刑警报告说。尚未判明哪具是加奈绘，哪具是万里绘。"
+    # Only after the report can U18 refer to the established time window.
     $ notebook_mark_timeline_beat("d5_lake_window")
+    $ add_clue("U18", title="湖上的沉默", text="按照堀井估计的遇害时段，目前没有第二位证人能证实香月当时的行踪。", category="U", silent=True)
     horii "从船里残留的血量来看，两人应该都是在这里被斩首的。"
     tsujimura "日纱婆婆，你能分清万里绘小姐和加奈绘小姐吗？"
     "家政妇摇头。"
@@ -960,12 +959,14 @@ label ch2_hisae_grief:
     "从警部的喉咙深处憋出了一声低吼。"
     $ renpy.music.play("audio/voice/makkato/makkato_042.ogg", channel="voice", loop=False)
     makkato "下午来这里之前我去湖边散过步，碰巧在那里撞见了那对可爱的无头尸。"
-    # [H56] 迟了两个钟头
-    $ add_clue("H56", title="迟了两个钟头", text="麦卡托说，来之前他去湖边散过步。那对无头的双胞胎，他两点过后就看见了。", category="H")
     tsujimura "原来你早就知道啊！是什么时候？"
     $ renpy.music.play("audio/voice/makkato/makkato_043.ogg", channel="voice", loop=False)
     makkato "两点过后啦。我是觉得先来问候你们一声比较好嘛。反正早一点晚一点结果都是一样的。"
     "（这么说，他任由双胞胎的尸体在湖面上漂了两个小时之久？！）"
+    # Record the time only after Makkato supplies it.
+    $ add_clue("H56", title="迟了两个钟头", text="麦卡托说，来之前他去湖边散过步。那对无头的双胞胎，他两点过后就看见了。", category="H")
+    # The earlier sighting is now a disclosed witness statement.
+    $ add_clue("U97", title="麦卡托的警告", text="麦卡托提醒香月注意双胞胎。据他后来自述，提醒前他已在湖边看见尸体，却没有及时报告。被问为什么提醒香月，他只笑称自己是天才，没有交代缘由。", category="U", silent=True)
     "眼见警部就快压不住火，我连忙转换了话题。"
     kozuki "那么，天才的你已经有眉目了吗？"
     $ renpy.music.play("audio/voice/makkato/makkato_044.ogg", channel="voice", loop=False)

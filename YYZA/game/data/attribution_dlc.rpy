@@ -199,8 +199,8 @@ init -1 python:
     def attribution_dlc_evidence_message(token):
         target = attribution_evidence_jump_target(token)
         if not target:
-            return "该证据来源暂无可用定位。"
-        return "证据来源 %s（%s）暂未接入剧情跳转。" % (target.get("id"), target.get("kind"))
+            return "这条证据眼下还没有能翻到的地方。"
+        return "这条证据暂时翻不到对应的场面。"
 
     def attribution_dlc_unlock_hint(target):
         """返回反推提示文本；仅描述对象，不泄露尚未发现的主体。"""

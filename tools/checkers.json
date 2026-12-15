@@ -2062,6 +2062,78 @@
       "note": "★ 2026-10-25 新增（任务 #1 配套）。为什么需要：系数表是自动生成的快照（tools/gen_audio_levels.py），新加 bgm_xxx.mp3 忘重跑生成器 ⇒ 播放按 1.0 原音量 ⇒ 该曲明显比同族大/小，而这类「听感不齐」没有任何现成检查器抓得到（不是语法错/缺文件/布局问题）。判据：rc=0 一一对应；rc=1 有音频缺表项或表项指向已删文件（均点名并给修法 `python tools/gen_audio_levels.py --apply`）；rc=3 表文件不存在（判据 35st）。为什么是 gate（判据 35km 反面）：本轮已把表补全，基线恒绿可维护——新资产漏表是**真回归**，不是存量噪音。实测：磁盘 103 个音频 ↔ 表 103 条。阳性对照 tools/ctrl_check_audio_levels.py（4 情形全绿）。"
     },
     {
+      "file": "check_music_gallery_playback.py",
+      "kind": "gate",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [],
+      "desc": "音乐鉴赏播放回归：曲目缺失/未解锁/播放异常时保持原曲不断播，上一首/下一首与单曲结束推进仍可用（纯 Python 头less：从 gallery.rpy 抽取函数执行）",
+      "note": "★ 2026-12-15 登记（判据 35ms 附带·登记遗漏补）：本器由 `b2d524f4` 引入但未进 checkers.json ⇒ `check_registry_commit` 在收尾档报「新增的器未登记」。判据：rc=0 通过；异常/断言失败 ⇒ rc≠0 判红。只读 gallery.rpy、无外部依赖、不启动 Ren'Py，适合日常门禁。"
+    },
+    {
+      "file": "check_yyza_bgm_loops.py",
+      "kind": "gate",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [],
+      "env_rc": [
+        3
+      ],
+      "desc": "原创 BGM 循环接缝检查：逐首比对首尾各 0.5s 的样本跳变与局部 RMS 步长，抓可测的接缝爆音（需 numpy+soundfile；缺库按 ENV rc=3）",
+      "note": "★ 2026-12-15 登记（判据 35na／35st）：本器由 `5697c9e6` 引入但未登记；登记同时补 `ImportError ⇒ rc=3` 环境分支（⛔ 缺库不再 traceback 成假红）。判据：rc=0 全部 33 首通过；rc=1 有点名曲目跳变超阈值（jump≥0.006 且 ≥6× 局部 RMS 步长）；rc=3 缺 numpy/soundfile，换 `C:\\yyza_tts\\.venv\\Scripts\\python.exe` 复跑即可（本机实测 33/33 PASS）。只读音频、不改文件/存档。"
+    },
+    {
+      "file": "check_yyza_bgm_catalog.py",
+      "kind": "gate",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [],
+      "desc": "原创 BGM 目录完整性：目录条目 ↔ 磁盘 .ogg ↔ audio_levels 表项 ↔ unlock_music 画廊解锁点，逐首对账",
+      "note": "★ 2026-12-15 新增（三十三首扩容后配套）。为什么需要：原创曲目分散在 `music_extra.rpy`（30 首）与 `gallery.rpy`（3 首）两处目录，新增曲目时只补播放映射、漏补音量表或漏写 `unlock_music`，会形成「场景能响但音乐鉴赏永远灰」或「响度按 1.0 原音量」的静默回归，lint/smoke 都抓不到。判据：rc=0 三十三首文件、表项、解锁点全齐；rc=1 逐项点名缺文件／缺表项／缺解锁；rc=3 目录文件不存在。只读源码与文件存在性，无第三方依赖，秒级。"
+    },
+    {
+      "file": "ctrl_music_gallery_playback.py",
+      "kind": "screen",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "desc": "check_music_gallery_playback.py 的阳性对照：真 gallery.rpy 通过，关键函数改名/空文件/路径缺失均能报红",
+      "note": "★ 2026-12-15 新增（判据 35km／35ny：新增 gate 必配 ctrl）。4 情形：① 真文件 rc=0/PASS ② 把 `music_can_play` 改名（模拟函数误删/改名）⇒ rc≠0 ③ 空文件 ⇒ rc≠0 ④ 路径不存在 ⇒ rc≠0。只写 tempfile.mkdtemp，⛔ 不碰真仓；无第三方依赖。"
+    },
+    {
+      "file": "ctrl_yyza_bgm_loops.py",
+      "kind": "screen",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "env_rc": [
+        3
+      ],
+      "desc": "check_yyza_bgm_loops.py 的阳性对照：连续 OGG 通过，首尾跳变/缺文件/无条目均能报红（需 numpy+soundfile）",
+      "note": "★ 2026-12-15 新增（判据 35km／35ny）。4 情形：① 首尾连续 OGG ⇒ rc=0/PASS ② 首尾大幅跳变 ⇒ rc=1 且点名 ③ 表项指向缺失文件 ⇒ rc=1 且点名 ④ 音量表无原创条目 ⇒ rc=1。只写 tempfile.mkdtemp；缺 numpy/soundfile 时自身按 ENV rc=3 退出。"
+    },
+    {
+      "file": "ctrl_yyza_bgm_catalog.py",
+      "kind": "screen",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "desc": "check_yyza_bgm_catalog.py 的阳性对照：文件/表项/解锁点全齐通过，缺文件/缺表项/缺解锁/目录缺失均能报红或判 ENV",
+      "note": "★ 2026-12-15 新增（判据 35km／35ny）。5 情形：① 全齐 rc=0/PASS ② 磁盘缺 .ogg ⇒ rc=1 且点名 ③ 音量表缺表项 ⇒ rc=1 且点名 ④ 缺 unlock_music ⇒ rc=1 且点名 ⑤ 目录文件缺失 ⇒ rc=3/ENV。只写 tempfile.mkdtemp，⛔ 不碰真仓；无第三方依赖。"
+    },
+    {
       "file": "ctrl_audio_levels.py",
       "kind": "screen",
       "ok_rc": [

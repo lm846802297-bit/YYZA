@@ -520,6 +520,7 @@ label after_load:
     $ _backfill_visited_required()
     $ restore_selected_evidence_after_load()
     $ refresh_hisae_evidence_text_after_load()
+    $ repair_legacy_spoiler_notes_after_load()
     $ _pb_on_after_load()
     # 听觉畸变兜底：读档回低层后，把环境床音量对齐到当前层（修高层抽音不回退）
     $ reconcile_layer_audio()

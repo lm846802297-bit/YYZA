@@ -6,7 +6,7 @@ label dot_late_reveal:
     $ main_menu = False
     $ set_story_day(7)
     $ set_layer(2)
-    $ collected = []
+    $ collected = ["H06", "H34"]
     $ persistent.achieved_endings = []
     jump ch3_truth_reveal
 
@@ -222,6 +222,7 @@ label dot_e6():
     $ set_story_day(8)
     $ set_layer(5)
     $ week_count = 3
+    $ persistent.week_ever_reached = 3
     $ collected = ["R11", "R12"]
     $ persistent.achieved_endings = [4, 5, 7]
     $ persistent.ending_variant_seen = {5: {"l5_narrator": 2, "l5_kiyohara": 2, "l5_p1_twin": 2, "l5_p2_yugao_superseded": 2, "l5_p11_innocent": 2}, 6: {"l6_p17_complicit": 3}, 7: {"e7_yugao_mastermind": 2}}
@@ -404,18 +405,78 @@ testsuite dot_pattern_echo_route:
         click "⟳ 重演这段演出"
         advance until screen "pattern_theatre_act1_screen" timeout 7.0
         advance until screen "pattern_theatre_act3_full_screen" timeout 45.0
-        click "○ F-01"
-        click "○ F-02"
-        click "○ T-01"
-        click "○ K-01"
-        click "○ K-02"
-        click "○ D-01"
-        click "○ D-02"
-        click "○ M-01"
-        click "○ X-01"
-        click "○ X-02"
+        click id "pattern_card_0"
+        click id "pattern_card_1"
+        click id "pattern_card_0"
+        assert eval _pattern_full_selected == 0 and len(_pattern_revealed) == 2
+        assert eval renpy.get_displayable("pattern_theatre_act3_full_screen", "pattern_finish") is None
+        click id "pattern_card_2"
+        click id "pattern_card_3"
+        click id "pattern_card_4"
+        click id "pattern_card_5"
+        click id "pattern_card_6"
+        click id "pattern_card_7"
+        click id "pattern_card_8"
+        click id "pattern_card_9"
+        pause 0.8
+        assert eval _pattern_act == 3 and _pattern_full_selected == len(PATTERN_LINES) - 1
+        assert eval pattern_theatre_full_check_done()
+        click "合上这一页"
         advance until eval getattr(store, "dot_qa_echo_story_resumed", False) timeout 10.0
         assert eval _pattern_act == 99
+
+    testcase leave_before_last_card:
+        run Start("dot_pattern_echo_story")
+        advance until screen "hypothesis_panel" timeout 7.0
+        click "⟳ 重演这段演出"
+        advance until screen "pattern_theatre_act3_full_screen" timeout 45.0
+        click id "pattern_card_1"
+        assert eval len(_pattern_revealed) == 1 and not pattern_theatre_full_check_done()
+        click "退出重演"
+        advance until "DOT_NEXT_STORY_LINE" timeout 10.0
+        assert eval _pattern_act == 99 and _pattern_final_card is None
+        assert not screen "pattern_theatre_act3_full_screen"
+        assert not screen "pattern_theatre_echo_exit"
+        advance until "DOT_OUTER_STORY" timeout 8.0
+
+label dot_pattern_chain_start:
+    $ main_menu = False
+    $ set_layer(5)
+    $ timeline_marks = {}
+    $ add_timeline_mark(1, 0, True)
+    $ add_timeline_mark(3, 0, True)
+    $ w_series_reset()
+    $ pattern_theatre_interactivity = "full"
+    $ pattern_theatre_start("awakening", "p16")
+    call pattern_theatre_act3 from _dot_qa_pattern_chain_return
+    return
+
+testsuite dot_pattern_chain:
+    testcase seven_rings:
+        run Start("dot_pattern_chain_start")
+        advance until screen "pattern_theatre_act3_full_screen" timeout 8.0
+        assert eval not w_series_p7b_gate()
+        $ add_timeline_mark(4, 0, True)
+        assert eval w_series_p7b_gate() and len(w_series_chain()) == 7
+        assert eval len(W1_CHAIN_VIZ) == len(CHAIN_LAYOUT) == len(w_series_chain())
+        assert eval {code for _letter, _angle, codes in PATTERN_LETTER_LAYOUT for code in codes} == {entry[0] for entry in PATTERN_LINES}
+        $ _pattern_revealed = set(range(len(PATTERN_LINES) - 1))
+        click id "pattern_card_9"
+        click id "pattern_finish"
+        pause until screen "pattern_theatre_chain_screen" timeout 5.0
+        pause until screen "pattern_theatre_act4_screen" timeout 12.0
+        assert eval _pattern_final_card == list(PATTERN_FINAL_BY_VARIANT["p16"])
+    testcase broken_ring:
+        run Start("dot_pattern_chain_start")
+        advance until screen "pattern_theatre_act3_full_screen" timeout 8.0
+        $ add_timeline_mark(4, 0, True)
+        $ w_series_falsify_ring(3)
+        assert eval not w_series_p7b_gate()
+        $ _pattern_revealed = set(range(len(PATTERN_LINES) - 1))
+        click id "pattern_card_9"
+        click id "pattern_finish"
+        pause until screen "pattern_theatre_act4_screen" timeout 4.0
+        assert not screen "pattern_theatre_chain_screen"
 
 testsuite dot_pattern_modes:
     testcase semi:
@@ -436,16 +497,23 @@ testsuite dot_pattern_modes:
     testcase full:
         run Start("dot_pattern_full")
         advance until screen "pattern_theatre_act3_full_screen" timeout 7.0
-        click "○ F-01"
-        click "○ F-02"
-        click "○ T-01"
-        click "○ K-01"
-        click "○ K-02"
-        click "○ D-01"
-        click "○ D-02"
-        click "○ M-01"
-        click "○ X-01"
-        click "○ X-02"
+        click id "pattern_card_0"
+        click id "pattern_card_1"
+        click id "pattern_card_0"
+        assert eval _pattern_full_selected == 0 and len(_pattern_revealed) == 2
+        assert eval renpy.get_displayable("pattern_theatre_act3_full_screen", "pattern_finish") is None
+        click id "pattern_card_2"
+        click id "pattern_card_3"
+        click id "pattern_card_4"
+        click id "pattern_card_5"
+        click id "pattern_card_6"
+        click id "pattern_card_7"
+        click id "pattern_card_8"
+        click id "pattern_card_9"
+        pause 0.8
+        assert eval _pattern_act == 3 and _pattern_full_selected == len(PATTERN_LINES) - 1
+        assert eval pattern_theatre_full_check_done()
+        click "合上这一页"
         advance until screen "pattern_theatre_act4_screen" timeout 8.0
         assert eval _pattern_final_card == list(PATTERN_FINAL_BY_VARIANT["p17"])
 
@@ -583,5 +651,7 @@ testcase n3_n4_missing_evidence:
     advance until screen "choice" timeout 25.0
     assert eval _n4["kind"] != "choice"
     click "低下头，装作什么都没察觉"
+    advance until screen "ending_screen" timeout 50.0
+    click "〔就这样结束〕"
     advance until screen "main_menu" timeout 50.0
     assert eval "unresolved" in persistent.l4_variants and "truth" not in persistent.l4_variants

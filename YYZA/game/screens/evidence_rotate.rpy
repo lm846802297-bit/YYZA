@@ -12,7 +12,7 @@
 
 screen evidence_rotate_view(cid):
     zorder 210
-    key "K_ESCAPE" action Return()
+    key "game_menu" action Return()
     # 全屏点击层（先声明＝在最底层；Solid/Movie 均不可聚焦 ⇒ 点击穿透至此层）
     button:
         xfill True

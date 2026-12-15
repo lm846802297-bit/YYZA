@@ -97,7 +97,7 @@ label rc_trigger_graduation:
             if not has(_cid):
                 _info = CLUES_H_NEW.get(_cid, {})
                 # [M_A01]–[M_C05] 木更津讲义五题 17 张卡（结业/讲义入口批量发放 · category=M）
-                add_clue(_cid, title=_info.get("title", _cid),
+                add_clue(_cid, title=_info.get("title") or "一条线索",
                          text=_info.get("text", ""), category="M", silent=True)
     call rc_graduation_flow
     return
@@ -114,7 +114,7 @@ label rc_graduation_from_notebook:
             if not has(_cid):
                 _info = CLUES_H_NEW.get(_cid, {})
                 # [M_A01]–[M_C05] 木更津讲义五题 17 张卡（结业/讲义入口批量发放 · category=M）
-                add_clue(_cid, title=_info.get("title", _cid),
+                add_clue(_cid, title=_info.get("title") or "一条线索",
                          text=_info.get("text", ""), category="M", silent=True)
     narrator "（讲义末页，木更津的字迹。他留了五道题。）"
     call rc_graduation_flow

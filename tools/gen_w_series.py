@@ -34,19 +34,26 @@ RUNTIME = ROOT / "YYZA/game/data/w_series.rpy"
 # evidence：22.5 原文未给逐环行号的不编造（[]＝骨架级，可证伪结构本身是资产）。
 W1_CHAIN_SOURCE = [
     {"unit": "U-1", "day": 1, "killer": "畝傍", "evidence": ["L1617"],
-     "label": "畝傍杀伊都·有马（行凶于前夜 3:00–4:00）"},
+     "label": "畝傍杀伊都·有马（行凶于前夜 3:00–4:00）",
+     "victim": "有马"},
     {"unit": "U-2", "day": 3, "killer": "静马", "evidence": ["L3693"],
-     "label": "静马杀畝傍（山部目击上楼·黑色旅行包）"},
+     "label": "静马杀畝傍（山部目击上楼·黑色旅行包）",
+     "victim": "畝傍"},
     {"unit": "U-3", "day": 4, "killer": "X（待指认·须死于更晚的案）", "evidence": [],
-     "label": "X 杀静马（浴室·死后斩首）"},
+     "label": "X 杀静马（浴室·死后斩首）",
+     "victim": "静马"},
     {"unit": "U-4", "day": 4, "killer": "X（待指认·须死于更晚的案）", "evidence": ["R22"],
-     "label": "X 杀多侍摩（开棺单元·一月前毒毙·斩首现于本单元）"},
+     "label": "X 杀多侍摩（开棺案·一月前毒毙·斩首现于本案）",
+     "victim": "多侍摩"},
     {"unit": "U-5", "day": 5, "killer": "X（待指认·须死于更晚的案）", "evidence": [],
-     "label": "X 杀双子（湖心小船）"},
+     "label": "X 杀双子（湖心小船）",
+     "victim": "双子"},
     {"unit": "U-6", "day": 6, "killer": "X（待指认·须死于更晚的案）", "evidence": ["L6430"],
-     "label": "X 杀「日纱」（头置 LP 唱片）"},
+     "label": "X 杀「日纱」（头置 LP 唱片）",
+     "victim": "日纱"},
     {"unit": "U-7", "day": 7, "killer": "链条终点·最后一人", "evidence": [],
-     "label": "终点：最后一人被杀或自刎（W1 骨架原文）"},
+     "label": "终点：最后一人被杀或自刎",
+     "victim": "最后"},
 ]
 
 # W2 分段接力（22.5 W2 原文）：

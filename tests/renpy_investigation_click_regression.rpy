@@ -21,7 +21,7 @@ testsuite dot_hot_hellgate:
     testcase dot_actual_hellgate:
         python:
             dot_hs_site = "hellgate"
-        run Jump("dot_hotspot_start")
+        run Start("dot_hotspot_start")
         pause 0.5
         assert screen "investigation"
         click pos (1110, 221)
@@ -48,7 +48,7 @@ testsuite dot_hot_ito_room:
     testcase dot_actual_ito_room:
         python:
             dot_hs_site = "ito_room"
-        run Jump("dot_hotspot_start")
+        run Start("dot_hotspot_start")
         pause 0.5
         assert screen "investigation"
         click pos (787, 794)
@@ -67,7 +67,7 @@ testsuite dot_hot_hisae_room:
     testcase dot_actual_hisae_room:
         python:
             dot_hs_site = "hisae_room"
-        run Jump("dot_hotspot_start")
+        run Start("dot_hotspot_start")
         pause 0.5
         assert screen "investigation"
         click pos (998, 670)
@@ -86,12 +86,7 @@ testsuite dot_hot_hisae_room:
         pause 0.09
         assert eval hotspot_ripple_active("hisae_room", "hs_h48")
         assert eval has("H48")
-        assert eval investigation_closeup and investigation_closeup["image"] == "cg_lp_schubert_closeup"
-        pause 4.0
-        assert screen "investigation"
-        assert eval not investigation_finishing["hisae_room"] and investigation_closeup["image"] == "cg_lp_schubert_closeup"
-        click pos (960, 500)
-        pause 0.12
+        # 唱片并无物理破损，收齐最后一件物证应直接收束，不能再显示破损版特写。
         assert eval investigation_closeup is None
         assert eval investigation_finishing["hisae_room"]
         pause until "测试：勘验已退出。" timeout 7.0
@@ -101,7 +96,7 @@ testsuite dot_hot_storage:
     testcase dot_actual_storage:
         python:
             dot_hs_site = "storage"
-        run Jump("dot_hotspot_start")
+        run Start("dot_hotspot_start")
         pause 0.5
         assert screen "investigation"
         click pos (1248, 896)
@@ -120,7 +115,7 @@ testsuite dot_hot_makkato_room:
     testcase dot_actual_makkato_room:
         python:
             dot_hs_site = "makkato_room"
-        run Jump("dot_hotspot_start")
+        run Start("dot_hotspot_start")
         pause 0.5
         assert screen "investigation"
         click pos (1440, 918)
@@ -137,7 +132,7 @@ testsuite dot_hot_ossuary:
     testcase dot_actual_ossuary:
         python:
             dot_hs_site = "ossuary"
-        run Jump("dot_hotspot_start")
+        run Start("dot_hotspot_start")
         pause 0.5
         assert screen "investigation"
         click pos (914, 235)
@@ -178,7 +173,7 @@ label dot_hot_skip_optional_seed:
 
 testsuite dot_hot_skip_optional:
     testcase optional_clue_not_awarded_by_skip:
-        run Jump("dot_hot_skip_optional_seed")
+        run Start("dot_hot_skip_optional_seed")
         pause until "测试：勘验已退出。" timeout 8.0
         assert eval investigation_left["makkato_room"] and not has("R08")
 
@@ -186,7 +181,7 @@ testsuite dot_hot_repeat:
     testcase two_taps_get_two_full_feedback_windows:
         python:
             dot_hs_site = "ossuary"
-        run Jump("dot_hotspot_start")
+        run Start("dot_hotspot_start")
         pause 0.5
         click pos (860, 594)
         pause 0.20

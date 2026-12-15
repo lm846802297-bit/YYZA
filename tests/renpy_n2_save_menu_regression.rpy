@@ -29,8 +29,14 @@ testsuite dot_n2_ui:
         assert eval FileCurrentPage() == "1" and not FileLoadable(1)
         click "2"
         assert eval FileCurrentPage() == "2" and FileLoadable(1)
+        click "返回"
+        advance until eval dot_has_choice("「我不知道。」") timeout 10.0
+        assert eval renpy.can_load("2-1") and week_count == 2
     testcase cold_manual:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
@@ -41,6 +47,9 @@ testsuite dot_n2_ui:
         assert eval all(clue_order.count(x) == 1 for x in ("R05","R26","R27"))
     testcase checkpoint_from_manual:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
@@ -50,9 +59,8 @@ testsuite dot_n2_ui:
         pause until screen "load" timeout 12.0
         click "1"
         assert eval FileCurrentPage() == "1" and not FileLoadable(1)
-        click "回到上次选择点"
-        pause until screen "confirm" timeout 8.0
-        click "确定"
+        click id "yyza_recent_checkpoint"
+        assert not screen "confirm"
         advance until screen "notebook_3d_screen" timeout 18.0
         assert eval current_layer() == 1 and saved_story_day == 7 and week_count == 2
         click "合上手帐"

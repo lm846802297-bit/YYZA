@@ -23,7 +23,8 @@ init python:
             _m = store.CLUES_R.get(cid)
         if not _m and hasattr(store, 'CLUES_U') and isinstance(store.CLUES_U, dict):
             _m = store.CLUES_U.get(cid)
-        return _m.get("title", cid) if _m else cid
+        _t = (_m.get("title") if _m else "") or "一条线索"
+        return hs_player_title(_t)
 
 screen notebook_link_editor():
     # Keep the notebook and its selection underneath this modal editor.
@@ -118,7 +119,7 @@ screen notebook_link_editor():
                                     spacing 4
                                     for _cid in get_all_clue_ids():
                                         $ _meta = clue_meta.get(_cid, {})
-                                        $ _title = _meta.get("title", _cid)
+                                        $ _title = hs_player_title(_meta.get("title") or "一条线索")
                                         if _sel_a == _cid:
                                             $ _bg = Solid("#2a2c24", alpha=0.95)
                                         else:
@@ -152,7 +153,7 @@ screen notebook_link_editor():
                                     spacing 4
                                     for _cid in get_all_clue_ids():
                                         $ _meta = clue_meta.get(_cid, {})
-                                        $ _title = _meta.get("title", _cid)
+                                        $ _title = hs_player_title(_meta.get("title") or "一条线索")
                                         if _sel_b == _cid:
                                             $ _bg = Solid("#2a2c24", alpha=0.95)
                                         else:

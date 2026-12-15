@@ -30,6 +30,7 @@ screen silhouette_gallery_screen():
     frame:
         xalign 0.5 yalign 0.2 xsize 900 ysize 650 background "#2a2520" padding (25, 25, 25, 25)
         grid 3 3 spacing 20:
+            allow_underfull True
             for person in SUSPECT_SILHOUETTES:
                 frame:
                     xsize 250 ysize 180 background "#3a3530" padding (15, 15, 15, 15)

@@ -16,12 +16,12 @@ init -1 python:
 
     # 后案号 → 死者显示名（12 人编号里没有死者接力位，单独维护）
     DEAD_RELAY_LATER_NAMES = {
-        2: "畝傍", 3: "静马", 4: "多侍摩", 7: "U-7 死者（麦卡托/菅彦/雾绘）",
+        2: "畝傍", 3: "静马", 4: "多侍摩", 7: "最后一人",
     }
     # 前案日历日 → 案件显示名
     DEAD_RELAY_EARLIER_NAMES = {
-        1: "U-1（伊都·有马）", 3: "U-2（畝傍）", 4: "U-3（静马）",
-        5: "U-5（双子）", 6: "U-6（日纱＝椎月）",
+        1: "伊都·有马", 3: "畝傍", 4: "静马",
+        5: "双子", 6: "日纱",
     }
 
     # 22.4 死者接力矩阵（生成器 gen_dead_relay.py 维护，勿手改）
@@ -96,9 +96,9 @@ init -1 python:
             later_name = DEAD_RELAY_LATER_NAMES.get(later, str(later))
             earlier_name = DEAD_RELAY_EARLIER_NAMES.get(earlier, str(earlier))
             if c.get("status") == "designer":
-                rows.append("%s（仅设计者，%s）" % (later_name, earlier_name))
+                rows.append("%s（还没有能坐实的依据，%s）" % (later_name, earlier_name))
             else:
-                rows.append("%s 可覆盖 %s" % (later_name, earlier_name))
+                rows.append("%s 能与 %s 接上" % (later_name, earlier_name))
         if not rows:
-            return "【死者接力·结构知识】你尚未揭示任何前案的真相，无法核对接力关系。"
-        return "【死者接力·结构知识】" + "；".join(rows)
+            return "【旧手记·接力】你尚未揭示任何前案的真相，无法核对接力关系。"
+        return "【旧手记·接力】" + "；".join(rows)

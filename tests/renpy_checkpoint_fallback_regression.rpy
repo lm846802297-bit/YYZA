@@ -30,9 +30,8 @@ testsuite dot_cp_fallback:
         pause until "QA checkpoint menu anchor." timeout 12.0
         run ShowMenu("load")
         pause until screen "load" timeout 12.0
-        click "回到上次选择点"
-        pause until screen "confirm" timeout 8.0
-        click "确定"
+        click id "yyza_recent_checkpoint"
+        assert not screen "confirm"
         pause until "QA checkpoint three." timeout 12.0
         assert eval dot_cp_fallback_token == 3
 
@@ -43,9 +42,8 @@ testsuite dot_cp_fallback:
         assert eval "n4" in persistent.checkpoint_unlocked and not renpy.can_load("checkpoint-n4") and renpy.can_load("checkpoint-n3")
         run ShowMenu("load")
         pause until screen "load" timeout 12.0
-        click "回到上次选择点"
-        pause until screen "confirm" timeout 8.0
-        click "确定"
+        click id "yyza_recent_checkpoint"
+        assert not screen "confirm"
         pause until "QA checkpoint three." timeout 12.0
         assert eval dot_cp_fallback_token == 3 and "n4" in persistent.checkpoint_unlocked
 
@@ -83,9 +81,8 @@ testsuite dot_cp_fallback:
         run SetField(persistent, "checkpoint_unlocked", {"n2", "n4"})
         run ShowMenu("load")
         pause until screen "load" timeout 12.0
-        click "回到上次选择点"
-        pause until screen "confirm" timeout 8.0
-        click "确定"
+        click id "yyza_recent_checkpoint"
+        assert not screen "confirm"
         advance until screen "notebook_3d_screen" timeout 18.0
         assert eval current_layer() == 1 and saved_story_day == 7 and week_count == 2
         click "合上手帐"

@@ -46,7 +46,7 @@ init python:
 
     def rt_display_name(uid):
         cfg = RETRIAL_UNITS.get(uid, {})
-        return cfg.get("name", uid)
+        return hs_player_title(cfg.get("name") or "一段重审")
 
     def rt_evidence_sid(uid):
         """新证据场景 ID（指向 MEMORY_SCENARIOS）。"""
@@ -223,7 +223,7 @@ init python:
         if not _correct:
             # 击穿点选错——静默拒绝，不指错因（零分母）；可重选
             return {"verdict": "partial", "success": False,
-                    "message": "（旧结论里，还有一处先后没对上。）"}
+                    "message": "（旧结论里，有一处先后没对上。）"}
 
         # ---- 拍 4：重结 ----
         return rt_record(uid)

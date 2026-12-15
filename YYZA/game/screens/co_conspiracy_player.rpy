@@ -49,7 +49,7 @@ screen co_conspiracy_player(_as_overlay=False):
         spacing 6
 
         text "谁能和谁搭伙" size 26 color "#e8ddc8" xalign 0.5
-        text "行 × 列 ＝ 能搭伙做凶手；? ＝ 尚未揭示" size 14 color "#9a8f78" xalign 0.5
+        text "行 × 列 ＝ 能搭伙做凶手；? ＝ 还没看清" size 14 color "#9a8f78" xalign 0.5
         text "图例：单独·互证·接力·指使·共谋·主谋" size 12 color "#9a8f78" xalign 0.5
 
         # ── 共犯潜力 / 死者接力 tab 切换（§6.9.2.3）──────────────
@@ -73,7 +73,7 @@ screen co_conspiracy_player(_as_overlay=False):
             spacing 4
             text "反查角色：" size 13 color "#9a8f78" yalign 0.5
             for _tid in _ids:
-                textbutton COCONSPIRACY_NAMES.get(_tid, str(_tid)):
+                textbutton COCONSPIRACY_NAMES.get(_tid, "某人"):
                     background Solid("#8f6f3b" if _subject_filter == _tid else "#241d15")
                     text_size 11
                     action SetScreenVariable("_subject_filter", _tid)
@@ -88,8 +88,8 @@ screen co_conspiracy_player(_as_overlay=False):
             $ _relay_rows = dead_relay_player_cells(set((getattr(store, "timeline_marks", {}) or {}).keys()))
             text "后面的人，死前能不能对前面的案子动过手" size 13 color "#9a8f78" xalign 0.5
             for _rc in _relay_rows:
-                $ _later_name = DEAD_RELAY_LATER_NAMES.get(_rc["later_case"], str(_rc["later_case"]))
-                $ _earlier_name = DEAD_RELAY_EARLIER_NAMES.get(_rc["earlier_day"], str(_rc["earlier_day"]))
+                $ _later_name = DEAD_RELAY_LATER_NAMES.get(_rc["later_case"], "一人")
+                $ _earlier_name = DEAD_RELAY_EARLIER_NAMES.get(_rc["earlier_day"], "一人")
                 text "%s → %s（%s）" % (
                     _later_name, _earlier_name,
                     "只能看着别人布置" if _rc["status"] == "designer" else "生前来得及动手"):
@@ -107,7 +107,7 @@ screen co_conspiracy_player(_as_overlay=False):
                 spacing 2
                 null width 56
                 for t in _ids:
-                    text COCONSPIRACY_NAMES.get(t, str(t)):
+                    text COCONSPIRACY_NAMES.get(t, "某人"):
                         size 13
                         color "#b8a27c"
                         xminimum 52
@@ -124,7 +124,7 @@ screen co_conspiracy_player(_as_overlay=False):
                     for s in _ids:
                         hbox:
                             spacing 2
-                            text COCONSPIRACY_NAMES.get(s, str(s)):
+                            text COCONSPIRACY_NAMES.get(s, "某人"):
                                 size 13
                                 color "#b8a27c"
                                 xminimum 56
@@ -141,7 +141,7 @@ screen co_conspiracy_player(_as_overlay=False):
                                     $ _unlocked = _key in _visible
                                     $ _known = _key in COCONSPIRACY_EDGES
                                     $ _e = _visible.get(_key) if _unlocked else None
-                                    $ _typ = COCONSPIRACY_TYPE_LABEL.get(_e.get("type", "?"), _e.get("type", "?")) if _e else ("?" if _known else "")
+                                    $ _typ = COCONSPIRACY_TYPE_LABEL.get(_e.get("type", "?"), "?") if _e else ("?" if _known else "")
                                     $ _selected = _sel_key == _key
                                     $ _filtered = (_subject_filter is None
                                                   or _subject_filter == s or _subject_filter == t)
@@ -176,22 +176,13 @@ screen co_conspiracy_player(_as_overlay=False):
                 padding (16, 10)
                 vbox:
                     spacing 4
-                    text "%s（类型：%s%s）" % (_sel.get("label", "?"), COCONSPIRACY_TYPE_LABEL.get(_sel.get("type","?"), _sel.get("type","?")),
-                                               ("·" + _sel.get("ref")) if _sel.get("ref") else ""):
+                    # 🔴 2026-12-11：ref／evidence 编号／note 均为开发注记，⛔ 不上屏（C1/C4）
+                    text "%s（类型：%s）" % (co_conspiracy_player_label(_sel.get("label", "?")),
+                                               COCONSPIRACY_TYPE_LABEL.get(_sel.get("type", "?"), "?")):
                         size 17
                         color "#e8ddc8"
-                    if _sel.get("evidence"):
-                        hbox:
-                            spacing 6
-                            text "证据：" size 13 color "#9a8f78"
-                            for _ev in _sel.get("evidence", []):
-                                textbutton str(_ev):
-                                    text_size 11
-                                    action SetScreenVariable("_feedback",
-                                                             co_conspiracy_evidence_message(_ev))
-                    text _sel.get("note", "") size 12 color "#6b7280"
         else:
-            text "点击已揭示格子查看详情" size 13 color "#5c6470" xalign 0.5
+            text "点击亮起的格子查看详情" size 13 color "#5c6470" xalign 0.5
 
         null height 6
 

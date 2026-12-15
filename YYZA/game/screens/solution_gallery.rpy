@@ -105,7 +105,7 @@ init python:
         for _sid in sorted(_cards):
             _st = str(_ex.get(_sid, "alive"))
             _r = str(_res.get(_sid, ""))
-            _title = str(_cards[_sid].get("title", ""))
+            _title = str(hs_player_title(_cards[_sid].get("title", "")))
             if _st == "revisited":
                 # 追记（若有）——⛔ 只写追问，不写结论
                 _note = ""
@@ -301,7 +301,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
 
                                 ## 该区条目：一行一条，点开看证明
                                 for _sid, _pf in _sitems:
-                                    $ _stitle = _pf.get("title", _sid)
+                                    $ _stitle = hs_player_title(_pf.get("title") or "一张卡")
                                     textbutton "·　{}".format(_stitle):
                                         text_size 22
                                         text_color "#d8cbb8"
@@ -394,7 +394,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                             color "#6a6258"
 
                         for _fk, _unit, _code, _fname, _fcnt in b_family_list():
-                            textbutton "·　{}　{}".format(_unit, _fname):
+                            textbutton "·　{}　{}".format(hs_case_label(_unit), _fname):
                                 text_size 22
                                 text_color "#d8cbb8"
                                 text_hover_color "#f3e2bc"
@@ -423,12 +423,9 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                         for _it in _fam_items:
                             vbox:
                                 spacing 2
-                                text "·　{}".format(_it["name"]):
+                                text "·　{}".format(hs_player_title(_it["name"])):
                                     size 20
                                     color "#d8cbb8"
-                                text "　　{}".format(_it["id"]):
-                                    size 13
-                                    color "#5a5048"
 
         ## ============================================================
         ## 模式 C：搜索（B 系 428 条）
@@ -482,10 +479,10 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                             for _it in _sg_hits:
                                 vbox:
                                     spacing 2
-                                    text "·　{}".format(_it["name"]):
+                                    text "·　{}".format(hs_player_title(_it["name"])):
                                         size 20
                                         color "#d8cbb8"
-                                    text "　　{}　{}".format(_it["fam_label"], _it["id"]):
+                                    text "　　{}".format(_it["fam_name"]):
                                         size 13
                                         color "#5a5048"
 
@@ -497,7 +494,7 @@ screen solution_proof_view(sid=""):
     zorder 50
 
     $ _pf = solution_proof(sid)
-    $ _ptitle = _pf.get("title", sid)
+    $ _ptitle = hs_player_title(_pf.get("title") or "一张卡")
 
     add Solid("#050403")
 

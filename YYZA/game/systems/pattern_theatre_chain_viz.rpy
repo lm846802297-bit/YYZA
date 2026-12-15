@@ -4,7 +4,7 @@
 # 用于觉醒演出中展示 W1 连锁清算链的红箭头连接动画
 # 插入在 Act 3 排除演出之后、Act 4 合页之前
 #
-# 数据来源：W1_CHAIN_VIZ（从 data/w_series.rpy 导入）
+# 数据来源：W1_CHAIN_VIZ（由 w_series_chain() 提供）
 # 数据格式：[(unit, day, killer), ...]
 # ============================================================================
 
@@ -20,13 +20,14 @@ init python:
     _chain_spacing = 240  # 节点间距
     _node_y = 540         # 节点垂直居中（1080p 高度的一半）
 
-    for _i, (_unit, _day, _killer) in enumerate(W1_CHAIN_VIZ):
+    for _i, (_unit, _day, _killer, _victim) in enumerate(W1_CHAIN_VIZ):
         _x = _chain_start_x + _i * _chain_spacing
         CHAIN_LAYOUT.append({
             "index": _i,
             "unit": _unit,
             "day": _day,
             "killer": _killer,
+            "victim": _victim,
             "x": _x,
             "y": _node_y,
         })
@@ -50,11 +51,10 @@ init python:
 ## ATL 动画：箭头绘制
 ## ===========================================================================
 # 箭头从起点逐渐延伸到终点（模拟红箭头连接效果）
-transform chain_arrow_draw(duration=0.8):
-    # 使用 xsize 控制箭头的绘制进度
-    xsize 0
-    linear duration xsize 120  # 箭头总长度约 120px（从起点到终点）
-
+transform chain_arrow_draw(delay=0.0):
+    xzoom 0.0
+    pause delay
+    linear 0.6 xzoom 1.0
 
 ## ===========================================================================
 ## ATL 动画：节点淡入
@@ -79,7 +79,7 @@ screen pattern_theatre_chain_screen():
         background Solid("#0a0806")
 
     # 标题
-    text "连环清算 · 觉醒揭示":
+    text "手帐 · 连环清算":
         xpos 0.5 xanchor 0.5
         ypos 80 yanchor 0.0
         size 32
@@ -88,7 +88,7 @@ screen pattern_theatre_chain_screen():
         font "fonts/SourceHanSerifSC-Regular.otf"
 
     # 副标题
-    text "每一桩命案的凶手，都死在下一桩里":
+    text "假如前一案的凶手，成了下一案的死者……":
         xpos 0.5 xanchor 0.5
         ypos 130 yanchor 0.0
         size 16
@@ -105,55 +105,57 @@ screen pattern_theatre_chain_screen():
         add Solid("#a04030"):
             xpos _arrow["start_x"]
             ypos _arrow["start_y"]
-            xsize 0
-            ysize 4
-            at chain_arrow_draw(0.8)
+            xsize _arrow["end_x"] - _arrow["start_x"]
+            ysize 3
+            at chain_arrow_draw(_delay)
 
         # 箭头尖端（三角形）
-        add Solid("#a04030"):
-            xpos _arrow["end_x"] - 10
-            ypos _arrow["start_y"] - 6
-            xsize 12
-            ysize 12
-            at chain_node_fadein(_delay + 0.8)
+        text "〉":
+            xpos _arrow["end_x"] - 6
+            ypos _arrow["start_y"] + 1 yanchor 0.5
+            size 26
+            color "#a04030"
+            font "fonts/SourceHanSerifSC-Regular.otf"
+            at chain_node_fadein(_delay + 0.5)
 
     # 节点（圆形 + 文字）
     for _node in CHAIN_LAYOUT:
         $ _delay = _node["index"] * 0.6
 
         # 节点圆圈（金色）
-        add Solid("#b8924a"):
-            xpos _node["x"] - 30
+        add Solid("#553f22"):
+            xpos _node["x"] - 52
             ypos _node["y"] - 30
-            xsize 60
+            xsize 104
             ysize 60
             at chain_node_fadein(_delay)
 
-        # 节点编号（白色）
-        text _node["unit"]:
+        # 死者短名（白色；⛔ 不显示 U-N 内部编号）
+        $ _victim_short = "最后一人" if _node["victim"] == "最后" else _node["victim"]
+        text _victim_short:
             xpos _node["x"] xanchor 0.5
             ypos _node["y"] yanchor 0.5
-            size 18
+            size 20
             color "#ffffff"
             bold True
             font "fonts/SourceHanSerifSC-Regular.otf"
             at chain_node_fadein(_delay)
 
         # 日期标签（金色小字）
-        text "Day %d" % _node["day"]:
+        text "第%d天" % _node["day"]:
             xpos _node["x"] xanchor 0.5
             ypos _node["y"] + 50 yanchor 0.0
-            size 14
+            size 18
             color "#d4b886"
             font "fonts/SourceHanSerifSC-Regular.otf"
             at chain_node_fadein(_delay + 0.2)
 
-        # 凶手信息（白色小字）
-        $ _killer_short = _node["killer"][:10] if len(_node["killer"]) > 10 else _node["killer"]
-        text _killer_short:
+        # 凶手信息（白色小字；⛔ 不显示「待指认」等长注解）
+        $ _killer_short = _node["killer"].split("（")[0].split("·")[0]
+        text ("？" if _killer_short == "X" else _killer_short):
             xpos _node["x"] xanchor 0.5
             ypos _node["y"] - 50 yanchor 1.0
-            size 12
+            size 18
             color "#d4c5a9"
             font "fonts/SourceHanSerifSC-Regular.otf"
             at chain_node_fadein(_delay + 0.2)
@@ -172,8 +174,8 @@ label pattern_theatre_chain:
     show screen pattern_theatre_chain_screen
     play sound "audio/sfx/sfx_chain.wav" fadein 0.5
 
-    # 等待动画完成（7个节点 × 0.6s + 动画时间）
-    pause 6.0
+    # 与前后两幕一致，模态演出屏不能挡住脚本的计时器。
+    $ renpy.pause(6.0, modal=False)
 
     # 隐藏屏幕
     hide screen pattern_theatre_chain_screen
@@ -181,16 +183,3 @@ label pattern_theatre_chain:
 
     # 进入 Act 4
     jump pattern_theatre_act4
-
-
-## ===========================================================================
-## 修改 Act 3 结束逻辑：插入清算链演出
-## ===========================================================================
-# 在 pattern_theatre_act3 label 的最后添加分支：
-#   if w_series_p7b_gate():
-#       jump pattern_theatre_chain
-#   else:
-#       jump pattern_theatre_act4
-#
-# 注意：这需要修改 pattern_theatre.rpy 中的 Act 3 结束逻辑
-# 见 pattern_theatre.rpy 第 348-350 行

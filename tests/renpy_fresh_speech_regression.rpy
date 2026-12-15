@@ -10,7 +10,11 @@ label dot_meta_speech_repeat:
 testsuite dot_organic:
     testcase first:
         assert screen "main_menu"
-        click "开始"
+        if "我已了解":
+            click "我已了解"
+            pause 0.3
+        assert eval persistent.content_warning_ack
+        click "◆ 开始游戏"
         skip fast until screen "choice" timeout 35.0
         pause 0.35
         click "（什么也不问，直接拆。）"

@@ -217,7 +217,7 @@ screen elimination_trace_screen():
                     hbox:
                         spacing 10
                         text "你排除了：" style "receipt_label"
-                        text "[elim_l1_count] 条假说" style "receipt_content_dim"
+                        text "若干条假说" style "receipt_content_dim"
                     
                     hbox:
                         spacing 10
@@ -236,7 +236,7 @@ screen elimination_trace_screen():
                     hbox:
                         spacing 10
                         text "你排除了：" style "receipt_label"
-                        text "之前的结论 + [elim_l3_count] 条假说" style "receipt_content_dim"
+                        text "之前的结论 + 若干条假说" style "receipt_content_dim"
                     
                     hbox:
                         spacing 10
@@ -255,7 +255,7 @@ screen elimination_trace_screen():
                     hbox:
                         spacing 10
                         text "你排除了：" style "receipt_label"
-                        text "之前的所有结论 + [elim_l4_count] 条假说" style "receipt_content_dim"
+                        text "之前的所有结论 + 若干条假说" style "receipt_content_dim"
                     
                     hbox:
                         spacing 10
@@ -528,6 +528,8 @@ init python:
           · layer 缺失时回退启发式：U1- 前缀 → 初期；nature 含 L3/L4 → 对应段；否则不归段。
         诚实限制：hs_results 无时间戳，layer 0 的卡无法还原"玩家何时驳回"——按最早可得就近归段。
         """
+        if (card or {}).get("case") == "C1":
+            return None
         L = (card or {}).get("layer", None)
         if L is None:
             # 回退启发式（仅当卡缺 layer 字段——实测 348 张全部带字段，此路理论兜底）
@@ -632,15 +634,15 @@ init python:
             return "［若干线索］"
         
         try:
-            from store import CLUES
+            from store import CLUES, CLUES_H_NEW
             evidence_names = []
             for clue_id in drive_list[:3]:  # 最多显示3个
-                if clue_id in CLUES:
-                    name = CLUES[clue_id].get("title", clue_id)
-                    evidence_names.append(f"［{name}］")
+                _info = CLUES.get(clue_id) or CLUES_H_NEW.get(clue_id) or {}
+                name = hs_player_title(_info.get("title") or "一条线索")
+                evidence_names.append(f"［{name}］")
             
             if len(drive_list) > 3:
-                evidence_names.append(f"等 {len(drive_list)} 条线索")
+                evidence_names.append("等若干线索")
             
             return "".join(evidence_names) if evidence_names else "［若干线索］"
         except:

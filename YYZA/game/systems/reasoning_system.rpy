@@ -176,6 +176,16 @@ init python:
         "RC_L4_001": ("U1-C1",),           # 备用钥匙被取用、覆灰非原状
     }
 
+    def rc_confirms_hypothesis(sid):
+        """两种顺序共用一套条件。先做完推理链再提交，也应得到相同结果。"""
+        if not any(cid in completed_reasoning_chains and sid in cards
+                   for cid, cards in _RC_CONFIRMED_HYPOTHESES.items()):
+            return False
+        _card = SOLUTION_CARDS.get(sid) or {}
+        _nature = str(_card.get("nature", ""))
+        return (hs_visible(sid) and "✅" in _nature and "不可证伪" not in _nature
+                and hs_drive_state(sid) == "full")
+
     def _rc_link_hypothesis(cid):
         """将本链直接证实、玩家已提交且当前可见的假设标为 verified。"""
         _results = getattr(store, "hs_results", None)
@@ -186,19 +196,15 @@ init python:
         for _sid in _RC_CONFIRMED_HYPOTHESES.get(cid, ()):
             if _results.get(_sid) not in ("thought", "partial"):
                 continue
-            if not hs_visible(_sid):
-                continue
-            _card = SOLUTION_CARDS.get(_sid) or {}
-            _nature = str(_card.get("nature", ""))
-            if "✅" not in _nature or "不可证伪" in _nature:
-                continue
-            if not all(has(_clue) for _clue in (_card.get("drive", []) or [])):
+            if not rc_confirms_hypothesis(_sid):
                 continue
             _results[_sid] = "verified"
+            hs_timeline_add(_sid)
             _linked_count += 1
 
         if _linked_count > 0:
             store.hs_chain_link_toast = True
+            hs_check_achievements()
         return _linked_count
 
     def rc_check_all_newly_available():

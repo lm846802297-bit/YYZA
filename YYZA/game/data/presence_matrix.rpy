@@ -168,4 +168,4 @@ init -1 python:
                 rows.append("第 %d 天：可动手 %s；不在场 %s" % (d, ok_txt, no_txt))
         if not rows:
             return ""
-        return "【在场者总表·排除法数据】" + "；".join(rows)
+        return "【当日行动参照】" + "；".join(rows)

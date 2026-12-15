@@ -72,28 +72,37 @@ init python:
         "P-P5（P5-b）",
         "P-P8",
         "P-P9",
-                "P-P5",
+        "P-P5",
         "P-P7",
         "P-P11",
     ]
 
     # Act 3 逐卡数据：[(pattern_id, pattern_line), ...]
     PATTERN_LINES = []
+    PATTERN_TITLES = []
     for _rid in PATTERN_ORDER:
         _card = SOLUTION_CARDS.get(_rid)
         if _card is None:
             raise Exception("[PATTERN] SOLUTION_CARDS 缺 %s（请检查 gen_solution_cards_rpy.py PATTERN_MAP）" % _rid)
         PATTERN_LINES.append((_card["pattern_id"], _card["pattern_line"]))
+        PATTERN_TITLES.append(_card.get("title", ""))
+
+    def pt_player_line(s):
+        """排除演出用：去掉 pattern_id 前缀与开发编号，再走通用玩家面清洗。"""
+        import re
+        _s = str(s or "")
+        _s = re.sub(r"^[A-Z]-\d+[，,]\s*", "", _s)
+        _s = _s.replace("U-1 到 U-4", "前四案").replace("U-1～U-4", "前四案")
+        _s = _s.replace("L5 的", "那条推理的").replace("L5", "那条推理")
+        _s = _s.replace("第五层", "这条推理")
+        return hs_player_text(_s)
 
     # W1 连锁清算链数据源（File 26 §26.3.1 · 引用 W1_CHAIN 常量）
     # 供觉醒演出「清算链可视化」Phase 4+ 使用
     # 格式：[(unit, day, killer, label), ...]
-    W1_CHAIN_VIZ = []
-    try:
-        from data.w_series import W1_CHAIN as _w1
-        W1_CHAIN_VIZ = [(r["unit"], r["day"], r["killer"]) for r in _w1]
-    except Exception:
-        pass  # W1_CHAIN 未加载时降级为空，不影响演出
+    # w_series.rpy 在 init -1 中注册到 store，并非可由 Python import 的模块。
+    W1_CHAIN_VIZ = [(r["unit"], r["day"], r["killer"], r.get("victim", ""))
+                    for r in w_series_chain()]
 
     # Act 4 三结局分歧：剩余的一张卡 ID
     # P15 (hs_reflect_fired >= 14 且 hs_ai_reflect_fired == 0) → X-01 (P-P7)
@@ -115,12 +124,8 @@ init python:
     # 坐标中心 (960, 540)，半径 220——Act 2 screen 用此表定位。
     import math as _math
     PATTERN_LETTER_LAYOUT = [
-        ("F", -90, ["F-01", "F-02"]),
-        ("T", -30, ["T-01"]),
-        ("K", 30,  ["K-01", "K-02"]),
-        ("D", 90,  ["D-01", "D-02", "D-03"]),
-        ("M", 150, ["M-01"]),
-        ("X", 210, ["X-01", "X-02"]),
+        (letter, angle, [code for code, line in PATTERN_LINES if code.startswith(letter + "-")])
+        for letter, angle in zip("FTKDMX", (-90, -30, 30, 90, 150, 210))
     ]
     PATTERN_LETTER_POSITIONS = []
     _PT_CX, _PT_CY, _PT_R = 960, 540, 220
@@ -213,33 +218,22 @@ init python:
             renpy.music.stop(channel="voice", fadeout=0.2)
 
     def _pattern_echo_done():
-        """回响页版判定：echo 演出结束（Act 3 放完 11 卡）。"""
+        """回响页版判定：排除演出结束或玩家已退出重演。"""
         return store._pattern_source == "echo" and store._pattern_act >= 4
 
     def pattern_theatre_full_reveal(idx):
-        """Full Interactive: 手动揭示第 idx 张卡片。
-        idx: 卡片索引（0..10）
-        """
+        """可反复翻回已读页。只有首次揭示才记录、盖章。"""
         if idx < 0 or idx >= len(PATTERN_LINES):
             return None
+        store._pattern_full_selected = idx
         if idx in store._pattern_revealed:
             return None
-        # 标记为已揭示
         store._pattern_revealed.add(idx)
-        # 更新选中状态
-        store._pattern_full_selected = idx
         # 播放音效
         if "因此矛盾" in PATTERN_LINES[idx][1]:
             renpy.play("audio/sfx/pfx_stamp_drop.wav", channel="voice", fadein=0.2)
         else:
             renpy.play("audio/sfx/pfx_ink_splash.wav", channel="voice", fadein=0.2)
-        # 如果全部揭示，推进到 Act 4
-        if len(store._pattern_revealed) >= len(PATTERN_LINES):
-            if store._pattern_source != "echo":
-                store._pattern_act = 4
-                _resolve_final_card()
-            else:
-                store._pattern_act = 99
         return None
 
     def pattern_theatre_full_check_done():
@@ -356,11 +350,11 @@ label pattern_theatre_act3:
     
     # Phase 5.7: Full Interactive 手动点节点分支
     if store.pattern_theatre_interactivity == "full":
-        show screen pattern_theatre_act3_full_screen
-        # 等待玩家手动点节点揭示所有卡片
-        while store._pattern_act == 3 and len(store._pattern_revealed) < len(PATTERN_LINES):
-            $ renpy.pause(0.5, modal=False)
-        hide screen pattern_theatre_act3_full_screen
+        # 最后一张也要留给玩家阅读。重演中点「退出重演」会直接置为 99。
+        call screen pattern_theatre_act3_full_screen
+        if store._pattern_act == 3:
+            $ store._pattern_card_idx = len(PATTERN_LINES) - 1
+            $ pattern_theatre_next_act()
     else:
         show screen pattern_theatre_act3_screen
         # 每张卡 3 秒；循环 11 次；pause 阻塞，$ 推进
@@ -384,13 +378,7 @@ label pattern_theatre_act3:
     if store._pattern_echo_done():
         return
     # Phase 4+: P7-b 达成时插入清算链可视化演出
-    $ _pattern_chain_jump = False
-    python:
-        try:
-            _pattern_chain_jump = bool(store.w_series_p7b_gate() and store.W1_CHAIN_VIZ)
-        except Exception:
-            _pattern_chain_jump = False
-    if _pattern_chain_jump:
+    if w_series_p7b_gate() and W1_CHAIN_VIZ:
         jump pattern_theatre_chain
     jump pattern_theatre_act4
 
@@ -624,8 +612,8 @@ screen pattern_theatre_act3_screen():
 
     $ cur = store._pattern_card_idx
     $ has_cards = len(PATTERN_LINES) > 0
-    $ _line = PATTERN_LINES[cur][1] if has_cards and cur < len(PATTERN_LINES) else ""
-    $ _pid = PATTERN_LINES[cur][0] if has_cards and cur < len(PATTERN_LINES) else ""
+    $ _line = pt_player_line(PATTERN_LINES[cur][1]) if has_cards and cur < len(PATTERN_LINES) else ""
+    $ _ptitle = hs_player_title(PATTERN_TITLES[cur]) if has_cards and cur < len(PATTERN_LINES) else ""
 
     # 背景
     frame:
@@ -639,12 +627,12 @@ screen pattern_theatre_act3_screen():
         ysize 2000
         at pattern_candle_flicker
 
-    # 顶部：当前 pattern_id（金色大字 + 衬线体）
-    if _pid:
-        text _pid:
+    # 顶部：不显示 pattern_id（内部编号不上屏）
+    if _ptitle:
+        text "被划掉的假设":
             xpos 0.5 xanchor 0.5
             ypos 80 yanchor 0.0
-            size 44
+            size 28
             color "#b8924a"
             bold True
             font "fonts/SourceHanSerifSC-Regular.otf"
@@ -656,7 +644,7 @@ screen pattern_theatre_act3_screen():
             xsize 400
             ysize 1
 
-        # 红墨水粒子飞溅（从 pattern_id 附近弹 5 个）
+        # 红墨水粒子飞溅（从标题附近弹 5 个）
         add Solid("#a04030"):
             xsize 6
             ysize 6
@@ -679,9 +667,9 @@ screen pattern_theatre_act3_screen():
     # 简化实现：整段 fadein + 前 5 字用金色高亮（模拟"刚写下的墨迹"）
     if _line:
         # 前半段（金色高亮——"刚写下"的墨迹）
-        $ _half_len = min(5, len(_line))
-        $ _head = _line[:_half_len]
-        $ _tail = _line[_half_len:]
+        $ _heading, _sep, _body = _line.partition("——")
+        $ _head = _heading if _sep else _ptitle
+        $ _tail = _body if _sep else _line
         if _head:
             text _head:
                 xpos 0.5 xanchor 0.5
@@ -694,6 +682,8 @@ screen pattern_theatre_act3_screen():
             text _tail:
                 xpos 0.5 xanchor 0.5
                 ypos 260 yanchor 0.0
+                xmaximum 1160
+                text_align 0.5
                 size 22
                 color "#f3e2bc"
                 line_spacing 8
@@ -722,18 +712,8 @@ screen pattern_theatre_act3_screen():
                 xsize 5
                 ysize 5
 
-    # 底部：卡片进度指示器（11 个小圆点）
-    hbox:
-        xpos 0.5 xanchor 0.5
-        ypos 960 yanchor 0.5
-        spacing 10
-        for _i in range(len(PATTERN_LINES)):
-            text ("●" if _i <= cur else "○"):
-                size 14
-                color ("#b8924a" if _i <= cur else "#5f564a")
-
-    # 底部说明
-    text "你在书页上划掉第 " + str(cur + 1) + " 张假设":
+    # 底部说明（零分母：⛔ 不画进度圆点、⛔ 不报「第 N 张」）
+    text "你在书页上划掉一张假设":
         xpos 0.5 xanchor 0.5
         ypos 1000 yanchor 0.5
         size 12
@@ -765,15 +745,14 @@ screen pattern_theatre_act4_screen():
             ypos 0.5 yanchor 0.5
             spacing 40
 
-            text "十二张被划掉。":
+            text "书页上，一道一道划痕。":
                 size 24
                 color "#5f564a"
 
             for _rid in finals:
                 $ _fin_card = SOLUTION_CARDS.get(_rid, {})
-                $ _pid = _fin_card.get("pattern_id", "?")
-                $ _ptitle = _fin_card.get("title", "")
-                text "{} — {}".format(_pid, _ptitle):
+                $ _ptitle = hs_player_title(_fin_card.get("title", ""))
+                text _ptitle:
                     size 26
                     color "#f3e2bc"
                     bold True
@@ -805,9 +784,9 @@ screen pattern_theatre_act3_full_screen():
     $ total = len(PATTERN_LINES)
     $ revealed = store._pattern_revealed
     $ selected = store._pattern_full_selected
-    $ _line = PATTERN_LINES[selected][1] if selected >= 0 and selected < total else ""
-    $ _pid = PATTERN_LINES[selected][0] if selected >= 0 and selected < total else ""
-    $ _done = len(revealed) >= total
+    $ _line = pt_player_line(PATTERN_LINES[selected][1]) if selected >= 0 and selected < total else ""
+    $ _ptitle = hs_player_title(PATTERN_TITLES[selected]) if selected >= 0 and selected < total else ""
+    $ _done = pattern_theatre_full_check_done()
 
     # 背景
     frame:
@@ -833,7 +812,7 @@ screen pattern_theatre_act3_full_screen():
     # 🔴 2026-10-11 修（宪法 C3·不暴露计数与缺口）：原文末
     #   「（已揭示 %d/%d）」是 **x/N 计数比** —— 既报总量又报缺口，属禁止清单第 1 条。
     #   改为纯现象层引导句，不出现任何计数/比例/进度。
-    text "点击左侧节点，逐条揭示你的排除推理":
+    text "点开左页的假设，重读当时的判断。":
         xpos 0.5 xanchor 0.5
         ypos 100 yanchor 0.0
         size 14
@@ -842,9 +821,9 @@ screen pattern_theatre_act3_full_screen():
 
     # 左侧：假设树节点列表
     frame:
-        xpos 60
+        xpos 190
         ypos 160
-        xsize 360
+        xsize 380
         ysize 700
         padding (12, 16)
         background Solid("#1a1410")
@@ -852,58 +831,48 @@ screen pattern_theatre_act3_full_screen():
         vbox:
             spacing 4
             for _i in range(total):
-                $ _is_revealed = _i in revealed
                 $ _is_selected = _i == selected
-                $ _pid_i = PATTERN_LINES[_i][0]
-                $ _label = "✓ " + _pid_i if _is_revealed else "○ " + _pid_i
-                $ _color = "#7fb8b8" if _is_revealed else "#d4b886"
-                
-                if _is_revealed:
-                    frame:
-                        xfill True
-                        ypadding 8
-                        xpadding 16
-                        background Solid("#1a3a2a")
-                        text _label:
-                            size 16
-                            color _color
-                            font "fonts/SourceHanSerifSC-Regular.otf"
-                            bold _is_selected
-                else:
-                    textbutton _label:
-                        xfill True
-                        ypadding 8
-                        xpadding 16
-                        text_size 16
-                        text_font "fonts/SourceHanSerifSC-Regular.otf"
-                        text_color _color
-                        # 2026-10-07：原 Frame(Solid, (0,0,0,0)) 把四元组当 border，
-                        #   self.left 成 tuple → imagelike min(int,tuple) 崩。0 边框 Frame
-                        #   本就等同纯色底，直接用 Solid。
-                        background Solid("#2a2018")
-                        # 🔴 2026-10-11 修：原 `Call("pattern_theatre_full_reveal", _i)` ——
-                        #   `pattern_theatre_full_reveal` 是 **python def**（本文件 :207），不是 label；
-                        #   `Call` 是 label 跳转 action ⇒ 点到必崩（并且 **lint 完全不报**：实测 EXIT=0 静默）。
-                        #   正确形态＝`Function(...)`（同项目既有写法：dual_opposition_ui.rpy:211 等）。
-                        action Function(pattern_theatre_full_reveal, _i)
+                $ _ptitle_i = hs_player_title(PATTERN_TITLES[_i])
+                $ _label = _ptitle_i[:14]
+                $ _color = "#9bdbd3" if _is_selected else ("#b6a994" if _i in revealed else "#efd195")
+                $ _bg = "#1a3a2a" if _is_selected else "#2a2018"
+
+                # 零分母：⛔ 不显示 ○/✓ 进度标记，⛔ 不把未读项画成锁定占位。
+                textbutton _label:
+                    id "pattern_card_" + str(_i)
+                    xfill True
+                    ypadding 8
+                    xpadding 16
+                    text_size 16
+                    text_font "fonts/SourceHanSerifSC-Regular.otf"
+                    text_color _color
+                    # 2026-10-07：原 Frame(Solid, (0,0,0,0)) 把四元组当 border，
+                    #   self.left 成 tuple → imagelike min(int,tuple) 崩。0 边框 Frame
+                    #   本就等同纯色底，直接用 Solid。
+                    background Solid(_bg)
+                    # 🔴 2026-10-11 修：原 `Call("pattern_theatre_full_reveal", _i)` ——
+                    #   `pattern_theatre_full_reveal` 是 **python def**（本文件 :207），不是 label；
+                    #   `Call` 是 label 跳转 action ⇒ 点到必崩（并且 **lint 完全不报**：实测 EXIT=0 静默）。
+                    #   正确形态＝`Function(...)`（同项目既有写法：dual_opposition_ui.rpy:211 等）。
+                    action Function(pattern_theatre_full_reveal, _i)
 
     # 右侧：当前选中卡的 pattern_line
     if _line:
         frame:
-            xpos 460
+            xpos 610
             ypos 160
-            xsize 700
+            xsize 1120
             ysize 700
-            padding (20, 24)
+            padding (60, 40)
             background Solid("#1a1410")
 
             vbox:
                 spacing 20
                 align (0.5, 0.5)
                 
-                # pattern_id（金色大字）
-                text _pid:
-                    size 32
+                # 标题（不显示 pattern_id）
+                text _ptitle:
+                    size 28
                     color "#b8924a"
                     bold True
                     font "fonts/SourceHanSerifSC-Regular.otf"
@@ -914,27 +883,13 @@ screen pattern_theatre_act3_full_screen():
                     ysize 1
                 
                 # pattern_line（逐字高亮）
-                $ _half_len = min(8, len(_line))
-                $ _head = _line[:_half_len]
-                $ _tail = _line[_half_len:]
-                
-                if _head:
-                    text _head:
-                        size 22
-                        color "#d4b886"
-                        line_spacing 8
-                        font "fonts/SourceHanSerifSC-Regular.otf"
-                        xsize 660
-                
-                if _tail:
-                    text _tail:
-                        size 22
-                        color "#f3e2bc"
-                        line_spacing 8
-                        font "fonts/SourceHanSerifSC-Regular.otf"
-                        xsize 660
-                
-                # 「因此矛盾」标签
+                text _line:
+                    size 25
+                    color "#f3e2bc"
+                    line_spacing 10
+                    font "fonts/SourceHanSerifSC-Regular.otf"
+                    xsize 1000
+
                 if "因此矛盾" in _line:
                     text "—— 因此矛盾 ——":
                         size 18
@@ -943,15 +898,17 @@ screen pattern_theatre_act3_full_screen():
                         font "fonts/SourceHanSerifSC-Regular.otf"
                         at pattern_stamp_drop
 
-    # 完成提示
     if _done:
-        text "所有假设已揭示，进入合页……":
-            xpos 0.5 xanchor 0.5
-            ypos 900 yanchor 0.5
-            size 20
-            color "#b8924a"
-            bold True
-            font "fonts/SourceHanSerifSC-Regular.otf"
-
+        textbutton "合上这一页":
+            id "pattern_finish"
+            xalign 0.5
+            ypos 902
+            padding (34, 13)
+            background Solid("#392c1b")
+            hover_background Solid("#54422b")
+            text_size 24
+            text_color "#efd195"
+            text_font "fonts/SourceHanSerifSC-Regular.otf"
+            action Return(True)
 
 ## ===========================================================================

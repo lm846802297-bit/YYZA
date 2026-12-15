@@ -1302,7 +1302,6 @@ label search_ossuary_window:
 # ============================================================
 label deduce_r01:
     # 🔴 D-36 停用占位：不应到达。到达即旧时序残留 → 直接送主线（不挂任何 Flag）
-    $ renpy.notify("D-36：deduce_r01 已停用（不应到达）")
     jump ch02_start
 
 
@@ -1350,7 +1349,6 @@ label timeline:
 # ============================================================
 label night_lv1:
     # 🔴 D-36 停用占位：不应到达。到达即旧时序残留 → 直接送 N1 作答
-    $ renpy.notify("D-36：night_lv1 已停用（推理会→作答同日连续，无过夜）")
     jump node_n1
 
 
@@ -1395,7 +1393,7 @@ label node_n1_desc_prompt:
     if n1_matches_body_location(player_desc):
         jump node_n1_success
     elif n1_matches_container_location(player_desc):
-        kisarazu "棺材没错。再想想：是在棺材里的什么地方？"
+        kisarazu "棺材，没错。再想想，在棺材里的哪一处？"
         jump node_n1_desc_prompt
     else:
         jump node_n1_retry
@@ -1452,7 +1450,7 @@ label node_n1_retry:
     if desc_fail_count >= 3:
         # 第三次未命中：木更津直接给方向（仍不点破"藏在尸体里"，保留玩家拼出的体验）
         kisarazu "……入殓所。"
-        kisarazu "多侍摩的棺材。我要问的是，棺材里的什么地方？"
+        kisarazu "多侍摩的棺材。……我问的是，棺材里的哪一处？"
         "（他看了我一眼，不再多说。）"
     # 兜底闭环：永远可以重试、找人问问、或查手帐；无"就这样结束"出口
     menu:
@@ -1640,7 +1638,6 @@ label n1_accept:
 # ============================================================
 label n1_wrong:
     # 🔴 D-36 停用占位：不应到达。到达即旧时序残留 → 送回推理（不挂任何 Flag）
-    $ renpy.notify("D-36：n1_wrong 已停用（E0 取消，不应到达）")
     jump node_n1
 
 

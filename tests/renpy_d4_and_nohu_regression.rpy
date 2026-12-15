@@ -24,7 +24,7 @@ testsuite dot_snow_tell:
     testcase tell:
         python:
             dot_snow_week = 1
-        run Jump("dot_d4_snow_seed")
+        run Start("dot_d4_snow_seed")
         pause 0.4
         advance until screen "choice" timeout 25.0
         click "（追出去。）"
@@ -52,7 +52,7 @@ testsuite dot_snow_keep:
     testcase keep:
         python:
             dot_snow_week = 1
-        run Jump("dot_d4_snow_seed")
+        run Start("dot_d4_snow_seed")
         pause 0.4
         advance until screen "choice" timeout 25.0
         click "（追出去。）"
@@ -78,7 +78,7 @@ testsuite dot_snow_cabinback:
     testcase cabinback:
         python:
             dot_snow_week = 1
-        run Jump("dot_d4_snow_seed")
+        run Start("dot_d4_snow_seed")
         pause 0.4
         advance until screen "choice" timeout 25.0
         click "（追出去。）"
@@ -103,7 +103,7 @@ testsuite dot_snow_killcabin:
     testcase killcabin:
         python:
             dot_snow_week = 1
-        run Jump("dot_d4_snow_seed")
+        run Start("dot_d4_snow_seed")
         pause 0.4
         advance until screen "choice" timeout 25.0
         click "（追出去。）"
@@ -132,7 +132,7 @@ testsuite dot_snow_lostdeath:
     testcase lostdeath:
         python:
             dot_snow_week = 1
-        run Jump("dot_d4_snow_seed")
+        run Start("dot_d4_snow_seed")
         pause 0.4
         advance until screen "choice" timeout 25.0
         click "（追出去。）"
@@ -163,7 +163,7 @@ testsuite dot_snow_turn:
     testcase turn:
         python:
             dot_snow_week = 1
-        run Jump("dot_d4_snow_seed")
+        run Start("dot_d4_snow_seed")
         pause 0.4
         advance until screen "choice" timeout 25.0
         click "（追出去。）"
@@ -181,7 +181,7 @@ testsuite dot_snow_meta:
     testcase meta:
         python:
             dot_snow_week = 2
-        run Jump("dot_d4_snow_seed")
+        run Start("dot_d4_snow_seed")
         pause 0.4
         advance until screen "choice" timeout 25.0
         click "（追出去。）"
@@ -197,7 +197,7 @@ testsuite dot_snow_accept:
     testcase accepting_failure_returns_to_title:
         python:
             dot_snow_week = 1
-        run Jump("dot_d4_snow_seed")
+        run Start("dot_d4_snow_seed")
         pause 0.4
         advance until screen "choice" timeout 18.0
         click "（追出去。）"
@@ -229,7 +229,7 @@ label dot_nohu_semiko_seed:
 
 testsuite dot_nohu_cancel_silent:
     testcase choose_again_after_silent:
-        run Jump("dot_nohu_expose_seed")
+        run Start("dot_nohu_expose_seed")
         pause 0.4
         click "（把真相压在心底，转身往村外走。）"
         pause 0.15
@@ -244,7 +244,7 @@ testsuite dot_nohu_cancel_silent:
 
 testsuite dot_nohu_cancel_refuse:
     testcase choose_again_after_refuse:
-        run Jump("dot_nohu_semiko_seed")
+        run Start("dot_nohu_semiko_seed")
         pause 0.4
         click "（我握不住这个。）"
         pause 0.15
@@ -260,7 +260,7 @@ testsuite dot_nohu_cancel_refuse:
 
 testsuite dot_nohu_confirm_silent:
     testcase confirm_silent_takes_branch:
-        run Jump("dot_nohu_expose_seed")
+        run Start("dot_nohu_expose_seed")
         pause 0.4
         click "（把真相压在心底，转身往村外走。）"
         pause 0.15
@@ -272,7 +272,7 @@ testsuite dot_nohu_confirm_silent:
 
 testsuite dot_nohu_confirm_refuse:
     testcase confirm_refusal_takes_branch:
-        run Jump("dot_nohu_semiko_seed")
+        run Start("dot_nohu_semiko_seed")
         pause 0.4
         click "（我握不住这个。）"
         pause 0.15
@@ -319,7 +319,7 @@ default dot_mode_stage = None
 
 testsuite dot_skip_pref:
     testcase no_skip_when_preference_merely_enabled:
-        run Jump("dot_skip_pref_seed")
+        run Start("dot_skip_pref_seed")
         pause 0.4
         assert screen "investigation"
         assert eval not renpy.is_skipping() and preferences.skip_unseen
@@ -337,7 +337,7 @@ testsuite dot_skip_pref:
 
 testsuite dot_skip_act:
     testcase active_skip_still_bypasses_interactive_screens:
-        run Jump("dot_skip_active_seed")
+        run Start("dot_skip_active_seed")
         pause 0.4
         pause until "检查结束。" timeout 10.0
         assert eval dot_mode_stage == "done"
@@ -358,7 +358,7 @@ label dot_ff_all_seed:
 
 testsuite dot_ff_all:
     testcase transitioning_across_all_chapter_hooks:
-        run Jump("dot_ff_all_seed")
+        run Start("dot_ff_all_seed")
         pause 0.4
         advance until "转场检查结束。" timeout 30.0
         assert eval renpy.get_screen("ff_text") is None

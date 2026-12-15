@@ -17,8 +17,8 @@ NAMES = {0:"香月",1:"木更津",2:"麦卡托",3:"多侍摩",4:"御诸",5:"夕�
 # 类型码 → (短名, 中文)
 TYPE_MAP = {
     "接": ("接", "接力"),
-    "证": ("证", "互为alibi"),
-    "M":  ("M", "主谋+执行"),
+    "证": ("证", "互为不在场证明"),
+    "M":  ("M", "主谋与执行"),
     "替": ("替", "替罪"),
     "＝": ("＝", "平等共谋"),
     "使": ("使", "指使"),
@@ -160,15 +160,21 @@ def main():
     for tc, (short, full) in sorted(TYPE_MAP.items()):
         out_lines.append(f"        \"{tc}\": \"{full}\",")
     out_lines.append("        \"独\": \"单人\",")
-    out_lines.append("        \"designer\": \"设计者\",")
+    out_lines.append("        \"designer\": \"单人\",")
     out_lines.append("    }")
     out_lines.append("")
-    out_lines.append("    # 单元名（U-1 ~ U-7）")
+    out_lines.append("    # 状态码 → 中文（玩家面：⛔ 不显示 ok/warn/no 原码）")
+    out_lines.append("    UNIT2D_STATUS_NAMES = {")
+    out_lines.append("        \"ok\": \"合得上\", \"warn\": \"有点勉强\",")
+    out_lines.append("        \"no\": \"凑不到一块\", \"designer\": \"—\",")
+    out_lines.append("    }")
+    out_lines.append("")
+    out_lines.append("    # 单元名（⛔ 不带 U-N 内部编号）")
     out_lines.append("    UNIT2D_UNIT_NAMES = {")
-    out_lines.append("        1: \"U-1（伊都·有马）\", 2: \"U-2（畝傍）\",")
-    out_lines.append("        3: \"U-3（静马）\", 4: \"U-4（多侍摩开棺）\",")
-    out_lines.append("        5: \"U-5（双子）\", 6: \"U-6（日纱＝椎月）\",")
-    out_lines.append("        7: \"U-7（麦卡托·菅彦·雾绘）\",")
+    out_lines.append("        1: \"伊都·有马\", 2: \"畝傍\",")
+    out_lines.append("        3: \"静马\", 4: \"多侍摩开棺\",")
+    out_lines.append("        5: \"双子\", 6: \"日纱与椎月\",")
+    out_lines.append("        7: \"麦卡托·菅彦·雾绘\",")
     out_lines.append("    }")
     out_lines.append("")
     out_lines.append("    # 22.3 逐单元二维矩阵（生成器 gen_unit_2d_matrices.py 维护，勿手改）")
@@ -252,14 +258,17 @@ def main():
     out_lines.append("            name_a = UNIT2D_NAMES.get(a, str(a))")
     out_lines.append("            name_b = UNIT2D_NAMES.get(b, str(b))")
     out_lines.append("            type_name = UNIT2D_TYPE_NAMES.get(c.get(\"type\", \"\"), c.get(\"type\", \"\"))")
-    out_lines.append("            status_icon = {\"ok\": \"✅\", \"warn\": \"⚠\", \"no\": \"❌\", \"designer\": \"●\"}.get(c.get(\"status\"), \"?\")")
+    out_lines.append("            status_text = UNIT2D_STATUS_NAMES.get(c.get(\"status\"), \"\")")
+    out_lines.append("            if status_text == \"—\":")
+    out_lines.append("                status_text = \"\"")
+    out_lines.append("            suffix = (\"·\" + status_text) if status_text else \"\"")
     out_lines.append("            if a == b:")
-    out_lines.append("                rows.append(f\"{status_icon} {name_a}（单人·{type_name}）\")")
+    out_lines.append("                rows.append(f\"{name_a}（单人·{type_name}{suffix}）\")")
     out_lines.append("            else:")
-    out_lines.append("                rows.append(f\"{status_icon} {name_a}×{name_b}（{type_name}）\")")
+    out_lines.append("                rows.append(f\"{name_a}×{name_b}（{type_name}{suffix}）\")")
     out_lines.append("        if not rows:")
-    out_lines.append("            return \"【共犯可行性·结构知识】你尚未揭示任何单元，继续收集线索。\"")
-    out_lines.append("        return \"【共犯可行性·结构知识】\" + \"；\".join(rows)")
+    out_lines.append("            return \"【旧手记·共犯】你尚未揭示任何单元，继续收集线索。\"")
+    out_lines.append("        return \"【旧手记·共犯】\" + \"；\".join(rows)")
     out_lines.append("")
     out_lines.append("    def unit2d_progress_summary():")
     out_lines.append("        \"\"\"渐进解锁统计。\"\"\"")

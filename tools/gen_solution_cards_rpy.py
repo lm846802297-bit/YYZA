@@ -216,7 +216,11 @@ def parse_body(title_full, nature, body):
         if s.startswith("【提出者】"):
             sec = "proposer"; card["proposer"] = s[len("【提出者】"):].strip(); continue
         if s.startswith("【假设的概要】"):
-            sec = "summary"; card["summary"] = s[len("【假设的概要】"):].strip(); continue
+            if card["summary"]:
+                raise ValueError(f"{title_full} 出现第二段假设概要，请检查是否漏写下一张卡的标题")
+            sec = "summary"
+            card["summary"] = s[len("【假设的概要】"):].strip()
+            continue
         if s.startswith("【反证（要点）】"):
             sec = "rebut"; continue
         if s.startswith("【投放】"):

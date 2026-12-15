@@ -79,8 +79,8 @@ screen unit_combinations_player(_as_overlay=False):
                 if _tab == "pair":
                     text "能解释全部七起命案的二人组" size 14 color "#c9b98a" xalign 0.5
                     for i, combo in enumerate(COMBO_PAIRS_7, 1):
-                        $ name_a = COMBO_NAMES.get(combo[0], str(combo[0]))
-                        $ name_b = COMBO_NAMES.get(combo[1], str(combo[1]))
+                        $ name_a = COMBO_NAMES.get(combo[0], "某人")
+                        $ name_b = COMBO_NAMES.get(combo[1], "某人")
                         button:
                             xfill True
                             background Solid("#2a2620" if _sel == combo else "#191c22")
@@ -105,9 +105,9 @@ screen unit_combinations_player(_as_overlay=False):
                     text "少了谁也照样成立的三人组" size 14 color "#c9b98a" xalign 0.5
                     text "两个主力，再加一个宫古打配合" size 11 color "#9a8f78" xalign 0.5
                     for i, combo in enumerate(COMBO_TRIPLES_ROBUST, 1):
-                        $ name_a = COMBO_NAMES.get(combo[0], str(combo[0]))
-                        $ name_b = COMBO_NAMES.get(combo[1], str(combo[1]))
-                        $ name_c = COMBO_NAMES.get(combo[2], str(combo[2]))
+                        $ name_a = COMBO_NAMES.get(combo[0], "某人")
+                        $ name_b = COMBO_NAMES.get(combo[1], "某人")
+                        $ name_c = COMBO_NAMES.get(combo[2], "某人")
                         button:
                             xfill True
                             background Solid("#2a2620" if _sel == combo else "#191c22")
@@ -132,10 +132,10 @@ screen unit_combinations_player(_as_overlay=False):
                     text "能解释全部命案的四人组" size 14 color "#c9b98a" xalign 0.5
                     text "日纱始终在场，其余三人配合" size 11 color "#9a8f78" xalign 0.5
                     for i, combo in enumerate(COMBO_QUADS_ROBUST, 1):
-                        $ name_a = COMBO_NAMES.get(combo[0], str(combo[0]))
-                        $ name_b = COMBO_NAMES.get(combo[1], str(combo[1]))
-                        $ name_c = COMBO_NAMES.get(combo[2], str(combo[2]))
-                        $ name_d = COMBO_NAMES.get(combo[3], str(combo[3]))
+                        $ name_a = COMBO_NAMES.get(combo[0], "某人")
+                        $ name_b = COMBO_NAMES.get(combo[1], "某人")
+                        $ name_c = COMBO_NAMES.get(combo[2], "某人")
+                        $ name_d = COMBO_NAMES.get(combo[3], "某人")
                         button:
                             xfill True
                             background Solid("#2a2620" if _sel == combo else "#191c22")
@@ -167,7 +167,7 @@ screen unit_combinations_player(_as_overlay=False):
                     spacing 6
                     if _tab == "pair":
                         text "二人组详情" size 14 color "#e8ddc8" xalign 0.5
-                        $ text = COMBO_NAMES.get(_sel[0], str(_sel[0])) + " × " + COMBO_NAMES.get(_sel[1], str(_sel[1]))
+                        $ text = COMBO_NAMES.get(_sel[0], "某人") + " × " + COMBO_NAMES.get(_sel[1], "某人")
                         text text:
                             size 18
                             color COMBO_COLORS["pair"]
@@ -177,7 +177,7 @@ screen unit_combinations_player(_as_overlay=False):
 
                     elif _tab == "triple":
                         text "三人组详情" size 14 color "#e8ddc8" xalign 0.5
-                        $ text = COMBO_NAMES.get(_sel[0], str(_sel[0])) + " × " + COMBO_NAMES.get(_sel[1], str(_sel[1])) + " × " + COMBO_NAMES.get(_sel[2], str(_sel[2]))
+                        $ text = COMBO_NAMES.get(_sel[0], "某人") + " × " + COMBO_NAMES.get(_sel[1], "某人") + " × " + COMBO_NAMES.get(_sel[2], "某人")
                         text text:
                             size 18
                             color COMBO_COLORS["triple"]
@@ -188,7 +188,7 @@ screen unit_combinations_player(_as_overlay=False):
 
                     elif _tab == "quad":
                         text "四人组详情" size 14 color "#e8ddc8" xalign 0.5
-                        $ text = COMBO_NAMES.get(_sel[0], str(_sel[0])) + " × " + COMBO_NAMES.get(_sel[1], str(_sel[1])) + " × " + COMBO_NAMES.get(_sel[2], str(_sel[2])) + " × " + COMBO_NAMES.get(_sel[3], str(_sel[3]))
+                        $ text = COMBO_NAMES.get(_sel[0], "某人") + " × " + COMBO_NAMES.get(_sel[1], "某人") + " × " + COMBO_NAMES.get(_sel[2], "某人") + " × " + COMBO_NAMES.get(_sel[3], "某人")
                         text text:
                             size 18
                             color COMBO_COLORS["quad"]

@@ -17,7 +17,7 @@ testsuite dot_backdrop_raven_tower_early:
             dot_backdrop_label = "search_raven_tower"
             dot_backdrop_id = "bg_raven_tower"
             dot_backdrop_visits = 0
-        run Jump("dot_backdrop_start")
+        run Start("dot_backdrop_start")
         pause 0.5
         advance until screen "investigation" timeout 15.0
         assert eval investigation_backdrop == "bg_raven_tower_63b" and bg_visit_count[dot_backdrop_id] == 1
@@ -32,7 +32,7 @@ testsuite dot_backdrop_raven_tower_late:
             dot_backdrop_label = "search_raven_tower"
             dot_backdrop_id = "bg_raven_tower"
             dot_backdrop_visits = 2
-        run Jump("dot_backdrop_start")
+        run Start("dot_backdrop_start")
         pause 0.5
         advance until screen "investigation" timeout 15.0
         assert eval investigation_backdrop == "bg_raven_tower_63c" and bg_visit_count[dot_backdrop_id] == 3
@@ -47,7 +47,7 @@ testsuite dot_backdrop_greenhouse_early:
             dot_backdrop_label = "search_greenhouse"
             dot_backdrop_id = "bg_greenhouse"
             dot_backdrop_visits = 0
-        run Jump("dot_backdrop_start")
+        run Start("dot_backdrop_start")
         pause 0.5
         advance until screen "investigation" timeout 15.0
         assert eval investigation_backdrop == "bg_greenhouse_81b" and bg_visit_count[dot_backdrop_id] == 1
@@ -62,7 +62,7 @@ testsuite dot_backdrop_greenhouse_late:
             dot_backdrop_label = "search_greenhouse"
             dot_backdrop_id = "bg_greenhouse"
             dot_backdrop_visits = 2
-        run Jump("dot_backdrop_start")
+        run Start("dot_backdrop_start")
         pause 0.5
         advance until screen "investigation" timeout 15.0
         assert eval investigation_backdrop == "bg_greenhouse_ruins" and bg_visit_count[dot_backdrop_id] == 3
@@ -77,7 +77,7 @@ testsuite dot_backdrop_rose_pergola_early:
             dot_backdrop_label = "search_rose_pergola"
             dot_backdrop_id = "bg_rose_pergola"
             dot_backdrop_visits = 0
-        run Jump("dot_backdrop_start")
+        run Start("dot_backdrop_start")
         pause 0.5
         advance until screen "investigation" timeout 15.0
         assert eval investigation_backdrop == "bg_rose_pergola_withered_v1" and bg_visit_count[dot_backdrop_id] == 1
@@ -92,7 +92,7 @@ testsuite dot_backdrop_rose_pergola_late:
             dot_backdrop_label = "search_rose_pergola"
             dot_backdrop_id = "bg_rose_pergola"
             dot_backdrop_visits = 2
-        run Jump("dot_backdrop_start")
+        run Start("dot_backdrop_start")
         pause 0.5
         advance until screen "investigation" timeout 15.0
         assert eval investigation_backdrop == "bg_rose_pergola_drought" and bg_visit_count[dot_backdrop_id] == 3
@@ -114,7 +114,7 @@ testsuite dot_backdrop_chapel:
     testcase click_pipes_and_colored_window:
         python:
             dot_backdrop_plain = "estate_chapel"
-        run Jump("dot_backdrop_plain_start")
+        run Start("dot_backdrop_plain_start")
         pause 0.5
         assert screen "investigation"
         click pos (1233, 378)
@@ -130,7 +130,7 @@ testsuite dot_backdrop_arima:
     testcase looking_at_horse_frame_no_phone_object_required:
         python:
             dot_backdrop_plain = "arima_room"
-        run Jump("dot_backdrop_plain_start")
+        run Start("dot_backdrop_plain_start")
         pause 0.5
         assert screen "investigation"
         click pos (1344, 486)

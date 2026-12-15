@@ -1,0 +1,46 @@
+# 只在隔离副本投递文字事件。测试必须同时覆盖正确答案、只说出容器与否定句。
+init 999 python:
+    def dot_type_answer(value):
+        import pygame_sdl2 as pg
+        pg.event.post(pg.event.Event(pg.TEXTINPUT, text=value, test=True))
+
+testsuite dot_description_answers:
+    testcase n1_locations:
+        assert eval all(n1_matches_body_location(s) for s in ("藏在尸体当中", "把头藏于遗体之中", "藏尸于尸", "凶手把第三颗头藏在了尸体里", "藏在多侍摩的遗体里", "在棺木里的那具无头尸体中", "入殓所的棺材里那具尸体的肚子里", "在多侍摩体内", "尸体本身", "不是在门外，而是在尸体里面", "我认为，是在尸体里。", "藏在屍體裏面", "藏到了尸体里", "我想，藏在尸体里"))
+        assert eval all(not n1_matches_body_location(s) for s in ("", "尸体旁边", "棺内", "多侍摩的棺木里", "尸体上", "我不认为是尸体里", "在尸体里吗？", "不是在尸体里，而是在棺材里", "他没有藏在遗体中", "棺材里还是尸体里", "不是藏在尸体里，是藏在门后"))
+        assert eval all(n1_matches_container_location(s) for s in ("棺材里", "棺木之中", "凶手把第三颗头藏在了棺材里", "入殓所的棺材里", "多侍摩的棺材里", "棺內", "我觉得，是在棺材里", "应该是在棺材里"))
+        assert eval all(not n1_matches_container_location(s) for s in ("棺材旁边", "不是在棺材里", "尸体里面", "在棺材里的尸体中"))
+    testcase n1_followup:
+        run Start("node_n1_desc_prompt")
+        pause until screen "describe_panel" timeout 12.0
+        run Function(dot_type_answer, "在多侍摩的棺木里。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until "棺材，没错" timeout 8.0
+        assert eval not has("R01") and desc_fail_count == 0
+        advance until screen "describe_panel" timeout 12.0
+        run Function(dot_type_answer, "凶手把第三颗头藏在了棺木里的那具尸体中。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until eval has("R01") and has("R02") timeout 12.0
+        assert eval clue_order.count("R01") == clue_order.count("R02") == 1
+    testcase n3_language:
+        assert eval all(n3_matches_language_gap(s) for s in ("她不认识日文", "日文她根本看不懂", "雾绘看不懂信上的日文", "她不是不想拆信，而是不识日文", "她不是日本人", "她是外国人", "她完全不懂日语", "她讀不懂這封信上的日文", "她连平假名都不认识", "外国", "外语"))
+        assert eval all(not n3_matches_language_gap(s) for s in ("她懂日文", "她并不是外国人", "她精通外语", "外国小说", "我不认为她不懂日语。", "雾绘怎么可能不懂日语？", "她不懂日文吗？", "她不懂日语的说法不成立", "我没说过她不懂日文", "这不能说明她是外国人", "这不能说明雾绘看不懂日文", "她并非看不懂日文", "她知道日文怎么写", "她在读外国人的小说", "她不懂日文的说法不成立"))
+    testcase n3_correction:
+        run Start("ch3_conclusion_desc")
+        advance until screen "describe_panel" timeout 12.0
+        run Function(dot_type_answer, "我不认为她不懂日语。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until screen "choice" timeout 12.0
+        assert eval conclusion_fail_count == 1 and not has("R08")
+        click "「……我再想想。」"
+        advance until screen "describe_panel" timeout 12.0
+        run Function(dot_type_answer, "她看不懂这封信上的日文。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until "（把这一条记进手帐。）" timeout 15.0
+        click "（把这一条记进手帐。）"
+        advance until eval has("R08") timeout 12.0
+        assert eval clue_order.count("R08") == 1
