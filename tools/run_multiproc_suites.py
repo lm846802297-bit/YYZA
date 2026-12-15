@@ -44,6 +44,9 @@ import uuid
 import zipfile
 from pathlib import Path
 
+# 模块级 UTF-8 护栏（判据 35ek）：子进程 run_yyza_tests.py 若继承 GBK 管道编码会崩面。
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "tools" / "run_yyza_tests.py"
 
@@ -222,7 +225,11 @@ def main() -> int:
         if args.keep_saves:
             print(f"\nKEPT_SAVES={temp_root}")
         else:
-            shutil.rmtree(temp_root, ignore_errors=True)
+            # 判据 35xo：finally 里清理抛错不得作废已算好的结果 ⇒ 包 try/except。
+            try:
+                shutil.rmtree(temp_root, ignore_errors=True)
+            except Exception as exc:
+                print(f"\nWARN: rmtree raised: {exc!r}", file=sys.stderr)
             if temp_root.exists():
                 print(f"\nWARN: could not remove temp dir: {temp_root}", file=sys.stderr)
             else:
