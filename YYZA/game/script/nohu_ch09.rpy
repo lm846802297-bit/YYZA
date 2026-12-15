@@ -117,6 +117,8 @@ label nohu_ch09_walk:
     #   纯背景切换，⛔ 未改任何台词（保真度优先：雨/雪天不与正文矛盾）。
     scene bg_nohu_senbon_gate_rain with dissolve
     $ play_bg("nohu_ch09_senbon_gate_rain")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_rain_gate.ogg"):
+        $ unlock_music("bgm_yyza_nohu_rain_gate")
     pause 1.8
 
     "（远臣被杀之后过了三天。）"

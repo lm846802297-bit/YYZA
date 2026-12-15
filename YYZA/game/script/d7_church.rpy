@@ -1039,7 +1039,7 @@ label d7_night:
 # ============================================================
 label d7_date:
     $ play_bg("d7_date")
-    $ unlock_music("bgm_warm_waltz")
+    $ unlock_music("bgm_yyza_arashiyama" if renpy.loadable("audio/bgm/bgm_yyza_arashiyama.ogg") else "bgm_warm_waltz")
     # d7 岚山漫步视频（P2）
     $ i2v_cutscene("d7_arashiyama_walk", "movie/d7_arashiyama_walk.webm")
     scene bg_garden with dissolve
@@ -1505,7 +1505,7 @@ label n2_correct:
     kazuki "「……想让侦探看见这一切。」"
     kisarazu "嗯。"
     kisarazu "不是命案引来了侦探。"
-    kisarazu "写信的人把侦探也算进了计划。他想让侦探来到这里，看见这些事。"
+    kisarazu "写信的人早把侦探算进去了。他要的，正是让侦探亲眼看见这一切啊。"
     "（我答对了。）"
     "（可是这一次，我没有觉得高兴。）"
     # [P0-3 成组静默锁定] L2 确认组校验：R05 集齐才允许升层
