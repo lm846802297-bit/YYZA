@@ -4,11 +4,13 @@
 
 为什么需要它
 ------------
-tests/ 下有 4 个回归套件必须**跨进程**跑（先 seed，再在全新进程里读档 / 导入）：
+tests/ 下有 5 个回归套件必须**跨进程**跑（先 seed，再在全新进程里读档 / 导入）：
   · dot_save_delete（renpy_save_delete_regression.rpy）
   · dot_save_delete_keys（renpy_save_delete_keys_regression.rpy，伴生 dot_save_delete::seed）
   · dot_ending_replay（renpy_ending_replay_regression.rpy）
   · dot_shortcut_trust（renpy_shortcut_save_trust_regression.rpy）
+  · dot_persistent_inherit（renpy_persistent_inherit_regression.rpy，2026-12-16 加：冷进程必须原样
+    继承 seed 写的 persistent——守护 runner 的 compile 子进程隔离修复，回归红＝修复被回退）
 同进程整跑时 Ren'Py 的 Rollback 内存态仍在，读档落点/签名信任判定与真实冷启动不是一回事，
 单进程跑出来的绿不能作数（2026-12-16 实测：dot_slot_coexistence 同进程 PASS、
 但新进程冷读落在更早的夹具行）。
@@ -54,6 +56,7 @@ SD = "tests/renpy_save_delete_regression.rpy"
 SDK = "tests/renpy_save_delete_keys_regression.rpy"
 ER = "tests/renpy_ending_replay_regression.rpy"
 ST = "tests/renpy_shortcut_save_trust_regression.rpy"
+PI = "tests/renpy_persistent_inherit_regression.rpy"
 
 # 场景表（顺序即执行顺序；同一场景的步骤按列表顺序执行、共用同一存档目录）。
 SCENARIOS: dict[str, dict] = {
@@ -107,6 +110,15 @@ SCENARIOS: dict[str, dict] = {
             # named_resume_slot_available() 读 log 必报 CRC 错 ⇒ 章节按钮应回退 chapter-d6。
             {"op": "corrupt", "dir": "A", "file": "chapter-d7-LT1.save", "member": "log"},
             {"label": "damaged_log_falls_back (profile A)", "case": "dot_shortcut_trust::damaged_log_falls_back", "dir": "A"},
+        ],
+    },
+    # 2026-12-16 加：守护 runner 的 compile 子进程 persistent 隔离修复（seed 写的 [3] 冷进程必须读回 [3]）。
+    "dot_persistent_inherit": {
+        "inject": [PI],
+        "default_timeout": 150,
+        "steps": [
+            {"label": "seed", "case": "dot_persistent_inherit::seed", "timeout": 90},
+            {"label": "cold", "case": "dot_persistent_inherit::cold", "timeout": 90},
         ],
     },
 }

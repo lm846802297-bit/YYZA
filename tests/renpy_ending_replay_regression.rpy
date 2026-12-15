@@ -24,8 +24,9 @@ testsuite dot_ending_replay:
         if "我已了解":
             click "我已了解"
             pause 0.25
-        # 2026-12-16：多进程夹具实测——冷进程不继承上一进程的 persistent（achieved_endings 读回是默认值 []），
-        # 所以本用例自注入 achieved_endings；ending-E3 槽仍必须真实来自 seed_base 的 record_ending(3)。
+        # 2026-12-16：冷进程 persistent 继承曾因 runner 的 compile 子进程污染 game/saves 而失效
+        # （根因已修，守护见 dot_persistent_inherit）；本用例仍自注入 achieved_endings，
+        # 专测「只解锁 3 时最高层仍取 3」的分支。ending-E3 槽真实来自 seed_base 的 record_ending(3)。
         run SetField(persistent, "achieved_endings", [3, 4])
         assert eval 3 in persistent.achieved_endings and renpy.can_load("ending-E3") and not renpy.can_load("ending-E4")
         click "读取游戏"
