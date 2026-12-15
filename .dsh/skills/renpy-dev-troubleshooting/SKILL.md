@@ -93,7 +93,7 @@ init 1000 python:
 > `✓ All conversions complete!` ⇒ 失败也报成功（Same output either way）。现失败即 `rc=1` 并点名文件。
 > ⭐ 一般化：**「换后端」的验收不在「新后端能跑通」，在「旧后端坏掉时系统仍然诚实」**。
 
-> 🔴 **隔离测试运行器三坑（2026-12-15 实测 · F01 门控矩阵落地时连续踩到）**：
+> 🔴 **隔离测试运行器四坑（2026-12-15/16 实测 · F01 门控矩阵落地时连续踩到）**：
 > ① **`--keep-temp` 必须写在第一个 testcase 之前**——`run_yyza_tests.py` 的 `testcase` 走 `nargs=REMAINDER`，
 >    写在其后的选项会被原样转发给 `renpy.py`，报 `error: unrecognized arguments: --keep-temp` 而整个运行判失败。
 >    正解：`python tools\run_yyza_tests.py --keep-temp --inject <file> <suite>`。
@@ -102,6 +102,15 @@ init 1000 python:
 >    （本轮实测：第 1 次 3 连崩判红，第 2 次 1.9 s 全绿）。⇒ 见到该退出码先**原样重跑一次**，别急着改代码；只有重跑仍崩才按真错排查。
 > ③ **新测试文件首跑失败先怀疑夹具、不是先怀疑门控**：把断言里用到的每个中间量（`_qa_*`）在 label 里先算好、
 >    用 `assert eval <表达式>` 只读不写，失败时 Ren'Py 会点名到具体行号与表达式，比在 python 块里 `assert` 好定位得多。
+> ④ **compile 子进程与 test 子进程共 clone ⇒ 冷启动 persistent 被 compile 副本覆盖**（2026-12-16 实测）：
+>    runner 在 `stale` 时先跑 `renpy.exe <clone> compile`；compile 走完 init 后退出时 `persistent.update(True)`，
+>    会把它的 persistent 写进**克隆的 `game/saves/`**（Ren'Py 位置② gamedir/saves）。随后 test 进程
+>    `main.py:466 persistent.update()` 早于游戏 init 的 `register_persistent` ⇒ 非 SDK 字段走 `default_merge`
+>    （按 `_changed` 时间戳较新者胜）→ compile 副本的 `achieved_endings=[]` 覆盖 seed 写下的 `[3]`，
+>    冷进程退出又写回 `<save-dir>/persistent` ⇒ 跨进程 persistent 继承「看起来丢了」。
+>    已在 runner 修：compile 带 `--savedir <temp_root>/compile-saves`，compile 后删 `clone/game/saves/`。
+>    ⚠️ 诊断「内存值 ≠ 文件值」先读 `renpy.persistent.update()/merge()` 与 `savelocation.scan()`，
+>    并留意 main.py:466 早于一切游戏 init 代码。
 
 ---
 

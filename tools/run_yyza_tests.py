@@ -192,12 +192,14 @@ def main() -> int:
             rpyc = rpy.with_suffix(".rpyc")
             if not rpyc.is_file() or rpyc.stat().st_mtime < rpy.stat().st_mtime:
                 stale.append(rpy)
+        compile_save_dir = temp_root / "compile-saves"
+        compile_save_dir.mkdir(exist_ok=True)
         compile_rc = 0
         if stale:
             print("NOTE: %d script(s) need compiling in the isolated copy." % len(stale))
             for attempt in range(1, 4):
                 compile_result = subprocess.run(
-                    [str(renpy_exe), str(clone), "compile"],
+                    [str(renpy_exe), "--savedir", str(compile_save_dir), str(clone), "compile"],
                     cwd=str(renpy_exe.parent),
                     env=env,
                     stdout=subprocess.PIPE,
@@ -214,6 +216,18 @@ def main() -> int:
                     print(output, end="" if output.endswith("\n") else "\n")
                 print("ERROR: Ren'Py compile failed in the isolated copy (rc=%s)." % compile_rc, file=sys.stderr)
                 return 2
+
+        # 🔴 2026-12-16 实证：compile 子进程与 test 子进程共用同一份隔离副本，而
+        # compile 进程退出时会把它的 persistent 写进克隆的 game/saves/（Ren'Py 的
+        # gamedir/saves 位置之一）。随后 test 进程的 persistent.update() 在游戏
+        # init 注册 union 合并函数**之前**运行，把这个更新鲜的副本 merge 进来
+        # —— default_merge 按 _changed 时间戳「较新者胜」，于是 seed 进程写入的
+        # achieved_endings=[3] 被 compile 进程刚生成的 [] 覆盖（同批 merge 里
+        # foo_dbg=42 幸存：compile 副本没有该字段的 _changed 记录）。
+        # ⇒ compile 结束后清掉克隆的 game/saves，测试进程必须从干净的多位置状态启动。
+        compile_game_saves = clone / "game" / "saves"
+        if compile_game_saves.exists():
+            shutil.rmtree(compile_game_saves, ignore_errors=True)
 
         command = [
             str(renpy_exe),
