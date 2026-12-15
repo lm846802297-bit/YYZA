@@ -295,6 +295,8 @@ label nohu_ch26_walk:
     pause 2.4
     scene cg_nohu_gate_crest with dissolve
     $ play_bg("nohu_ch26_gate_crest")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_crest.ogg"):
+        $ unlock_music("bgm_yyza_nohu_crest")
     pause 2.4
     "（他谈起大镜标志的中央菱形——那是倒反的形态。）"
     pause 2.8

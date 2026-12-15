@@ -267,6 +267,8 @@ label ch2_makkato_talk:
 # ============================================================
 label d5_yugao_room:
     $ play_bg("d5_yugao_room")
+    if renpy.loadable("audio/bgm/bgm_yyza_yugao_wait.ogg"):
+        $ unlock_music("bgm_yyza_yugao_wait")
     scene bg_room_yugao with dissolve
     "我造访了夕颜的房间。这是第二次。"
     "（两次的间隔期内，沉闷的氛围并无丝毫改观。从窗外射入的生命之光，对这间屋子也不起任何功效。）"

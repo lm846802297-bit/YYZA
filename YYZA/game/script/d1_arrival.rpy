@@ -110,6 +110,9 @@ label ch1_arrive:
     "正前方有一座像门一样的建筑，说『像』是因为那门已处于半倒塌状态。"
     "加修曼式的铁制枪尖向上突起，形成一个椭圆，这种结构在日本极为罕见。开裂的涂料掉了一半，看情形主人毫无修补的打算。"
     scene bg_gate_noon_11d with dissolve  # 赴十点之约；使用现有的无雪日景铁门。
+    $ play_bg("ch1_arrive_mansion")
+    if renpy.loadable("audio/bgm/bgm_yyza_arrival.ogg"):
+        $ unlock_music("bgm_yyza_arrival")
     "钻过门之后是一条约五百米长的林荫道。法国影片里常见的只有顶部附着枝叶的行道树，似乎也未得到充分的照料，半已枯萎，衰弱不堪。"
     "我在林荫道前放慢车速，缓缓行进。"
     kisarazu "就是那个吧。"

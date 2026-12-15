@@ -1,13 +1,15 @@
 # ============================================================================
 # systems/music_extra.rpy —— 原创配乐扩展（2026-12-15）
 # ----------------------------------------------------------------------------
-# 二十首程序合成原创 BGM 的段落映射与音乐画廊条目。
+# 二十三首程序合成原创 BGM 的段落映射与音乐画廊条目。
 # 放在独立文件、以 init 3 追加，避免改动并行会话正在编辑的 audio_map.rpy /
 # gallery.rpy 主体；MUSIC 在 init 0 定义、MUSIC_CATALOG 在 init -1 定义，
 # 到 init 3 时两者都已就位。
 # ============================================================================
 init 3 python:
     _music_extra_map = {
+        # 第一日抵达：穿过半塌铁门、苍鸦城第一次出现在林荫道尽头。
+        "ch1_arrive_mansion": "bgm_yyza_arrival.ogg",
         # 骨堂/置棺室：从入口的解谜曲切到地下专属的低音持续＋稀疏钟声。
         "search_ossuary_crypt": "bgm_yyza_crypt.ogg",
         # 走廊遭遇收束：麦卡托关门后切到更窄动态的暮色回廊，留一段余味。
@@ -27,7 +29,10 @@ init 3 python:
         "ch10_l4_motive": "bgm_yyza_quiet_requiem.ogg",
     }
     _music_extra_catalog = {
+        "bgm_yyza_yugao_wait": ("日影停处", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_yugao_wait.ogg"),
+        "bgm_yyza_nohu_crest": ("倒影之纹", "鸦 DLC · 原创配乐", "BGM", "bgm_yyza_nohu_crest.ogg"),
         "bgm_yyza_corridor_warning": ("擦肩之际", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_corridor_warning.ogg"),
+        "bgm_yyza_arrival": ("苍鸦城", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_arrival.ogg"),
         "bgm_yyza_nohu_heron_pond": ("鹭池涟漪", "鸦 DLC · 原创配乐", "BGM", "bgm_yyza_nohu_heron_pond.ogg"),
         "bgm_yyza_title": ("有翼之暗", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_title.ogg"),
         "bgm_yyza_crypt": ("石阶之下", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_crypt.ogg"),
@@ -55,6 +60,10 @@ init 3 python:
         store.MUSIC.update({cue: name for cue, name in _nohu_shared_music.items()
                             if renpy.loadable("audio/bgm/" + name)})
         del _nohu_shared_music
+        if renpy.loadable("audio/bgm/bgm_yyza_yugao_wait.ogg"):
+            store.MUSIC["d5_yugao_room"] = "bgm_yyza_yugao_wait.ogg"
+        if renpy.loadable("audio/bgm/bgm_yyza_nohu_crest.ogg"):
+            store.MUSIC["nohu_ch26_gate_crest"] = "bgm_yyza_nohu_crest.ogg"
         if renpy.loadable("audio/bgm/bgm_yyza_corridor_warning.ogg"):
             store.MUSIC["d5_corridor_warning"] = "bgm_yyza_corridor_warning.ogg"
         if renpy.loadable("audio/bgm/bgm_yyza_nohu_heron_pond.ogg"):
@@ -72,6 +81,7 @@ init 3 python:
     # 切曲不打断清晨的风声：新段落沿用父段落的 ambience。
     if isinstance(getattr(store, "AMBIENCE_CALLS", None), dict):
         store.AMBIENCE_CALLS["ch2_d6_dawn_snow"] = "wind"
+        store.AMBIENCE_CALLS["ch1_arrive_mansion"] = "wind"
     if isinstance(getattr(store, "MUSIC_CATALOG", None), dict):
         store.MUSIC_CATALOG.update(_music_extra_catalog)
     del _music_extra_map, _music_extra_catalog
