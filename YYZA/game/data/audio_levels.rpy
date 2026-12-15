@@ -111,20 +111,20 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_yyza_questioning.ogg": 1.4125,  # I=-21.0 TP=-9.8 → -18.0/-6.8
     "audio/bgm/bgm_yyza_salon.ogg": 1.4125,  # I=-21.0 TP=-10.0 → -18.0/-7.0
     "audio/bgm/bgm_yyza_snow.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
-    "audio/bgm/bgm_yyza_corridor_warning.ogg": 0.8913,  # I=-20.9 TP=-9.1 → -21.9/-10.1
+    "audio/bgm/bgm_yyza_corridor_warning.ogg": 1.4125,  # I=-20.9 TP=-9.1 → -18.0/-6.1
     "audio/bgm/bgm_yyza_nohu_heron_pond.ogg": 1.0593,  # I=-21.0 TP=-10.6 → -20.5/-10.1
     "audio/bgm/bgm_yyza_yugao_wait.ogg": 1.0,  # I=-20.9 TP=-8.8 → -20.9/-8.8
-    "audio/bgm/bgm_yyza_lake_still.ogg": 0.8913,  # I=-20.9 TP=-9.5 → -21.9/-10.5
-    "audio/bgm/bgm_yyza_portrait_memory.ogg": 0.8913,  # I=-20.9 TP=-9.3 → -21.9/-10.3
-    "audio/bgm/bgm_yyza_nohu_underfloor.ogg": 0.8913,  # I=-21.0 TP=-10.9 → -22.0/-11.9
+    "audio/bgm/bgm_yyza_lake_still.ogg": 1.4125,  # I=-20.9 TP=-9.5 → -18.0/-6.5
+    "audio/bgm/bgm_yyza_portrait_memory.ogg": 1.4125,  # I=-20.9 TP=-9.3 → -18.0/-6.3
+    "audio/bgm/bgm_yyza_nohu_underfloor.ogg": 1.4125,  # I=-21.0 TP=-10.9 → -18.0/-7.9
     "audio/bgm/bgm_yyza_arashiyama.ogg": 1.0,  # I=-20.9 TP=-9.7 → -20.9/-9.7
-    "audio/bgm/bgm_yyza_church_steps.ogg": 0.8913,  # I=-21.0 TP=-9.3 → -22.0/-10.3
-    "audio/bgm/bgm_yyza_wrong_conclusion.ogg": 0.8913,  # I=-20.9 TP=-10.5 → -21.9/-11.5
-    "audio/bgm/bgm_yyza_nohu_palace_dusk.ogg": 0.8913,  # I=-21.0 TP=-11.0 → -22.0/-12.0
-    "audio/bgm/bgm_yyza_nohu_palace_hall.ogg": 0.8913,  # I=-21.0 TP=-10.6 → -22.0/-11.6
-    "audio/bgm/bgm_yyza_nohu_rain_gate.ogg": 0.8913,  # I=-21.0 TP=-11.1 → -22.0/-12.1
-    "audio/bgm/bgm_yyza_nohu_heron_dawn.ogg": 0.8913,  # I=-21.0 TP=-11.1 → -22.0/-12.1
-    "audio/bgm/bgm_yyza_nohu_crest.ogg": 0.8913,  # I=-21.0 TP=-10.4 → -22.0/-11.4
+    "audio/bgm/bgm_yyza_church_steps.ogg": 1.4125,  # I=-21.0 TP=-9.3 → -18.0/-6.3
+    "audio/bgm/bgm_yyza_wrong_conclusion.ogg": 1.4125,  # I=-20.9 TP=-10.5 → -18.0/-7.5
+    "audio/bgm/bgm_yyza_nohu_palace_dusk.ogg": 1.4125,  # I=-21.0 TP=-11.0 → -18.0/-8.0
+    "audio/bgm/bgm_yyza_nohu_palace_hall.ogg": 1.4125,  # I=-21.0 TP=-10.6 → -18.0/-7.6
+    "audio/bgm/bgm_yyza_nohu_rain_gate.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1
+    "audio/bgm/bgm_yyza_nohu_heron_dawn.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1
+    "audio/bgm/bgm_yyza_nohu_crest.ogg": 1.4125,  # I=-21.0 TP=-10.4 → -18.0/-7.4
     "audio/bgm/bgm_yyza_storage.ogg": 1.4125,  # I=-21.0 TP=-8.0 → -18.0/-5.0
     "audio/bgm/bgm_yyza_study.ogg": 1.4125,  # I=-21.0 TP=-10.1 → -18.0/-7.1
     "audio/bgm/bgm_yyza_window.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1
