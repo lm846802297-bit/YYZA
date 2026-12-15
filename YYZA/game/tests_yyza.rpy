@@ -370,8 +370,8 @@ testsuite yyza_smoke:
     #    要做「进正篇」的自动化，得先在引擎侧解决启动链的等待语义，不在本轮范围。
 
     testcase extra_bgm_wired_and_cataloged:
-        description "二十五首原创 BGM 已接段落、入画廊且文件可加载"
-        $ _extra_bgm_ids = ("bgm_yyza_title", "bgm_yyza_arrival", "bgm_yyza_crypt", "bgm_yyza_snow", "bgm_yyza_dusk", "bgm_yyza_salon", "bgm_yyza_questioning", "bgm_yyza_window", "bgm_yyza_dinner", "bgm_yyza_storage", "bgm_yyza_day7_return", "bgm_yyza_day7_night", "bgm_yyza_quiet_requiem", "bgm_yyza_nohu_mirror_river", "bgm_yyza_portraits", "bgm_yyza_nohu_ridge", "bgm_yyza_hidden_in_plain_sight", "bgm_yyza_nohu_slope_shrine", "bgm_yyza_corridor_warning", "bgm_yyza_nohu_heron_pond", "bgm_yyza_study", "bgm_yyza_yugao_wait", "bgm_yyza_nohu_crest", "bgm_yyza_lake_still", "bgm_yyza_nohu_heron_dawn")
+        description "二十七首原创 BGM 已接段落、入画廊且文件可加载"
+        $ _extra_bgm_ids = ("bgm_yyza_title", "bgm_yyza_arrival", "bgm_yyza_crypt", "bgm_yyza_snow", "bgm_yyza_dusk", "bgm_yyza_salon", "bgm_yyza_questioning", "bgm_yyza_window", "bgm_yyza_dinner", "bgm_yyza_storage", "bgm_yyza_day7_return", "bgm_yyza_day7_night", "bgm_yyza_quiet_requiem", "bgm_yyza_nohu_mirror_river", "bgm_yyza_portraits", "bgm_yyza_nohu_ridge", "bgm_yyza_hidden_in_plain_sight", "bgm_yyza_nohu_slope_shrine", "bgm_yyza_corridor_warning", "bgm_yyza_nohu_heron_pond", "bgm_yyza_study", "bgm_yyza_yugao_wait", "bgm_yyza_nohu_crest", "bgm_yyza_lake_still", "bgm_yyza_nohu_heron_dawn", "bgm_yyza_portrait_memory", "bgm_yyza_nohu_underfloor")
         assert eval all(_bid in MUSIC_CATALOG for _bid in _extra_bgm_ids)
         assert eval config.main_menu_music == "audio/bgm/bgm_yyza_title.ogg"
         assert eval MUSIC.get("ch1_arrive_mansion") == "bgm_yyza_arrival.ogg"
@@ -402,6 +402,8 @@ testsuite yyza_smoke:
         assert eval MUSIC.get("nohu_ch26_gate_crest") == "bgm_yyza_nohu_crest.ogg"
         assert eval MUSIC.get("ch2_lake_scene") == "bgm_yyza_lake_still.ogg"
         assert eval MUSIC.get("nohu_ch08_heron_pond_dawn") == "bgm_yyza_nohu_heron_dawn.ogg"
+        assert eval MUSIC.get("ch2_after_identity") == "bgm_yyza_portrait_memory.ogg"
+        assert eval MUSIC.get("nohu_ch12_underfloor_stream") == "bgm_yyza_nohu_underfloor.ogg"
         assert eval all(renpy.loadable("audio/bgm/" + MUSIC_CATALOG[_bid][3]) for _bid in _extra_bgm_ids)
         $ play_bg("search_ossuary_crypt")
         pause 0.5

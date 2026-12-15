@@ -383,7 +383,10 @@ label ch2_identity:
 # ============================================================
 label ch2_after_identity:
     $ play_bg("ch2_after_identity")
-    $ unlock_music("bgm_hub_ambient")
+    if renpy.loadable("audio/bgm/bgm_yyza_portrait_memory.ogg"):
+        $ unlock_music("bgm_yyza_portrait_memory")
+    else:
+        $ unlock_music("bgm_hub_ambient")
     scene bg_hall with dissolve
     # [批 6+] ch2_after_identity 哀悼段双人：tsujimura @left + horii @right
     show expression spr_fit_alpha("spr_tsujimura_01_ne") as spr_tsujimura at sprite_left

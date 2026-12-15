@@ -263,6 +263,8 @@ label nohu_ch12_walk:
     # [2026-10-23 批CG39 接线] CG-92
     scene cg_nohu_underfloor_stream with dissolve
     $ play_bg("nohu_ch12_underfloor_stream")
+    if renpy.loadable("audio/bgm/bgm_yyza_nohu_underfloor.ogg"):
+        $ unlock_music("bgm_yyza_nohu_underfloor")
     $ unlock_cg("cg_nohu_underfloor_stream")
     "（持统院清凉的声音和潺潺的流水声相重叠。我从刚刚就一直听到水声，不过现在可以清晰地听出声音是从地板底下传来的。）"
     pause 3.0

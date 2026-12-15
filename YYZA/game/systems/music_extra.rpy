@@ -1,7 +1,7 @@
 # ============================================================================
 # systems/music_extra.rpy —— 原创配乐扩展（2026-12-15）
 # ----------------------------------------------------------------------------
-# 二十五首程序合成原创 BGM 的段落映射与音乐画廊条目。
+# 二十七首程序合成原创 BGM 的段落映射与音乐画廊条目。
 # 放在独立文件、以 init 3 追加，避免改动并行会话正在编辑的 audio_map.rpy /
 # gallery.rpy 主体；MUSIC 在 init 0 定义、MUSIC_CATALOG 在 init -1 定义，
 # 到 init 3 时两者都已就位。
@@ -29,6 +29,8 @@ init 3 python:
         "ch10_l4_motive": "bgm_yyza_quiet_requiem.ogg",
     }
     _music_extra_catalog = {
+        "bgm_yyza_portrait_memory": ("画中旧影", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_portrait_memory.ogg"),
+        "bgm_yyza_nohu_underfloor": ("榻下泉音", "鸦 DLC · 原创配乐", "BGM", "bgm_yyza_nohu_underfloor.ogg"),
         "bgm_yyza_lake_still": ("水面之下", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_lake_still.ogg"),
         "bgm_yyza_nohu_heron_dawn": ("鹭池微明", "鸦 DLC · 原创配乐", "BGM", "bgm_yyza_nohu_heron_dawn.ogg"),
         "bgm_yyza_yugao_wait": ("日影停处", "有翼之暗 · 原创配乐", "BGM", "bgm_yyza_yugao_wait.ogg"),
@@ -62,6 +64,10 @@ init 3 python:
         store.MUSIC.update({cue: name for cue, name in _nohu_shared_music.items()
                             if renpy.loadable("audio/bgm/" + name)})
         del _nohu_shared_music
+        if renpy.loadable("audio/bgm/bgm_yyza_portrait_memory.ogg"):
+            store.MUSIC["ch2_after_identity"] = "bgm_yyza_portrait_memory.ogg"
+        if renpy.loadable("audio/bgm/bgm_yyza_nohu_underfloor.ogg"):
+            store.MUSIC["nohu_ch12_underfloor_stream"] = "bgm_yyza_nohu_underfloor.ogg"
         if renpy.loadable("audio/bgm/bgm_yyza_lake_still.ogg"):
             store.MUSIC["ch2_lake_scene"] = "bgm_yyza_lake_still.ogg"
         if renpy.loadable("audio/bgm/bgm_yyza_nohu_heron_dawn.ogg"):
