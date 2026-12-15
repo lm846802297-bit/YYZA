@@ -317,9 +317,9 @@ def _tool_fingerprint(ffmpeg):
         return "v%d|%s" % (CACHE_VER, os.path.basename(ffmpeg or "ffmpeg"))
 
 
-def load_cache(ffmpeg):
+def load_cache(ffmpeg, cache_path=CACHE_PATH):
     try:
-        with open(CACHE_PATH, "r", encoding="utf-8") as fh:
+        with open(cache_path, "r", encoding="utf-8") as fh:
             data = json.load(fh)
         if data.get("tool") == _tool_fingerprint(ffmpeg) and isinstance(data.get("files"), dict):
             return data["files"]
@@ -328,22 +328,25 @@ def load_cache(ffmpeg):
     return {}
 
 
-def save_cache(ffmpeg, files):
+def save_cache(ffmpeg, files, cache_path=CACHE_PATH):
     try:
-        os.makedirs(OUT_DIR, exist_ok=True)
-        tmp = CACHE_PATH + ".tmp"
+        cache_dir = os.path.dirname(cache_path)
+        if cache_dir:
+            os.makedirs(cache_dir, exist_ok=True)
+        tmp = cache_path + ".tmp"
         with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
             json.dump({"_v": 1, "tool": _tool_fingerprint(ffmpeg), "files": files},
                       fh, ensure_ascii=False, sort_keys=True)
-        os.replace(tmp, CACHE_PATH)
+        os.replace(tmp, cache_path)
     except Exception:                                        # noqa: BLE001
         pass                                                 # 缓存失败⛔ 不影响判定
 
 
-def scan_library(ffmpeg, audio_root, jobs=8, use_cache=True):
+def scan_library(ffmpeg, audio_root, jobs=8, use_cache=True, cache_path=None):
     """扫全库 → {rel: {...}}，并返回 (实测数, 缓存命中数, 文件总数)。"""
+    cache_path = cache_path or CACHE_PATH
     paths = iter_audio_files(audio_root)
-    cache = load_cache(ffmpeg) if use_cache else {}
+    cache = load_cache(ffmpeg, cache_path) if use_cache else {}
     results, todo, cached_hits = {}, [], 0
     for p in paths:
         rel = os.path.relpath(p, audio_root).replace("\\", "/")
@@ -380,7 +383,7 @@ def scan_library(ffmpeg, audio_root, jobs=8, use_cache=True):
                              "lufs": r["lufs"], "tp": r["tp"], "dur": r["dur"], "err": r["err"]}
             except OSError:
                 continue
-        save_cache(ffmpeg, snap)
+        save_cache(ffmpeg, snap, cache_path)
     return results, len(todo), cached_hits, len(paths)
 
 
@@ -622,7 +625,7 @@ def parse_args(argv):
     opts = {
         "no_bundle": False, "loudness_gate": False, "spread_threshold": None,
         "ffmpeg": None, "audio_root": None, "jobs": 8, "refresh": False,
-        "verbose": False, "csv": None, "help": False,
+        "verbose": False, "csv": None, "cache_path": None, "help": False,
     }
     err = None
     i = 0
@@ -638,7 +641,8 @@ def parse_args(argv):
             opts["refresh"] = True
         elif a == "--verbose":
             opts["verbose"] = True
-        elif a in ("--spread-threshold", "--ffmpeg", "--audio-root", "--jobs", "--csv"):
+        elif a in ("--spread-threshold", "--ffmpeg", "--audio-root", "--jobs", "--csv",
+                   "--cache-path"):
             if i + 1 >= len(argv):
                 err = "%s 需要一个参数" % a
                 break
@@ -677,6 +681,7 @@ USAGE = """用法：
   --refresh               忽略测量缓存，全量重测
   --verbose               逐文件打印 LUFS/dBTP/时长
   --csv PATH              把逐文件明细另存为 CSV
+  --cache-path PATH       指定测量缓存路径；扫描非默认音频根时默认不读写主缓存
 退出码：0=通过 1=有候选/违规 2=没查到或仅提示 3=环境不满足"""
 
 
@@ -731,6 +736,14 @@ def main(argv=None):
         return 2
 
     audio_root = os.path.abspath(opts["audio_root"] or AUDIO_ROOT)
+    if opts["cache_path"]:
+        cache_path = os.path.abspath(opts["cache_path"])
+    elif audio_root == os.path.abspath(AUDIO_ROOT):
+        cache_path = CACHE_PATH
+    else:
+        # 临时阳性对照根使用相对路径；若写主缓存，会用几条夹具覆盖全库缓存，
+        # 导致下一次 closeout 对 700+ 音频全部重测。
+        cache_path = None
     thresholds, terr = parse_spread_thresholds(opts["spread_threshold"])
     if terr:
         print("[audio_diagnostics] ⛔ %s" % terr)
@@ -753,7 +766,10 @@ def main(argv=None):
 
     # ---- 全库测量 ----
     results, n_measured, n_cached, n_files = scan_library(
-        ffmpeg, audio_root, jobs=opts["jobs"], use_cache=not opts["refresh"])
+        ffmpeg, audio_root, jobs=opts["jobs"],
+        use_cache=not opts["refresh"] and cache_path is not None,
+        cache_path=cache_path,
+    )
     print("%s 扫描根 %s · 音频 %d 个（实测 %d ／ 缓存命中 %d）"
           % ("[loudness-gate]" if opts["loudness_gate"] else "[loudness]",
              os.path.relpath(audio_root, ROOT) if audio_root.startswith(ROOT) else audio_root,

@@ -41,8 +41,15 @@ testsuite dot_slot_coexistence:
         click "空存档位"
         assert eval FileLoadable(1) and FileJson(1, "chapter") == "第四日"
         assert eval FileJson(1, "chapter", page="1") == "第三日" and renpy.can_load("1")
+        # 2026-12-15：退出存档屏再交给下一个 testcase——否则 before-hook 的 MainMenu
+        # 会在「save 屏仍打开」时执行，抛 'NoneType' object has no attribute 'next'。
+        click "返回"
+        pause until eval not renpy.get_screen("save") timeout 8.0
     testcase overwrite:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
@@ -55,24 +62,39 @@ testsuite dot_slot_coexistence:
         click "2"
         click "第四日"
         assert eval FileJson(1, "chapter") == "第五日" and FileJson(1, "chapter", page="1") == "第三日"
+        click "返回"
+        pause until eval not renpy.get_screen("save") timeout 8.0
     testcase cold_page1:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "1"
         click "第三日"
-        pause until "第一页独立剧情标记。" timeout 16.0
+        # 2026-12-16：跨进程冷读会从夹具 label 头重放 ⇒ 用 advance 点掉重放行（同进程等价）。
+        advance until "第一页独立剧情标记。" timeout 16.0
         assert eval dot_slot_token == 31
     testcase cold_page2:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
         click "第五日"
-        pause until "第二页覆盖后的剧情标记。" timeout 16.0
+        advance until "第二页覆盖后的剧情标记。" timeout 16.0
         assert eval dot_slot_token == 52
+    # 2026-12-15：手工用例（需预先把裸槽 1 复制成 9-1，见文件头）——单列套件，
+    # 不随自动回归跑（自动环境没有 9-1）。
+testsuite dot_slot_recovery_manual:
     testcase cold_recovery_copy:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "9"

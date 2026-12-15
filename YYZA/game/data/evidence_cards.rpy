@@ -193,6 +193,58 @@ init python:
                 row["text"] = corrected["text"]
                 row["title"] = corrected["title"]
 
+    def repair_legacy_spoiler_notes_after_load():
+        """Sanitize exact old journal strings without changing collected facts."""
+        meta = getattr(store, "clue_meta", {}) or {}
+        beats = getattr(store, "notebook_timeline_beats", ()) or ()
+        r06 = meta.get("R06")
+        if r06 and r06.get("text") == "九桩现场物象对应九部国名系列：每部书对应一位死者。第十部《日本樫鸟之谜》不在现场——那是雾绘的自杀之书。":
+            r06["text"] = "墙上能对上的九件物象，对应奎因国名系列的九部作品。木更津提到的《日本樫鸟之谜》是第十部；第十件物象还没有在墙上找到。"
+        elif r06 and r06.get("text") == "十部奎因国名系列与死者的系统对应。":
+            r06["text"] = CLUES["R06"]["text"]
+        # 已完成的旧档持有的是奖励发放时拷贝的文案，不会随推理链配置更新。
+        core = meta.get("C_真相核心")
+        if core and core.get("text") == "十部比拟、一应俱全的舞台、几十亿分之一的再生——数字不多不少，舞台刚好齐全。这场游戏，是排好的。":
+            core["text"] = CLUES_H_NEW["C_真相核心"]["text"]
+        repairs = (
+            ("H10", "已死一月的多侍摩，头在棺中被斩下；腐烂得异常迟缓。", True, None, CLUES["H10"]["text"]),
+            ("H10", "多侍摩棺中被斩首，头经冷冻、腐烂迟缓。", True, None, CLUES["H10"]["text"]),
+            ("U53", "多侍摩的头曾被人调包带离畝傍的房间，第四天开棺时却又回到棺内——中间怎么回去的，无人写过。", True, None, CLUES_U["U53"]["text"]),
+            ("U62", "万里绘在教堂圣坛桌里捡到一本古书，三根细绳装订，茶色纸上印着拉丁文，无人能读懂内容，木更津收下后再无下文。", True, None, CLUES_U["U62"]["text"]),
+            ("U16", "畝傍遇害的那一小时里，香月的动线没有任何第二位证人。", True, None, CLUES_U["U16"]["text"]),
+            ("U102", "祖父的遗嘱要在他死后再过五十天才能开封。木更津直说「很奇妙啊」，菅彦也怀疑它和这起案子有关。可直到全书闭幕，那纸遗嘱也没有开封——为何偏要规定五十天，原作未置一词。", True, None, CLUES_U["U102"]["text"]),
+            ("H37", "凶手的计划原本是：躯体先被发现——山部修完楼梯未必会去畝傍的房间，储藏室的躯体却必定会在十二点被发现。头先被发现是意外。", True, None, CLUES["H37"]["text"]),
+            ("H08", "畝傍：脸涂白粉、死后斩首、躯体在储藏室。", True, None, CLUES["H08"]["text"]),
+            ("U78", "雾绘在礼拜堂管风琴前弹奏巴赫《帕萨卡里亚舞曲》；终章坐实她系被嫁祸后，那幕「究竟是何意义」叙述者明问却永不重访，意义悬置。", True, None, CLUES_U["U78"]["text"]),
+            ("U93", "服丧的夕颜对深夜来访的香月竭尽全力地说：「……到了明天，一切都会崩塌。」次日，麦卡托死亡。她为何能预先断言，此后再无人提起。",
+             has("H13"), CLUES_U["U93"]["text"], None),
+            ("U97", "麦卡托提醒香月：「你最好注意一下双胞胎。」事后得知，他说这话时早已撞见湖心的无头尸，却未报警。被追问为何警告，他只答「因为我麦卡托是天才嘛」。警告的依据，原作再未交代。",
+             has("H56"), "麦卡托提醒香月：「你最好注意一下双胞胎。」他当时没说原因。", CLUES_U["U97"]["text"]),
+            ("U19", "「日纱」遇害的凌晨，香月的动线没有任何第二位证人。", True, None, CLUES_U["U19"]["text"]),
+            ("U18", "双胞胎遇害的那一小时里，香月的动线没有任何第二位证人。",
+             "d5_lake_window" in beats or has("R17") or has("H52"), "香月曾去湖边。警方尚未公布遇害时段，目前不能据此判断他的不在场证明。", CLUES_U["U18"]["text"]),
+        )
+        for cid, legacy, revealed, early_text, late_text in repairs:
+            row = meta.get(cid)
+            if not row:
+                continue
+            # 旧版曾把哨兵 False 写进 text（见下方守卫）；这里一并救回。
+            if row.get("text") != legacy and row.get("text") is not False:
+                continue
+            replacement = late_text if revealed else early_text
+            # False＝该条无对应改写文本（历史哨兵）；⛔ 不能用 `is not None`，
+            # 否则会把布尔 False 写进 row["text"]，旧存档手帐显示异常。
+            if replacement:
+                row["text"] = replacement
+                if cid in ("U16", "U53"):
+                    row["title"] = CLUES_U[cid]["title"]
+                if cid == "H10":
+                    row["title"] = CLUES[cid]["title"]
+                    if row.get("keywords") == ["斩首", "冷冻", "棺"]:
+                        row["keywords"] = list(CLUES[cid]["keywords"])
+                if cid == "H08" and row.get("keywords") == ["白粉", "斩首", "储藏室"]:
+                    row["keywords"] = list(CLUES["H08"]["keywords"])
+
     def restore_selected_evidence_after_load():
         store.selected_evidence = get_selected_evidence()
 
@@ -304,10 +356,12 @@ init python:
         _cg = card.get("rotate_cg")
         if not _cg or not start_rotate_playback(_cg):
             return
+        _cap = card.get("name") or "一件物证"
+        _san = globals().get("hs_player_title")
         store.investigation_closeup = {
             "site": None,
             "video": EVIDENCE_ROTATE_BY_CG.get(_cg),
-            "caption": card.get("name", cid),
+            "caption": _san(_cap) if callable(_san) else _cap,
         }
 
 # ------------------------------------------------------------------

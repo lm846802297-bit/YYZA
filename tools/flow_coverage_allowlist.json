@@ -120,5 +120,40 @@
     "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
     "ref": "YYZA/game/data/scene_index.rpy:80 \"replay\": \"scene_replay_d7_lecture\"；:255-266 scene_index_trigger 内 rl=entry.get(\"replay\") / renpy.call_in_new_context(rl)",
     "date": "2026-11-18"
+  },
+  "rc_graduation_from_notebook": {
+    "why": "结业挑战『入口2 讲义末页』：按钮用 Function(renpy.call_in_new_context, \"rc_graduation_from_notebook\") 动态调用，静态扫描不解析 Function 的字符串实参 ⇒ 非死内容",
+    "ref": "YYZA/game/screens/logic_lesson_ui.rpy:212",
+    "date": "2026-12-15"
+  },
+  "rc_graduation_flow": {
+    "why": "结业挑战五题流程：由 rc_trigger_graduation（已登记备用入口）与 rc_graduation_from_notebook（讲义末页动态入口）各 call 一次；本身不是独立入口",
+    "ref": "YYZA/game/script/reasoning_chain_triggers.rpy:102/120 call rc_graduation_flow",
+    "date": "2026-12-15"
+  },
+  "rc_graduation_summary": {
+    "why": "结业挑战收尾：由 rc_graduation_flow 内五处 jump 汇入，随讲义末页入口可达；静态 BFS 因上游动态入口而误判",
+    "ref": "YYZA/game/script/reasoning_chain_triggers.rpy:137/145/153/161/169 jump rc_graduation_summary",
+    "date": "2026-12-15"
+  },
+  "ai_enter_chat": {
+    "why": "旧存档兼容锚点：角色选择屏改版后只回传 ai_selected_char，由原调用方统一打开 ai_chat；本 label 仅保留给旧存档，按设计无新调用者",
+    "ref": "YYZA/game/systems/ai_brain/brain_select.rpy:89-94",
+    "date": "2026-12-15"
+  },
+  "ai_skip_chat": {
+    "why": "旧存档兼容锚点：与 ai_enter_chat 同批保留的空返回 label，按设计无新调用者",
+    "ref": "YYZA/game/systems/ai_brain/brain_select.rpy:96-97",
+    "date": "2026-12-15"
+  },
+  "replay_entry": {
+    "why": "旧脚本入口锚点：结局屏实际按钮走 open_ending_evidence_replay → invoke_in_new_context(call_screen, \"replay_screen\") 直连屏，label replay_entry 仅留旧脚本兼容",
+    "ref": "YYZA/game/systems/replay.rpy:29-33；YYZA/game/systems/notebook.rpy:1337/1383 证据回放按钮",
+    "date": "2026-12-15"
+  },
+  "clue_graph_entry": {
+    "why": "旧脚本入口锚点：回放屏「线索图」按钮走 Function(open_replay_clue_graph) → invoke_in_new_context(call_screen, \"clue_graph_screen\") 直连屏，label 仅留旧脚本兼容",
+    "ref": "YYZA/game/systems/replay.rpy:202-203；:46-48",
+    "date": "2026-12-15"
   }
 }

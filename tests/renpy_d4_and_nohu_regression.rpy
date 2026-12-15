@@ -212,6 +212,9 @@ testsuite dot_snow_accept:
         click "〔就这样结束〕"
         pause 0.3
         pause until screen "main_menu" timeout 16.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval persistent.e_bad_ends == ["d4_snow_lost"]
         assert eval not persistent.achieved_endings and not persistent.e_rejoin_traces
 

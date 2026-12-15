@@ -279,6 +279,8 @@ init python:
             _has_hypotheses,
             int(reached_layer() if callable(getattr(store, "reached_layer", None)) else getattr(store, "reached_layer", 0)),
             tuple(getattr(store, "attempt_log", []) or []),
+            tuple(getattr(store, "hidden_clue_ids", ()) or ()),
+            tuple((getattr(store, "hidden_clue_positions", {}) or {}).keys()),
             tuple(sorted(getattr(store, "diagram_unlocked", []) or [])),
             getattr(persistent, "max_layer_ever", 0),
             # List filters are applied at render time; they cannot change the catalogue.
@@ -511,13 +513,15 @@ init python:
         # 我的推理（back · 旧账 thought_log_screen 搬迁 · P0-A 推理痕迹）
         # 条件页：attempt_log 非空（有组合尝试留痕才出现——零吸引：
         # 无痕迹时整页不存在，书签同步隐藏，玩家不知道这页的存在）。
-        if hasattr(store, "attempt_log") and store.attempt_log:
+        # 和旧账共用显示规则：内阁手记读原文，已抹去的标题不从旧记录恢复。
+        _thought_lines = notebook_thought_log_lines()
+        if _thought_lines:
             pages.append({
                 "side": "back",
                 "type": "content",
                 "title": "我的推理",
                 "kicker": "DRAFTS",
-                "content": [{"type": "thought_log"}],
+                "content": [{"type": "thought_log", "lines": _thought_lines}],
             })
         
         # 追记（front · 2026-09-18 搬迁修复：原读 store.追记条目 全库无写入方，
@@ -526,16 +530,16 @@ init python:
         #   按 max_layer_ever 过滤（真相圣经 C.3b：只写追问、只增不减）。
         #   零吸引：无任何追记时本页不出现，书签同步隐藏。）
         _notes = []
-        for _cid in store.clue_order:
+        for _cid in notebook_visible_clue_ids():
             _anns = visible_annotations(_cid)
             if _anns:
                 _notes.append({
                     "cid": _cid,
-                    "title": store.clue_meta.get(_cid, {}).get("title", _cid),
+                    "title": store.clue_meta.get(_cid, {}).get("title") or "一条线索",
                     "lines": _anns,
                 })
         # 🔴 2026-10-11 修 bug②：非线索追记（玩家自身条目，如终局「我的走法」）。
-        #   上面一圈只遍历 store.clue_order ⇒ runtime_annotations 里以非线索 id
+        #   上面一圈只遍历可见线索 ⇒ runtime_annotations 里以非线索 id
         #   为键的条目（全库唯一的消费者视角）永远收不到。此处按注册表收：
         #   · 只收 JOURNAL_NOTE_TITLES 登记过、且不是已收集线索的键
         #   · 标题走注册表映射（⛔ 内部 id 不上屏）；plain=True ⇒ 渲染为只读文本
@@ -858,7 +862,7 @@ init python:
         """Keep the scroll while reading, but not when the visible contents change."""
         meta = getattr(store, "clue_meta", {}) or {}
         selected = store.journal_sel_clue
-        category = meta.get(selected, {}).get("category") if selected else None
+        category = meta.get(selected, {}).get("category") if selected in notebook_visible_clue_ids() else None
         detail = selected if category and any(
             item.get("type") == "clues" and item.get("cat") == category
             for item in page.get("content", ())
@@ -2237,7 +2241,7 @@ screen journal_page_content(page_data, side):
                                         spacing 12
                                         for _did in _diagram_ids:
                                             $ _ddata = get_diagram_data(_did)
-                                            $ _dtitle = _ddata.get("title", _did)
+                                            $ _dtitle = _ddata.get("title") or "图解"
                                             $ _dthumb = _ddata.get("thumbnail", "")
                                             
                                             hbox:
@@ -2287,7 +2291,7 @@ screen journal_page_content(page_data, side):
                                         ##   接 serif_font("tracing") 手写衬线（旧账 EP01-S08 同款）。
                                         $ _s = preferences.text_size_scale
                                         $ _d = store.clue_meta.get(journal_sel_clue, {})
-                                        $ _dt = _d.get("title", journal_sel_clue)
+                                        $ _dt = _d.get("title") or "一条线索"
                                         $ _de = " 〔彩蛋〕" if _d.get("easter_egg", False) else ""
                                         $ _dm = "  {color=#8a7a5a}◆{/color}" if checker_mark(journal_sel_clue) else ""
                                         $ _dx = _d.get("text", "")
@@ -2322,9 +2326,7 @@ screen journal_page_content(page_data, side):
                                                             text_color jtext_sub
                                                             text_hover_color jgold
                                                             action SetVariable("journal_sel_clue", _prev_cid)
-                                                        text " [_idx + 1] / [_n] ":
-                                                            size 12
-                                                            color jtext_dim
+                                                        null width 8
                                                         textbutton "后":
                                                             text_size 13
                                                             text_color jtext_sub
@@ -2562,7 +2564,7 @@ screen journal_page_content(page_data, side):
                                     #   修复二：同根问题，列表一长按完两条勾就找不到确认按钮；
                                     #   旧账确认钮常驻视口外屏底，置顶对齐其语义）──
                                     if _analysis_selection:
-                                        $ _sel_names = [store.clue_meta.get(c, {}).get("title", c) for c in _analysis_selection]
+                                        $ _sel_names = [store.clue_meta.get(c, {}).get("title") or "一条线索" for c in _analysis_selection]
                                         $ _sel_titles = " ＋ ".join(_sel_names)
                                         text "已选择：[_sel_titles]":
                                             size 12
@@ -2579,7 +2581,7 @@ screen journal_page_content(page_data, side):
                                         spacing 6
                                         for cid in clues_by_cat("H"):
                                             $ _meta = store.clue_meta.get(cid, {})
-                                            $ _at = _meta.get("title", cid)
+                                            $ _at = _meta.get("title") or "一条线索"
                                             $ _achk = "■ " if cid in _analysis_selection else "・ "
                                             textbutton "[_achk][_at]":
                                                 text_size 13
@@ -2602,10 +2604,9 @@ screen journal_page_content(page_data, side):
                                     # ── 我的推理（旧账 thought_log_screen 搬迁 · P0-A 推理痕迹）──
                                     # 铁律：零计数、零判对错、零引导文案——不写「共 N 次/成功 x 次」，
                                     # 玩家一开始不知道这笔迹的用途，终局翻回才意识到自己押错了什么。
-                                    for rec in store.attempt_log:
-                                        $ _t1 = store.clue_meta.get(rec["c1"], {}).get("title", rec["c1"])
-                                        $ _t2 = store.clue_meta.get(rec["c2"], {}).get("title", rec["c2"])
-                                        text "　[_t1] ＋ [_t2]":
+                                    # 这里只渲染经过手帐可见性判断的文本，不再直读存档键。
+                                    for _line in item["lines"]:
+                                        text "　[_line]":
                                             size 15
                                             color jtext_main
                                             line_spacing 6
@@ -2762,7 +2763,7 @@ screen journal_page_content(page_data, side):
                                         text "[_ptn]":
                                             size 18
                                             color jtext_hi
-                                    text "你已经在 [_pml] 个地方留下脚印":
+                                    text "你已经在手帐里留下了自己的脚印":
                                         size 11
                                         color jtext_sub
                                     null height 10

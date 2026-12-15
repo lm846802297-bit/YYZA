@@ -36,6 +36,9 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
     # 只取 case="C1" 的鸦卡（主线 U/P/AP 卡不进入此屏）
     $ _bird_cards = [(sid, SOLUTION_CARDS[sid]) for sid in SOLUTION_CARDS
                      if SOLUTION_CARDS[sid].get("case") == "C1"]
+    # 详情和提交跟随列表门控，防止旧选择绕过章锁或读到非鸦卡。
+    $ _bird_sel_visible = any(sid == _bird_sel and bird_card_revealed(sid)
+                              for sid, _ in _bird_cards)
 
     add Solid("#0a0806ee")
 
@@ -114,7 +117,7 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                                             color "#a09588"
 
                     # 右：详情（固定不滚动，summary 完全可见）
-                    if _bird_sel:
+                    if _bird_sel_visible:
                         $ _c = SOLUTION_CARDS[_bird_sel]
                         frame:
                             xfill True
@@ -160,7 +163,7 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                 # ⛔ 固定在 viewport 外（否则被滚动内容挤出，玩家看不到「提交」按钮）；
                 #   ⛔ 不走主线 hs_submit_ui（其 30% 残响/风格统计会带鸦卡入主线），
                 #     走鸦侧专属 hs_submit_bird（hs_submit + hs_timeline_add + restart）。
-                if _bird_sel:
+                if _bird_sel_visible:
                     $ _bird_state = (hs_results or {}).get(_bird_sel)
                     # 🔴 2026-10-19 二修（试玩探针实锤）：屏局部变量⛔ 与全局函数同名——
                     #   `$ _bird_more_hint = …` 会在 store 建 bool 遮蔽 `_bird_more_hint()`

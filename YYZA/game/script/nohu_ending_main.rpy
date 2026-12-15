@@ -975,6 +975,9 @@ label nohu_final_coda:
 
 # ---- 阁楼：地板上的暗门 → 竖穴 → 横穴 → 井底（照原作 L8463–L8511）----
 label nohu_attic_trapdoor:
+    # 同查热点的幕数，防止旧存档保留的按钮提前进入终局。
+    if not nohu_hotspot_available(nohu_find_hotspot("attic", "act_trapdoor")):
+        return
     scene bg_nohu_attic with dissolve
     pause 1.2
     "（墙角那块地板，和旁边的木纹对不齐。）"

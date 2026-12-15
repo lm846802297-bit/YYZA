@@ -231,7 +231,7 @@ init python:
         return has("H30") and not has("R10") and not _n4_face_reviewed
 
     def _n4_can_revisit_evidence():
-        # 该选项文案承诺回看两处证据；任一原始观察缺失时，不给出无法完成的半截回看。
+        # 只有覆灰和肖像的原始观察俱在，且翻译线索已齐，才开放这一补证入口。
         return (has("R08") and has("H21") and has("H30")
                 and (_n4_can_review_ash() or _n4_can_review_face()))
 
@@ -261,7 +261,7 @@ label n4_revisit_known_evidence:
             "走廊里挂着的那幅":
                 "（不对。走廊里那幅，和这张脸对不上。）"
     call n4_review_ash from _n4_ash_in_review
-    jump node_n4
+    jump n4_accusation_menu
 
 
 #=============================================================================
@@ -286,7 +286,10 @@ label node_n4:
         pause 1.0
     # 🔴 Week 3 主线联动：指认前强制翻开手账「推理钥匙」页，回顾 R08/R09/R10
     #   纯演出层——不改 sm_route 判定、不加系统腔、不计分；ESC 关闭后继续指认
-    call journal_forced(8, "……让我再确认一次，在手账里记下的那三把钥匙。")
+    if has("R08") and has("R09") and has("R10"):
+        call journal_forced(8, "……让我再确认一次，在手账里记下的那三把钥匙。")
+    else:
+        call journal_forced(8, "……让我翻翻手账，看还有哪一处没能对上。") from _n4_first_missing_keys_journal
     # ---- 推理链 offer ①（RC_L3_002–005 · 指认前·翻手帐理旧案）----
     #   依据：reasoning_chains.rpy L3 四链（2026-09-21 重写·全剧本此前零直连）。
     #   时机：N4 指认前＝第3日案的总结点，layer=4 已立（n3_oppose set_layer(4)）、
@@ -362,15 +365,19 @@ label n4_accusation_menu:
                 "〔就这样结束〕":
                     jump n4_stuck
     else:
-        "（我说不出口。那个名字，还缺一块。）"
-        # ===== [缺钥匙方向提示] 2026-10-02：玩家没集齐 R08/R09/R10 时推不出结论。
-        #   不弹框报"缺哪条编号"（守静默失败纪律），但给玩家化方向——
-        #   提示他回哪几个现场再看一眼，而不是干瞪眼或硬猜。
-        "（差在哪，你自己也说不上来。但有几样东西，你这趟好像还没看明白——）"
-        centered "· 保险柜上那层薄灰，它落得太齐了"
-        centered "· 楼梯平台上那幅肖像，她的额发总挡着脸"
-        centered "· 奎因的国名系列——雾绘到底是用哪国文字读的"
-        "（回去把这三样再看一遍。想通了，那个名字自然会浮上来。）"
+        "（香月说出了那个名字。可我手里的证据，还不足以让我跟着说出口。）"
+        if not has("R09"):
+            if has("H21"):
+                centered "· 保险柜上的薄灰，真能说明钥匙没有被动过吗？"
+            else:
+                centered "· 我先前没仔细看过保险柜上的那层灰。"
+        if not has("R10"):
+            if has("H30"):
+                centered "· 额发后的那张脸，我还没和见过的肖像对上。"
+            else:
+                centered "· 楼梯平台的肖像，我先前没有仔细看。"
+        if not has("R08"):
+            centered "· 雾绘读的是哪国语言的书？那个日文译名又从何而来？"
         # 记下"这周目卡在指认"——下周目再来时给玩家带方向（见 node_n4 开头）
         # ===== [灭口分叉] 2026-10-02：游戏性坏结局——玩家自己选保命还是露马脚。
         #   绢代（圣经：灭口任何察觉真相者）会处理掉"看出来却拼不出名字"的人。
@@ -396,7 +403,7 @@ label n4_accusation_menu:
                 $ style_note(active=1)
                 $ persistent.n4_prev_missed = True
                 jump n4_killed_outro
-            "（再回想一下那两处。）" if _n4_can_revisit_evidence():
+            "（再想想手头的证据。）" if _n4_can_revisit_evidence():
                 jump n4_revisit_known_evidence
 
 
@@ -1812,22 +1819,46 @@ label e4_outro:
 #              ⛔ 旧口径「停 L3（E3）」作废
 #   备注　　：「不存在提交失败，只存在停在这一层」（A.4）；⛔ 不降层
 # ==============================================================================
+default n4_before_unspoken_ending = None
+
 label n4_stuck:
     $ play_bg("n4_stuck")
     "（那个名字，我始终没能说出口。）"
     "（香月没有再说什么。他只是收起了那副看破一切的神情。）"
     # ⛔ 不降层：玩家已过 N3 反对（L4）——"停在这一层"＝停当前层（A.4）
     $ _cur = current_layer()
-    call show_ending(layer=_cur)
+    # Keep the ending unlocked, but restore local notes on retry.
+    python:
+        n4_before_unspoken_ending = (
+            _cur,
+            {cid: list(runtime_annotations[cid]) if cid in runtime_annotations else None
+             for cid, line in _ending_notes(_cur).values()},
+            ending_variant_log.get(_cur),
+        )
+    call show_ending(layer=_cur, branch="unspoken")
     scene black with dissolve
     pause 2.0
     # 2026-09-15 G-05：终局画面统一走 ending_screen（stuck 型补「返回选择点」→ node_n4 重判）
     $ _ending_ret = renpy.call_screen("ending_screen", layer=_cur, branch="unspoken")
     if _ending_ret == "retry":
+        python:
+            if n4_before_unspoken_ending is not None:
+                _n4_layer, _n4_notes, _n4_variant = n4_before_unspoken_ending
+                for _n4_cid, _n4_entries in _n4_notes.items():
+                    if _n4_entries is None:
+                        runtime_annotations.pop(_n4_cid, None)
+                    else:
+                        runtime_annotations[_n4_cid] = _n4_entries
+                if _n4_variant is None:
+                    ending_variant_log.pop(_n4_layer, None)
+                else:
+                    ending_variant_log[_n4_layer] = _n4_variant
+                n4_before_unspoken_ending = None
         scene black with dissolve
         $ play_bg("node_n4")
         jump n4_accusation_menu
     else:
+        $ n4_before_unspoken_ending = None
         # [结局剧情区] 停层收束后、重启前——主人后续填写（空壳零副作用）
         call e4_outro
         $ persistent.l4_variants = list(set((persistent.l4_variants or []) + ["unspoken"]))
@@ -1839,7 +1870,7 @@ label n4_stuck:
 # [PASSAGE] n4_unresolved_outro —— 真·推不出结局（悬案）
 #   触发路径：N4 缺 R08/R09/R10（else 分支）→ 玩家真没集齐钥匙
 #   区别于 n4_stuck/e4_outro：那两个是"看穿了却选择沉默"；
-#     本结局是"手里拼图不够，真的够不到那个名字"——香月没拼出来，案子悬着。
+#     香月提出了名字，但玩家没有证据证实他的指认，案子仍悬着。
 #   纪律：⛔ 不剧透"今镜绢代/安娜斯塔西亚"——玩家真没推出来，结局不念答案。
 #   产出：record_ending(4) → show_ending(layer=4) → 回标题（下周目带 n4_prev_missed 记忆）
 # ==============================================================================
@@ -1847,17 +1878,17 @@ label n4_unresolved_outro:
     $ play_bg("n4_unresolved_outro")
     scene black with dissolve
     pause 1.0
-    "（那个名字，我始终没能拼出来。）"
+    "（香月说出的那个名字，我一直记得。）"
     pause 0.8
-    "（几块拼图，怎么也对不上。）"
-    "（不是我不想说出口——是我手里的东西，还够不到那个名字。）"
+    "（可手里的几块拼图，怎么也对不上。）"
+    "（要把那个名字写进结案稿里，我还缺能说服自己的证据。）"
     pause 1.2
     scene bg_hall_night with fade
     pause 1.0
     "（几天后，警察来了，又走了。）"
     "（一连串的死，被写成了「不幸的意外」和「暴病而亡」。）"
     pause 0.8
-    "（没有凶手要追。没有凶手，案子就到不了头。）"
+    "（没有人被认定是凶手。对我来说，案子就到不了头。）"
     pause 1.0
     "（我离开那座宅子那天，天阴着。）"
     "（在门口我回头看了一眼——窗户还是那扇窗户，只是再也不会有人从里面点亮灯了。）"
@@ -1868,20 +1899,20 @@ label n4_unresolved_outro:
     scene black with dissolve
     pause 1.0
     "（后来有人问起，那座洋馆里到底死了多少人。）"
-    "（我张了张嘴，却一个名字也报不出来。）"
+    "（我张了张嘴，却不知该从哪一桩说起。）"
     pause 1.0
     "（我这种人，本就靠把事情写下来吃饭。可这一桩，我提起笔，却一个字也落不到纸上。）"
     pause 1.0
     "（拼图还散在我脑子里，差着最关键的那几块。）"
     pause 1.0
-    # 行为收据分叉：你一路攥着多少线索——是摸到了边、差临门一脚，还是自始至终没走近
-    $ _near_miss = sum(cid.startswith("R") for cid in set(collected)) >= 10
+    # 只按 N4 指认所需的三条证据判断是否差最后一步。
+    $ _near_miss = sum(has(cid) for cid in ("R08", "R09", "R10")) == 2
     if _near_miss:
         "（其实有几块，我当时已经捏在手里了。）"
         pause 1.0
-        "（就差最后一步，没敢往下想。）"
+        "（就差最后一块，我却没能把它找出来。）"
     else:
-        "（我自始至终，没真正靠近过那扇门。）"
+        "（那扇门前，我还有不止一处没看明白。）"
         pause 1.0
         "（错过了什么，后来我也不知道。）"
     pause 1.0

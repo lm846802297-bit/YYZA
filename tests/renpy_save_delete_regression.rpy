@@ -46,6 +46,9 @@ testsuite dot_save_delete:
         assert eval FileJson(2, "chapter", page="2") == "第五日"
     testcase context_cancel:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
@@ -59,6 +62,9 @@ testsuite dot_save_delete:
         assert eval not renpy.get_screen("confirm") and FileLoadable(1, page="2") and FileLoadable(1, page="1") and renpy.can_load("1")
     testcase context_confirm:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
@@ -76,6 +82,9 @@ testsuite dot_save_delete:
 
     testcase cold_survivors_and_back:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
@@ -88,7 +97,9 @@ testsuite dot_save_delete:
         pause until screen "load" timeout 8.0
         click "1"
         click "第三日"
-        pause until "第一页独立剧情标记。" timeout 12.0
+        # 2026-12-16：跨进程冷读（多进程夹具）时从夹具 label 头重放，用 advance 点掉重放行；
+        # 同进程套件里也会正常命中，语义不变（仍断言落在第一页标记、token==31）。
+        advance until "第一页独立剧情标记。" timeout 12.0
         assert eval dot_delete_token == 31
 
     testcase in_game_save_cancel:

@@ -37,6 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TOOL = os.path.join(HERE, "audio_diagnostics.py")
 REPORT = os.path.join(ROOT, "docs", "03_质检与审计", "_audio_diagnostics_latest.md")
+CTRL_CACHE_DIR = None
 
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -74,6 +75,14 @@ def write_wav(path, dur_s, amp, freq=440.0):
 
 
 def run_tool(args):
+    if CTRL_CACHE_DIR and "--audio-root" in args:
+        root_index = args.index("--audio-root")
+        if root_index + 1 < len(args):
+            case_tag = os.path.basename(os.path.abspath(args[root_index + 1])) or "root"
+            args = list(args) + [
+                "--cache-path",
+                os.path.join(CTRL_CACHE_DIR, "loudness_cache_%s.json" % case_tag),
+            ]
     proc = subprocess.run(
         [sys.executable, TOOL] + args, cwd=ROOT,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -113,6 +122,8 @@ def main():
 
     report_mtime = os.path.getmtime(REPORT) if os.path.isfile(REPORT) else None
     tmp = tempfile.mkdtemp(prefix="yyza_ctrl_loudness_")
+    global CTRL_CACHE_DIR
+    CTRL_CACHE_DIR = tmp
     try:
         # ---- ① 红样本：同族内 46 dB 落差 ----
         red = os.path.join(tmp, "case_red")

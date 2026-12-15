@@ -623,7 +623,7 @@ init python:
     def current_layer():
         return store.layer
 
-    def record_ending(layer, week=None):
+    def record_ending(layer, week=None, write_resume_slot=True):
         """记录一次结局（跨稿元状态；供谱系图 / 复盘）。
 
         week（EP-03 S03）：达成结局时所处周目（run state week_count）。
@@ -649,10 +649,11 @@ init python:
         record_ending_reached(layer, _wk)
         # --- 结局自动存档（C-5 槽位 meta · 2026-09-18）---
         #   通关时自动写入 ending-E{layer} 命名槽，读档界面结局行可直达
-        try:
-            renpy.save("ending-E{}".format(layer), extra_info="结局 E{}".format(layer))
-        except Exception:
-            pass
+        if write_resume_slot:
+            try:
+                renpy.save("ending-E{}".format(layer), extra_info="结局 E{}".format(layer))
+            except Exception:
+                pass
         # 2026-12-10：成就——第一次迎来一个结局（幂等；⛔ 不参与结局判定）
         try:
             unlock_achievement("first_ending")

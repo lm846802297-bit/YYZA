@@ -4,7 +4,7 @@
 
 问题（2026-10-28 主人 m01387 ⑤ 点名）：
     `tools/` 根躺着大量 `_tmp_*` 一次性脚本——**跑了就忘、谁也不埋**。实证：磁盘上 **63 个**，
-    其中**只有 2 个进过 git**（`_tmp_rp3fix_verify_20261016.py`／`_tmp_trigaudit_20261016.py`），
+    其中**只有 2 个进过 git**（2026-12-15 已归档进 `tools/_archive_products_20261215/`），
     其余 61 个既没跟踪、也**被 `.gitignore` 吃掉** ⇒
       · `git status` 里看不见（所以没人顺手清理）
       · 判据 35ws 的 `check_untracked_abandon.py` 也看不见（它取的是 `--exclude-standard` 之后的清单）

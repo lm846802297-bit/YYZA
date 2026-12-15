@@ -80,9 +80,9 @@ label n3_unwritten_outro:
         (persistent.l3_variants or []) + ["unwritten"]))
     # ⭐ 层号 3 ＝ 玩家**已到第三层**（比拟成立）⇒ week_for_layer(3)：其余 ⇒ 一周目
     #   ⚠️ 判据 35df：`record_ending(layer)` 的参数是**层号**（week.rpy:43 权威）
-    $ record_ending(3)
+    # show_ending 已统一调用 record_ending 并写入 E3 自动存档；此处不再重复记账。
     call show_ending(layer=3)
-    # show_ending 只登记结局；此终结路线重启前仍须显示统一结局画面。
+    # 记账完成后显示统一结局画面；allow_retry=False，重启前不留可返回的中途状态。
     $ _ending_ret = renpy.call_screen("ending_screen", layer=3, allow_retry=False)
     $ renpy.full_restart()
     return

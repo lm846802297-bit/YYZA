@@ -17,20 +17,43 @@
 init offset = -1
 
 init python:
-    def _prepare_evidence_replay(ending_layer=None):
-        if replay_layer(ending_layer) is None:
-            return False
-        # P4 挂点③：改写现有 R13 的标题与文字，保留原文信息、编号和持有状态。
-        replace_clue("R13",
-            title="（未署）",
-            text="『——闭幕。』由他写下——拉上帷幕的人，即获得神的资格。这份手帐的每一个字，是谁写的？")
-        return True
+    # 回放是手帐的一个视图，不是剧本中的线索置换事件。
+    # 正常按钮和旧 label 都只负责打开屏幕；进入或关闭都不写游戏状态。
+    # R13 的阅读效果在渲染时计算：
+    # ・早期结局只显示本局取得的原文，不借用别的结局的视角。
+    # ・即使旧档留下元数据，未取得的 R13 也不显示。
+    # ・主谋结局保留原文和原有段落，只在末尾补充回看的追问。
+    # ・已出现该追问的旧档不重复追加，也不在回放中迁移旧档。
+    def replay_clue_display(cid, layer):
+        """回放只读。仅在主谋结局重读已取得的 R13，不改手帐原件。"""
+        if not has(cid):
+            return "", ""
+        _info = store.clue_meta.get(cid, {})
+        _title = hs_player_title(_info.get("title") or "一条线索")
+        _text = _info.get("text", "")
+        if layer == 7 and cid == "R13" and _text:
+            _title = "（未署）"
+            _question = "这份手帐的每一个字，是谁写的？"
+            if not _text.endswith(_question):
+                _text += "\n" + _question
+        return _title, _text
 
     def open_ending_evidence_replay(ending_layer=None):
-        if _prepare_evidence_replay(ending_layer):
+        if replay_available(ending_layer):
             # 保持调用中的结局屏，关掉回放后仍须由玩家选重试或结束。
             renpy.invoke_in_new_context(
                 renpy.call_screen, "replay_screen", ending_layer=ending_layer)
+
+    def clue_graph_label(cid):
+        """线索图节点/关联 → 玩家面「类别＋标题」，⛔ 不回退 cid / H-R-U 代码。"""
+        _m = clue_meta.get(cid, {}) if isinstance(clue_meta, dict) else {}
+        _cat = _m.get("category") or ""
+        _cat_label = clue_cat_label(_cat) if _cat else "线索"
+        if _cat_label == "？":
+            _cat_label = "线索"
+        _t = hs_player_title(_m.get("title") or "一条线索")
+        return "【%s】%s" % (_cat_label, _t)
+
 
     def open_replay_clue_graph():
         # 关闭线索图后回到原来的回放页。
@@ -40,7 +63,7 @@ init python:
 ## ---- 入口 label ----
 label replay_entry:
     # 保留旧脚本入口。结局屏按钮在独立交互中打开回放。
-    if not _prepare_evidence_replay():
+    if not replay_available():
         return
     # [P4 挂点③ · M4 身份置换 · 结局后回放入口前 · 2026-09-16]
     #   依据：docs/01_剧本与改编/P4剧本挂点使用指南_20260916.md §四 候选③；
@@ -48,16 +71,8 @@ label replay_entry:
     #         真相圣经 §1.7 悬置纪律（H27 不动）+ U11 公平性铁律（信息不删）。
     #   ⛔ 纪律（三条同时守住）：
     #     1) C.3b —— 只写追问不写结论；「（未署）」是现象层空位，不给名字
-    #     2) E7 执笔者信息不删 —— R13 原文「由他写下——拉上帷幕的人，即获得神的资格」
-    #        完整保留（L5 达成核心），M4 只改标题 + 追加一句追问
-    #     3) R 类判定链不受影响 —— 只动 clue_meta 的 title/text，
-    #        不改 category / cid / collected / clue_order；has("R13") 仍 True
-    #   ⛔ 目标选 R13 而非 H27 的理由：H27 已挂 M2 追记（P4 挂点②），M4 会破坏悬置纪律；
-    #     R13 是 L5 三钥匙之一，原文本已指向"执笔者"身份，M4 置换标题为「（未署）」
-    #     是把这条线索从"现象"提升为"元信息"——正是「这份手帐，是谁写的？」的落点。
-    #   ⛔ 幂等：覆写型（覆盖 title/text 同值），重复进入回放无副作用
-    #   ⛔ 不设周目门控 —— M4 触发条件＝"通关后主动进入回放"，一周目通关后点回放
-    #     即见（最佳 meta 冲击点）；与 P3-E ◆ 印记（二周目+被动提示）互补不冲突
+    #     2) 保留已取得的 R13 全文，只在主谋结局的回放画面换标题、追加追问。
+    #     3) 不改手帐数据或线索持有状态。
     $ _ret = renpy.call_screen("replay_screen")
     return
 
@@ -66,6 +81,7 @@ label replay_entry:
 screen replay_screen(initial_idx=0, ending_layer=None):
     tag menu
     modal True
+    key "game_menu" action Return()
 
     # 初始化导航状态
     # ⛔ 2026-09-16 14:5x 加 initial_idx 参数：供截图探针 P4 q2 直达 R13（M4 置换目标）
@@ -74,6 +90,8 @@ screen replay_screen(initial_idx=0, ending_layer=None):
     $ _rl_layer = replay_layer(ending_layer)
     $ _rl_ids = replay_clue_ids(_rl_layer)
     $ _rl_total = len(_rl_ids)
+    # Resolve the cursor against the current evidence list before indexing or navigating.
+    $ _rl_idx = min(max(idx, 0), max(0, _rl_total - 1))
     $ _rl_label = replay_filter(_rl_layer).get("label", "未知结局")
 
     add Solid("#060504cc")
@@ -120,23 +138,11 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                     xalign 0.5
                     color "#6a6055"
             else:
-                $ _cid = _rl_ids[idx]
-                $ _info = store.clue_meta.get(_cid, {})
-                $ _title = _info.get("title", _cid)
-                $ _cat = _info.get("cat", "?")
-                $ _text = _info.get("text", "")
+                $ _cid = _rl_ids[_rl_idx]
+                $ _title, _text = replay_clue_display(_cid, _rl_layer)
                 $ _ann = replay_annotation(_cid, _rl_layer)
 
-                # 分类标签
-                hbox:
-                    spacing 10
-                    $ _cat_label = "[" + _cat + "]"
-                    text "{color=#8a7a5a}[_cat_label]{/color}" size 22:
-                        color "#8a7a5a"
-                    text "[_cid]" size 22:
-                        color "#6a6055"
-
-                # 标题
+                # 标题（零分母/去编号：⛔ 不显示 H/R/U 类目码与线索编号）
                 text "[_title]" size 28:
                     color "#f3e2bc"
 
@@ -181,14 +187,14 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                 #      修法：textbutton 内容用双引号包裹，强制按字符串解析，
                 #      避免 lexer 与 text 解析器的字符陷阱。
                 textbutton "← 上一条":
-                    action If(idx > 0,
-                              SetScreenVariable("idx", idx - 1),
-                              Null())
+                    action If(_rl_idx > 0,
+                              SetScreenVariable("idx", _rl_idx - 1),
+                              None)
                     text_color "#a89878"
                 textbutton "下一条 →":
-                    action If(idx < _rl_total - 1,
-                              SetScreenVariable("idx", idx + 1),
-                              Null())
+                    action If(_rl_idx < _rl_total - 1,
+                              SetScreenVariable("idx", _rl_idx + 1),
+                              None)
                     text_color "#a89878"
                 # ⛔ 2026-09-16 14:4x 第四坑：
                 #   "[合上]" 里的 [合上] 被 text 解析器当变量引用（Ren'Py text 语法 [var]）
@@ -403,6 +409,31 @@ init python:
             lv.setdefault(cid, 3)
         return lv
 
+    import pygame as _graph_pointer_pygame
+
+    class GraphPointerPriority(renpy.Displayable):
+        def __init__(self):
+            super().__init__()
+            self.keyboard = False
+            self.last_motion = None
+
+        def use_keyboard(self):
+            self.keyboard = True
+
+        def use_pointer(self):
+            self.keyboard = False
+
+        def render(self, width, height, st, at):
+            return renpy.Render(0, 0)
+
+        def event(self, ev, x, y, st):
+            if ev.type == _graph_pointer_pygame.MOUSEMOTION and (x, y) != self.last_motion:
+                self.last_motion = (x, y)
+                if self.keyboard:
+                    self.use_pointer()
+                    renpy.restart_interaction()
+            return None
+
     def graph_step_adj(nodes, cur, delta):
         """键盘 ↑/↓：**沿关联链路行走**——从当前位置按环序向前/后找第一个相邻线索。
 
@@ -494,6 +525,7 @@ screen clue_graph_screen():
     default _sel = getattr(store, "_graph_probe_sel", None)
     # 悬停节点：不点选即可预览其全部关联（与 _sel 分离，避免「光晕跟着鼠标跑」的歧义）
     default _hov = None
+    default _pointer = GraphPointerPriority()
     # 缩放（v4）：1.0＝整幅适配；放大后 viewport 产生可拖余量 → 引擎原生惯性/阻尼生效
     default _zoom = getattr(store, "_graph_probe_zoom", 1.0)
     # 自持滚动调整量（惯性挂在它身上；同时便于探针核对 range）
@@ -513,7 +545,7 @@ screen clue_graph_screen():
     $ _nodes = _graph["nodes"]
     $ _pos = _graph["pos"]
     # 焦点＝悬停优先；无悬停时用选中（连线高亮 / 关联高亮都看它）
-    $ _focus = _hov if _hov is not None else _sel
+    $ _focus = _hov if _hov is not None and not _pointer.keyboard else _sel
     # 🔴 v3 聚焦层级：0 焦点 / 1 直接关联 / 2 间接关联 / 3 无关；空 dict＝无聚焦（全图正常亮度）
     $ _lv = clue_focus_levels(_focus, _pos)
     # 视野居中的锚点（须在 _pos/_focus 之后算）：优先焦点节点，否则画布中心
@@ -543,11 +575,11 @@ screen clue_graph_screen():
         timer 1.0 action [Function(renpy.screenshot, _graph_probe_shot_path()), Return()]
 
     # 键盘：ESC 合上 / ←→ 按环序切换选中 / ↑↓ 沿关联链路行走（⛔ 不写计数，只移动焦点）
-    key "K_ESCAPE" action Return()
-    key "K_LEFT" action SetScreenVariable("_sel", graph_step_sel(_nodes, _sel, -1))
-    key "K_RIGHT" action SetScreenVariable("_sel", graph_step_sel(_nodes, _sel, 1))
-    key "K_UP" action SetScreenVariable("_sel", graph_step_adj(_nodes, _focus, -1))
-    key "K_DOWN" action SetScreenVariable("_sel", graph_step_adj(_nodes, _focus, 1))
+    key "game_menu" action Return()
+    key "K_LEFT" action [Function(_pointer.use_keyboard, _update_screens=False), SetScreenVariable("_sel", graph_step_sel(_nodes, _sel, -1))]
+    key "K_RIGHT" action [Function(_pointer.use_keyboard, _update_screens=False), SetScreenVariable("_sel", graph_step_sel(_nodes, _sel, 1))]
+    key "K_UP" action [Function(_pointer.use_keyboard, _update_screens=False), SetScreenVariable("_sel", graph_step_adj(_nodes, _focus, -1))]
+    key "K_DOWN" action [Function(_pointer.use_keyboard, _update_screens=False), SetScreenVariable("_sel", graph_step_adj(_nodes, _focus, 1))]
     # 缩放：-／= 步进、0 复位、滚轮缩放（viewport 自身的 mousewheel 已关，避免抢事件）
     # 每次缩放都置 _need_center → 视野重新居中（否则放大后停在内容左上角）
     key "K_MINUS" action [SetScreenVariable("_zoom", max(0.75, round(_zoom - 0.15, 2))), SetScreenVariable("_need_center", True)]
@@ -671,7 +703,7 @@ screen clue_graph_screen():
                     $ _cid = _nd["cid"]
                     $ _px, _py = _pos[_cid]
                     $ _is_sel = (_sel == _cid)
-                    $ _is_hov = (_hov == _cid)
+                    $ _is_hov = (not _pointer.keyboard and _hov == _cid)
                     # v3 聚焦层级：-1＝无聚焦（全图正常）／0 焦点／1 直接关联／2 间接／3 无关
                     $ _lvl = _lv.get(_cid, 3) if _lv else -1
                     # 节点标题转义（当前 CLUES 无 `[`/`{`，防御性处理）
@@ -695,8 +727,9 @@ screen clue_graph_screen():
                         xsize 132
                         ysize 60
                         background Transform(_node_bg, alpha=_node_a)
-                        hover_background Frame("images/ui/ui_graph_node_sel.png", 16, 16, 16, 16)
-                        action SetScreenVariable("_sel", _cid)
+                        hover_background (Transform(_node_bg, alpha=_node_a) if _pointer.keyboard else
+                                          Frame("images/ui/ui_graph_node_sel.png", 16, 16, 16, 16))
+                        action [Function(_pointer.use_pointer, _update_screens=False), SetScreenVariable("_sel", _cid)]
                         hovered SetScreenVariable("_hov", _cid)
                         unhovered SetScreenVariable("_hov", None)
                         text _nt:
@@ -754,14 +787,15 @@ screen clue_graph_screen():
                 size 13
 
     # ── 详情框（右下；选中节点时显示）──
-    if _sel:
+    if _sel in _pos:
         $ _m = clue_meta.get(_sel, {})
-        $ _rel = CLUE_RELATIONS.get(_sel, [])
+        # 详情只能列出图上已有的关联，不能读取尚未取得的旧档标题。
+        $ _rel = [cid for cid in CLUE_RELATIONS.get(_sel, []) if cid in _pos]
         # 🔴 8.5.3 坑（2026-09-17 实测 NameError: name 'H' is not defined）：
         #   text 里的 ASCII `[` 是插值起始符，`"[H] "` 会去求值变量 H → 当场抛异常
         #   并挂住错误屏（进程不退出）。分类括注改全角【】，正文一律转义 `[`/`{`
         #   （`[[`→`[`、`{{`→`{`），对今后含括号的线索文本免疫。
-        $ _lab = "【" + _m.get("category", "H") + "】" + _m.get("title", _sel).replace("[", "[[").replace("{", "{{")
+        $ _lab = clue_graph_label(_sel).replace("[", "[[").replace("{", "{{")
         $ _body = _m.get("text", "").replace("[", "[[").replace("{", "{{")
         frame:
             xalign 1.0
@@ -784,7 +818,8 @@ screen clue_graph_screen():
                     text "关联线索":
                         size 13
                         color "#7d7365"
-                    text " · ".join(_rel):
+                    $ _rel_labels = [clue_graph_label(_rcid) for _rcid in _rel]
+                    text " · ".join(_rel_labels):
                         size 15
                         color "#d4b86a"
 
@@ -800,3 +835,6 @@ screen clue_graph_screen():
         text_color "#cbb994"
         text_hover_color "#ffd778"
         action Return()
+
+    # Observe pointer motion without consuming viewport or button events.
+    add _pointer

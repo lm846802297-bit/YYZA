@@ -492,6 +492,12 @@ init python:
             ])
             renpy.block_rollback()
 
+init python:
+    def _restore_d7_makkato_lineage():
+        # Neither the date nor the earlier hat clue proves the report was read.
+        if has("H13") and has("H53"):
+            add_flag("d7_makkato_lineage_revealed")
+
 label before_main_menu:
     # Apply legacy progression repairs before menus and galleries read persistent data.
     $ _ensure_week_persistent()
@@ -506,6 +512,7 @@ label after_load:
     $ restore_story_day()
     $ restore_evidence_rotate_after_load()
     $ migrate_legacy_flag_ids()
+    $ _restore_d7_makkato_lineage()
     $ record_r_key_achievement_ids()
     $ restore_guillotine_clue_after_load()
     # 老存档兼容（2026-11-16 乙方案）：对进入过、可能提前离开的现场静默补齐 required。

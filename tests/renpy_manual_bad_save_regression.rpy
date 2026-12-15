@@ -2,6 +2,9 @@
 testsuite dot_manual_bad_save:
     testcase stay_and_load_neighbor:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval renpy.can_load("2-1") and renpy.slot_json("2-1") is None
         click "读取游戏"
         pause until screen "load" timeout 12.0
@@ -17,6 +20,9 @@ testsuite dot_manual_bad_save:
 
     testcase delete_damaged:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"

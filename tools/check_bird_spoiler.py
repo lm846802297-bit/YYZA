@@ -17,6 +17,8 @@
 import os
 import re
 import sys
+import textwrap
+from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HS = os.path.join(ROOT, "YYZA", "game", "systems", "hypothesis_system.rpy")
@@ -301,6 +303,54 @@ def main():
     else:
         fails.append(18)
         print("  [FAIL] 18 再提交引导缺件（状态门/判据/屏接线/遮蔽/文案）")
+
+    # 19) 执行源码里的门控：已收束 ch25 时指针已指向 ch26，不能等同于已看完终章。
+    chapters = _read(os.path.join(ROOT, "YYZA", "game", "data", "nohu_chapters.rpy"))
+    keys = re.findall(r'\{"key": "(ch[0-9-]+)",\s*"label": "nohu_', chapters)
+    try:
+        final = keys.index("ch26")
+        ctx = dict(
+            store=SimpleNamespace(nohu_chapter=final),
+            NOHU_CHAPTERS=[{"key": key} for key in keys],
+            SOLUTION_CARDS={"C1-A5": {"rebuttals": ["**L2258** ordinary", "**L8862** final"]}},
+            BIRD_REBUTTAL_REVEAL=_grab_dict(hs, "BIRD_REBUTTAL_REVEAL"),
+        )
+        for name, args in (("_bird_chapter", ""), ("_bird_final_chapter_closed", ""),
+                           ("bird_rebuttals_visible", "sid")):
+            body = textwrap.dedent(_fn_body(hs, name))
+            exec("def {}({}):\n{}".format(name, args, textwrap.indent(body, "    ")), ctx)
+        visible = ctx["bird_rebuttals_visible"]
+        assert visible("C1-A5") == ["**L2258** ordinary"]
+        ctx["store"].nohu_chapter = final + 1
+        assert visible("C1-A5") == ["**L2258** ordinary", "**L8862** final"]
+        ctx["store"].nohu_chapter = final
+        assert visible("C1-A5") == ["**L2258** ordinary"]
+        assert _scr_code.count("if _bird_sel_visible:") == 2
+        print("  [OK ] 19 终章前后及回退：终局反证只在演完终章后可见")
+    except (AssertionError, ValueError, SyntaxError, NameError) as exc:
+        fails.append(19)
+        print(f"  [FAIL] 19 终章反证门控：{exc}")
+
+    # 20) 第二幕可进阁楼，但终局暗门只在第四幕可走；旧按钮也不能绕过。
+    sites = _read(os.path.join(ROOT, "YYZA", "game", "data", "nohu_sites.rpy"))
+    ending = _read(os.path.join(ROOT, "YYZA", "game", "script", "nohu_ending_main.rpy"))
+    try:
+        trapdoor = re.search(r'\{"id": "act_trapdoor"[^}]+\}', sites)[0]
+        threshold = int(re.search(r'"min_act": (\d+)', trapdoor)[1])
+        trap, ordinary = {"id": "act_trapdoor", "min_act": threshold}, {"id": "ordinary"}
+        ctx = dict(store=SimpleNamespace(nohu_act=1),
+                   NOHU_SITES={"attic": {"hotspots": [ordinary, trap]}})
+        for name, arg in (("nohu_hotspot_available", "hotspot"), ("nohu_sorted_hotspots", "pid")):
+            body = textwrap.dedent(_fn_body(sites, name))
+            exec("def {}({}):\n{}".format(name, arg, textwrap.indent(body, "    ")), ctx)
+        for act in (1, 2, 3, 4, 3):
+            ctx["store"].nohu_act = act
+            assert ctx["nohu_sorted_hotspots"]("attic") == ([ordinary, trap] if act == 4 else [ordinary])
+        assert re.search(r'label nohu_attic_trapdoor:\s*(?:#[^\n]*\n\s*)?if not nohu_hotspot_available\(nohu_find_hotspot\("attic", "act_trapdoor"\)\):\s*return', ending)
+        print("  [OK ] 20 阁楼保留探索，暗门仅第四幕可见可进")
+    except (AssertionError, TypeError, ValueError, SyntaxError, NameError) as exc:
+        fails.append(20)
+        print(f"  [FAIL] 20 阁楼暗门门控：{exc}")
 
     if fails:
         print(f"\nRESULT: FAIL ({len(fails)} 断言失败: {fails})")

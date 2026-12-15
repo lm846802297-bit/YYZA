@@ -3567,6 +3567,19 @@
       "note": "★ 2026-11-07 新建。权威 ID **300**（clues.rpy 三层表（值是 `dict(` 不是 `{`，键正则须两种都吃）＋clue_combinations `H_*`＋flag_map.json ＋ legacy 别名）；真实调用 60 处 ⇒ **0**。🔴 必须逐字符字符串掩码：docstring 示例与 `\"complete_check\": \"has('H_NONE')\"` 这类**字符串里**的 has 不是真调用（初版 54 候选全因此）。阳性对照 3/3。"
     },
     {
+      "file": "check_test_captions.py",
+      "kind": "screen",
+      "tier": "fast",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "desc": "tests/*.rpy 里 click/advance/pause 的**中文期望串**是否仍在 YYZA/game 中存在（剧本改词 ⇒ 套件永远等不到那一句 ⇒ 超时假红）",
+      "note": "★ 2026-12-15 新建。剧本 haystack 为 YYZA/game/**/*.rpy 全文（动态模板 `[ ]`/`{ }`、`QA ` 前缀、测试自建 say/menu/define 均不计）；legacy 迁移档整文件跳过；剩 3 条动态模板串进 tests/_caption_whitelist.txt。实读 1000 处 / 去重 284 条 ⇒ **0**。阳性对照 1/1（故意写不存在台词 ⇒ rc=1 准确点名）。🔴 已据此抓到并修掉两处真腐化（d2 起床句、d5 回城句）。"
+    },
+    {
       "file": "check_clue_grant.py",
       "kind": "screen",
       "tier": "fast",
@@ -3757,6 +3770,17 @@
       ],
       "desc": "卡面上屏后残句/研发记号筛查：从 hypothesis_system.rpy 抽 hs_player_text/hs_player_title 真函数，对 396 卡的 title/summary/rebuttals 逐条模拟渲染",
       "note": "★ 2026-12-14 新增（F03 收口）。做法：正则抽函数体 → textwrap.dedent → exec，⛔ 不复制清洗逻辑（复制即漂移）；可见性同 hs_visible 口径（status 含 ⛔/pending/not_implemented 跳过，实测隐藏 19 张）。判据五类：括号残句/行首标点/叠字/数学记号/英文占位。rc=2=函数抽取或卡库解析失败（⛔ 不可信，别当零候选）。阳性对照 ctrl_player_text_render.py（基线 rc=0／注入 ZZ-X1 残句 rc=1 逐条点名／真卡库 md5 不变）。"
+    },
+    {
+      "file": "check_test_click_targets.py",
+      "kind": "gate",
+      "tier": "fast",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [],
+      "desc": "测试点击文案「一字之差」筛查：Ren'Py 的 click 按按钮文本精确匹配，剧本写「手账」而测试写「手帐」⇒ 按钮永远点不中，只表现为 TestCase timed out after 5.0 seconds",
+      "note": "★ 2026-12-15 新增（F06 收口）。背景：N4 往返回归首次落地时在 click「〔再翻翻手账〕」上连续 5 秒超时，先误判为渲染时序并加 pause 掩盖，逐字节比对后才确认是测试把「手账」写成了「手帐」。做法：从 YYZA/game/**/*.rpy 收全部字符串字面量作真实文案池（实测 466 文件／42191 条），扫 tests 顶层 click 目标（70 文件／263 条去重）；未精确命中、但与池中某条「等长且仅一处字符不同」且长度 ≥5 者报疑似笔误。⛔ 不报「完全找不到」——实测 48/263＝18% 属测试自定义 label 选项／数据表拼接／动态格式化，当候选即噪声（--all 可列出供人工参考）。rc=1=有疑似笔误，rc=2=扫描面塌了（池 <20000 条或 click <150 条，⛔ 不可信、别当零候选）。阳性对照 ctrl_test_click_targets.py 四段：基线 rc=0／注入「手帐」rc=1 且同时点名错写与正确写法／还原 md5 一致／复跑 rc=0（2026-12-15 实跑四段全 PASS）。"
     },
     {
       "file": "check_handbook_consistency.py",

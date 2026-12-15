@@ -12,68 +12,68 @@
   ],
   "tables": {
     "tools/archive_refs_exempt.json": {
-      "checked": "2026-11-03",
-      "why": "check_archive_refs 的叙述性引用豁免（键＝历史一次性脚本名，说明它在哪个器里被当历史叙述而非活依赖）",
+      "checked": "2026-12-15",
+      "why": "check_archive_refs 的叙述性引用豁免（键＝历史一次性脚本名，说明它在哪个器里被当历史叙述而非活依赖）；2026-12-15 复核：射程扩到 _archive* 后复跑 check_archive_refs rc=0（14 条仅叙述提及、零活引用）",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/bg_layout_allowlist.json": {
-      "checked": "2026-11-03",
-      "why": "check_bg_layout 的布局豁免（美术图位按人眼裁定，非机器可判）",
+      "checked": "2026-12-15",
+      "why": "check_bg_layout 的布局豁免（美术图位按人眼裁定，非机器可判）；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/bg_namemap_allowlist.json": {
-      "checked": "2026-11-03",
-      "why": "bg 命名映射豁免（历史文件名不统一，人工裁定映射关系）",
+      "checked": "2026-12-15",
+      "why": "bg 命名映射豁免（历史文件名不统一，人工裁定映射关系）；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/flow_coverage_allowlist.json": {
-      "checked": "2026-11-03",
-      "why": "流程覆盖度门禁的分支豁免（剧情结构上确实不可达/有意悬置）",
+      "checked": "2026-12-15",
+      "why": "流程覆盖度门禁的分支豁免（剧情结构上确实不可达/有意悬置）；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/head_clone_exempt.json": {
-      "checked": "2026-11-03",
-      "why": "check_head_clone 的重复头注豁免（同一段头注在多章重复出现属有意）",
+      "checked": "2026-12-15",
+      "why": "check_head_clone 的重复头注豁免（同一段头注在多章重复出现属有意）；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/mainline_dialogue_allowlist.json": {
-      "checked": "2026-11-03",
-      "why": "主线自造台词允许清单（逐条跟源码文件/行/文案比对，陈旧会由该器自己报）",
+      "checked": "2026-12-15",
+      "why": "主线自造台词允许清单（逐条跟源码文件/行/文案比对，陈旧会由该器自己报）；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/mainline_narration_allowlist.json": {
-      "checked": "2026-11-03",
-      "why": "主线旁白允许清单（同上，与该器逐条比对）",
+      "checked": "2026-12-15",
+      "why": "主线旁白允许清单（同上，与该器逐条比对）；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/output_contract_allowlist.json": {
-      "checked": "2026-11-03",
-      "why": "输出契约（OC-1 stdout 抓管道）登记制豁免，键＝文件名",
+      "checked": "2026-12-15",
+      "why": "输出契约（OC-1 stdout 抓管道）登记制豁免，键＝文件名；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/py_static_allowlist.json": {
-      "checked": "2026-11-03",
-      "why": "check_py_static 的 F821/F811/F601 豁免（按 (file, code) 匹配，⛔ 不锁行号）",
+      "checked": "2026-12-15",
+      "why": "check_py_static 的 F821/F811/F601 豁免（按 (file, code) 匹配，⛔ 不锁行号）；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/verbal_conclusion_allowlist.json": {
-      "checked": "2026-11-03",
-      "why": "「口头结论」类筛查的豁免（waive 列表，44 处已人判合规的叙述）",
+      "checked": "2026-12-15",
+      "why": "「口头结论」类筛查的豁免（waive 列表，44 处已人判合规的叙述）；2026-12-15 复核：消费器自 2026-11-03 未改、条目 0 失效",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },
     "tools/cg_dark_corner_allowlist.json": {
-      "checked": "2026-11-06",
-      "why": "check_cg_white_frame.py「贴边纯黑残块」判据（36ar）的存量豁免——判据上线时检出 3 张同批加工残块（mtime 同为 2026-10-31 09:24），当轮主人裁定只重画先前发现的 4 张，这 3 张未获授权 ⇒ 点名登记、带 due 2026-12-06，过期即回红。⛔ 只许减不许增。",
+      "checked": "2026-12-15",
+      "why": "check_cg_white_frame.py「贴边纯黑残块」判据（36ar）的存量豁免——判据上线时检出 3 张同批加工残块（mtime 同为 2026-10-31 09:24），当轮主人裁定只重画先前发现的 4 张，这 3 张未获授权 ⇒ 点名登记、带 due 2026-12-06，过期即回红。⛔ 只许减不许增；2026-12-15 复核：3 张残块已于 2026-11-07 全部重画，entries 已清空（空结构保留）",
       "owner": "lead 2026-11-06 轮",
       "reviewed_by_session": "unknown"
     }

@@ -2,6 +2,9 @@
 testsuite dot_save_delete_keys:
     testcase hover_cancel:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
@@ -16,6 +19,9 @@ testsuite dot_save_delete_keys:
 
     testcase outside_noop:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"
@@ -31,6 +37,9 @@ testsuite dot_save_delete_keys:
 
     testcase hover_confirm:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "2"

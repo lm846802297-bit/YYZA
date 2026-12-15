@@ -94,6 +94,7 @@ label ch2_d5_arrive:
     $ note_char_met('makkato', 5, revelled=True)
     $ renpy.music.play("audio/voice/makkato/makkato_001.ogg", channel="voice", loop=False)
     makkato "让你久等了。我是[[pinyin:麦卡托]]鲇。"
+    $ notebook_mark_timeline_beat("d5_makkato_arrival")
     "男人莞尔一笑，随即居高临下地打量我。"
     $ renpy.music.play("audio/voice/makkato/makkato_002.ogg", channel="voice", loop=False)
     makkato "你是木更津君吗？"
@@ -242,13 +243,14 @@ label ch2_makkato_talk:
     # [H44] 海顿命运（U-4·C.1b 可选；棺中斩首的解读框架）
     $ add_clue("H44", title="海顿的命运", text="多侍摩踏上了与乐圣海顿一样的命运——死后头被取走。", category="H")
     "（晦暗的入殓所里，手持锯刀、蜷身屈体准备割去棺中死者头颅的凶手——光是想象，便让人不寒而栗。）"
-    # [伪解答投放 U4-E2] 棺外斩首再放回说 · 内心提出→现象自驳
-    #   驳回＝同段已见现象（辻村刚报告：棺木内侧留有切痕——下刀时棺盖是合着的）
+    # [伪解答投放 U4-E2] 棺外斩首再放回说 · 对比两种解释
+    #   棺内疑似切痕支持辻村的推测，但不能确定切痕来源或棺盖状态。
     "（……还是说，头是在棺外被斩下，事后再放回棺中去的？）"
-    "（不。棺木内侧留着切痕——下刀的那一刻，棺盖是合着的。）"
+    "（可那样一来，棺木内侧那些像切痕的痕迹又是怎么来的？辻村的推测更说得通。）"
     tsujimura "理所当然，警方没能从棺内棺外检出指纹。"
     tsujimura "另外据律师下中西所言，多侍摩的遗嘱并未偏向任何特定的人，只是按亲疏关系均等分配。"
     "（这「锦上添花」的最后一笔，把木更津的理论击了个粉碎。）"
+    $ notebook_mark_timeline_beat("d5_autopsy_report")
     tsujimura "……我想见见这个麦卡托。"
     "警部站起身来。他的话中似乎含着一半期待，与一半不安。"
     # [批 6] tsujimura _se 严厉差分：「我想见见这个麦卡托」
@@ -271,6 +273,7 @@ label d5_yugao_room:
         $ unlock_music("bgm_yyza_yugao_wait")
     scene bg_room_yugao with dissolve
     "我造访了夕颜的房间。这是第二次。"
+    $ notebook_mark_timeline_beat("d5_yugao_visit")
     "（两次的间隔期内，沉闷的氛围并无丝毫改观。从窗外射入的生命之光，对这间屋子也不起任何功效。）"
     "夕颜裹着毛毯，游移不定的眸子望着墙壁。"
     # [批 3] 夕颜房间：yugao_cl_bed 卧床憔悴服 @center（「裹着毛毯」憔悴态吻合服装差分语义）
@@ -322,6 +325,7 @@ label d5_corridor_warning:
         $ unlock_music("bgm_yyza_corridor_warning")
     scene bg_hall with dissolve
     "我正要回三楼自己的房间——不走运，竟和麦卡托擦肩而过。"
+    $ notebook_mark_timeline_beat("d5_corridor_meeting")
     # [批 3] 走廊遭遇：makkato_01 基准对话姿势 @left
     #   ⚠️ 登场「走近序列 CG」外发生成中——此处走廊对谈用 01 基准，CG 落位后再议重复取舍
     show expression spr_fit_alpha("spr_makkato_01") as spr_makkato at sprite_left
@@ -357,6 +361,7 @@ label d5_corridor_warning:
     kozuki "你还有什么事……"
     $ renpy.music.play("audio/voice/makkato/makkato_017.ogg", channel="voice", loop=False)
     makkato "用不着这么上火吧。我的房间好像就在你隔壁——所以我们不如友好相处吧。常言说得好，「大树底下好乘凉」嘛。"
+    $ notebook_mark_timeline_beat("d5_next_room")
     "伴随着一阵大笑，麦卡托消逝在邻屋的门内。不料，很快他又伸出头。"
     $ renpy.music.play("audio/voice/makkato/makkato_018.ogg", channel="voice", loop=False)
     makkato "我只提醒你一点。你最好注意一下双胞胎。"
@@ -411,7 +416,7 @@ label d5_corridor_warning:
         makkato "挺稳当的嘛。可惜稳当的人，往往看不到热闹。"
     if getattr(store, "d5_branch_path", None) == "lake":
         makkato "听说你去湖边了。"
-        makkato "湖心那条船，你盯了半天，看出什么名堂没有啊？"
+        makkato "在那儿看出什么名堂没有啊？"
     elif getattr(store, "d5_branch_path", None) == "tail":
         makkato "我上楼那会儿，你跟在我后头吧。"
         makkato "可惜啊，我走得快了一点。"
@@ -898,6 +903,7 @@ label ch2_lake_shore:
     # [U98] 雾绘的觉悟（未解之物·无声写入——觉悟内容三读并存，不裁定）
     $ add_clue("U98", title="雾绘的觉悟", text="双胞胎死后，雾绘说：「不，这也是命中注定的吧。」又说「人可以活得比寿命短，所以才幸福」。可她自己面露不愿承认的神色，被问「你真的已经认命了？」时猛然一震。她究竟觉悟了什么，原作从未明示。", category="U", silent=True)
     kozuki "你的弃念，难道不是一种对恐惧的逃避吗？所谓的寻求神明，不过是在等待某人的出现吧。"
+    $ notebook_mark_timeline_beat("d5_mitsue_question")
     mitsue "怎么会……"
     "雾绘端丽的面容化作了惊愕的表情。"
     kozuki "即使向彼岸寻求救助，结果也只会撞上现实这座墙，不是吗？"

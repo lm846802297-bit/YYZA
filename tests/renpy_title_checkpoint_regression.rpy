@@ -1,11 +1,24 @@
 # QA only. Use a clean isolated save profile; run fresh_title, seed, then cold_resume.
+# 2026-12-15：种子 label 自带 d2 前置，不再 jump 到 renpy_checkpoint_fallback_regression.rpy
+# 的 dot_cp_actual_n2_start（跨文件依赖 ⇒ 单文件注入时 LabelNotFound 假红）。
 label dot_title_checkpoint_seed:
     $ persistent.week_ever_reached = 2
-    jump dot_cp_actual_n2_start
+    $ main_menu = False
+    $ week_count = 2
+    $ set_story_day(7)
+    $ current_chapter = "第七日"
+    $ set_layer(1)
+    $ add_clue("R05", category="R", silent=True)
+    $ add_clue("R26", category="R", silent=True)
+    $ add_clue("R27", category="R", silent=True)
+    jump node_n2
 
 testsuite dot_title_checkpoint:
     testcase fresh_title:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval main_menu and week_count == 1 and persistent.week_ever_reached == 1
         click "读取游戏"
         pause until screen "load" timeout 12.0
@@ -24,6 +37,9 @@ testsuite dot_title_checkpoint:
 
     testcase cold_resume:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval main_menu and week_count == 1 and persistent.week_ever_reached == 2
         assert eval renpy.can_load("checkpoint-n2") and not renpy.can_load("1-1")
         click "读取游戏"
@@ -38,6 +54,9 @@ testsuite dot_title_checkpoint:
 
     testcase first_title_with_file:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval main_menu and week_count == 1 and renpy.can_load("checkpoint-n2")
         run SetField(persistent, "week_ever_reached", 1)
         click "读取游戏"

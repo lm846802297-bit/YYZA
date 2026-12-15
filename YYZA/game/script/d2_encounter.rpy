@@ -43,6 +43,7 @@ label d2_morning:
     "身边已是人去床空，屋里也见不到他的人影。昨天他说要回京都市内一趟，看来是一早就出发了。"
     "『就不能吱一声吗』，我一边对团成人形的被子咬牙切齿，一边起身下地。"
     "桌上摆着冷掉的早饭，应该是日纱很久以前端来的。红茶也成了冰红茶。"
+    $ notebook_mark_timeline_beat("d2_breakfast")
     "（由于室内装有隔音设备，即使侧耳细听也听不到一点走廊上的脚步声。"
     "糟糕的是屋子还那么宽敞，一个人独处时未免太过静谧，宛如一间静音室。唯有寒风拍打窗户的声音在单调地回响着。）"
     "（一想到畝傍和菅彦每天都在这样的空间里生活，也就能够理解他们那些异于常人之处了。根据乔治·茨威格博士的理论，剥夺听觉要比剥夺视觉更容易扰乱人的精神平衡。）"
@@ -73,7 +74,7 @@ label d2_morning:
     # [回响BEG]（判据 35do：D2 分支的下游回响——刚才在屋里做什么，影响此刻的状态）
     #   ⛔ 不判对错／不剧透／无数字（C3）／⛔ 不留假钩子（35dk）
     if getattr(store, "d2_morning_go", False):
-        "（我又躺了一会儿，才起身把被子抻平。）"
+        "（我在床边坐了一阵，才起身把被子抻平。）"
     elif getattr(store, "d2_morning_path", None) == "eat":
         "（刚吃过东西，手是暖的。）"
     elif getattr(store, "d2_morning_path", None) == "window":
@@ -113,6 +114,7 @@ label d2_morning:
     show expression spr_fit_alpha("spr_marie_01_pr") as spr_marie at sprite_pair_left
     "那么你就是万里绘小姐了？"
     marie "嗯。我是阿万。"
+    $ notebook_mark_timeline_beat("d2_twins_intro")
     # [表情差分] marie _sm 微笑：自报名字、语气温和
     show expression spr_fit_alpha("spr_marie_01_sm") as spr_marie at sprite_pair_left
     "左边的少女点头。与此同时加奈绘也点了点头。犹如常青藤一般的精神感应。万里绘拿着的不是扑克牌，而是青少年读物版的福尔摩斯。"
@@ -324,6 +326,7 @@ label d2_portraits:
     $ mark_mm_unlocked('yugao')
     $ note_char_met('yugao', 2, revelled=True)
     yugao "这是我的祖父和祖母。"
+    $ notebook_mark_timeline_beat("d2_portraits_known")
     # [批 yugao21_20261025] 初见登场用**新版全身像**（《肖像画前》基准）：
     #   旁白「一个女人正沿着楼梯往下走」＋「仿佛刚从画中走出来」⇒ 要全身可见、站姿、正式黑礼服。
     #   ⛔ 不用 spr_yugao_11（楼梯登场原画）——那是 JPG 不透明图，带背景会遮挡场景。
@@ -336,6 +339,7 @@ label d2_portraits:
     "（那应该是丧服吧。）"
     "夕颜小姐？"
     "这个女人——夕颜轻轻点头致意，黑发随之在肩头微微晃动。"
+    $ notebook_mark_timeline_beat("d2_yugao_intro")
     "黑色的花边帽十分惹眼。"
     "（仔细一瞧便发现，夕颜只是气质与画中人物相似，容貌则完全不同。应该说是典型的日本女子。"
     "在五官轮廓鲜明的今镜家，只有她一人散发着日式的古典之风，与肖像画中的女人形成了强烈的对比。）"
@@ -534,6 +538,7 @@ label d2_mitsue:
     #   用法：先用远景人影交代「远远看见」的距离感，再切回立绘/CG 走正式登场
     scene cg_silhouette_pavilion_afternoon_r09 with Dissolve(1.2)
     "（亭子的背阴处，有人背对着我坐在石凳上读书。远远望去，那一身素色几乎化进了常青藤里。）"
+    $ notebook_mark_timeline_beat("d2_mitsue_reading")
     scene bg_courtyard_pavilion_afternoon_n08 with dissolve
     # [批 2] 雾绘中庭：mitsue_03 中庭长椅咳嗽 @center（03 姿势语义＝中庭长椅咳嗽；开场长凳亮相，咳嗽段由 CG frame_cg_mitsue_01_at_ash 覆盖）
     show expression spr_fit_alpha("spr_mitsue_03") as spr_mitsue at sprite_center
@@ -572,6 +577,7 @@ label d2_mitsue:
     "太闷了……"
     "（话从雾绘嘴里说出来就显得格外真实。那煞白的脸色几乎让人以为她是一个病人。）"
     mitsue "是的。总觉得有什么东西……很可怕呢。"
+    $ notebook_mark_timeline_beat("d2_mitsue_fear")
     "杀人狂吗？"
     mitsue "可能是吧……"
     "话没说完，雾绘就像虾似的弓起身子，『吭吭』地咳个不停，样子十分痛苦，苗条的身体如弹簧一般激烈地上下起伏。"
@@ -696,6 +702,7 @@ label d2_gate_search:
     "好似在观看一场蹩脚的将棋比赛。"
     "西方的天空渐渐被染为朱色之时，一个虎背熊腰、蓄着胡子的刑警无可奈何、多少带着点儿表演性质地做出了上述结论。"
     "别说通道了，就连进得去一只老鼠的地方都没有。"
+    $ notebook_mark_timeline_beat("d2_gate_checked")
     tsujimura "这到底是怎么回事！"
     # [伪解答投放 A8/A11/A12] 三连内心提出→现象层各自驳回（搜查一无所获后的假设浮灭）
     #   A8 驳回＝P3/H23（门内侧新指纹·d1s05 已挂）；A11 驳回＝搜查（L2809 同段前文）；A12 驳回＝P12/H05（活体反应）
@@ -741,6 +748,7 @@ label d2_gate_search:
     #   认真且不退让的，用「坚定」差分（眼神沉静专注、眉压平、唇紧闭）。⛔ 不用笑容。
     show expression spr_fit_alpha("spr_kisarazu_01_de") as spr_kisarazu at sprite_left
     kisarazu "因为这里是苍鸦城。"
+    $ notebook_mark_timeline_beat("d2_kisarazu_reply")
     "……"
     "（危险的是，他的话居然拥有奇妙的说服力。似乎只此一言便可解释一切。）"
     "可是，光来这么一句我怎么搞得懂？"
@@ -916,6 +924,7 @@ label d2_gate_search:
         "（继续）":
             pass
     "这时，日纱敲门通知我们现在已是晚餐时间。"
+    $ notebook_mark_timeline_beat("d2_dinner_notice")
     # [隐藏埋点·3/3] 门口应门——你是随口多搭一句，还是淡淡应一声。
     menu:
         "（在门口随口问了句：您老也一起吃吗？）":

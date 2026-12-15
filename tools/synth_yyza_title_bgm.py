@@ -9,6 +9,7 @@ exist; this script never overwrites an existing track.
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
 

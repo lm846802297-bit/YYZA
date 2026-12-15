@@ -46,6 +46,20 @@ init python:
         # 必须在当前存档抵达密室庄入口；跨周目的历史不替代本周目进度。
         return has("R24")
 
+    def _mem_open_unresolved():
+        """首次点开【永久未解】时播一次过场；之后只显示陈列。"""
+        if not getattr(persistent, "pm_intro_seen", False):
+            # 先落一次性标记：过场中途退出也不重播。
+            persistent.pm_intro_seen = True
+            # call_in_new_context 默认清 screens 层，会把陈列馆一起清掉；
+            # 过场结束后按原页签重开，否则玩家会被丢回游戏场景。
+            renpy.call_in_new_context("permanent_mysteries_intro")
+            renpy.show_screen("memory_chamber_screen", initial_section="unresolved")
+
+    def _mem_tab_color(current, expected):
+        # 当前页提亮并加下划线；非当前页降低一级，避免五个页签同色难辨位置。
+        return "#f6e7c1" if current == expected else "#a99675"
+
     def _mem_overturned_cases():
         # 陈列已完成的证伪，旧档不能仅凭跨周目记录跳过当前线索门。
         week = getattr(store, "week_count", 1)
@@ -171,10 +185,10 @@ init python:
 # ========================================================================
 # Screen：理性边界陈列馆
 # ========================================================================
-screen memory_chamber_screen():
+screen memory_chamber_screen(initial_section="endings"):
     modal True
     zorder 250
-    default mem_section = "endings"
+    default mem_section = initial_section
     key "game_menu" action Hide("memory_chamber_screen")
 
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
@@ -195,21 +209,31 @@ screen memory_chamber_screen():
         xalign 0.5 yalign 0.16 spacing 20
         textbutton "死结局":
             action SetScreenVariable("mem_section", "endings")
-            text_color "#cdbfa0" text_size 16
+            text_color _mem_tab_color(mem_section, "endings")
+            text_hover_color "#f6e7c1" text_size 16
+            text_underline mem_section == "endings"
         if _has_overturned:
             textbutton "被推翻的读法":
                 action SetScreenVariable("mem_section", "overturned")
-                text_color "#cdbfa0" text_size 16
+                text_color _mem_tab_color(mem_section, "overturned")
+                text_hover_color "#f6e7c1" text_size 16
+                text_underline mem_section == "overturned"
         if _mem_unresolved_available():
             textbutton "永久未解":
-                action SetScreenVariable("mem_section", "unresolved")
-                text_color "#cdbfa0" text_size 16
+                action [SetScreenVariable("mem_section", "unresolved"), Function(_mem_open_unresolved)]
+                text_color _mem_tab_color(mem_section, "unresolved")
+                text_hover_color "#f6e7c1" text_size 16
+                text_underline mem_section == "unresolved"
         textbutton "走岔的路":
             action SetScreenVariable("mem_section", "badends")
-            text_color "#cdbfa0" text_size 16
+            text_color _mem_tab_color(mem_section, "badends")
+            text_hover_color "#f6e7c1" text_size 16
+            text_underline mem_section == "badends"
         textbutton "绕远的路":
             action SetScreenVariable("mem_section", "rejoin")
-            text_color "#cdbfa0" text_size 16
+            text_color _mem_tab_color(mem_section, "rejoin")
+            text_hover_color "#f6e7c1" text_size 16
+            text_underline mem_section == "rejoin"
 
     # 陈列区（2026-12-11：条目少时收短面板，条目多时保留 480 并给滚动条）
     $ _active_section = "endings" if mem_section == "overturned" and not _has_overturned else mem_section

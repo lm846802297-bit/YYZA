@@ -76,8 +76,8 @@ label d8_ex_alternative:
     # EX 是特殊事件，不占正式结局槽；按已达层解锁后续周目。
     $ advance_week_for_layer(current_layer())
     
-    # 统一终局画面
-    $ _ending_ret = renpy.call_screen("ending_screen", layer=0)
+    # EX 无正式回放视角，不从历史结局借用批注。
+    $ _ending_ret = renpy.call_screen("ending_screen", layer=0, allow_replay=False)
     if _ending_ret == "retry":
         # 返回原指认点：剧场结束时是黑场，不重放手帐或覆盖选择点存档。
         scene black with dissolve

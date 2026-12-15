@@ -16,6 +16,9 @@ testsuite dot_shortcut_trust:
 
     testcase browse_imported:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval renpy.can_load("chapter-d7")
         python:
             assert renpy.savetoken.signing_keys
@@ -43,6 +46,9 @@ testsuite dot_shortcut_trust:
     # leave chapter-d6 intact. See the save audit corruption fixture.
     testcase damaged_log_falls_back:
         pause until screen "main_menu" timeout 12.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval renpy.can_load("chapter-d7") and isinstance(renpy.slot_json("chapter-d7"), dict)
         assert eval recent_chapter_slot() == "chapter-d6"
         click "读取游戏"

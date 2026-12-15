@@ -6,8 +6,8 @@ tools/check_branches_reread.py —— 🔴 分支点「回头精读」结构化�
 ⭐ 来历（主人要求）：「把之前的分支点也要**精读一下剧本**，看看有没有问题」。
    ⭐ 本器做**结构化**核对（⛔ 不靠读取窗口推断 · 判据 35dq），五类：
      ①每个 label 的**全部出口**（jump/call/return/full_restart，⛔ 排除注释）
-     ②**独立结局**须 full_restart ＋ show_ending ＋ record_ending
-       （失败结局 ⛔ 不占 E 槽位 ⇒ 走 register_bad_end ＋ bad_end_screen · 判据 35ea）
+     ②**独立结局**须 full_restart ＋ show_ending ＋ 结局记账
+       （正常结局可由 `show_ending` 统一调用 `record_ending`；失败结局 ⛔ 不占 E 槽位 ⇒ 走 register_bad_end ＋ bad_end_screen · 判据 35ea）
      ③每个分支点在**定义文件之外**恰好被 call/jump 接线 1 次
      ④每个分支变量**有下游读取**（35do；代价型显式豁免）
      ⑤分支文案 ⛔ 不与主线既有旁白**重复**（35cs）
@@ -117,6 +117,11 @@ def seg_of(s, labs, k):
     return code_only("\n".join(ls[labs[k][0]:end]))
 
 
+_STAGE_CODE = code_only(ALL.get("systems/stage.rpy", ""))
+_SHOW_ENDING_RECORDS = bool(re.search(
+    r"label show_ending\([^)]*\):.*?\$ record_ending\(layer",
+    _STAGE_CODE, re.S))
+
 problems = []
 exempts = []
 
@@ -222,9 +227,15 @@ for rel in BR_FILES:
         INDEP.append((rel, name))
         if "register_bad_end(" in seg:
             need = ["renpy.full_restart()", "register_bad_end(", "bad_end_screen"]
+            miss = [x for x in need if x not in seg]
         else:
-            need = ["renpy.full_restart()", "show_ending(", "record_ending("]
-        miss = [x for x in need if x not in seg]
+            need = ["renpy.full_restart()", "show_ending("]
+            miss = [x for x in need if x not in seg]
+            # show_ending 是 E1–E4 的统一记账入口；若中央 label 确实调用
+            # record_ending(layer)，分支内不重复调用，避免一次结局写多次自动存档。
+            if "record_ending(" not in seg and not (
+                    "show_ending(" in seg and _SHOW_ENDING_RECORDS):
+                miss.append("record_ending(或经 show_ending 统一记账)")
         if miss:
             _problem("ending_incomplete", rel,
                      "%s: 独立结局 `%s` 缺 %s" % (rel, name, "、".join(miss)))

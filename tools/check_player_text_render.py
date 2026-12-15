@@ -7,9 +7,10 @@
 清洗规则一改就可能漏：2026-12-14 实测就漏过 `未裁定`、`标注待定（下一批查证）`、
 `（的全部证据…）`、`——的「最大受益者」`、`k = 2 甲类` 等——它们**只有上屏后才看得见**。
 
-本器不复刻清洗逻辑，而是把 `hypothesis_system.rpy` 里的两个函数**原样取出来执行**
-（去缩进后 exec），再对 396 张卡的 title / summary / rebuttals 逐条「模拟上屏」，
-最后按可疑模式扫残句。清洗规则改了，本器自动跟着变（单一事实源）。
+本器不复刻清洗逻辑，而是把 `hypothesis_system.rpy` 里的两个函数、
+`solution_proofs.rpy` 里的证明清洗函数**原样取出来执行**（去缩进后 exec），
+再对全部可见卡与 67 条 proof 的 title/summary/rebuttals/steps/公理/推导等字段
+逐条「模拟上屏」，最后按可疑模式扫残句。清洗规则改了，本器自动跟着变（单一事实源）。
 
 【判据】
   PT-1 括号/破折号残句：`（` 紧跟 `的`、`——` 紧跟 `的`、空括号。
@@ -38,8 +39,10 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parent.parent
 SYSTEM = Path(os.environ.get("PTR_SYSTEM") or (ROOT / "YYZA" / "game" / "systems" / "hypothesis_system.rpy"))
 CARDS = Path(os.environ.get("PTR_CARDS") or (ROOT / "YYZA" / "game" / "data" / "solution_cards.rpy"))
+PROOFS = Path(os.environ.get("PTR_PROOFS") or (ROOT / "YYZA" / "game" / "data" / "solution_proofs.rpy"))
 
 MIN_CARDS = 350
+MIN_PROOFS = 60
 
 PATTERNS = [
     (r"（\s*的", "括号残句"),
@@ -58,6 +61,25 @@ PATTERNS = [
     (r"[，。、；]{2,}", "重复标点"),
 ]
 COMPILED = [(re.compile(p), name) for p, name in PATTERNS]
+
+PROOF_PATTERNS = [
+    (r"A-P-[A-Z]+\d+", "内部解答ID"),
+    (r"\bF\d{1,2}\b", "内部线索号"),
+    (r"\b[GT]\s*[-－]?\d{2,}\b", "内部谱系号"),
+    (r"\bk\s*=", "变量记号"),
+    (r"Day\s*\d+", "DayN"),
+    (r"is_step|classified|NeverAdjudicated|falsification_pending|pending_attribution", "开发字段"),
+    (r"TODO|TBD|pending|unfalsifiable|falsification_pending|refuted|boundary", "英文状态码"),
+    (r"（\s*[：:；;，,、]|\(\s*[：:；;，,、]", "括号残句"),
+]
+PROOF_COMPILED = [(re.compile(p), name) for p, name in PROOF_PATTERNS]
+PROOF_FUNCS = (
+    "solution_proof_qed",
+    "solution_proof_scrub_ids",
+    "solution_proof_player_conclusion",
+    "solution_proof_player_text",
+    "solution_proof_player_step",
+)
 
 
 def _extract_func(src, name):
@@ -87,6 +109,64 @@ def _load_funcs():
             print("⛔ 函数抽取/编译失败 %s: %r" % (name, exc))
             return None
     return ns
+
+
+def _load_proof_funcs():
+    if not PROOFS.exists():
+        return None, None
+    src = PROOFS.read_text(encoding="utf-8")
+    marker = "define SOLUTION_PROOFS ="
+    marker_pos = src.find(marker)
+    if marker_pos < 0:
+        return None, None
+    brace = src.find("{", marker_pos)
+    if brace < 0:
+        return None, None
+    depth = 0
+    end = -1
+    in_string = None
+    escaped = False
+    for i in range(brace, len(src)):
+        ch = src[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == in_string:
+                in_string = None
+            continue
+        if ch in ('"', "'"):
+            in_string = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    if end < 0:
+        return None, None
+    safe_builtins = {
+        name: getattr(__builtins__, name)
+        for name in ("dict", "list", "tuple", "str", "int", "float", "bool")
+        if hasattr(__builtins__, name)
+    }
+    try:
+        proofs = eval(src[brace:end], {"__builtins__": safe_builtins}, {})
+    except Exception:  # noqa: BLE001 - 扫描面异常必须判红
+        return None, None
+
+    ns = {"re": re, "SOLUTION_PROOFS": proofs, "SOLUTION_CARDS": {}}
+    for name in PROOF_FUNCS:
+        code = _extract_func(src, name)
+        if not code:
+            return proofs, None
+        try:
+            exec(compile(code, "<%s>" % name, "exec"), ns)
+        except Exception:  # noqa: BLE001
+            return proofs, None
+    return proofs, ns
 
 
 def _iter_cards(text):
@@ -152,13 +232,54 @@ def main():
                     candidates.append((sid, field, label, out[:110]))
                     break
 
+    proofs, proof_ns = _load_proof_funcs()
+    if proofs is None or proof_ns is None:
+        print("⛔ 扫描面异常：取不到 proof 数据或清洗函数（%s）" % PROOFS)
+        return 2
+    if len(proofs) < MIN_PROOFS:
+        print("⛔ 扫描面异常：只解析到 %d 条 proof（下限 %d）" % (len(proofs), MIN_PROOFS))
+        return 2
+
+    proof_fields = 0
+    for pid in sorted(proofs):
+        pf = proofs[pid]
+        fields = [
+            ("title", proof_ns["solution_proof_player_step"](pf.get("title", ""))),
+            ("conclusion", proof_ns["solution_proof_player_conclusion"](pf)),
+        ]
+        for key in ("axioms", "derivation"):
+            for i, value in enumerate(pf.get(key, []) or []):
+                fields.append(("%s%d" % (key, i), proof_ns["solution_proof_player_text"](value)))
+        for i, value in enumerate(pf.get("steps", []) or []):
+            fields.append(("steps%d" % i, proof_ns["solution_proof_player_step"](value)))
+        for key, value in (pf.get("symbols", {}) or {}).items():
+            fields.append(("symbol_%s" % key, proof_ns["solution_proof_player_text"](value)))
+
+        for field, out in fields:
+            if not out:
+                continue
+            proof_fields += 1
+            if out.count("（") != out.count("）"):
+                candidates.append((pid, field, "括号不配对", out[:110]))
+                continue
+            if out.count("■") > 1:
+                candidates.append((pid, field, "证毕符重复", out[:110]))
+                continue
+            if out.rstrip()[-1:] in ("，", "：", "、", "；"):
+                candidates.append((pid, field, "句末悬空", out[:110]))
+                continue
+            for rx, label in COMPILED + PROOF_COMPILED:
+                if rx.search(out):
+                    candidates.append((pid, field, label, out[:110]))
+                    break
+
     print("=" * 78)
-    print("check_player_text_render —— 卡面上屏后残句/研发记号")
-    print("扫描面: %s ｜ 卡数 %d（可见 %d／隐藏 %d）｜ 函数抽取 OK"
-          % (CARDS, len(cards), len(cards) - hidden, hidden))
+    print("check_player_text_render —— 卡面/证明上屏后残句与研发记号")
+    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ proof %d 条／文本字段 %d 个｜ 函数抽取 OK"
+          % (len(cards), len(cards) - hidden, hidden, len(proofs), proof_fields))
     print("=" * 78)
     if not candidates:
-        print("✅ 零候选：title/summary/rebuttals 上屏后无残句、无研发记号")
+        print("✅ 零候选：卡面与证明上屏文本无残句、无研发记号")
         return 0
 
     print("🔍 候选 %d 条（人工复核；⛔ 不等于已确认缺陷）:" % len(candidates))

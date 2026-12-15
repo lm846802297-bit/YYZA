@@ -2,6 +2,9 @@
 testsuite dot_day2_map:
     testcase optional_rooms:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 15.0
         click "回到这一章的开头"

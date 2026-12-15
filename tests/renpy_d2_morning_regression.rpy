@@ -2,6 +2,9 @@
 testsuite dot_day2_morning:
     testcase eat:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 15.0
         click "回到这一章的开头"
@@ -16,6 +19,9 @@ testsuite dot_day2_morning:
 
     testcase window:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 15.0
         click "回到这一章的开头"
@@ -30,6 +36,9 @@ testsuite dot_day2_morning:
 
     testcase empty_retry:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 15.0
         click "回到这一章的开头"
@@ -48,7 +57,7 @@ testsuite dot_day2_morning:
         run Function(save_with_meta, "dot-d2-after-retry")
         assert eval renpy.can_load("dot-d2-after-retry")
         click "（该起来了。）"
-        advance until "（我又躺了一会儿，才起身把被子抻平。）" timeout 35.0
+        advance until "（我站起来，把被子抻平。）" timeout 35.0
         assert eval d2_morning_go and d2_morning_path == "wait" and not persistent.achieved_endings
         advance until eval has("U58") timeout 45.0
         assert eval saved_story_day == 2 and week_count == 1 and all(clue_order.count(x) == 1 for x in ("H04","R04","U12","U58"))
@@ -59,7 +68,7 @@ testsuite dot_day2_morning:
         assert eval saved_story_day == 2 and d2_morning_path == "wait" and not d2_morning_go
         assert eval clue_order.count("U12") == 1 and not has("U58") and persistent.e_bad_ends.count("d2_morning_empty") == 1 and not persistent.achieved_endings
         click "（该起来了。）"
-        advance until "（我又躺了一会儿，才起身把被子抻平。）" timeout 35.0
+        advance until "（我站起来，把被子抻平。）" timeout 35.0
         advance until eval has("U58") timeout 45.0
         assert eval saved_story_day == 2 and week_count == 1 and all(clue_order.count(x) == 1 for x in ("H04","R04","U12","U58"))
 

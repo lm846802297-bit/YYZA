@@ -39,7 +39,12 @@ init -1 python:
     def _unit2d_player_revealed_cells():
         """从 store 变量读取已揭示的单元列表。"""
         revealed = getattr(store, "revealed_units", []) or []
-        return set(int(u) for u in revealed)
+        visible = set(int(u) for u in revealed)
+        if not has("H10"):
+            visible.discard(4)
+        if not unit2d_d6_identity_known():
+            visible.discard(6)
+        return visible
 
     # 添加单元到已揭示集合（由剧情调用）
     def unit2d_reveal_unit(unit):

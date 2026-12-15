@@ -93,6 +93,16 @@ init 1000 python:
 > `✓ All conversions complete!` ⇒ 失败也报成功（Same output either way）。现失败即 `rc=1` 并点名文件。
 > ⭐ 一般化：**「换后端」的验收不在「新后端能跑通」，在「旧后端坏掉时系统仍然诚实」**。
 
+> 🔴 **隔离测试运行器三坑（2026-12-15 实测 · F01 门控矩阵落地时连续踩到）**：
+> ① **`--keep-temp` 必须写在第一个 testcase 之前**——`run_yyza_tests.py` 的 `testcase` 走 `nargs=REMAINDER`，
+>    写在其后的选项会被原样转发给 `renpy.py`，报 `error: unrecognized arguments: --keep-temp` 而整个运行判失败。
+>    正解：`python tools\run_yyza_tests.py --keep-temp --inject <file> <suite>`。
+> ② **隔离副本首次整编的 `rc=3221225477`（0xC0000005）可能连崩三次**，runner 打印
+>    `compile attempt 1/2/3 returned …` 后直接判 `ERROR: Ren'Py compile failed`。同一份代码**紧接着再跑一次即 PASSED**
+>    （本轮实测：第 1 次 3 连崩判红，第 2 次 1.9 s 全绿）。⇒ 见到该退出码先**原样重跑一次**，别急着改代码；只有重跑仍崩才按真错排查。
+> ③ **新测试文件首跑失败先怀疑夹具、不是先怀疑门控**：把断言里用到的每个中间量（`_qa_*`）在 label 里先算好、
+>    用 `assert eval <表达式>` 只读不写，失败时 Ren'Py 会点名到具体行号与表达式，比在 python 块里 `assert` 好定位得多。
+
 ---
 
 ## 2–5. 启动与 screen 症状

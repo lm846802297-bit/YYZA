@@ -155,7 +155,7 @@ init python:
                 {"id": "amb_dust", "x": 0.28, "y": 0.66, "type": "ambient",
                  "narration": "（楼梯上蒙着灰。灰面上没有脚印。）"},
                 {"id": "act_trapdoor", "x": 0.62, "y": 0.74, "type": "act",
-                 "label": "nohu_attic_trapdoor"},
+                 "label": "nohu_attic_trapdoor", "min_act": 4},
             ],
         },
         "old_well": {
@@ -228,13 +228,18 @@ init python:
                 return _h
         return None
 
+    def nohu_hotspot_available(hotspot):
+        if not hotspot:
+            return False
+        return int(getattr(store, "nohu_act", 1)) >= hotspot.get("min_act", 1)
+
     def nohu_sorted_hotspots(pid):
         """环境旁白先画（在下层），可收集的与交互的后画（在上层）。
 
         理由同主线 screens.rpy:2872-2874：反过来会让 ambient 抢走中心点击区。
         """
         _s = NOHU_SITES.get(pid) or {}
-        _hs = list(_s.get("hotspots") or [])
+        _hs = [h for h in (_s.get("hotspots") or []) if nohu_hotspot_available(h)]
         _amb = [h for h in _hs if str(h.get("type", "N")).lower() == "ambient"]
         _rest = [h for h in _hs if str(h.get("type", "N")).lower() != "ambient"]
         return _amb + _rest

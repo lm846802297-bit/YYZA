@@ -300,6 +300,8 @@ label n3_oppose_continue:
 #   产出　　：L3（E3 比拟杀人）
 #   备注　　：E3 必须自洽到能当终点（A.4：90% 玩家停靠）——但它是被推翻的台阶。
 #=============================================================================
+default n3_before_agree_ending = None
+
 label n3_agree:
     $ renpy.block_rollback()  # 回退边界：单向门（2026-09-15 待办15·裁定②）
     $ play_bg("n3_agree")
@@ -311,6 +313,14 @@ label n3_agree:
     $ set_layer(3)
     # 玩家"附和木更津=信了雾绘凶手说"记入态度史——E6 收据会问"你附和了在场侦探几次"
     $ pb_record_stance("N3", "kisarazu", 3, "agree", "agree", linked_card="R25")
+    # 保留本轮结局追记的原状；回看解锁属于跨周目记录，不撤销。
+    python:
+        _n3_note_cids = {cid for cid, line in _ending_notes(3).values()}
+        n3_before_agree_ending = (
+            {cid: list(runtime_annotations[cid]) if cid in runtime_annotations else None
+             for cid in _n3_note_cids},
+            ending_variant_log.get(3),
+        )
     call show_ending(layer=3)
     scene black with dissolve
     pause 2.0
@@ -323,10 +333,23 @@ label n3_agree:
                 record for record in stance_records
                 if record.get("theater_id") != "N3" or record.get("said_aloud") != "agree"
             ]
+            if n3_before_agree_ending is not None:
+                _n3_notes, _n3_variant = n3_before_agree_ending
+                for _n3_cid, _n3_entries in _n3_notes.items():
+                    if _n3_entries is None:
+                        runtime_annotations.pop(_n3_cid, None)
+                    else:
+                        runtime_annotations[_n3_cid] = _n3_entries
+                if _n3_variant is None:
+                    ending_variant_log.pop(3, None)
+                else:
+                    ending_variant_log[3] = _n3_variant
+                n3_before_agree_ending = None
             set_layer(2)
             apply_layer_audio(2)
         jump node_n3
     else:
+        $ n3_before_agree_ending = None
         # [结局剧情区] 停层收束后、重启前——主人后续填写（空壳零副作用）
         call e3_outro
         jump n3_end_forever
@@ -417,7 +440,7 @@ label n3_nobody:
     pause 1.5
     scene black with fade
     $ persistent.l3_variants = list(set((persistent.l3_variants or []) + ["nobody"]))
-    $ record_ending(3)
+    # show_ending records the branch and writes the E3 autosave once.
     call show_ending(layer=3)
     # show_ending 只登记结局；此终结路线重启前仍须显示统一结局画面。
     $ _ending_ret = renpy.call_screen("ending_screen", layer=3, allow_retry=False)

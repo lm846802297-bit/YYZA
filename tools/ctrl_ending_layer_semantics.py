@@ -9,17 +9,17 @@
       ③ 同一 label 内 record_ending 与 show_ending 的 N 必须一致
     rc：0=通过／1=有问题。⛔ 门禁无 `FAIL` 前缀行，红灯只印 `⛔ 问题 N 条：` ＋ 逐条。
 
-【沙箱基线（最小输入集）】只需一个分支剧本文件：
-    · `YYZA/game/script/n3_branch_unwritten.rpy`
-      —— 其 `label n3_unwritten` 内 `$ record_ending(3)` ＋ `call show_ending(layer=3)`
-         同值、在界内，且该文件不在 MIN_LAYER 表 ⇒ 基线无问题、rc=0。
+【沙箱基线（最小输入集）】只需一个仍保留显式 record/show 配对的结局文件：
+    · `YYZA/game/script/epilogue.rpy`
+      —— E4 收束段内 `$ record_ending(4, ...)` ＋ `call show_ending(layer=4)`
+         同值、在界内；既有大文件只查范围与段内一致性，不套用新增分支下限。
       （⛔ 门禁只走 `YYZA/game/**/*.rpy`，不依赖任何其他文件。）
 
-【注入（只改沙箱副本）】把层号 3 改成越界的 9：
-        `$ record_ending(3)`  →  `$ record_ending(9)`
+【注入（只改沙箱副本）】把层号 4 改成越界的 9：
+        `$ record_ending(4, ...)`  →  `$ record_ending(9, ...)`
     ⇒ 一次注入同时命中两条判据（门禁打印）：
-        `…[n3_unwritten]: 层号 9 越界（应 0–7）`
-        `…[n3_unwritten]: record_ending(9) 与 show_ending(layer=3) 不一致`
+        `…: 层号 9 越界（应 0–7）`
+        `…: record_ending(9) 与 show_ending(layer=4) 不一致`
     ⭐ 对应被禁形态「层号＝任意 id」——会让「周目＝认知深度」失真。
 
 【为什么沙箱式】驱动器把门禁 ＋ 该 rpy 镜像到 `_st_ctrl/check_ending_layer_semantics/`，
@@ -40,18 +40,18 @@ try:
 except Exception:
     pass
 GATE = "check_ending_layer_semantics.py"
-SRC = "YYZA/game/script/n3_branch_unwritten.rpy"
+SRC = "YYZA/game/script/epilogue.rpy"
 
 FILES = [SRC]
 
 INJECTIONS = [{
     "rel": SRC,
-    "old": "$ record_ending(3)",
-    "new": "$ record_ending(9)",
+    "old": '$ record_ending(4, getattr(store, "week_count", 1))',
+    "new": '$ record_ending(9, getattr(store, "week_count", 1))',
 }]
 
 EXPECT = ["层号 9 越界（应 0–7）",
-          "record_ending(9) 与 show_ending(layer=3) 不一致"]
+          "record_ending(9) 与 show_ending(layer=4) 不一致"]
 
 if __name__ == "__main__":
     sys.exit(run_control(
@@ -59,5 +59,5 @@ if __name__ == "__main__":
         files=FILES,
         injections=INJECTIONS,
         expect=EXPECT,
-        note="结局层号语义：层号 3 → 越界的 9（越界 ＋ record/show 不一致）",
+        note="结局层号语义：层号 4 → 越界的 9（越界 ＋ record/show 不一致）",
     ))

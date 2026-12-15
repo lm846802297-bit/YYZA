@@ -5,12 +5,14 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import hashlib
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -59,6 +61,29 @@ def main() -> int:
         default=str(DEFAULT_RENPY),
         help="Ren'Py executable (defaults to RENPY_SDK or the project SDK path).",
     )
+    parser.add_argument(
+        "--keep-temp",
+        action="store_true",
+        help="保留隔离工程与存档目录，供失败后人工排查；默认退出时自动删除。",
+    )
+    parser.add_argument(
+        "--inject",
+        action="append",
+        default=[],
+        metavar="RPY",
+        help="额外注入临时工程 game/_injected_regression/ 的 .rpy 文件；可重复指定，不修改源工程。",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=240,
+        help="单次 Ren'Py test 子进程超时秒数（默认 240；长流程可适当增大）。",
+    )
+    parser.add_argument(
+        "--save-dir",
+        default=None,
+        help="使用指定存档目录并在多次 runner 调用间保留（链式套件用：存档与 persistent 都落在此目录，先跑 seed 套件再跑消费套件）；默认使用一次性临时目录并清理。",
+    )
     args = parser.parse_args()
 
     renpy_exe = Path(args.renpy_exe)
@@ -68,14 +93,63 @@ def main() -> int:
     if not PROJECT.is_dir():
         print(f"ERROR: project directory not found: {PROJECT}", file=sys.stderr)
         return 2
+    if args.timeout <= 0:
+        print("ERROR: --timeout must be a positive number of seconds.", file=sys.stderr)
+        return 2
+
+    injected_sources: list[Path] = []
+    for raw in args.inject:
+        src = Path(raw)
+        if not src.is_absolute():
+            src = ROOT / src
+        src = src.resolve()
+        if not src.is_file() or src.suffix.lower() != ".rpy":
+            print(f"ERROR: --inject requires an existing .rpy file: {raw}", file=sys.stderr)
+            return 2
+        injected_sources.append(src)
+
+    # 共享辅助函数（dot_has_choice 等）自动注入：这些 helper 原先散落在某个测试文件里，
+    # 单独注入使用者会因 NameError 假红。文件不存在时静默跳过，保持向后兼容。
+    _shared_helpers = (ROOT / "tests" / "_qa_shared_helpers.rpy").resolve()
+    if _shared_helpers.is_file() and _shared_helpers not in injected_sources:
+        injected_sources.append(_shared_helpers)
 
     run_id = uuid.uuid4().hex[:12]
     temp_root = Path(tempfile.mkdtemp(prefix=f"YYZA-renpy-tests-{run_id}-"))
     clone = temp_root / "YYZA"
-    save_dir = temp_root / "saves"
+    if args.save_dir:
+        save_dir = Path(args.save_dir).expanduser().resolve()
+        save_dir.mkdir(parents=True, exist_ok=True)
+        external_save_dir = True
+    else:
+        save_dir = temp_root / "saves"
+        save_dir.mkdir()
+        external_save_dir = False
     multi_persistent_dir = temp_root / "multi-persistent"
-    save_dir.mkdir()
-    multi_persistent_dir.mkdir()
+    if external_save_dir:
+        # 2026-12-15：链式套件（先 seed 再消费，见各文件首行 "Seed with ..."）不仅需要
+        # 存档，还需要同一份 persistent（内容警示已读、周目计数等）。--save-dir 时把
+        # multipersistent 一并放进该目录，多次 runner 调用即可共享同一份持久态。
+        multi_persistent_dir = save_dir / "_persistent"
+    multi_persistent_dir.mkdir(parents=True, exist_ok=True)
+
+    keep_temp = args.keep_temp or os.environ.get("YYZA_KEEP_TEST_TEMP") == "1"
+
+    def _cleanup_temp_root() -> None:
+        if keep_temp:
+            print(f"KEPT_TEMP_ROOT={temp_root}")
+            return
+        # 2026-12-15：Windows 上 renpy.exe 刚退出时句柄释放有延迟，rmtree 一次常失败
+        # （实测漏下 1.6 GB 副本）。重试 3 次、每次退避 0.5s，仍失败才告警。
+        for _attempt in range(3):
+            shutil.rmtree(temp_root, ignore_errors=True)
+            if not temp_root.exists():
+                print(f"CLEANED_TEMP_ROOT={temp_root}")
+                return
+            time.sleep(0.5)
+        print(f"WARN: temporary root could not be fully removed: {temp_root}", file=sys.stderr)
+
+    atexit.register(_cleanup_temp_root)
 
     before = {name: digest(path) for name, path in protected_sources().items()}
 
@@ -84,6 +158,17 @@ def main() -> int:
         isolated_profile = isolate_probe_saves(str(clone), tag=f"test-{run_id}")
         if isolated_profile is None:
             raise RuntimeError("Could not isolate config.save_directory in the project copy.")
+
+        if injected_sources:
+            injected_dir = clone / "game" / "_injected_regression"
+            injected_dir.mkdir(parents=True, exist_ok=True)
+            injected_names: set[str] = set()
+            for src in injected_sources:
+                if src.name in injected_names:
+                    raise RuntimeError(f"Duplicate injected test filename: {src.name}")
+                injected_names.add(src.name)
+                shutil.copy2(src, injected_dir / src.name)
+                print(f"INJECTED_TEST_SCRIPT={src}")
 
         env = dict(os.environ)
         env["RENPY_PATH_TO_SAVES"] = str(save_dir)
@@ -141,6 +226,8 @@ def main() -> int:
         ]
         print(f"ISOLATED_PROJECT={clone}")
         print(f"ISOLATED_SAVEDIR={save_dir}")
+        if external_save_dir:
+            print("EXTERNAL_SAVEDIR_RETAINED=1")
         print(f"ISOLATED_PROFILE={isolated_profile}")
         print("COMMAND=" + subprocess.list2cmdline(command))
 
@@ -153,7 +240,7 @@ def main() -> int:
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                timeout=240,
+                timeout=args.timeout,
             )
             output = result.stdout.decode("utf-8", "replace")
             if "[rpytest]" in output:
@@ -166,7 +253,7 @@ def main() -> int:
         tail = (exc.stdout or b"").decode("utf-8", "replace")
         if tail:
             print(tail, end="" if tail.endswith("\n") else "\n")
-        print("ERROR: Ren'Py test timed out after 240 seconds.", file=sys.stderr)
+        print(f"ERROR: Ren'Py test timed out after {args.timeout} seconds.", file=sys.stderr)
         return 124
     except Exception as exc:
         print(f"ERROR: {type(exc).__name__}: {exc}", file=sys.stderr)

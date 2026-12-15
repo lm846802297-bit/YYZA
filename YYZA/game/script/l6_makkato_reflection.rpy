@@ -389,6 +389,7 @@ label l6_godel_theorem:
     makkato "简单来说——你的推理系统，就是一个形式系统。"
     $ renpy.music.play("audio/voice/makkato/makkato_570.ogg", channel="voice", loop=False)
     makkato "你无法在系统内部，证明'我的推理没有矛盾'。"
+    "（这只是个比方。哥德尔说的是形式系统。我眼前得问的是：手里的证据，够不够排除别的解释？）"
 
     pause 1.0
 

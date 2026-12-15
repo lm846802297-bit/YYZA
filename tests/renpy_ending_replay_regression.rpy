@@ -4,11 +4,30 @@ label dot_ending_replay_fixture:
     "QA fourth ending fixture."
     return
 
+# 2026-12-16：多进程夹具基座——走**真的** record_ending(3) 写 ending-E3 槽（不是空 save），
+# 读回后照常落到 ending_screen(layer=3)，供冷进程用例（cold_missing_higher 等）回放。
+label dot_ending_replay_ending3:
+    $ main_menu = False
+    $ record_ending(3)
+    call show_ending_screen(3)
+    return
+
 testsuite dot_ending_replay:
+    # 2026-12-16：多进程夹具第一步（全新存档目录）——建 ending-E3 槽 ＋ achieved_endings=[3]。
+    testcase seed_base:
+        run Start("dot_ending_replay_ending3")
+        pause until screen "ending_screen" timeout 20.0
+        assert eval renpy.get_screen("ending_screen").scope["layer"] == 3 and renpy.can_load("ending-E3") and 3 in persistent.achieved_endings
+
     testcase cold_missing_higher:
         pause until screen "main_menu" timeout 15.0
-        assert eval 3 in persistent.achieved_endings and renpy.can_load("ending-E3") and not renpy.can_load("ending-E4")
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
+        # 2026-12-16：多进程夹具实测——冷进程不继承上一进程的 persistent（achieved_endings 读回是默认值 []），
+        # 所以本用例自注入 achieved_endings；ending-E3 槽仍必须真实来自 seed_base 的 record_ending(3)。
         run SetField(persistent, "achieved_endings", [3, 4])
+        assert eval 3 in persistent.achieved_endings and renpy.can_load("ending-E3") and not renpy.can_load("ending-E4")
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "回到结局"
@@ -24,6 +43,9 @@ testsuite dot_ending_replay:
 
     testcase cold_priority:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval renpy.can_load("ending-E3") and renpy.can_load("ending-E4")
         run SetField(persistent, "achieved_endings", [4, 3])
         click "读取游戏"
@@ -33,6 +55,9 @@ testsuite dot_ending_replay:
 
     testcase cold_higher_not_unlocked:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval renpy.can_load("ending-E4")
         run SetField(persistent, "achieved_endings", [3])
         click "读取游戏"
@@ -43,6 +68,9 @@ testsuite dot_ending_replay:
 
     testcase cold_none_available:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval renpy.can_load("ending-E3") and not renpy.can_load("ending-E7")
         run SetField(persistent, "achieved_endings", [7])
         click "读取游戏"

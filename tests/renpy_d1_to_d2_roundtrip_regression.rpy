@@ -2,6 +2,9 @@
 testsuite dot_day1_to_day2:
     testcase play_through:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         click "读取游戏"
         pause until screen "load" timeout 12.0
         click "1"
@@ -61,6 +64,9 @@ testsuite dot_day1_to_day2:
 
     testcase cold_chapter_day2:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval recent_chapter_slot() == "chapter-d2"
         click "读取游戏"
         pause until screen "load" timeout 15.0

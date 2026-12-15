@@ -104,9 +104,37 @@ init python:
         """已达章 = 单稿 layer 与 跨稿 max_layer_ever 的较大者（暗章判定用）。"""
         return max(current_layer(), getattr(persistent, "max_layer_ever", 0))
 
+    def notebook_visible_clue_ids():
+        """按本局披露顺序取仍持有、且未从手帐抹去的线索。"""
+        return [cid for cid in store.clue_order if has(cid)]
+
+    def notebook_thought_log_lines():
+        """只读格式化：内阁手记按原文，组合记录不恢复已抹去的标题。"""
+        visible = set(notebook_visible_clue_ids())
+        erased = set(getattr(store, "hidden_clue_ids", ()) or ())
+        erased.update(getattr(store, "hidden_clue_positions", {}) or {})
+
+        def clue_title(cid):
+            if cid in visible:
+                return store.clue_meta.get(cid, {}).get("title") or "一条线索"
+            return "（已抹）" if cid in erased else "一条线索"
+
+        lines = []
+        for rec in getattr(store, "attempt_log", ()) or ():
+            if not isinstance(rec, dict):
+                continue
+            c1, c2 = rec.get("c1"), rec.get("c2")
+            if c1 == "__tc__":
+                note = rec.get("tc_text")
+                if isinstance(note, str) and note.strip():
+                    lines.append(note)
+            elif isinstance(c1, str) and isinstance(c2, str):
+                lines.append("{} ＋ {}".format(clue_title(c1), clue_title(c2)))
+        return lines
+
     def clues_by_cat(cat):
         """按类别取线索（保持获取顺序）。供 UI 渲染；不向 UI 暴露计数。"""
-        return [c for c in store.clue_order
+        return [c for c in notebook_visible_clue_ids()
                 if store.clue_meta.get(c, {}).get("category") == cat]
 
     def clue_rows_by_cat(cat):
@@ -123,7 +151,7 @@ init python:
         条目，避免连续删除相邻线索时同一索引覆盖前一个占位。
         旧档缺失或越界的位置在末尾显示，不改变现有条目的顺序。
         """
-        visible_ids = list(store.clue_order)
+        visible_ids = notebook_visible_clue_ids()
         visible_set = set(visible_ids)
         positions = getattr(store, "hidden_clue_positions", {}) or {}
         hidden_ids = getattr(store, "hidden_clue_ids", ()) or ()
@@ -147,7 +175,7 @@ init python:
             meta = store.clue_meta.get(cid, {})
             if meta.get("category") == cat:
                 rows.append({"cid": cid, "hidden": hidden,
-                             "title": "" if hidden else meta.get("title", cid)})
+                             "title": "" if hidden else (meta.get("title") or "一条线索")})
         return rows
 
     # ------------------------------------------------------------------
@@ -204,12 +232,12 @@ init python:
     # gates for scene beats that have no dedicated clue_ref.
     NOTEBOOK_TIMELINE_REVEALS = {
         1: {"11:20": "H01", "14:20": "H20"},
-        3: {"11:00": "H08", "12:20": "H08", "12:30": "H08"},
-        4: {"07:10": "H09", "07:30": "H09", "08:00": "H09",
-            "14:00": "H10"},
-        5: {"09:30": "H32", "20:00": "U98"},
-        6: {"07:00": "H60", "07:40": "H12", "08:00": "H60",
-            "08:30": "H60", "09:30": "H60"},
+        3: {"11:00": "H08"},
+        # Other Day 4 rows use scene beats or their own clue (H31/H10).
+        4: {"07:30": "H09", "08:00": "H09"},
+        # Day 5 uses individual scene beats (with downstream old-save clues).
+        # Day 6 follows discovery, inscription, identification and portrait in sequence.
+        # Use only downstream clues as compatibility fallbacks for old saves.
         7: {"08:30": "H13", "08:40": "H13", "09:00": "H13",
             "09:30": "H14", "10:00": "H15"},
     }
@@ -327,18 +355,21 @@ init python:
         `hide_clue`（「（已抹）」占位）／`visible_annotations`（追记按层显现）。
         若将来确实要按层过滤，请先在 CLUES 补权威 layer 字段并让 add_clue 落库，再恢复闸门。
         """
+        # 旧档可能保留曾经写入的顺序和详情；只有本局实际持有的 H 才能入图。
+        visible_ids = [cid for cid in notebook_visible_clue_ids()
+                       if store.clue_meta.get(cid, {}).get("category") == "H"]
+        visible_set = set(visible_ids)
         out = []
-        for cid in store.clue_order:
-            m = store.clue_meta.get(cid, {})
-            if m.get("category") != "H":
-                continue
+        for cid in visible_ids:
+            m = store.clue_meta[cid]
             out.append({
                 "cid": cid,
-                "title": m.get("title", cid),
+                "title": m.get("title") or "一条线索",
                 "text": m.get("text", ""),
                 # 2026-09-17 线索图 v1：relations 合并 CLUE_RELATIONS 边表（H↔H 无向，
                 #   双向去重；CLUES 条目内自带 relations 字段则并集）
-                "relations": sorted(set(list(m.get("relations", []) or []) + list(CLUE_RELATIONS.get(cid, [])))),
+                "relations": sorted(visible_set.intersection(
+                    list(m.get("relations", []) or []) + list(CLUE_RELATIONS.get(cid, [])))),
             })
         return out
 
@@ -357,11 +388,11 @@ init python:
         """已掌握线索列表（视图①数据源）。按 clue_order 披露序返回，彻底无序号。
         只读；返回 [{cid,title,text,cat}]。⛔ 不暴露计数（零分母），页头也不带数字。"""
         out = []
-        for cid in store.clue_order:
+        for cid in notebook_visible_clue_ids():
             m = store.clue_meta.get(cid, {})
             out.append({
                 "cid": cid,
-                "title": m.get("title", cid),
+                "title": m.get("title") or "一条线索",
                 "text": m.get("text", ""),
                 "cat": m.get("category", ""),
             })
@@ -375,7 +406,7 @@ init python:
         """已掌握线索按 ESTATE_PLACES 英文键归组（视图②数据源）。
         返回 [(place_id, [已掌握 clue 条目…])]，地图地点在前，随后列手帐专属场景；空组静默跳过。
         只读；只列 clue_order 内已掌握者；未覆盖地点的线索不进任何组（零分母，不说出缺口）。"""
-        mastered = set(store.clue_order)
+        mastered = set(notebook_visible_clue_ids())
         bucket = {}
         # 来源一：INVESTIGATION_SITES 热点投放线索
         for _sid, _site in INVESTIGATION_SITES.items():
@@ -412,7 +443,7 @@ init python:
                 _m = store.clue_meta.get(_cid, {})
                 _items.append({
                     "cid": _cid,
-                    "title": _m.get("title", _cid),
+                    "title": _m.get("title") or "一条线索",
                     "cat": _m.get("category", ""),
                 })
             _items.sort(key=lambda x: store.clue_order.index(x["cid"]))
@@ -636,7 +667,7 @@ screen notebook_screen(initial_tab="H", initial_sel=None):
                         hover_background Frame("images/ui/ui_notebook_tab_sel.png", 10, 10, 10, 10)
                         text_hover_color "#ffffff"
                 # 「我的推理」草稿页（P0-A 推理痕迹；有组合尝试留痕才出现——零吸引）
-                if hasattr(store, "attempt_log") and store.attempt_log:
+                if notebook_thought_log_lines():
                     null width 8
                     textbutton "我的推理":
                         # ✅ 同上：hide + show 双非阻塞 overlay（2026-09-18 由
@@ -877,7 +908,7 @@ screen notebook_screen(initial_tab="H", initial_sel=None):
                                 size 24
                                 color "#e8e0d0"
 
-                        text "你翻遍了{}个地方".format(_pml):
+                        text "你走过的路，都留在了这里":
                             size 14
                             color "#6a6258"
 
@@ -1065,11 +1096,11 @@ screen notebook_screen(initial_tab="H", initial_sel=None):
                         ysize 420
                         padding (18, 14)
                         background "images/ui/ui_notebook_detail.png"   # UI切图
-                        if sel is None:
+                        if sel not in notebook_visible_clue_ids():
                             text "（选一条，看它写了什么。）"
                         else:
                             $ _d = store.clue_meta.get(sel, {})
-                            $ _dt = _d.get("title", sel)
+                            $ _dt = _d.get("title") or "一条线索"
                             $ _dm = "  {color=#8a7a5a}◆{/color}" if checker_mark(sel) else ""
                             $ _dx = _d.get("text", "")
                             vbox:
@@ -1298,7 +1329,7 @@ screen genealogy_screen():
 ##     E1 线传 False＝画面只留结局文案＋按钮，A.5 句挪到选「就这样结束」之后
 ##     由调用方单独黑场字幕复现（主人 2026-09-17 要求：真相之问在收笔后才响起）。
 ## ===========================================================================
-screen ending_screen(layer=0, show_truth=True, allow_retry=True, retry_label="〔返回选择点〕"):
+screen ending_screen(layer=0, show_truth=True, allow_retry=True, retry_label="〔返回选择点〕", branch=None, allow_replay=True):
 
     modal True
 
@@ -1310,7 +1341,8 @@ screen ending_screen(layer=0, show_truth=True, allow_retry=True, retry_label="�
         spacing 40
         # EP-02 · S05：色盲模式开启时，结局行前叠加 △(warning, 结局标记)
         #   关闭时 cb_label 原样返回终局文案，与默认零差异。
-        text cb_label("warning", ENDING_LINE.get(layer, ENDING_LINE[0])):
+        text cb_label("warning", ending_line_text(layer, branch)):
+            id "ending_line"
             xalign 0.5
             size 34
             color "#e8d9b0"
@@ -1332,7 +1364,7 @@ screen ending_screen(layer=0, show_truth=True, allow_retry=True, retry_label="�
             textbutton "〔就这样结束〕" action Return("accept")
             # 单独打开回放，关闭后继续使用原结局屏。
             # 当前结局本身已满足回放资格；坏结局屏仍按历史达成记录门控。
-            if replay_available(layer):
+            if allow_replay and replay_available(layer):
                 textbutton "〔证据回放〕":
                     action Function(open_ending_evidence_replay, layer)
                     text_color "#d4b86a"
@@ -1451,15 +1483,25 @@ init python:
             if (cid not in (getattr(store, "collected", ()) or ())
                     and cid not in (getattr(store, "pending_r_keys", ()) or ())):
                 return None
+        else:
+            # Failed and partial feedback belongs only to the confirmed pair.
+            pair = getattr(store, "analysis_feedback_pair", None)
+            selected = analysis_visible_selection()
+            if len(selected) != 2 or pair != tuple(sorted(selected)):
+                return None
         return result
 
     def analysis_toggle_selection(cid):
         """切换线索选择状态。"""
         selected = analysis_visible_selection()
+        previous = tuple(selected)
         if cid in selected:
             selected.remove(cid)
         elif len(selected) < 2 and _analysis_can_select(cid):
             selected.append(cid)
+        if tuple(selected) != previous and getattr(store, "analysis_feedback_pair", None) is not None:
+            store.analysis_feedback_pair = None
+            store.analysis_result = None
         store.analysis_selected = selected
 
         # 强制刷新屏幕（让选择状态更新）
@@ -1480,6 +1522,7 @@ init python:
         # P7: 解包四元组 (success, r_cid, error_count, feedback)
         _r = attempt_combination(selected[0], selected[1])
         store.analysis_result = _r
+        store.analysis_feedback_pair = None if _r[0] else tuple(sorted(selected))
         if _r[0]:  # success
             store.analysis_selected = []  # 清空选择
         # ⛔ 2026-09-18 同上：renpy.redraw(1) → restart_interaction
@@ -1541,7 +1584,7 @@ screen analysis_screen():
                     spacing 10
                     for cid in clues_by_cat("H"):
                         $ meta = store.clue_meta.get(cid, {})
-                        $ _t = meta.get("title", cid)
+                        $ _t = meta.get("title") or "一条线索"
                         $ _txt = meta.get("text", "")
                         # ✎ 2026-09-16：原 checkbutton 为 8.5.3 不支持的语句（SDK sldisplayables 无此定义，
                         #   lint 硬错误）；改 textbutton 实现复选（■=已选/・=未选，
@@ -1563,7 +1606,7 @@ screen analysis_screen():
                 hbox:
                     spacing 8
                     for cid in selected:
-                        $ _t = store.clue_meta.get(cid, {}).get("title", cid)
+                        $ _t = store.clue_meta.get(cid, {}).get("title") or "一条线索"
                         text _t size 18:
                             color "#b8924a"
 
@@ -1643,10 +1686,8 @@ screen thought_log_screen():
                 mousewheel True
                 vbox:
                     spacing 8
-                    for rec in store.attempt_log:
-                        $ _t1 = store.clue_meta.get(rec["c1"], {}).get("title", rec["c1"])
-                        $ _t2 = store.clue_meta.get(rec["c2"], {}).get("title", rec["c2"])
-                        text "　[_t1] ＋ [_t2]" size 22:
+                    for _line in notebook_thought_log_lines():
+                        text "　[_line]" size 22:
                             color "#f3e2bc"
 
             null height 10

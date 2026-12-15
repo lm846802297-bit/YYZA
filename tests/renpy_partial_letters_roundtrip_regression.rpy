@@ -1,5 +1,7 @@
 # Isolated native title/new-game route, then restart and use the real Load menu.
-testsuite dot_partial_letters:
+# 2026-12-15：拆成白信／牛皮纸信两组（各自需**全新存档根**）——原单套件里
+# 第三段断言「1-1 不存在」，而同进程第一段刚存过 ⇒ 永远不可能同时成立。
+testsuite dot_partial_letters_white:
     testcase save_after_white_letter:
         pause until screen "main_menu" timeout 15.0
         assert eval not renpy.can_load("1-1") and not renpy.can_load("chapter-d1")
@@ -45,6 +47,8 @@ testsuite dot_partial_letters:
         advance until "翌日，我们向今镜家赶去。" timeout 55.0
         assert eval current_chapter == "第一日" and saved_story_day == ai_config["current_day"] == 1 and renpy.can_load("chapter-d1")
 
+    # 牛皮纸信先读：独立套件＋独立存档根（见文件头 2026-12-15 注）
+testsuite dot_partial_letters_brown:
     testcase save_after_brown_letter:
         pause until screen "main_menu" timeout 15.0
         assert eval not renpy.can_load("1-1") and not renpy.can_load("chapter-d1")

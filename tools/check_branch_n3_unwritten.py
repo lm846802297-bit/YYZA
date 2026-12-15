@@ -162,7 +162,13 @@ ck("③从 `start` BFS 可达 %s" % TARGET, TARGET in _seen,
 
 # ④ 核心断言：结局三件套 ＋ 三条红线 ＋ 35cs 改写锁
 _epi = seg(br, TARGET)
-ck("④结局三件套：`$ record_ending(3)`", "record_ending(3)" in _epi)
+_stage = code_only(rd("systems/stage.rpy"))
+_show_ending_records = bool(re.search(
+    r"label show_ending\([^)]*\):.*?\$ record_ending\(layer",
+    _stage, re.S))
+_record_ok = ("record_ending(3)" in _epi) or (
+    "call show_ending(layer=3)" in _epi and _show_ending_records)
+ck("④结局记账：`record_ending(3)` 或经 `show_ending(layer=3)` 统一记账", _record_ok)
 ck("④结局三件套：`call show_ending(layer=3)`", "call show_ending(layer=3)" in _epi)
 ck("④结局三件套：`$ renpy.full_restart()`（⛔ 不停在半路）",
    "renpy.full_restart()" in _epi)

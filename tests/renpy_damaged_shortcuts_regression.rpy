@@ -26,6 +26,9 @@ testsuite dot_damaged_shortcuts:
 
     testcase ending_fallback:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         assert eval renpy.can_load("ending-E4") and renpy.slot_json("ending-E4") is None and renpy.slot_json("ending-E3") is not None
         run SetField(persistent, "achieved_endings", [3, 4])
         click "读取游戏"
@@ -36,6 +39,9 @@ testsuite dot_damaged_shortcuts:
 
     testcase ending_no_fallback:
         pause until screen "main_menu" timeout 15.0
+        if "我已了解":
+            click "我已了解"
+            pause 0.25
         run SetField(persistent, "achieved_endings", [4])
         click "读取游戏"
         pause until screen "load" timeout 12.0

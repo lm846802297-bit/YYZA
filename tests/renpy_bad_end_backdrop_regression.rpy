@@ -102,7 +102,7 @@ testsuite qa_retry_backdrops:
         click "〔返回选择点〕"
         advance until screen "choice" timeout 30.0
         assert eval renpy.showing("bg_lake_dusk_09b")
-        click "（天暗了，回城里去。）"
+        click "（趁还有天光，回城里去。）"
         advance until "QA 重选完成。" timeout 30.0
     testcase d6:
         run Start("qa_retry_d6")
@@ -167,5 +167,5 @@ testsuite qa_retry_live:
         click "〔返回选择点〕"
         advance until screen "choice" timeout 20.0
         assert eval renpy.showing("bg_lake_dusk_09b")
-        click "（天暗了，回城里去。）"
+        click "（趁还有天光，回城里去。）"
         advance until "QA 原路完成。" timeout 20.0

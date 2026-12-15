@@ -510,6 +510,10 @@ init -1 python:
         """返回指定单元的上三角（双人共犯）格。"""
         return [c for c in unit2d_cells_for_unit(unit) if c.get("a") != c.get("b")]
 
+    def unit2d_d6_identity_known():
+        beats = getattr(store, "notebook_timeline_beats", ()) or ()
+        return "d6_identity_revealed" in beats or has("H60")
+
     def unit2d_kg_context(player_text, revealed_units=()):
         """AI 知识查询：玩家问"X 和 Y 在 U-N 能不能共犯"时注入。
         revealed_units＝玩家已揭示的单元集合；
@@ -518,6 +522,8 @@ init -1 python:
           ("共犯", "搭伙", "共谋", "联手", "同谋", "一起", "合作")):
             return ""
         revealed = set(int(u) for u in (revealed_units or ()))
+        if 6 in revealed and not unit2d_d6_identity_known():
+            revealed.discard(6)
         rows = []
         for (u, a, b), c in UNIT2D_CELLS.items():
             if u not in revealed:

@@ -68,18 +68,20 @@ label ch2_d6_dawn:
     "天亮得很慢，雪地上泛着一层灰白。"
     $ vfx_fog_on(alpha=0.28)               # 特效 P1-5：灰白＝雾
     $ vfx_snow_on(count=50, speed=(30, 70))  # 特效 P1-5：残雪
-    "翌日清晨，人们发现了家政妇的尸体。"
+    "这天清晨，人们发现了家政妇的尸体。"
+    $ notebook_mark_timeline_beat("d6_hisae_found")
     # 尸体发现后从朝晨曲切到更冷的雪景曲（两首均入音乐画廊）
     $ play_bg("ch2_d6_dawn_snow")
     $ unlock_music("bgm_yyza_snow")
     $ add_timeline_mark(6, 1, False)
     $ add_timeline_mark(6, 0, True)
     "[DARK_LINES['BLANK_15']]"
-    $ unit2d_reveal_unit(6)  # 22.3 矩阵：U-6 共犯可行性解锁
+    # U-6 矩阵包含身份揭晓，留到戒指线索之后解锁。
     # [U19] 凌晨的宅邸（未解之物·无声写入——「日纱」遇害凌晨窗口，香月动线无第二证人，与 U11-U18 同构）
-    $ add_clue("U19", title="凌晨的宅邸", text="「日纱」遇害的凌晨，香月的动线没有任何第二位证人。", category="U", silent=True)
+    $ add_clue("U19", title="凌晨的宅邸", text="案发当夜，目前没有独立证人能证实香月在相关时段的行踪。", category="U", silent=True)
     "同时还找到了本以为已经遗失的 LP 唱片——《死神与少女》。"
     "（昨晚怎么找都找不到的那张唱片。）"
+    $ notebook_mark_timeline_beat("d6_record_found")
     $ vfx_snow_off()          # 特效 P1-5 收束
     $ vfx_fog_off()
     jump ch2_hisae_room
@@ -350,11 +352,14 @@ label ch2_identity:
         "（继续）":
             pass
     "我和堀井刑警同时读出了刻在戒指上的文字。"
-    $ add_flag("seen_ring_inscription")
     horii "「SHIITSUKI」。"
+    $ add_flag("seen_ring_inscription")
+    $ notebook_mark_timeline_beat("d6_inscription_read")
     "警部安静地闭上了眼睛。"
     kozuki "日纱竟然是……椎月……"
     "我大声叫了出来。"
+    $ notebook_mark_timeline_beat("d6_identity_revealed")
+    $ unit2d_reveal_unit(6)
     # 2026-09-15 CG 挂点 · 批 1-B：戒指揭示椎月身份高光（frame_cg_hiasa_03，crimson）
     #   挂点依据：戒指刻「SHIITSUKI」→ 三十年家政妇＝多侍摩之女椎月，全场身份大揭示。
     #   恢复背景 bg_hisae_room（ch2_identity L145 前置 scene）。
@@ -395,6 +400,7 @@ label ch2_after_identity:
     "（我想，连椎月本人也无法理解这份从心底涌出来的感伤之情吧。）"
     "（现在我已一清二楚——大厅前楼梯上的肖像画，和谁相似。）"
     "（既不是雾绘，也不是加奈绘或万里绘。那微笑属于日纱——不，属于椎月。）"
+    $ notebook_mark_timeline_beat("d6_portrait_recognized")
     "（躲在低垂额发背后的表情，与肖像画中的微笑无一不合。）"
     "（可是，椎月当真能露出那样的微笑吗？）"
     "（她始终无法明示身份，作为一介家政妇、作为身怀今镜之血却非今镜家一员的人死去。）"

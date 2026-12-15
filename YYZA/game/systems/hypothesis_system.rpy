@@ -832,6 +832,16 @@ init python:
             pass
         return 0
 
+    def _bird_final_chapter_closed():
+        # 探索地图上的指针指向下一章；演完 ch25 不代表已经看过 ch26。
+        chapters = globals().get("NOHU_CHAPTERS") or ()
+        try:
+            index = int(getattr(store, "nohu_chapter", 0) or 0)
+        except (ValueError, TypeError, OverflowError):
+            return False
+        return any(ch.get("key") == "ch26" and pos < index
+                   for pos, ch in enumerate(chapters) if 0 <= index <= len(chapters))
+
     def bird_card_revealed(sid):
         """该卡在当前章是否可见（信息投放表 §四 卡可见性门控）。"""
         return _bird_chapter() >= int(BIRD_CARD_VISIBLE.get(sid, 0))
@@ -847,6 +857,8 @@ init python:
         for _r in (SOLUTION_CARDS.get(sid, {}) or {}).get("rebuttals", []) or []:
             _m = re.search(r"\*\*L(\d+)\*\*", str(_r))
             _need = int(BIRD_REBUTTAL_REVEAL.get(int(_m.group(1)), 0)) if _m else 0
+            if _need == 26 and not _bird_final_chapter_closed():
+                continue
             if _bird_chapter() >= _need:
                 out.append(_r)
         return out

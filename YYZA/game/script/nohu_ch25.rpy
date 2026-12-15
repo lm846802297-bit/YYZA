@@ -106,7 +106,7 @@ label nohu_ch25_walk:
             $ nohu_ch25_semiko = "voice"
             pause 1.4
             "（那句话我一直没能帮她实现。）"
-        "想起井底那具人偶冰冷的手。":
+        "想起井底松虫冰冷的手。":
             $ nohu_ch25_semiko = "hands"
             pause 1.4
             "（她在黑暗里等了七个月。）"

@@ -129,7 +129,6 @@ def crop_panels(base_path):
 
 
 def run_card(key, force=False, style="paint", out_root=None):
-    import os
     t = AGT.TASKS[key]
     root = Path(out_root) if out_root else OUT
     root.mkdir(parents=True, exist_ok=True)

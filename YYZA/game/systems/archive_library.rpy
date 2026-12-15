@@ -203,7 +203,8 @@ screen archive_library():
         background "#f5f0e6"
         padding (20, 20, 20, 20)
 
-        $ shown_results = [item for item in archive_search_results if has(item["cid"])]
+        $ _search_visible_ids = set(notebook_visible_clue_ids())
+        $ shown_results = [item for item in archive_search_results if item["cid"] in _search_visible_ids]
         if not shown_results:
             # 空状态：区分"还没搜"与"搜了没有"
             if getattr(store, "archive_has_searched", False):

@@ -1015,11 +1015,23 @@ define stage = _Stage()
 ##     · ch01 自行内联终局画面（〔返回选择点〕/〔就这样结束〕）；
 ##     · 后续章节可用 notebook.rpy 的 ending_screen（统一视觉）。
 ##   两者共用同一记录点，C-13 的目标是把"文案"集中（见 ENDING_LINE）。
-label show_ending(layer=0):
-    $ record_ending(layer, week_count)
+label show_ending(layer=0, branch=None):
+    python:
+        _preserve_l4_resume = (
+            layer == 4 and branch in ("unresolved", "killed", "unspoken")
+            and ("truth" in (getattr(persistent, "l4_variants", None) or ())
+                 or getattr(persistent, "first_week_l4_complete", False))
+            and named_resume_slot_available("ending-E4")
+        )
+        # 悬案与灭口仍记录达成，但不能覆盖已有的真解回档。
+    $ record_ending(layer, week_count, write_resume_slot=not _preserve_l4_resume)
     # DLC 第二功能（2026-09-21）：结局收束变体——按画像追加终局追问。
     #   统一收口点：E1/E2/E3/E4 均经本 label（E5/E7 在 epilogue.rpy 各自补调）。
     #   引擎 systems/ending_profile.rpy · 表 data/ending_variants.rpy。
     #   幂等（append_annotation 同 (cid, layer, line) 不重复）；C.3b 只写追问。
-    $ ending_apply_variant(layer)
+    if layer == 4 and branch in ("unresolved", "killed"):
+        # 证据不足时没有交出解答，不记为接纳，也不追加解答批注。
+        $ record_ending_week(layer)
+    else:
+        $ ending_apply_variant(layer)
     return

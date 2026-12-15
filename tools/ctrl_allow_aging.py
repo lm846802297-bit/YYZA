@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import date
+from datetime import date, timedelta
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -33,6 +33,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(ROOT, "tools", "check_allow_aging.py")
 SEP = "=" * 88
 bad = []
+RECENT = (date.today() - timedelta(days=1)).isoformat()
+OLD = (date.today() - timedelta(days=45)).isoformat()
 
 
 def write_json(path, obj):
@@ -74,16 +76,16 @@ def build(base):
     write_json(os.path.join(tools, "demo_allowlist.json"), {
         "_README": "夹具",
         "entries": [
-            {"file": "tools/present.rpy", "checked": "2026-11-01", "why": "在位"},
-            {"file": "tools/present.rpy", "checked": "2020-01-01", "why": "过期"},
-            {"file": "tools/gone_file.rpy", "checked": "2026-11-01", "why": "已删"},
+            {"file": "tools/present.rpy", "checked": RECENT, "why": "在位"},
+            {"file": "tools/present.rpy", "checked": OLD, "why": "过期"},
+            {"file": "tools/gone_file.rpy", "checked": RECENT, "why": "已删"},
         ]})
     # 表 B：字典式（键＝文件名），路径相对 tools/
     write_json(os.path.join(tools, "demo_exempt.json"), {
         "_README": "夹具", "demo_script.py": {"why": "相对 tools/ 解析"}})
     io.open(os.path.join(tools, "demo_script.py"), "w", encoding="utf-8").write("x = 1\n")
     # 已自带独立老化器的表：本器必须跳过它
-    write_json(os.path.join(tools, "scale_claims_allow.json"), {"allow": [{"checked": "2020-01-01"}]})
+    write_json(os.path.join(tools, "scale_claims_allow.json"), {"allow": [{"checked": OLD}]})
     return root
 
 
@@ -102,8 +104,8 @@ def main():
 
         # ── ② 登记齐全后：超期 1 · 失效 1 ⇒ 仍 rc=1；缺 checked 的继承表级 ──
         write_json(os.path.join(root, "tools", "allow_aging.json"), {"tables": {
-            "tools/demo_allowlist.json": {"checked": "2026-11-03", "why": "夹具表 A"},
-            "tools/demo_exempt.json": {"checked": "2026-11-03", "why": "夹具表 B"},
+            "tools/demo_allowlist.json": {"checked": RECENT, "why": "夹具表 A"},
+            "tools/demo_exempt.json": {"checked": RECENT, "why": "夹具表 B"},
         }})
         rc, out = run(root)
         print("[② 全登记] rc=%d（期望 1）｜%s" % (rc, out.strip().splitlines()[-1][:100] if out.strip() else "空"))
@@ -121,7 +123,7 @@ def main():
         shutil.copytree(root, good)
         write_json(os.path.join(good, "tools", "demo_allowlist.json"), {
             "_README": "夹具",
-            "entries": [{"file": "tools/present.rpy", "checked": "2026-11-01", "why": "在位"}]})
+            "entries": [{"file": "tools/present.rpy", "checked": RECENT, "why": "在位"}]})
         write_json(os.path.join(good, "tools", "demo_exempt.json"), {
             "_README": "夹具", "demo_script.py": {"why": "相对 tools/ 解析"}})
         rc, out = run(good)
@@ -146,8 +148,8 @@ def main():
         #    侧车只留 why（无 owner、无 reviewed_by_session）⇒ 默认档只报读数不红，
         #    `--strict`（收尾档会自动带）才 rc=1；`--stamp-owner` 自动盖会话号后转绿。
         only_why = {"tables": {
-            "tools/demo_allowlist.json": {"checked": "2026-11-03", "why": "夹具表 A"},
-            "tools/demo_exempt.json": {"checked": "2026-11-03", "why": "夹具表 B"},
+            "tools/demo_allowlist.json": {"checked": RECENT, "why": "夹具表 A"},
+            "tools/demo_exempt.json": {"checked": RECENT, "why": "夹具表 B"},
         }}
         write_json(os.path.join(good, "tools", "allow_aging.json"), only_why)
         rc_d, out_d = run(good)

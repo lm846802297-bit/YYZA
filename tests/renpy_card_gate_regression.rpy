@@ -1,0 +1,111 @@
+# F01 · 手帐卡可见性门控矩阵（2026-12-15）
+#   交接文档 F01 的验收要求：分别验证「没有 / 部分 / 全部持有」与「相邻案件的无关证据」。
+#   ⛔ 本文件只读 SOLUTION_CARDS 与 hs_visible／hs_drive_state，不写卡库、不改剧情。
+
+label dot_card_gate_matrix:
+    $ main_menu = False
+    $ set_layer(5)
+    $ hs_results = {}
+    $ hs_retries = {}
+    $ store.n4_identified = False
+    $ collected = []
+    python:
+        # ① 一场戏都没看：每个案的全部卡都必须不可见
+        _qa_arrival_without = {}
+        for _case in HS_CASE_ARRIVAL:
+            _qa_arrival_without[_case] = [
+                s for s in SOLUTION_CARDS
+                if str(SOLUTION_CARDS[s].get("case", "")) == _case and hs_visible(s)
+            ]
+    "QA gate arrival empty"
+    python:
+        # ② 只拿到「本案到场」那一条：该案必须至少放出一张（门确实开了）
+        _qa_arrival_with = {}
+        for _case, _need in HS_CASE_ARRIVAL.items():
+            store.collected = list(_need)
+            _qa_arrival_with[_case] = [
+                s for s in SOLUTION_CARDS
+                if str(SOLUTION_CARDS[s].get("case", "")) == _case and hs_visible(s)
+            ]
+    "QA gate arrival reached"
+
+    # ③ 单卡点：U6-F1 要等 L4 揭示段的进度标记 R21
+    $ store.collected = ["H12"]
+    $ _qa_u6f1_gated = hs_visible("U6-F1")
+    $ store.collected = ["H12", "R21"]
+    $ _qa_u6f1_open = hs_visible("U6-F1")
+
+    # ④ 单卡点：U7-E10（握刀的手）与 U7-F6（闭幕）各自等自己的事实
+    $ store.collected = ["H50"]
+    $ _qa_u7e10_gated = hs_visible("U7-E10")
+    $ _qa_u7f6_gated = hs_visible("U7-F6")
+    $ store.collected = ["H50", "R32"]
+    $ _qa_u7e10_open = hs_visible("U7-E10")
+    $ store.collected = ["H50", "R13"]
+    $ _qa_u7f6_open = hs_visible("U7-F6")
+
+    # ⑤ 答案卡：指认前不摊「谁是凶手」
+    $ store.collected = ["H12"]
+    $ store.n4_identified = False
+    $ _qa_u6f2_before = hs_visible("U6-F2")
+    $ store.n4_identified = True
+    $ _qa_u6f2_after = hs_visible("U6-F2")
+    $ store.n4_identified = False
+
+    # ⑥ P 谱分层：说破主谋的几张压在 L5
+    $ set_layer(4)
+    $ _qa_pp1_l4 = hs_visible("P-P1")
+    $ _qa_pp2_l4 = hs_visible("P-P2")
+    $ _qa_pp11_l4 = hs_visible("P-P11")
+    $ set_layer(5)
+    $ _qa_pp1_l5 = hs_visible("P-P1")
+    $ _qa_pp2_l5 = hs_visible("P-P2")
+    $ _qa_pp11_l5 = hs_visible("P-P11")
+
+    # ⑦ 相邻案的无关证据：只持第一案线索，后期案一张都不许冒头
+    $ store.collected = ["H01", "H02", "H03", "H04", "H05", "H06", "H07"]
+    python:
+        _qa_adjacent_leak = [
+            s for s in SOLUTION_CARDS
+            if str(SOLUTION_CARDS[s].get("case", "")) in ("U6", "U7") and hs_visible(s)
+        ]
+    "QA gate adjacent"
+
+    # ⑧ drive 部分 / 全部：部分持有只能得「还差证据」，不得判完整驳回
+    $ store.collected = ["R05"]
+    $ _qa_drive_partial = hs_drive_state("U7-S2")
+    $ store.collected = ["R05", "R06"]
+    $ _qa_drive_full = hs_drive_state("U7-S2")
+    "QA gate done"
+    return
+
+
+testsuite dot_card_gate:
+    testcase arrival_blocks_whole_case:
+        run Start("dot_card_gate_matrix")
+        advance until "QA gate arrival empty" timeout 15.0
+        assert eval all(len(v) == 0 for v in _qa_arrival_without.values())
+        assert eval sorted(_qa_arrival_without) == ["U2", "U3", "U4", "U5", "U6", "U7"]
+        advance until "QA gate arrival reached" timeout 15.0
+        assert eval all(len(v) > 0 for v in _qa_arrival_with.values())
+
+    testcase named_fact_gates_sensitive_cards:
+        run Start("dot_card_gate_matrix")
+        advance until "QA gate done" timeout 15.0
+        assert eval not _qa_u6f1_gated and _qa_u6f1_open
+        assert eval not _qa_u7e10_gated and _qa_u7e10_open
+        assert eval not _qa_u7f6_gated and _qa_u7f6_open
+        assert eval not _qa_u6f2_before and _qa_u6f2_after
+
+    testcase p_spectrum_waits_for_layer_five:
+        run Start("dot_card_gate_matrix")
+        advance until "QA gate done" timeout 15.0
+        assert eval not (_qa_pp1_l4 or _qa_pp2_l4 or _qa_pp11_l4)
+        assert eval _qa_pp1_l5 and _qa_pp2_l5 and _qa_pp11_l5
+        assert eval _qa_drive_partial == "partial" and _qa_drive_full == "full"
+
+    testcase adjacent_case_evidence_stays_closed:
+        run Start("dot_card_gate_matrix")
+        advance until "QA gate adjacent" timeout 15.0
+        assert eval not _qa_adjacent_leak
+        advance until "QA gate done" timeout 15.0
