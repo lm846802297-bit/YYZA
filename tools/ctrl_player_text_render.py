@@ -11,7 +11,7 @@
   ④ 注入追记：临时 hypothesis_system.rpy 把 AP-A1 换成 `——TODO 占位` ⇒ 期望 rc=1 且点名 AP-A1／revisited_note／英文占位。
   ⑤ 注入演出文案：临时 pattern_theatre.rpy 把 `被划掉的假设` 改成带 TODO ⇒ 期望 rc=1 且点名 PT_STATIC／英文占位。
   ⑥ 注入全仓 UI 文案：临时 screen 文件（PTR_SCREEN_EXTRA）塞一条 `text "TODO 残句"` ⇒ 期望 rc=1 且点名 SCREEN_STATIC／英文占位。
-  ⑦ 注入可驳回卡反证：临时卡库塞一张可驳回卡，rebuttal 写 `它把的结论` ⇒ 期望 rc=1 且点名 ZZ-X2／rebuttal1／断句残句（只有可驳回卡 STRICT 面能命中）。
+  ⑦ 注入可驳回卡反证：临时卡库塞可驳回卡 `ZZ-X2`（rebuttal 写 `它把的结论`，验断句残句）与 `ZZ-X3`（rebuttal 写 `这是设计意图而非缺陷`，验研发口径）⇒ 期望 rc=1 且同时点名 ZZ-X2/断句残句 与 ZZ-X3/研发口径（只有可驳回卡 STRICT 面能命中）。
   ⑧ 还原：临时文件删除，真卡库、真推理链、真系统脚本与真 Pattern 剧场 md5 不变。
 
 ⛔ 只读真卡库；注入只写 %TEMP%。退出码 0=全过｜1=对照失败。
@@ -165,16 +165,21 @@ def main():
     except OSError:
         pass
 
-    # ⑦ 可驳回卡反证 STRICT 面：普通 COMPILED 不命中「它把的」，必须由新增 STRICT 面命中。
+    # ⑦ 可驳回卡反证 STRICT 面：普通 COMPILED 不命中「它把的」「设计意图」，
+    #   必须由新增 STRICT 面命中（断句残句＋研发口径两条都要验）。
     bad_rej = ('    "ZZ-X2": dict(case="U1", title="残句测试", summary="完整。", nature="推测", '
-               'rebuttals=["它把的结论。"], drive=["H01"], layer=0, status="已实装"),\n')
+               'rebuttals=["它把的结论。"], drive=["H01"], layer=0, status="已实装"),\n'
+               '    "ZZ-X3": dict(case="U1", title="口径测试", summary="完整。", nature="推测", '
+               'rebuttals=["这是设计意图而非缺陷。"], drive=["H01"], layer=0, status="已实装"),\n')
     injected_r = src.replace(marker, marker + "\n" + bad_rej, 1)
     rtmp = Path(tempfile.mkdtemp(prefix="yyza_ptr_rej_")) / "solution_cards.rpy"
     rtmp.write_text(injected_r, encoding="utf-8")
     rc6, out6 = run(rtmp)
-    ok6 = (rc6 == 1 and "ZZ-X2" in out6 and "rebuttal1" in out6 and "断句残句" in out6)
-    print("⑦ 可驳回反证注入    rc=%d  命中 ZZ-X2=%s  命中 rebuttal1=%s  命中断句残句=%s  %s"
-          % (rc6, "ZZ-X2" in out6, "rebuttal1" in out6, "断句残句" in out6, "PASS" if ok6 else "FAIL"))
+    ok6 = (rc6 == 1 and "ZZ-X2" in out6 and "rebuttal1" in out6 and "断句残句" in out6
+           and "ZZ-X3" in out6 and "研发口径" in out6)
+    print("⑦ 可驳回反证注入    rc=%d  命中 ZZ-X2/断句残句=%s  命中 ZZ-X3/研发口径=%s  %s"
+          % (rc6, ("ZZ-X2" in out6 and "断句残句" in out6), ("ZZ-X3" in out6 and "研发口径" in out6),
+             "PASS" if ok6 else "FAIL"))
     try:
         rtmp.unlink()
         rtmp.parent.rmdir()

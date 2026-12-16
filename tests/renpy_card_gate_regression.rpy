@@ -191,6 +191,14 @@ label dot_card_gate_matrix:
         s: list(SOLUTION_CARDS[s]["drive"])
         for s in ("P-P1", "P-P2", "P-P5", "P-P5（P5-b）", "P-P9", "P-P7")
     }
+
+    # ㉑ QA 第十六批：真机走查发现「补可证伪伪解／不可证伪：／不可判定性表」残留玩家面
+    python:
+        _qa_b15_ids = ("U1-C14", "U2-F6", "U2-G13", "U3-F8", "P-P11")
+        _qa_b15_texts = {
+            s: " ".join(hs_player_text(str(r)) for r in SOLUTION_CARDS[s].get("rebuttals", []))
+            for s in _qa_b15_ids
+        }
     "QA gate done"
     return
 
@@ -266,6 +274,10 @@ testsuite dot_card_gate:
         assert eval _qa_b13_drive["P-P5（P5-b）"] == ["U51", "U52"]
         assert eval _qa_b13_drive["P-P9"] == ["H24", "H29", "R03", "U03"]
         assert eval _qa_b13_drive["P-P7"] == ["H24", "H26", "R06"]
+        assert eval not any(term in t for t in _qa_b15_texts.values() for term in ("补可证伪", "不可证伪", "不可判断性表", "不可判定性表", "设计意图", "文本内不可判定"))
+        assert eval "不能据此排除：" in _qa_b15_texts["U1-C14"]
+        assert eval all("另一种读法：" in _qa_b15_texts[s] for s in ("U2-F6", "U2-G13", "U3-F8"))
+        assert eval "只是把原来的疑问换了一个说法" in _qa_b15_texts["P-P11"]
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
