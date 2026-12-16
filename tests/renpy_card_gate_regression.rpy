@@ -160,6 +160,12 @@ label dot_card_gate_matrix:
             s: " ".join(hs_player_text(str(r)) for r in SOLUTION_CARDS[s].get("rebuttals", []))
             for s in _qa_b10_ids
         }
+
+    # ⑱ F01 第十一批：U1 三张卡曾把下一节标题/备注吞进正文，修正解析边界后 drive 归位
+    $ _qa_b11_a13 = list(SOLUTION_CARDS["U1-A13"]["drive"])
+    $ _qa_b11_b1 = list(SOLUTION_CARDS["U1-B1"]["drive"])
+    $ _qa_b11_b8 = list(SOLUTION_CARDS["U1-B8"]["drive"])
+    $ _qa_b11_c15 = list(SOLUTION_CARDS["U1-C15"]["drive"])
     "QA gate done"
     return
 
@@ -213,6 +219,10 @@ testsuite dot_card_gate:
         assert eval not any(term in t for t in _qa_b10_texts.values() for term in ("本条为", "反证方向", "官方形态", "预设的作品分配表", "共犯机制", "咬合有趣", "无层采用", "太泛，更精确", "、的", "宪法 #3", "本作"))
         assert eval "密室" in _qa_b10_texts["U1-A13"] and "时间线" in _qa_b10_texts["U2-S3"]
         assert eval "预先排好" in _qa_b10_texts["AP-C1"] and "预先排好" in _qa_b10_texts["AP-C2"]
+        assert eval _qa_b11_a13 == ["H20", "H21"]
+        assert eval _qa_b11_b1 == ["H05", "H33"]
+        assert eval _qa_b11_b8 == ["H04"]
+        assert eval _qa_b11_c15 == []
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")

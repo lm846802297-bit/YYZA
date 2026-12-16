@@ -144,7 +144,7 @@ def parse_lib(path, alias):
             title_full, nature = m.group(1).strip(), m.group(2).strip()
             j = i + 1
             body = []
-            while j < len(lines) and not lines[j].startswith("####") and not lines[j].startswith("## "):
+            while j < len(lines) and not lines[j].startswith("####") and not lines[j].startswith("### ") and not lines[j].startswith("## "):
                 body.append(lines[j])
                 j += 1
             card = parse_body(title_full, nature, body)
