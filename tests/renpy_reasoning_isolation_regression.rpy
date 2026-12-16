@@ -246,6 +246,52 @@ label dot_card_copy_audit:
     "QA card copy audit"
     return
 
+label dot_chain_proof_copy:
+    $ main_menu = False
+    python:
+        import re as _qa_rc_re
+        _qa_rc_bad = []
+        _qa_rc_bad_rx = r"\(\s*[,，、；;:：]|（\s*[,，、；;:：]|（\s*）|它是的|它把的|为什么的|（\s*的|与-[a-zA-Z]|不得入库|P 家族|M-\d+"
+        _qa_rc_plain_rx = r"(?<![相共参不])[与同和及或]\s*（|" + _qa_rc_bad_rx
+        for _qa_cid in sorted(REASONING_CHAINS):
+            _qa_cfg = REASONING_CHAINS[_qa_cid] or {}
+            _qa_plain = [
+                ("name", str(_qa_cfg.get("name", "") or "")),
+                ("hint", hs_player_text(_qa_cfg.get("conclusion_hint") or _qa_cfg.get("hint") or "")),
+                ("conclusion", hs_player_text(_qa_cfg.get("conclusion", ""))),
+            ]
+            for _qa_i, _qa_s in enumerate(_qa_cfg.get("steps", []) or []):
+                _qa_plain.append(("steps%d" % _qa_i, hs_player_text(_qa_s)))
+            for _qa_f, _qa_t in _qa_plain:
+                if _qa_t and _qa_rc_re.search(_qa_rc_plain_rx, _qa_t):
+                    _qa_rc_bad.append((_qa_cid, _qa_f, _qa_t[:100]))
+            _qa_pf = _qa_cfg.get("proof", {}) or {}
+            if not _qa_pf:
+                continue
+            _qa_syms = _qa_pf.get("symbols", {}) or {}
+            _qa_pf_fields = [("proof_conclusion", solution_proof_player_conclusion(_qa_pf))]
+            for _qa_k, _qa_v in _qa_syms.items():
+                _qa_pf_fields.append(("symbol_%s" % _qa_k, rc_player_chain_proof_text(_qa_v, _qa_syms)))
+            for _qa_key in ("axioms", "derivation"):
+                for _qa_i, _qa_v in enumerate(_qa_pf.get(_qa_key, []) or []):
+                    _qa_pf_fields.append(("%s%d" % (_qa_key, _qa_i), rc_player_chain_proof_text(_qa_v, _qa_syms)))
+            for _qa_f, _qa_t in _qa_pf_fields:
+                if not _qa_t:
+                    continue
+                if _qa_rc_re.search(_qa_rc_bad_rx, _qa_t) or _qa_t.count("（") != _qa_t.count("）") or _qa_t.count("■") > 1:
+                    _qa_rc_bad.append((_qa_cid, _qa_f, _qa_t[:100]))
+        _qa_rc_syms_l3 = REASONING_CHAINS["RC_L3_001"]["proof"]["symbols"]
+        _qa_rc_l3 = [rc_player_chain_proof_text(_x, _qa_rc_syms_l3) for _x in REASONING_CHAINS["RC_L3_001"]["proof"]["derivation"]]
+        _qa_rc_l3_ax = [rc_player_chain_proof_text(_x, _qa_rc_syms_l3) for _x in REASONING_CHAINS["RC_L3_001"]["proof"]["axioms"]]
+        _qa_rc_l4p_syms = REASONING_CHAINS["RC_L4_005"]["proof"]["symbols"]
+        _qa_rc_l4p = [rc_player_chain_proof_text(_x, _qa_rc_l4p_syms) for _x in REASONING_CHAINS["RC_L4_005"]["proof"]["axioms"]]
+        _qa_rc_l4h_syms = REASONING_CHAINS["RC_L4_004"]["proof"]["symbols"]
+        _qa_rc_l4h = [rc_player_chain_proof_text(_x, _qa_rc_l4h_syms) for _x in REASONING_CHAINS["RC_L4_004"]["proof"]["axioms"]]
+        _qa_rc_l4h_dv = [rc_player_chain_proof_text(_x, _qa_rc_l4h_syms) for _x in REASONING_CHAINS["RC_L4_004"]["proof"]["derivation"]]
+        _qa_rc_math = rc_player_chain_proof_text(REASONING_CHAINS["RC_L3_004"]["proof"]["symbols"]["D"], REASONING_CHAINS["RC_L3_004"]["proof"]["symbols"])
+    "QA chain proof copy"
+    return
+
 testsuite dot_card_sources:
     testcase separate_suspects:
         run Start("dot_separate_suspects")
@@ -302,3 +348,14 @@ testsuite dot_card_sources:
         assert eval "两种读法的分歧" in _qa_pp5
         assert eval "模板照搬句式" not in _qa_u1p1 and "否定它的理由本身" in _qa_u1p1
         assert eval " vs " not in _qa_u6m4 and "名单上" in _qa_u6m4
+
+    testcase chain_proof_copy_keeps_step_ids:
+        run Start("dot_chain_proof_copy")
+        advance until "QA chain proof copy" timeout 15.0
+        assert eval not _qa_rc_bad
+        assert eval "S1: B ∧ H (A1, A2, ∧引入)" in _qa_rc_l3
+        assert eval "A1: B" in _qa_rc_l3_ax
+        assert eval "A1: P1 ∧ P2 → I（错置是为身份不明）" in _qa_rc_l4p
+        assert eval any("A2: H3 需要" in _x for _x in _qa_rc_l4h) and "这一条" not in " ".join(_qa_rc_l4h + _qa_rc_l4h_dv)
+        assert eval "S1: H2 与 H3 都需要" in " ".join(_qa_rc_l4h_dv)
+        assert eval "线径不超过孔径" in _qa_rc_math and "≤" not in _qa_rc_math

@@ -2,10 +2,11 @@
 # -*- coding: utf-8 -*-
 """tools/ctrl_player_text_render.py —— check_player_text_render.py 的阳性对照（2026-12-14）
 
-三段：
-  ① 基线：真卡库 ⇒ 期望 rc=0（零候选）。
-  ② 注入：临时卡库里塞一条 `（的残句）` ⇒ 期望 rc=1 且输出含「括号残句」。
-  ③ 还原：临时文件删除，真卡库 md5 不变。
+四段：
+  ① 基线：真卡库＋真推理链 ⇒ 期望 rc=0（零候选），扫描面含推理链。
+  ② 注入卡库：临时卡库里塞一条 `。残句测试` ⇒ 期望 rc=1 且输出含「行首标点/英文占位」。
+  ③ 注入推理链：临时 reasoning_chains.rpy 塞一条坏推导 `(, , Modus Ponens)` ⇒ 期望 rc=1 且命中 RC_ZZ_BAD。
+  ④ 还原：临时文件删除，真卡库与真推理链 md5 不变。
 
 ⛔ 只读真卡库；注入只写 %TEMP%。退出码 0=全过｜1=对照失败。
 """
@@ -24,6 +25,7 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parent.parent
 CHECKER = Path(__file__).with_name("check_player_text_render.py")
 CARDS = ROOT / "YYZA" / "game" / "data" / "solution_cards.rpy"
+CHAINS = ROOT / "YYZA" / "game" / "data" / "reasoning_chains.rpy"
 
 
 def md5(path):
@@ -34,10 +36,12 @@ def md5(path):
     return h.hexdigest()
 
 
-def run(cards_path=None):
+def run(cards_path=None, chains_path=None):
     env = dict(os.environ)
     if cards_path:
         env["PTR_CARDS"] = str(cards_path)
+    if chains_path:
+        env["PTR_CHAINS"] = str(chains_path)
     p = subprocess.run([sys.executable, "-X", "utf8", str(CHECKER)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -45,9 +49,10 @@ def run(cards_path=None):
 
 def main():
     before = md5(CARDS)
+    chains_before = md5(CHAINS)
     rc0, out0 = run()
-    ok0 = (rc0 == 0 and "零候选" in out0)
-    print("① 基线    rc=%d  零候选=%s  %s" % (rc0, "零候选" in out0, "PASS" if ok0 else "FAIL"))
+    ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0)
+    print("① 基线    rc=%d  零候选=%s  推理链面=%s  %s" % (rc0, "零候选" in out0, "推理链 21 条" in out0, "PASS" if ok0 else "FAIL"))
 
     src = io.open(CARDS, encoding="utf-8").read()
     marker = "SOLUTION_CARDS = {"
@@ -69,10 +74,34 @@ def main():
     except OSError:
         pass
 
+    bad_chain = ('    "RC_ZZ_BAD": {\n'
+                 '        "name": "残句测试",\n'
+                 '        "hint": "完整。",\n'
+                 '        "conclusion": "完整。",\n'
+                 '        "steps": [],\n'
+                 '        "proof": {"symbols": {"A": "测试"}, "axioms": ["A1: A"],\n'
+                 '                  "derivation": ["S1: A (, , Modus Ponens)"], "conclusion": "测试。"},\n'
+                 '    },\n')
+    csrc = io.open(CHAINS, encoding="utf-8").read()
+    cmarker = "default REASONING_CHAINS = {"
+    injected_c = csrc.replace(cmarker, cmarker + "\n" + bad_chain, 1)
+    ctmp = Path(tempfile.mkdtemp(prefix="yyza_ptr_chain_")) / "reasoning_chains.rpy"
+    ctmp.write_text(injected_c, encoding="utf-8")
+    rc2, out2 = run(chains_path=ctmp)
+    ok2 = (rc2 == 1 and "RC_ZZ_BAD" in out2 and ("括号残句" in out2 or "重复标点" in out2))
+    print("③ 推理链注入    rc=%d  命中 RC_ZZ_BAD=%s  命中括号残句=%s  %s"
+          % (rc2, "RC_ZZ_BAD" in out2, ("括号残句" in out2 or "重复标点" in out2), "PASS" if ok2 else "FAIL"))
+    try:
+        ctmp.unlink()
+        ctmp.parent.rmdir()
+    except OSError:
+        pass
+
     after = md5(CARDS)
-    ok2 = before == after
-    print("③ 还原    真卡库 md5 %s  %s" % ("不变" if ok2 else "变了！", "PASS" if ok2 else "FAIL"))
-    return 0 if (ok0 and ok1 and ok2) else 1
+    chains_after = md5(CHAINS)
+    ok3 = before == after and chains_before == chains_after
+    print("④ 还原    真卡库/真推理链 md5 %s  %s" % ("不变" if ok3 else "变了！", "PASS" if ok3 else "FAIL"))
+    return 0 if (ok0 and ok1 and ok2 and ok3) else 1
 
 
 if __name__ == "__main__":

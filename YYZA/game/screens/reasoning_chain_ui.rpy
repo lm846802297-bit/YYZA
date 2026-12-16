@@ -46,6 +46,32 @@ init python:
         info = CLUES.get(cid) or CLUES_H_NEW.get(cid) or {}
         return info.get("title") or "一条线索"
 
+    def rc_player_chain_proof_text(s, symbols=None):
+        r"""推理链「证明」页文本清洗：保留形式符号与步号（S1/A1/P1/H2…）。
+
+        `hs_player_text` 会剥掉 [A-Z]{1,2}\d+，把推导行变成「T (, , Modus Ponens)」；
+        这里改走 solution_proof_player_text，并先保护 proof.symbols 中本身是形式符号的键
+        （RC_L4_004 的 H2/H3、RC_L4_005 的 P1~P3）。⛔ 不改数据。
+        """
+        import re
+        _s = str(s or "")
+        _holds = []
+        _keys = sorted(
+            {str(_k) for _k in (symbols or {}) if _k and re.search(r"[A-Za-z]\d", str(_k))},
+            key=len, reverse=True)
+        for _i, _k in enumerate(_keys):
+            _rx = re.compile(r"(?<![A-Za-z0-9])" + re.escape(_k) + r"(?![A-Za-z0-9])")
+            if _rx.search(_s):
+                _ph = "\ue000%d\ue001" % _i
+                _s = _rx.sub(_ph, _s)
+                _holds.append((_ph, _k))
+        _s = solution_proof_player_text(_s)
+        for _ph, _k in _holds:
+            _s = _s.replace(_ph, _k)
+        _s = re.sub(r"\s*≤\s*", "不超过", _s)
+        _s = re.sub(r"\s*≥\s*", "不少于", _s)
+        return _s
+
 # ============================================================
 # 推理链面板（从手帐页签点入）
 # ============================================================
@@ -229,7 +255,7 @@ screen reasoning_chain_panel(_script_call=False):
                                             size 16
                                             color "#b8924a"
                                         for _k, _v in _pf.get("symbols", {}).items():
-                                            $ _sym_text = hs_player_text(_v)
+                                            $ _sym_text = rc_player_chain_proof_text(_v, _pf.get("symbols", {}))
                                             text "{} = {}".format(_k, _sym_text):
                                                 size 15
                                                 color "#c8c0b0"
@@ -238,7 +264,7 @@ screen reasoning_chain_panel(_script_call=False):
                                             size 16
                                             color "#b8924a"
                                         for _a in _pf.get("axioms", []):
-                                            $ _a_text = hs_player_text(_a)
+                                            $ _a_text = rc_player_chain_proof_text(_a, _pf.get("symbols", {}))
                                             text _a_text:
                                                 size 15
                                                 color "#c8c0b0"
@@ -247,7 +273,7 @@ screen reasoning_chain_panel(_script_call=False):
                                             size 16
                                             color "#b8924a"
                                         for _d in _pf.get("derivation", []):
-                                            $ _d_text = hs_player_text(_d)
+                                            $ _d_text = rc_player_chain_proof_text(_d, _pf.get("symbols", {}))
                                             text _d_text:
                                                 size 15
                                                 color "#e8e0d0"

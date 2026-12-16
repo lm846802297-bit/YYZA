@@ -10,7 +10,9 @@
 本器不复刻清洗逻辑，而是把 `hypothesis_system.rpy` 里的两个函数、
 `solution_proofs.rpy` 里的证明清洗函数**原样取出来执行**（去缩进后 exec），
 再对全部可见卡与 67 条 proof 的 title/summary/rebuttals/steps/公理/推导等字段
-逐条「模拟上屏」，最后按可疑模式扫残句。清洗规则改了，本器自动跟着变（单一事实源）。
+逐条「模拟上屏」，并扫 21 条推理链（REASONING_CHAINS）的提示/结论/步骤/证明文本
+（证明字段走 reasoning_chain_ui.rpy 的 rc_player_chain_proof_text），最后按可疑模式扫残句。
+清洗规则改了，本器自动跟着变（单一事实源）。
 
 【判据】
   PT-1 括号/破折号残句：`（` 紧跟 `的`、`——` 紧跟 `的`、空括号；
@@ -27,6 +29,7 @@
 
 【阳性对照】tools/ctrl_player_text_render.py —— 注入一条残句必红、还原后必绿。
 """
+import builtins
 import io
 import os
 import re
@@ -42,9 +45,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SYSTEM = Path(os.environ.get("PTR_SYSTEM") or (ROOT / "YYZA" / "game" / "systems" / "hypothesis_system.rpy"))
 CARDS = Path(os.environ.get("PTR_CARDS") or (ROOT / "YYZA" / "game" / "data" / "solution_cards.rpy"))
 PROOFS = Path(os.environ.get("PTR_PROOFS") or (ROOT / "YYZA" / "game" / "data" / "solution_proofs.rpy"))
+CHAINS = Path(os.environ.get("PTR_CHAINS") or (ROOT / "YYZA" / "game" / "data" / "reasoning_chains.rpy"))
+RC_UI = Path(os.environ.get("PTR_RC_UI") or (ROOT / "YYZA" / "game" / "screens" / "reasoning_chain_ui.rpy"))
 
 MIN_CARDS = 350
 MIN_PROOFS = 60
+MIN_CHAINS = 20
 
 PATTERNS = [
     (r"（\s*的", "括号残句"),
@@ -87,6 +93,15 @@ STRICT_PATTERNS = [
     (r"不得入库|P 家族|M-\d+", "研发口径"),
 ]
 STRICT_COMPILED = [(re.compile(p), name) for p, name in STRICT_PATTERNS]
+# 2026-12-16 F03 第六轮：证明/推理链文本的残句模式（避开「参与（」「相同（」这类正常词）。
+PROOF_STRICT_PATTERNS = [
+    (r"(?<![相共参不])[与同和及或]\s*（", "断句残括号"),
+    (r"它是的|它把的|为什么的|把的|[（(]\s*的", "断句残句"),
+    (r"（\s*）|（\s+[^）]*）", "空/带空括号"),
+    (r"与-[a-zA-Z]|与关系是竞争", "碎编号"),
+    (r"不得入库|P 家族|M-\d+", "研发口径"),
+]
+PROOF_STRICT_COMPILED = [(re.compile(p), name) for p, name in PROOF_STRICT_PATTERNS]
 PROOF_FUNCS = (
     "solution_proof_qed",
     "solution_proof_scrub_ids",
@@ -100,9 +115,13 @@ def _extract_func(src, name):
     start = src.find("    def %s(" % name)
     if start < 0:
         return None
-    nxt = src.find("\n    def ", start + 5)
-    chunk = src[start:nxt] if nxt > 0 else src[start:]
-    return textwrap.dedent(chunk)
+    lines = src[start:].splitlines(keepends=True)
+    chunk = [lines[0]]
+    for line in lines[1:]:
+        if line.strip() and (len(line) - len(line.lstrip(" "))) <= 4:
+            break
+        chunk.append(line)
+    return textwrap.dedent("".join(chunk))
 
 
 def _load_funcs():
@@ -162,9 +181,9 @@ def _load_proof_funcs():
     if end < 0:
         return None, None
     safe_builtins = {
-        name: getattr(__builtins__, name)
+        name: getattr(builtins, name)
         for name in ("dict", "list", "tuple", "str", "int", "float", "bool")
-        if hasattr(__builtins__, name)
+        if hasattr(builtins, name)
     }
     try:
         proofs = eval(src[brace:end], {"__builtins__": safe_builtins}, {})
@@ -181,6 +200,64 @@ def _load_proof_funcs():
         except Exception:  # noqa: BLE001
             return proofs, None
     return proofs, ns
+
+
+def _load_chains_funcs(proof_ns):
+    """解析 REASONING_CHAINS 并抽取 reasoning_chain_ui 的证明文本清洗函数。"""
+    if not CHAINS.exists() or not RC_UI.exists() or proof_ns is None:
+        return None, None
+    src = CHAINS.read_text(encoding="utf-8")
+    marker = "default REASONING_CHAINS ="
+    marker_pos = src.find(marker)
+    if marker_pos < 0:
+        return None, None
+    brace = src.find("{", marker_pos)
+    if brace < 0:
+        return None, None
+    depth = 0
+    end = -1
+    in_string = None
+    escaped = False
+    for i in range(brace, len(src)):
+        ch = src[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == in_string:
+                in_string = None
+            continue
+        if ch in ('"', "'"):
+            in_string = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    if end < 0:
+        return None, None
+    safe_builtins = {
+        name: getattr(builtins, name)
+        for name in ("dict", "list", "tuple", "str", "int", "float", "bool")
+        if hasattr(builtins, name)
+    }
+    try:
+        chains = eval(src[brace:end], {"__builtins__": safe_builtins}, {})
+    except Exception:  # noqa: BLE001 - 扫描面异常必须判红
+        return None, None
+    ui_src = RC_UI.read_text(encoding="utf-8")
+    code = _extract_func(ui_src, "rc_player_chain_proof_text")
+    if not code:
+        return chains, None
+    ns = {"re": re, "solution_proof_player_text": proof_ns["solution_proof_player_text"]}
+    try:
+        exec(compile(code, "<rc_player_chain_proof_text>", "exec"), ns)
+    except Exception:  # noqa: BLE001
+        return chains, None
+    return chains, ns
 
 
 def _iter_cards(text):
@@ -292,18 +369,77 @@ def main():
             if out.rstrip()[-1:] in ("，", "：", "、", "；"):
                 candidates.append((pid, field, "句末悬空", out[:110]))
                 continue
-            for rx, label in COMPILED + PROOF_COMPILED:
+            for rx, label in COMPILED + PROOF_COMPILED + PROOF_STRICT_COMPILED:
                 if rx.search(out):
                     candidates.append((pid, field, label, out[:110]))
                     break
 
+    chains, chain_ns = _load_chains_funcs(proof_ns)
+    if chains is None or chain_ns is None:
+        print("⛔ 扫描面异常：取不到推理链数据或证明清洗函数（%s / %s）" % (CHAINS, RC_UI))
+        return 2
+    if len(chains) < MIN_CHAINS:
+        print("⛔ 扫描面异常：只解析到 %d 条推理链（下限 %d）" % (len(chains), MIN_CHAINS))
+        return 2
+    chain_fields = 0
+    for cid in sorted(chains):
+        cfg = chains[cid] or {}
+        _name = str(cfg.get("name", "") or "")
+        plain_fields = [("name", _name)]
+        _hint = cfg.get("conclusion_hint") or cfg.get("hint") or ""
+        plain_fields.append(("hint", player_text(_hint)))
+        plain_fields.append(("conclusion", player_text(cfg.get("conclusion", ""))))
+        for i, value in enumerate(cfg.get("steps", []) or []):
+            plain_fields.append(("steps%d" % i, player_text(value)))
+        for field, out in plain_fields:
+            if not out:
+                continue
+            chain_fields += 1
+            if out.count("（") != out.count("）"):
+                candidates.append((cid, field, "括号不配对", out[:110]))
+                continue
+            if out.rstrip()[-1:] in ("，", "：", "、", "；"):
+                candidates.append((cid, field, "句末悬空", out[:110]))
+                continue
+            for rx, label in COMPILED + STRICT_COMPILED:
+                if rx.search(out):
+                    candidates.append((cid, field, label, out[:110]))
+                    break
+        pf = cfg.get("proof", {}) or {}
+        if not pf:
+            continue
+        _syms = pf.get("symbols", {}) or {}
+        proof_fields_rc = [("proof_conclusion", proof_ns["solution_proof_player_conclusion"](pf))]
+        for key, value in _syms.items():
+            proof_fields_rc.append(("symbol_%s" % key, chain_ns["rc_player_chain_proof_text"](value, _syms)))
+        for key in ("axioms", "derivation"):
+            for i, value in enumerate(pf.get(key, []) or []):
+                proof_fields_rc.append(("%s%d" % (key, i), chain_ns["rc_player_chain_proof_text"](value, _syms)))
+        for field, out in proof_fields_rc:
+            if not out:
+                continue
+            chain_fields += 1
+            if out.count("（") != out.count("）"):
+                candidates.append((cid, field, "括号不配对", out[:110]))
+                continue
+            if out.count("■") > 1:
+                candidates.append((cid, field, "证毕符重复", out[:110]))
+                continue
+            if out.rstrip()[-1:] in ("，", "：", "、", "；"):
+                candidates.append((cid, field, "句末悬空", out[:110]))
+                continue
+            for rx, label in COMPILED + PROOF_COMPILED + PROOF_STRICT_COMPILED:
+                if rx.search(out):
+                    candidates.append((cid, field, label, out[:110]))
+                    break
+
     print("=" * 78)
     print("check_player_text_render —— 卡面/证明上屏后残句与研发记号")
-    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ proof %d 条／文本字段 %d 个｜ 函数抽取 OK"
-          % (len(cards), len(cards) - hidden, hidden, len(proofs), proof_fields))
+    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
+          % (len(cards), len(cards) - hidden, hidden, len(proofs), proof_fields, len(chains), chain_fields))
     print("=" * 78)
     if not candidates:
-        print("✅ 零候选：卡面与证明上屏文本无残句、无研发记号")
+        print("✅ 零候选：卡面、证明与推理链上屏文本无残句、无研发记号")
         return 0
 
     print("🔍 候选 %d 条（人工复核；⛔ 不等于已确认缺陷）:" % len(candidates))
