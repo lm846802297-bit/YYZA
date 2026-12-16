@@ -405,6 +405,9 @@ init python:
         if str(card.get("case", "")) == "P":
             if current_layer() < HS_LATE_MIN_LAYER.get(sid, 4):
                 return False
+            # P7 的触发是动态全集（U 栏已获 ⊇ 未解之物全集），不是固定层号或固定 ID 列表。
+            if sid == "P-P7" and not has_all_unresolved():
+                return False
         # 2026-12-14（B01）：AP 的「空棺／第三人／未拆之信／旅行包」等晚期旁支，
         #   drive 为空也不能首日出现（它们谈的都是后面才读到的东西）。
         if sid in ("AP-X1", "AP-X2", "AP-X3", "AP-X4", "AP-X5") and current_layer() < 4:

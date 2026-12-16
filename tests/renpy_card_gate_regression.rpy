@@ -54,15 +54,21 @@ label dot_card_gate_matrix:
 
     # ⑥ P 谱分层：说破主谋的几张压在 L5
     $ set_layer(4)
+    $ store.collected = []
     $ _qa_pp1_l4 = hs_visible("P-P1")
     $ _qa_pp2_l4 = hs_visible("P-P2")
     $ _qa_pp5_l4 = hs_visible("P-P5")
+    $ _qa_pp7_l4_partial = hs_visible("P-P7")
     $ _qa_pp11_l4 = hs_visible("P-P11")
     $ set_layer(5)
     $ _qa_pp1_l5 = hs_visible("P-P1")
     $ _qa_pp2_l5 = hs_visible("P-P2")
     $ _qa_pp5_l5 = hs_visible("P-P5")
     $ _qa_pp11_l5 = hs_visible("P-P11")
+    $ store.collected = ["U01"]
+    $ _qa_pp7_l5_partial = hs_visible("P-P7")
+    $ store.collected = list(unresolved_clue_ids())
+    $ _qa_pp7_l5_full = hs_visible("P-P7")
 
     # ⑦ 相邻案的无关证据：只持第一案线索，后期案一张都不许冒头
     $ store.collected = ["H01", "H02", "H03", "H04", "H05", "H06", "H07"]
@@ -183,7 +189,7 @@ label dot_card_gate_matrix:
     # ⑳ F01 第十三批：P 系列触发编号与运行时口径对齐（R08→R16、H30/H20/R20→H31/R19；P5 压在 L5）
     $ _qa_b13_drive = {
         s: list(SOLUTION_CARDS[s]["drive"])
-        for s in ("P-P1", "P-P2", "P-P5", "P-P5（P5-b）", "P-P9")
+        for s in ("P-P1", "P-P2", "P-P5", "P-P5（P5-b）", "P-P9", "P-P7")
     }
     "QA gate done"
     return
@@ -259,12 +265,14 @@ testsuite dot_card_gate:
         assert eval _qa_b13_drive["P-P5"] == ["U51", "U52"]
         assert eval _qa_b13_drive["P-P5（P5-b）"] == ["U51", "U52"]
         assert eval _qa_b13_drive["P-P9"] == ["H24", "H29", "R03", "U03"]
+        assert eval _qa_b13_drive["P-P7"] == ["H24", "H26", "R06"]
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
         advance until "QA gate done" timeout 15.0
         assert eval not (_qa_pp1_l4 or _qa_pp2_l4 or _qa_pp5_l4 or _qa_pp11_l4)
         assert eval _qa_pp1_l5 and _qa_pp2_l5 and _qa_pp5_l5 and _qa_pp11_l5
+        assert eval not _qa_pp7_l4_partial and not _qa_pp7_l5_partial and _qa_pp7_l5_full
         assert eval _qa_drive_partial == "partial" and _qa_drive_full == "full"
 
     testcase adjacent_case_evidence_stays_closed:
