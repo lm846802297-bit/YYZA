@@ -2,11 +2,12 @@
 # -*- coding: utf-8 -*-
 """tools/ctrl_player_text_render.py —— check_player_text_render.py 的阳性对照（2026-12-14）
 
-四段：
-  ① 基线：真卡库＋真推理链 ⇒ 期望 rc=0（零候选），扫描面含推理链 21 条与 pattern_line 10 条。
+五段：
+  ① 基线：真卡库＋真推理链＋真系统脚本 ⇒ 期望 rc=0（零候选），扫描面含推理链 21 条、pattern_line 10 条与回访追记 44 条。
   ② 注入卡库：临时卡库塞一条 `。残句测试`＋坏 `pattern_line` ⇒ 期望 rc=1 且输出含「行首标点/英文占位」并点名 pattern_line。
   ③ 注入推理链：临时 reasoning_chains.rpy 塞一条坏推导 `(, , Modus Ponens)` ⇒ 期望 rc=1 且命中 RC_ZZ_BAD。
-  ④ 还原：临时文件删除，真卡库与真推理链 md5 不变。
+  ④ 注入追记：临时 hypothesis_system.rpy 把 AP-A1 换成 `——TODO 占位` ⇒ 期望 rc=1 且点名 AP-A1／revisited_note／英文占位。
+  ⑤ 还原：临时文件删除，真卡库、真推理链与真系统脚本 md5 不变。
 
 ⛔ 只读真卡库；注入只写 %TEMP%。退出码 0=全过｜1=对照失败。
 """
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CHECKER = Path(__file__).with_name("check_player_text_render.py")
 CARDS = ROOT / "YYZA" / "game" / "data" / "solution_cards.rpy"
 CHAINS = ROOT / "YYZA" / "game" / "data" / "reasoning_chains.rpy"
+SYSTEM = ROOT / "YYZA" / "game" / "systems" / "hypothesis_system.rpy"
 
 
 def md5(path):
@@ -36,12 +38,14 @@ def md5(path):
     return h.hexdigest()
 
 
-def run(cards_path=None, chains_path=None):
+def run(cards_path=None, chains_path=None, system_path=None):
     env = dict(os.environ)
     if cards_path:
         env["PTR_CARDS"] = str(cards_path)
     if chains_path:
         env["PTR_CHAINS"] = str(chains_path)
+    if system_path:
+        env["PTR_SYSTEM"] = str(system_path)
     p = subprocess.run([sys.executable, "-X", "utf8", str(CHECKER)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -50,9 +54,10 @@ def run(cards_path=None, chains_path=None):
 def main():
     before = md5(CARDS)
     chains_before = md5(CHAINS)
+    system_before = md5(SYSTEM)
     rc0, out0 = run()
-    ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0 and "pattern_line 10 条" in out0)
-    print("① 基线    rc=%d  零候选=%s  推理链面=%s  pattern_line面=%s  %s" % (rc0, "零候选" in out0, "推理链 21 条" in out0, "pattern_line 10 条" in out0, "PASS" if ok0 else "FAIL"))
+    ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0 and "pattern_line 10 条" in out0 and "回访追记 44 条" in out0)
+    print("① 基线    rc=%d  零候选=%s  推理链面=%s  pattern_line面=%s  追记面=%s  %s" % (rc0, "零候选" in out0, "推理链 21 条" in out0, "pattern_line 10 条" in out0, "回访追记 44 条" in out0, "PASS" if ok0 else "FAIL"))
 
     src = io.open(CARDS, encoding="utf-8").read()
     marker = "SOLUTION_CARDS = {"
@@ -97,11 +102,28 @@ def main():
     except OSError:
         pass
 
+    ssrc = io.open(SYSTEM, encoding="utf-8").read()
+    old_note = '"AP-A1": "——她们死在第六天。后面还有三桩。",'
+    assert old_note in ssrc, "注入点缺失：AP-A1 追记"
+    injected_s = ssrc.replace(old_note, '"AP-A1": "——TODO 占位",', 1)
+    stmp = Path(tempfile.mkdtemp(prefix="yyza_ptr_note_")) / "hypothesis_system.rpy"
+    stmp.write_text(injected_s, encoding="utf-8")
+    rc3, out3 = run(system_path=stmp)
+    ok3 = (rc3 == 1 and "AP-A1" in out3 and "revisited_note" in out3 and "英文占位" in out3)
+    print("④ 追记注入    rc=%d  命中 AP-A1=%s  命中 revisited_note=%s  命中英文占位=%s  %s"
+          % (rc3, "AP-A1" in out3, "revisited_note" in out3, "英文占位" in out3, "PASS" if ok3 else "FAIL"))
+    try:
+        stmp.unlink()
+        stmp.parent.rmdir()
+    except OSError:
+        pass
+
     after = md5(CARDS)
     chains_after = md5(CHAINS)
-    ok3 = before == after and chains_before == chains_after
-    print("④ 还原    真卡库/真推理链 md5 %s  %s" % ("不变" if ok3 else "变了！", "PASS" if ok3 else "FAIL"))
-    return 0 if (ok0 and ok1 and ok2 and ok3) else 1
+    system_after = md5(SYSTEM)
+    ok4 = before == after and chains_before == chains_after and system_before == system_after
+    print("⑤ 还原    真卡库/真推理链/真系统脚本 md5 %s  %s" % ("不变" if ok4 else "变了！", "PASS" if ok4 else "FAIL"))
+    return 0 if (ok0 and ok1 and ok2 and ok3 and ok4) else 1
 
 
 if __name__ == "__main__":

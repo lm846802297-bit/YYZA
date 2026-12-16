@@ -302,6 +302,20 @@ label dot_pattern_line_copy:
     "QA pattern line copy"
     return
 
+label dot_revisited_note_copy:
+    $ main_menu = False
+    python:
+        _qa_rev_saved = dict(store.hs_excluded or {})
+        _qa_rev_all = {}
+        store.hs_excluded = {_qa_sid: "revisited" for _qa_sid in SOLUTION_CARDS}
+        for _qa_sid in sorted(SOLUTION_CARDS):
+            _qa_nt = hs_revisited_note(_qa_sid)
+            if _qa_nt:
+                _qa_rev_all[_qa_sid] = _qa_nt
+        store.hs_excluded = _qa_rev_saved
+    "QA revisited note copy"
+    return
+
 testsuite dot_card_sources:
     testcase separate_suspects:
         run Start("dot_separate_suspects")
@@ -378,3 +392,13 @@ testsuite dot_card_sources:
         assert eval "木更津代言" in _qa_pl_all["P-P5"] and "M-01" not in _qa_pl_all["P-P5"]
         assert eval "第三次错置" in _qa_pl_all["P-P8"] and "D-01" not in _qa_pl_all["P-P8"]
         assert eval "那条推理" in _qa_pl_all["P-P11"] and "L5" not in _qa_pl_all["P-P11"] and "第五层" not in _qa_pl_all["P-P11"]
+
+    testcase revisited_note_copy_is_clean:
+        run Start("dot_revisited_note_copy")
+        advance until "QA revisited note copy" timeout 12.0
+        assert eval len(_qa_rev_all) == 44 and all(str(_v).strip() for _v in _qa_rev_all.values())
+        assert eval _qa_rev_all["P-P3"] == "——这个读法是错的。戒指是凶手放的。"
+        assert eval "她们死在第六天" in _qa_rev_all["AP-A1"] and "后面还有三桩" in _qa_rev_all["AP-A1"]
+        assert eval "始终没人开过" in _qa_rev_all["AP-X2"]
+        assert eval "十部作品" in _qa_rev_all["AP-B2"]
+        assert eval all("TODO" not in _v and "TBD" not in _v for _v in _qa_rev_all.values())

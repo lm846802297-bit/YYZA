@@ -11,8 +11,10 @@
 `solution_proofs.rpy` 里的证明清洗函数**原样取出来执行**（去缩进后 exec），
 再对全部可见卡与 67 条 proof 的 title/summary/rebuttals/steps/公理/推导等字段
 逐条「模拟上屏」，并扫 21 条推理链（REASONING_CHAINS）的提示/结论/步骤/证明文本
-（证明字段走 reasoning_chain_ui.rpy 的 rc_player_chain_proof_text），以及卡面附字段
+（证明字段走 reasoning_chain_ui.rpy 的 rc_player_chain_proof_text），卡面附字段
 nature/proposer 与 10 条 pattern_line（走 pattern_theatre.rpy 的 pt_player_line），
+以及 44 条回访追记（AP_REVISITED_NOTES 43 条＋P-P3 特例，走 hypothesis_system.rpy
+的 hs_revisited_note 真函数模拟 revisited 态），
 最后按可疑模式扫残句。清洗规则改了，本器自动跟着变（单一事实源）。
 
 【判据】
@@ -26,7 +28,7 @@ nature/proposer 与 10 条 pattern_line（走 pattern_theatre.rpy 的 pt_player_
   PT-6 标点病：行首标点、连续标点。
   PT-7 结构残：括号不配对（`（` 数 ≠ `）` 数）、句末悬空（以「，」「：」「、」收尾）。
 
-退出码：0=零候选｜1=有候选（人工复核）｜2=扫描面异常（函数取不到/卡数<350）。
+退出码：0=零候选｜1=有候选（人工复核）｜2=扫描面异常（函数取不到/卡数<350/追记<40）。
 
 【阳性对照】tools/ctrl_player_text_render.py —— 注入一条残句必红、还原后必绿。
 """
@@ -54,6 +56,7 @@ MIN_CARDS = 350
 MIN_PROOFS = 60
 MIN_CHAINS = 20
 MIN_PATTERN_LINES = 10
+MIN_REVISITED_NOTES = 40
 
 PATTERNS = [
     (r"（\s*的", "括号残句"),
@@ -160,6 +163,62 @@ def _load_pattern_line_func(player_text):
     except Exception:  # noqa: BLE001
         return None
     return ns.get("pt_player_line")
+
+
+def _load_revisited_funcs():
+    """解析 AP_REVISITED_NOTES 并抽取 hs_revisited_note 真函数（模拟 revisited 态）。"""
+    if not SYSTEM.exists():
+        return None, None
+    src = SYSTEM.read_text(encoding="utf-8")
+    marker_pos = src.find("AP_REVISITED_NOTES = {")
+    if marker_pos < 0:
+        return None, None
+    brace = src.find("{", marker_pos)
+    if brace < 0:
+        return None, None
+    depth = 0
+    end = -1
+    in_string = None
+    escaped = False
+    for i in range(brace, len(src)):
+        ch = src[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == in_string:
+                in_string = None
+            continue
+        if ch in ('"', "'"):
+            in_string = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    if end < 0:
+        return None, None
+    safe_builtins = {
+        name: getattr(builtins, name)
+        for name in ("dict", "list", "tuple", "str", "int", "float", "bool")
+        if hasattr(builtins, name)
+    }
+    try:
+        notes = eval(src[brace:end], {"__builtins__": safe_builtins}, {})
+    except Exception:  # noqa: BLE001 - 扫描面异常必须判红
+        return None, None
+    code = _extract_func(src, "hs_revisited_note")
+    if not code:
+        return notes, None
+    ns = {"AP_REVISITED_NOTES": notes, "hs_exclusion_state": lambda sid: "revisited"}
+    try:
+        exec(compile(code, "<hs_revisited_note>", "exec"), ns)
+    except Exception:  # noqa: BLE001
+        return notes, None
+    return notes, ns.get("hs_revisited_note")
 
 
 def _load_proof_funcs():
@@ -366,6 +425,34 @@ def main():
         print("⛔ 扫描面异常：只扫到 %d 条 pattern_line（下限 %d）" % (pattern_lines, MIN_PATTERN_LINES))
         return 2
 
+    notes, note_fn = _load_revisited_funcs()
+    if notes is None or note_fn is None:
+        print("⛔ 扫描面异常：取不到 AP_REVISITED_NOTES 或 hs_revisited_note（%s）" % SYSTEM)
+        return 2
+    if len(notes) < MIN_REVISITED_NOTES:
+        print("⛔ 扫描面异常：只解析到 %d 条回访追记（下限 %d）" % (len(notes), MIN_REVISITED_NOTES))
+        return 2
+    revisited_fields = 0
+    rev_sids = sorted(notes)
+    if "P-P3" not in rev_sids:
+        rev_sids.append("P-P3")
+    for sid in rev_sids:
+        out = note_fn(sid)
+        if not out:
+            candidates.append((sid, "revisited_note", "追记缺失", ""))
+            continue
+        revisited_fields += 1
+        if out.count("（") != out.count("）"):
+            candidates.append((sid, "revisited_note", "括号不配对", out[:110]))
+            continue
+        if out.rstrip()[-1:] in ("，", "：", "、", "；"):
+            candidates.append((sid, "revisited_note", "句末悬空", out[:110]))
+            continue
+        for rx, label in COMPILED + STRICT_COMPILED:
+            if rx.search(out):
+                candidates.append((sid, "revisited_note", label, out[:110]))
+                break
+
     proofs, proof_ns = _load_proof_funcs()
     if proofs is None or proof_ns is None:
         print("⛔ 扫描面异常：取不到 proof 数据或清洗函数（%s）" % PROOFS)
@@ -468,11 +555,11 @@ def main():
 
     print("=" * 78)
     print("check_player_text_render —— 卡面/证明上屏后残句与研发记号")
-    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ pattern_line %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
-          % (len(cards), len(cards) - hidden, hidden, pattern_lines, len(proofs), proof_fields, len(chains), chain_fields))
+    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ pattern_line %d 条｜ 回访追记 %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
+          % (len(cards), len(cards) - hidden, hidden, pattern_lines, revisited_fields, len(proofs), proof_fields, len(chains), chain_fields))
     print("=" * 78)
     if not candidates:
-        print("✅ 零候选：卡面（含 nature/proposer/pattern_line）、证明与推理链上屏文本无残句、无研发记号")
+        print("✅ 零候选：卡面（含 nature/proposer/pattern_line）、回访追记、证明与推理链上屏文本无残句、无研发记号")
         return 0
 
     print("🔍 候选 %d 条（人工复核；⛔ 不等于已确认缺陷）:" % len(candidates))
