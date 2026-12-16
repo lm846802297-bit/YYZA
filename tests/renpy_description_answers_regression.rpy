@@ -13,6 +13,15 @@ label dot_n1_flow_boot:
     $ desc_fail_count = 0
     jump node_n1
 
+# F06：N3 同样从上一可玩节点 ch3_makkato_conclusion 进入，覆盖两段连续流程。
+label dot_n3_flow_boot:
+    $ main_menu = False
+    $ set_story_day(7)
+    $ set_layer(3)
+    $ week_count = 1
+    $ conclusion_fail_count = 0
+    jump ch3_makkato_conclusion
+
 testsuite dot_description_answers:
     testcase n1_locations:
         assert eval all(n1_matches_body_location(s) for s in ("藏在尸体当中", "把头藏于遗体之中", "藏尸于尸", "凶手把第三颗头藏在了尸体里", "藏在多侍摩的遗体里", "在棺木里的那具无头尸体中", "入殓所的棺材里那具尸体的肚子里", "在多侍摩体内", "尸体本身", "不是在门外，而是在尸体里面", "我认为，是在尸体里。", "藏在屍體裏面", "藏到了尸体里", "我想，藏在尸体里"))
@@ -92,3 +101,35 @@ testsuite dot_description_answers:
         keysym "K_RETURN"
         advance until eval has("R01") and has("R02") timeout 12.0
         assert eval clue_order.count("R01") == clue_order.count("R02") == 1 and desc_fail_count == 2
+    testcase n3_full_retry_from_node_entry:
+        run Start("dot_n3_flow_boot")
+        # 上一可玩节点含四段过场；测试驱动器跳过演出，仍从真正的前置 label 进入。
+        skip fast until screen "describe_panel" timeout 90.0
+        run Function(dot_type_answer, "她并不是不懂日语，而是不想拆信。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until screen "choice" timeout 12.0
+        assert eval conclusion_fail_count == 1 and not has("R08")
+        assert "「……我再想想。」"
+        click "「……我再想想。」"
+        advance until screen "describe_panel" timeout 12.0
+        # 第 2 次失败：才开始提示可翻手帐，菜单出现「翻翻手帐。」
+        run Function(dot_type_answer, "这不能说明她是外国人。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until screen "choice" timeout 12.0
+        assert eval conclusion_fail_count == 2 and not has("R08")
+        assert "「翻翻手帐。」"
+        click "「翻翻手帐。」"
+        advance until screen "notebook_3d_screen" timeout 12.0
+        assert eval store.journal_forced_hint == "我翻开手帐，重新看那些信。"
+        click "合上手帐"
+        advance until screen "describe_panel" timeout 12.0
+        # 同一连续流程里答对：才入账 R08，且只记一次
+        run Function(dot_type_answer, "她看不懂这封信上的日文。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until "（把这一条记进手帐。）" timeout 15.0
+        click "（把这一条记进手帐。）"
+        advance until eval has("R08") timeout 12.0
+        assert eval clue_order.count("R08") == 1 and conclusion_fail_count == 2
