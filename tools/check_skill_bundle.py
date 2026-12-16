@@ -121,6 +121,12 @@ def main(argv):
             print("  [stderr] " + line)
     print("--- .cjs 输出结束（rc=%d）---" % r.returncode)
 
+    # 🔴 2026-12-16 修误判：rc=3 是 .cjs 的「环境不满足」契约——loadLib 在打印摘要行**之前**
+    #    就 process.exit(3)，所以「无摘要行」检查若排在前面，缺 yaml 库会被报成 FAIL 而不是 ENV
+    #    （与本文档退出码口径、判据 35st 及登记表 env_rc:[3] 都相悖）。⇒ rc=3 先走 _env_out。
+    if r.returncode == 3:
+        return _env_out(".cjs rc=3（yaml／js-yaml 加载失败，见上方 stderr）")
+
     m = _RE_SUMMARY.search(out)
     if not m:
         print("FAIL .cjs 输出里没有「=== 结果: a/b 通过」摘要行")
@@ -150,8 +156,6 @@ def main(argv):
         print("RESULT: PASS（skill %d 个｜退役残渣跳过 %d%s）"
               % (checked, skipped, ("：" + names) if names else ""))
         return 0
-    if rc == 3:
-        return _env_out(".cjs rc=3（yaml／js-yaml 加载失败，见上方 stderr）")
     if rc == 1:
         bad = _RE_BAD.findall(out)
         n_bad = len(bad) if bad else max(checked - passed, 1)

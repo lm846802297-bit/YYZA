@@ -11,6 +11,10 @@ function loadLib(pkg) {
   const cands = [
     "C:/Users/84680/.dsh/profiles/desktop/node_modules/" + pkg,
     "C:/Users/84680/AppData/Local/Programs/DSH Desktop/resources/app/node_modules/" + pkg,
+    // 🔴 2026-12-16：DSH 升级（DSH NEXT）后 .dsh/profiles/desktop/node_modules 里 js-yaml 被清掉
+    //    （yaml 仍在、全 .dsh 搜不到 js-yaml）⇒ 门禁误红。补本机现存的 js-yaml@4.1.1 候选
+    //    （Trae CN 自带，同 4.x 系），并保留裸 require 兜底。
+    "C:/Users/84680/AppData/Local/Programs/Trae CN/resources/app/node_modules/" + pkg,
     pkg,
   ];
   const errs = [];

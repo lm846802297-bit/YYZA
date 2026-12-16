@@ -11,6 +11,10 @@
   ② `data/clue_combinations.rpy` 的组合件键（`H_xxx`）
   ③ `data/flag_map.json` 的 `map` 键与值（f_xxx ↔ canonical）
   ④ `CLUES_R_LEGACY_ALIASES` 的键与值（旧名兼容）
+  ⑤ 数据文件里显式声明的**非 clue 剧情旗标**（2026-12-10 / 12-16 加）：
+     `data/evidence_chains.rpy` 的 `requires`、`systems/ai_brain/brain_knowledge.rpy`
+     的 gate `"flags"`、`data/timeline_events.rpy` 的 `after_clues`
+     —— 它们与线索共写 `store.collected`，但刻意不进 clues 注册表
 
 🔴 必须剥「字符串内的 has」：docstring 里的示例 `has("R01")`、
    `"complete_check": "has('H_NONE')"` 这类条件表达式字符串都**不是**真调用。
@@ -140,9 +144,22 @@ def main():
             for x in re.findall(r'"([^"]+)"', m.group(1)):
                 if x not in valid:
                     valid.add(x); n_chain += 1
+    # ⭐ 2026-12-16：与 requires 同法——AI 知识门 gate 的 `"flags"` 与时间轴的 `after_clues`
+    #   也刻意写非 clue 旗标（如 `d7_makkato_lineage_revealed`：script/d7_church.rpy:1414 与
+    #   systems/player_behavior.rpy:499 同口径 add_flag、brain_knowledge.rpy:470 作 gate 读取，
+    #   12-15 已核为剧情 flag 而非线索编号），收进权威集合，避免长期占着候选。
+    n_decl = 0
+    for rel, pat in (("systems/ai_brain/brain_knowledge.rpy", r'"flags"\s*:\s*\[([^\]]*)\]'),
+                     ("data/timeline_events.rpy", r'"after_clues"\s*:\s*\(([^)]*)\)')):
+        for raw in files.get(rel, []):
+            m = re.search(pat, raw)
+            if m:
+                for x in re.findall(r'"([^"]+)"', m.group(1)):
+                    if x not in valid:
+                        valid.add(x); n_decl += 1
 
     print("扫描 .rpy: %d 个文件" % len(files))
-    print("权威 ID 集合: %d 个（注册表 + 别名 + flag_map + 证据链 requires %d 个）" % (len(valid), n_chain))
+    print("权威 ID 集合: %d 个（注册表 + 别名 + flag_map + 证据链 requires %d 个 + gate/after_clues 声明 %d 个）" % (len(valid), n_chain, n_decl))
 
     cands = []
     n_ref = 0
