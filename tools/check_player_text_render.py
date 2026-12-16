@@ -13,7 +13,9 @@
 逐条「模拟上屏」，最后按可疑模式扫残句。清洗规则改了，本器自动跟着变（单一事实源）。
 
 【判据】
-  PT-1 括号/破折号残句：`（` 紧跟 `的`、`——` 紧跟 `的`、空括号。
+  PT-1 括号/破折号残句：`（` 紧跟 `的`、`——` 紧跟 `的`、空括号；
+       摘要/标题另查：连接词或冒号后悬空括号（`与（…`/`：（…`/`＝（…`）、
+       「它是的／它把的／为什么的」等删号残句、带空括号、碎编号、研发口径。
   PT-2 裸露编号：`[A-Z]{1,3}\\d{2,}`（卡号/Flag）、`L\\d{2,}`（原作行号）、`DayN`、`§N`、`MOT-`。
   PT-3 研发口径：上游 / 判据 / 实装 / 投放 / 待补 / 待核 / 待审计。
   PT-4 英文占位：apparatus / pending / TODO / TBD。
@@ -73,6 +75,18 @@ PROOF_PATTERNS = [
     (r"（\s*[：:；;，,、]|\(\s*[：:；;，,、]", "括号残句"),
 ]
 PROOF_COMPILED = [(re.compile(p), name) for p, name in PROOF_PATTERNS]
+
+# 2026-12-16 F03 第五轮：摘要/标题里删号后常见的断句残括号与残句。
+# 只用于 title/summary（摘要必上屏）；反证只在可驳回卡上屏，若放宽到全部卡
+# 会把永远不展示的支撑卡反证也扫进来，故另在回归测试里按 can_reject 精确守。
+STRICT_PATTERNS = [
+    (r"[：:＝是与同和为把将被对在从向及或]\s*（", "断句残括号"),
+    (r"它把的|它是的|为什么的|把的|[（(]\s*的", "断句残句"),
+    (r"（\s*）|（\s+[^）]*）", "空/带空括号"),
+    (r"与-[a-zA-Z]|与关系是竞争", "碎编号"),
+    (r"不得入库|P 家族|M-\d+", "研发口径"),
+]
+STRICT_COMPILED = [(re.compile(p), name) for p, name in STRICT_PATTERNS]
 PROOF_FUNCS = (
     "solution_proof_qed",
     "solution_proof_scrub_ids",
@@ -170,7 +184,8 @@ def _load_proof_funcs():
 
 
 def _iter_cards(text):
-    starts = [(m.start(), m.group(1)) for m in re.finditer(r'"([A-Z0-9]+-[A-Z0-9]+)": dict\(case=', text)]
+    # 2026-12-16：原正则只认「X-Y」形态，漏掉 U1-P-01~03 与 P-P5（P5-b）4 张卡。
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r'"([^"]+)": dict\(case=', text)]
     for i, (pos, sid) in enumerate(starts):
         end = starts[i + 1][0] if i + 1 < len(starts) else len(text)
         yield sid, text[pos:end]
@@ -227,10 +242,19 @@ def main():
             if out.rstrip()[-1:] in ("，", "：", "、", "；"):
                 candidates.append((sid, field, "句末悬空", out[:110]))
                 continue
+            matched = False
             for rx, label in COMPILED:
                 if rx.search(out):
                     candidates.append((sid, field, label, out[:110]))
+                    matched = True
                     break
+            if matched:
+                continue
+            if field in ("title", "summary"):
+                for rx, label in STRICT_COMPILED:
+                    if rx.search(out):
+                        candidates.append((sid, field, label, out[:110]))
+                        break
 
     proofs, proof_ns = _load_proof_funcs()
     if proofs is None or proof_ns is None:

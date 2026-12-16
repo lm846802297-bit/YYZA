@@ -210,6 +210,42 @@ label dot_proof_player_copy:
     "QA proof player copy"
     return
 
+label dot_card_copy_audit:
+    $ main_menu = False
+    python:
+        import re as _qa_re_card
+        _qa_card_patterns = [
+            r"[：:＝是与同和为把将被对在从向及或]\s*（",
+            r"它把的|它是的|为什么的|把的|[（(]\s*的",
+            r"（\s*）|（\s+[^）]*）",
+            r"与-[a-zA-Z]|与关系是竞争",
+            r"不得入库|P 家族|M-\d+",
+        ]
+        _qa_card_rx = [_qa_re_card.compile(_p) for _p in _qa_card_patterns]
+        _qa_card_bad = []
+        for _qa_sid in sorted(SOLUTION_CARDS):
+            _qa_c = SOLUTION_CARDS[_qa_sid]
+            _qa_st = str(_qa_c.get("status", ""))
+            if ("⛔" in _qa_st) or ("pending" in _qa_st) or ("not_implemented" in _qa_st):
+                continue
+            _qa_fields = [("summary", hs_player_text(_qa_c.get("summary", "")))]
+            if hs_can_reject(_qa_sid):
+                for _qa_i, _qa_rb in enumerate(_qa_c.get("rebuttals", []) or []):
+                    _qa_fields.append(("r%d" % _qa_i, hs_player_text(_qa_rb)))
+            for _qa_f, _qa_t in _qa_fields:
+                if not _qa_t:
+                    continue
+                for _qa_rx in _qa_card_rx:
+                    if _qa_rx.search(_qa_t):
+                        _qa_card_bad.append((_qa_sid, _qa_f, _qa_rx.pattern, _qa_t[:120]))
+                        break
+        _qa_pp5 = hs_player_text(SOLUTION_CARDS["P-P5"]["rebuttals"][2])
+        _qa_pp11 = hs_player_text(SOLUTION_CARDS["P-P11"]["summary"])
+        _qa_u1p1 = hs_player_text(SOLUTION_CARDS["U1-P-01"]["rebuttals"][0])
+        _qa_u6m4 = hs_player_text(SOLUTION_CARDS["U6-M4"]["summary"])
+    "QA card copy audit"
+    return
+
 testsuite dot_card_sources:
     testcase separate_suspects:
         run Start("dot_separate_suspects")
@@ -256,3 +292,13 @@ testsuite dot_card_sources:
         assert eval "F7" not in _qa_h17 and "（：" not in _qa_h17
         assert eval "T13" not in _qa_b5_title and "雇凶" in _qa_b5_title
         assert eval "k=" not in _qa_g1_step and "日纱位" in _qa_g1_step
+
+
+    testcase card_copy_has_no_stripped_id_holes:
+        run Start("dot_card_copy_audit")
+        advance until "QA card copy audit" timeout 15.0
+        assert eval not _qa_card_bad
+        assert eval "与（" not in _qa_pp11 and "它是的" not in _qa_pp11 and "它把的" not in _qa_pp11
+        assert eval "两种读法的分歧" in _qa_pp5
+        assert eval "模板照搬句式" not in _qa_u1p1 and "否定它的理由本身" in _qa_u1p1
+        assert eval " vs " not in _qa_u6m4 and "名单上" in _qa_u6m4
