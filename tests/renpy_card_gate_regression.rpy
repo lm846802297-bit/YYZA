@@ -105,6 +105,16 @@ label dot_card_gate_matrix:
     $ _qa_u5_unfounded_ids = ("U5-E7", "U5-M4", "U5-M6", "U5-M8", "U5-W1")
     $ _qa_u5_unfounded_rejectable = [hs_can_reject(s) for s in _qa_u5_unfounded_ids]
     $ _qa_u5_unfounded_submit = [hs_submit(s)["result"] for s in _qa_u5_unfounded_ids]
+
+    # ⑬ F01 第六批：跨案八张「无支撑」卡同样不得被驳回；U3-E9 改挂 H09、U6-E5 改挂 H48
+    $ store.collected = ["H09"]
+    $ _qa_u3e9_drive = hs_drive_state("U3-E9")
+    $ store.collected = ["H48"]
+    $ _qa_u6e5_drive = hs_drive_state("U6-E5")
+    $ store.collected = ["H08", "H09", "H38", "H43", "H48", "H50", "H51", "R10", "U56", "U61"]
+    $ _qa_unfounded_more_ids = ("U2-E6", "U2-G3", "U3-E7", "U3-E9", "U3-E12", "U4-E11", "U6-E5", "U6-E10")
+    $ _qa_unfounded_more_rejectable = [hs_can_reject(s) for s in _qa_unfounded_more_ids]
+    $ _qa_unfounded_more_submit = [hs_submit(s)["result"] for s in _qa_unfounded_more_ids]
     "QA gate done"
     return
 
@@ -135,6 +145,9 @@ testsuite dot_card_gate:
         assert eval _qa_u5_f5_submit["result"] != "rejected" and _qa_u5_f6_submit["result"] != "rejected"
         assert eval not any(_qa_u5_unfounded_rejectable)
         assert eval all(r == "partial" for r in _qa_u5_unfounded_submit)
+        assert eval _qa_u3e9_drive == _qa_u6e5_drive == "full"
+        assert eval not any(_qa_unfounded_more_rejectable)
+        assert eval all(r == "partial" for r in _qa_unfounded_more_submit)
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
