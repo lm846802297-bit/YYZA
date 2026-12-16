@@ -12,8 +12,8 @@
   ],
   "tables": {
     "tools/archive_refs_exempt.json": {
-      "checked": "2026-12-15",
-      "why": "check_archive_refs 的叙述性引用豁免（键＝历史一次性脚本名，说明它在哪个器里被当历史叙述而非活依赖）；2026-12-15 复核：射程扩到 _archive* 后复跑 check_archive_refs rc=0（14 条仅叙述提及、零活引用）",
+      "checked": "2026-12-16",
+      "why": "check_archive_refs 的叙述性引用豁免（键＝历史一次性脚本名，说明它在哪个器里被当历史叙述而非活依赖）；2026-12-16 复核：新增 _tmp_files_status.py／_tmp_ambience_audit.py 两条历史叙述豁免（16 条），复跑 check_archive_refs rc=0（16 条仅叙述提及、零活引用）",
       "owner": "lead m00732 轮",
       "reviewed_by_session": "unknown"
     },

@@ -54,5 +54,13 @@
   "g2.py": {
     "why": "同 g1.py（check_lessons_compliance.py:423 历史注记）",
     "added": "2026-10-20"
+  },
+  "_tmp_files_status.py": {
+    "why": "历史叙述：tools/_memory_append_20261107.py 内嵌 2026-11-07 DETAIL §36bj 与当天日志正文（4 处提及该已归档一次性脚本，非活依赖）",
+    "added": "2026-12-16"
+  },
+  "_tmp_ambience_audit.py": {
+    "why": "口径注记：tools/_probe_p6amb.py:39,62 两个 docstring 说明解析逻辑与已归档主审计器同口径（非调用）",
+    "added": "2026-12-16"
   }
 }
