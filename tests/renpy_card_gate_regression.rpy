@@ -127,6 +127,18 @@ label dot_card_gate_matrix:
     $ _qa_more_support_ids = ("U2-F5", "U2-M12", "U2-M16", "U3-F9")
     $ _qa_more_support_rejectable = [hs_can_reject(s) for s in _qa_more_support_ids]
     $ _qa_more_support_submit = [hs_submit(s)["result"] for s in _qa_more_support_ids]
+
+    # ⑮ F01 第八批：显式判定不投放卡应隐藏；U2-S13 应等 L4；六张叙述层卡不得驳回
+    $ store.collected = ["H08", "H11", "H12", "H14", "H50", "R21"]
+    $ _qa_not_deployed_more = [hs_visible(s) for s in ("U2-S11", "U2-S14", "U5-S8", "U6-F3", "U7-S1", "U7-S6")]
+    $ store.collected = ["H08", "H05"]
+    $ _qa_u2s13_before = hs_visible("U2-S13")
+    $ store.collected = ["H08", "H05", "R21"]
+    $ _qa_u2s13_after = hs_visible("U2-S13")
+    $ store.collected = ["H11", "H12", "H14", "H40", "H50", "R10", "R12", "R13", "R21", "R25", "R26"]
+    $ _qa_narrative_ids = ("U5-M9", "U6-F8", "U6-F10", "U6-M6", "U6-S6", "U7-M9")
+    $ _qa_narrative_rejectable = [hs_can_reject(s) for s in _qa_narrative_ids]
+    $ _qa_narrative_submit = [hs_submit(s)["result"] for s in _qa_narrative_ids]
     "QA gate done"
     return
 
@@ -164,6 +176,10 @@ testsuite dot_card_gate:
         assert eval _qa_u3f9_drive == _qa_u6e10_drive == "full"
         assert eval not any(_qa_more_support_rejectable)
         assert eval all(r == "partial" for r in _qa_more_support_submit)
+        assert eval not any(_qa_not_deployed_more)
+        assert eval not _qa_u2s13_before and _qa_u2s13_after
+        assert eval not any(_qa_narrative_rejectable)
+        assert eval all(r == "partial" for r in _qa_narrative_submit)
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")

@@ -45,12 +45,12 @@ label dot_case_comparison:
     $ main_menu = False
     $ set_story_day(8)
     $ set_layer(5)
-    $ collected = ["H20", "H21", "R09", "R10", "H05", "H33", "H30", "R20", "R21", "U06", "R31", "H09", "H14"]
+    $ collected = ["H20", "H21", "R09", "R10", "R11", "H05", "H33", "H30", "R20", "R21", "U06", "R31", "H09", "H14"]
     $ _qa_match = rc_try_complete("RC_L4_001", ["H21", "H20", "R09"])
     $ hs_submit_ui("U1-C1")
     $ hs_submit_ui("U3-E1")
     "QA unrelated cases"
-    $ hs_submit_ui("U7-S6")
+    $ hs_submit_ui("U7-M7")
     $ hs_submit_ui("U7-M6")
     "QA one comparison"
     $ hs_submit_ui("P-P2")
@@ -100,7 +100,7 @@ testsuite dot_reasoning_isolation:
         assert eval _qa_match["success"] and hs_results == {"U1-C1": "verified", "U3-E1": "rejected"}
         assert eval not hs_case_graph()
         advance until "QA one comparison" timeout 12.0
-        assert eval hs_results["U7-S6"] == hs_results["U7-M6"] == "rejected"
+        assert eval hs_results["U7-M7"] == hs_results["U7-M6"] == "rejected"
         assert eval sum(e["type"] == "verified" for e in hs_case_graph()) == 1
         assert eval "contradiction_ender" not in hs_achievements
         advance until "QA second comparison" timeout 12.0
