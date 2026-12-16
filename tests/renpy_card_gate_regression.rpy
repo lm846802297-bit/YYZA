@@ -99,6 +99,12 @@ label dot_card_gate_matrix:
     $ _qa_u5_f6_drive = hs_drive_state("U5-F6")
     $ _qa_u5_f5_submit = hs_submit("U5-F5")
     $ _qa_u5_f6_submit = hs_submit("U5-F6")
+
+    # ⑫ F01 第五批：U5-E7/M4/M6/M8/W1 上游写无支撑／无文本判据／建议保留／待裁定，不得被驳回
+    $ store.collected = ["H11", "H45", "H46", "R06", "R07"]
+    $ _qa_u5_unfounded_ids = ("U5-E7", "U5-M4", "U5-M6", "U5-M8", "U5-W1")
+    $ _qa_u5_unfounded_rejectable = [hs_can_reject(s) for s in _qa_u5_unfounded_ids]
+    $ _qa_u5_unfounded_submit = [hs_submit(s)["result"] for s in _qa_u5_unfounded_ids]
     "QA gate done"
     return
 
@@ -127,6 +133,8 @@ testsuite dot_card_gate:
         assert eval not _qa_u5_f5_rejectable and not _qa_u5_f6_rejectable
         assert eval _qa_u5_f5_drive == _qa_u5_f6_drive == "full"
         assert eval _qa_u5_f5_submit["result"] != "rejected" and _qa_u5_f6_submit["result"] != "rejected"
+        assert eval not any(_qa_u5_unfounded_rejectable)
+        assert eval all(r == "partial" for r in _qa_u5_unfounded_submit)
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
