@@ -4,6 +4,15 @@ init 999 python:
         import pygame_sdl2 as pg
         pg.event.post(pg.event.Event(pg.TEXTINPUT, text=value, test=True))
 
+# F06：从上一个可玩节点 node_n1 真入口连续走，而不是直接跳输入框 label。
+label dot_n1_flow_boot:
+    $ main_menu = False
+    $ set_story_day(4)
+    $ set_layer(0)
+    $ week_count = 1
+    $ desc_fail_count = 0
+    jump node_n1
+
 testsuite dot_description_answers:
     testcase n1_locations:
         assert eval all(n1_matches_body_location(s) for s in ("藏在尸体当中", "把头藏于遗体之中", "藏尸于尸", "凶手把第三颗头藏在了尸体里", "藏在多侍摩的遗体里", "在棺木里的那具无头尸体中", "入殓所的棺材里那具尸体的肚子里", "在多侍摩体内", "尸体本身", "不是在门外，而是在尸体里面", "我认为，是在尸体里。", "藏在屍體裏面", "藏到了尸体里", "我想，藏在尸体里"))
@@ -44,3 +53,42 @@ testsuite dot_description_answers:
         click "（把这一条记进手帐。）"
         advance until eval has("R08") timeout 12.0
         assert eval clue_order.count("R08") == 1
+    testcase n1_full_retry_from_node_entry:
+        run Start("dot_n1_flow_boot")
+        advance until screen "notebook_3d_screen" timeout 30.0
+        assert eval store.journal_forced_hint == "我翻开手账，重新检视白天记下的现场。"
+        click "合上手帐"
+        advance until screen "describe_panel" timeout 30.0
+        # 先只说出容器：给追问、不计失败、不给钥匙
+        run Function(dot_type_answer, "在多侍摩的棺木里。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until "棺材，没错" timeout 8.0
+        assert eval desc_fail_count == 0 and not has("R01")
+        advance until screen "describe_panel" timeout 12.0
+        # 否定句：计一次失败，回到重试菜单，不给钥匙
+        run Function(dot_type_answer, "我不认为是尸体里。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until screen "choice" timeout 12.0
+        assert eval desc_fail_count == 1 and not has("R01")
+        click "「……我再想想。」"
+        advance until screen "describe_panel" timeout 12.0
+        # 第二次未命中：失败数到 2，菜单才放开「看手帐」，关闭后回到输入框
+        run Function(dot_type_answer, "藏在尸体旁边。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until screen "choice" timeout 12.0
+        assert eval desc_fail_count == 2 and not has("R01")
+        assert "「我想想看手帐。」"
+        click "「我想想看手帐。」"
+        advance until screen "notebook_3d_screen" timeout 12.0
+        assert eval store.journal_forced_hint == "我重新翻看案件线索。"
+        click "合上手帐"
+        advance until screen "describe_panel" timeout 12.0
+        # 自然表达答对：同一连续流程里才发钥匙，且只记一次
+        run Function(dot_type_answer, "藏在死者的腹中。")
+        pause 0.2
+        keysym "K_RETURN"
+        advance until eval has("R01") and has("R02") timeout 12.0
+        assert eval clue_order.count("R01") == clue_order.count("R02") == 1 and desc_fail_count == 2
