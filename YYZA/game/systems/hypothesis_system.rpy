@@ -343,6 +343,11 @@ init python:
     # 2026-12-14（B01）：单卡揭示门槛（任一持有即可）——卡面自己写出了后面才发生的事，
     #   就等那件事被读到再放行。逐张按卡文判定，⛔ 不按案号/天数一刀切。
     HS_CARD_GATE = {
+        # Note details must stay hidden until the actual note is collected.
+        "U5-E11": ("H52",), "U5-E12": ("H52",), "U5-F1": ("H52",),
+        "U5-F2": ("H52",), "U5-F3": ("H52",), "U5-F4": ("H52",),
+        # U5-F5/F6 的卡面同样写出「便条放在袖兜／便条被留下」，须与 E11～F4 同门控。
+        "U5-F5": ("H52",), "U5-F6": ("H52",),
         # U6：这几张都建立在「日纱＝椎月」的身份等式上，要等 L4 揭示段。
         #   ⚠️ F01（2026-12-14）：R21 的线索文本是「多侍摩厌恶东正教的缘由」，
         #   并非身份证据；它在 d8_l4_reveal 的 L4 揭示段发放（d8:1241），这里只作
@@ -786,9 +791,14 @@ init python:
         # 鸦卡反证揭示章映射：原作行号 → 鸦DLC 最小揭示章
         2258: 0,   # 村民视线投注帘幕            L0 无剧透（序章村人共识即可见）
         3238: 9,   # 远臣敦促野长濑悔改          L0 无剧透
-        5142: 14,  # 乙骨自己的尸体             L2 剧透
-        8866: 15,  # 自刺沾血、刀柄干净          L1 轻微
-        8874: 15,  # 血迹洗净                  L1 轻微
+        5142: 14,  # 乙骨自己的尸体
+        5194: 14,  # 同条引用：第十五章开场回顾第十四章的遇害现场
+        8560: 25,  # 朝萩的盲点
+        8562: 25,  # 对啄雅没有开口的两种猜想
+        8564: 25,  # 上等信纸与宫殿的联系
+        8586: 25,  # 宫中帘幕后的影子
+        8866: 26,  # 麦卡托解释自刺与刀柄为何无血
+        8874: 26,  # 终章回看刀柄与凝固的血迹
         8186: 23,  # 樱花河边亲手处理            L2 剧透
         8208: 23,  # 樱花装作没事               L2 剧透
         8888: 26,  # 乙骨受命赶在薪能祭典前作人偶（"替大镜/薪能祭典"是 ch26 H 段内容）  L3 🔴 终局
@@ -801,7 +811,7 @@ init python:
         # 卡可见性：鸦卡最小揭示章（未到不进入手账）。🔴 值＝**剧本章号**（非下标，
         # 见 _bird_chapter 订正注），与 NOHU_CHAPTERS 的 key 同源。
         "C1-A1": 14, "C1-A2": 16, "C1-A3": 20, "C1-A4": 9,
-        "C1-A5": 0, "C1-A6": 7, "C1-A7": 14, "C1-A8": 20,
+        "C1-A5": 0, "C1-A6": 7, "C1-A7": 25, "C1-A8": 25,
     }
 
     def _bird_chapter():
@@ -832,36 +842,41 @@ init python:
             pass
         return 0
 
-    def _bird_final_chapter_closed():
-        # 探索地图上的指针指向下一章；演完 ch25 不代表已经看过 ch26。
+    def _bird_chapter_closed(chapter):
+        # 探索地图上的指针指向下一章；钥匙是演完对应场景，不是等它开场。
         chapters = globals().get("NOHU_CHAPTERS") or ()
         try:
             index = int(getattr(store, "nohu_chapter", 0) or 0)
         except (ValueError, TypeError, OverflowError):
             return False
-        return any(ch.get("key") == "ch26" and pos < index
-                   for pos, ch in enumerate(chapters) if 0 <= index <= len(chapters))
+        if not 0 <= index <= len(chapters):
+            return False
+        return any(ch.get("key") == "ch{:02d}".format(chapter)
+                   for ch in chapters[:index])
 
     def bird_card_revealed(sid):
         """该卡在当前章是否可见（信息投放表 §四 卡可见性门控）。"""
-        return _bird_chapter() >= int(BIRD_CARD_VISIBLE.get(sid, 0))
+        need = int(BIRD_CARD_VISIBLE.get(sid, 0))
+        if need == 25:
+            return _bird_chapter_closed(need)
+        return _bird_chapter() >= need
 
     def bird_rebuttals_visible(sid):
         """返回当前章可见的反证列表（信息投放表 §三 反证分级门控）。
 
-        解析 rebuttals 每条前的 **L####** 行号，查 BIRD_REBUTTAL_REVEAL 得最小揭示章；
-        当前章 >= 揭示章才显示。未列行号 = L0 恒显示。
+        多行号反证按最迟出现的来源解锁。可见列表随剧情只在尾端增长，
+        保证旧存档里已有的揭示计数不会指向另一条反证。
         """
         import re
         out = []
         for _r in (SOLUTION_CARDS.get(sid, {}) or {}).get("rebuttals", []) or []:
-            _m = re.search(r"\*\*L(\d+)\*\*", str(_r))
-            _need = int(BIRD_REBUTTAL_REVEAL.get(int(_m.group(1)), 0)) if _m else 0
-            if _need == 26 and not _bird_final_chapter_closed():
-                continue
-            if _bird_chapter() >= _need:
-                out.append(_r)
-        return out
+            _m = re.search(r"\*\*(L\d+(?:[／/]L\d+)*)\*\*", str(_r))
+            _refs = [int(n) for n in re.findall(r"L(\d+)", _m.group(1))] if _m else []
+            # 未登记或无法解析的原作摘引默认不提前显示。
+            _need = max((BIRD_REBUTTAL_REVEAL.get(n, 26) for n in _refs), default=26)
+            if _need == 0 or _bird_chapter_closed(_need):
+                out.append((_need, _r))
+        return [_r for _need, _r in sorted(out, key=lambda row: row[0])]
 
     def _bird_more_hint(sid):
         """「再提交」引导的显隐判据（2026-10-18 体验批·主人授权）。
@@ -905,6 +920,46 @@ init python:
         _lines = [l.strip() for l in _s.split("\n") if l.strip() and l.strip() not in _vis]
         return "\n".join(_lines).strip()
 
+    def bird_last_feedback(sid):
+        """Only show feedback generated at or before the current chapter pointer."""
+        if getattr(store, "hs_bird_last_sid", None) != sid or not bird_card_revealed(sid):
+            return ""
+        index = getattr(store, "nohu_chapter", None)
+        origin = getattr(store, "nohu_bird_feedback_chapter", None)
+        chapters = globals().get("NOHU_CHAPTERS") or ()
+        if type(index) is not int or type(origin) is not int:
+            return ""
+        if not 0 <= origin <= index <= len(chapters):
+            return ""
+        return getattr(store, "hs_bird_last_text", "") or ""
+
+    def bird_card_result(sid):
+        """Show only a verdict recorded in this run and no later than the current chapter."""
+        if not bird_card_revealed(sid):
+            return ""
+        index = getattr(store, "nohu_chapter", None)
+        chapters = globals().get("NOHU_CHAPTERS") or ()
+        records = getattr(store, "nohu_bird_card_results", None) or {}
+        record = records.get(sid) if isinstance(records, dict) else None
+        if not isinstance(record, (tuple, list)) or len(record) != 2:
+            return ""
+        origin, result = record
+        if type(index) is not int or type(origin) is not int:
+            return ""
+        if not 0 <= origin <= index <= len(chapters):
+            return ""
+        return result if result in ("thought", "rejected", "partial", "verified") else ""
+
+    def _bird_remember_feedback(sid, text, result):
+        store.hs_bird_last_sid = sid
+        store.hs_bird_last_text = text
+        store.hs_bird_last_result = result
+        store.nohu_bird_feedback_chapter = getattr(store, "nohu_chapter", None)
+        records = getattr(store, "nohu_bird_card_results", None)
+        records = dict(records) if isinstance(records, dict) else {}
+        records[sid] = (store.nohu_bird_feedback_chapter, result)
+        store.nohu_bird_card_results = records
+
     def hs_submit_bird(sid):
         """鸦DLC 独立手账提交包装（2026-10-18 P4 玩家面接线）。
 
@@ -931,9 +986,7 @@ init python:
 
         # 1) 卡可见性门控（§四）：卡未到提出章 → 不判定
         if not bird_card_revealed(sid):
-            store.hs_bird_last_sid = sid
-            store.hs_bird_last_text = "（你还没看到能支持这个判断的线索。）"
-            store.hs_bird_last_result = "thought"
+            _bird_remember_feedback(sid, "（你还没看到能支持这个判断的线索。）", "thought")
             try:
                 hs_timeline_add(sid)
             except Exception:
@@ -943,9 +996,7 @@ init python:
 
         # 2) 反证分级门控（§三）：有反证但当前章一条都不可见 → 未到揭示时点
         if _orig and not _visible:
-            store.hs_bird_last_sid = sid
-            store.hs_bird_last_text = "（你把这个念头记了下来。）"
-            store.hs_bird_last_result = "thought"
+            _bird_remember_feedback(sid, "（你把这个念头记了下来。）", "thought")
             try:
                 hs_timeline_add(sid)
             except Exception:
@@ -958,6 +1009,13 @@ init python:
         if _downgraded:
             SOLUTION_CARDS[sid]["rebuttals"] = list(_visible)
         try:
+            # A stale verdict is hidden on the card, but hs_submit also reads
+            # the shared counter. Restart only this DLC card's old progression.
+            if bird_card_result(sid) != "rejected":
+                if (hs_results or {}).get(sid) == "rejected":
+                    hs_results.pop(sid, None)
+                hs_reveal_count.pop(sid, None)
+                hs_retries.pop(sid, None)
             _r = hs_submit(sid)
         finally:
             if _downgraded:
@@ -965,9 +1023,8 @@ init python:
 
         # 鸦手账屏反馈文本（hs_submit 返回的 text 不持久，需暂存到 store）
         # 🔴 2026-10-18 体验微调：过显示层清洗（剥行号/计数句/与详情区重复行）
-        store.hs_bird_last_sid = sid
-        store.hs_bird_last_text = _bird_feedback_text(str((_r or {}).get("text", "")), sid)
-        store.hs_bird_last_result = (_r or {}).get("result", "")
+        _bird_remember_feedback(sid, _bird_feedback_text(str((_r or {}).get("text", "")), sid),
+                                (_r or {}).get("result", ""))
         try:
             hs_timeline_add(sid)
         except Exception:

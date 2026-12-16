@@ -82,6 +82,14 @@ label dot_card_gate_matrix:
     $ _qa_u5_note_old = [hs_drive_state(s) for s in ("U5-E11", "U5-E12", "U5-F1")]
     $ store.collected = ["H52"]
     $ _qa_u5_note_h52 = [hs_drive_state(s) for s in ("U5-E11", "U5-E12", "U5-F1")]
+    # ⑩ U5-F5/F6 卡面同样写着便条／袖兜细节，与 E11～F4 一起等 H52 到手才可见
+    $ _qa_u5_note_ids = ("U5-E11", "U5-E12", "U5-F1", "U5-F2", "U5-F3", "U5-F4", "U5-F5", "U5-F6")
+    $ store.collected = ["H11", "H45"]
+    $ _qa_u5_note_before = [hs_visible(s) for s in _qa_u5_note_ids]
+    $ store.collected = ["H11", "H45", "H52"]
+    $ _qa_u5_note_after = [hs_visible(s) for s in _qa_u5_note_ids]
+    $ store.collected = ["H11", "H45"]
+    $ _qa_u5_note_after_rollback = [hs_visible(s) for s in _qa_u5_note_ids]
     "QA gate done"
     return
 
@@ -104,6 +112,9 @@ testsuite dot_card_gate:
         assert eval not _qa_u6f2_before and _qa_u6f2_after
         assert eval all(s == "none" for s in _qa_u5_note_old)
         assert eval all(s == "full" for s in _qa_u5_note_h52)
+        assert eval not any(_qa_u5_note_before)
+        assert eval all(_qa_u5_note_after)
+        assert eval not any(_qa_u5_note_after_rollback)
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
