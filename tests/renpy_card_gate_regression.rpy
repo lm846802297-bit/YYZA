@@ -166,6 +166,17 @@ label dot_card_gate_matrix:
     $ _qa_b11_b1 = list(SOLUTION_CARDS["U1-B1"]["drive"])
     $ _qa_b11_b8 = list(SOLUTION_CARDS["U1-B8"]["drive"])
     $ _qa_b11_c15 = list(SOLUTION_CARDS["U1-C15"]["drive"])
+
+    # ⑲ F01 第十二批：错配编号回归（drive 只留真实证据；可驳回卡不再被无关/可选线索卡住）
+    $ _qa_b12_drive = {
+        s: list(SOLUTION_CARDS[s]["drive"])
+        for s in ("U1-B2", "U1-C1", "U1-C8", "U1-C9", "U1-M8", "U2-F2", "U5-F2",
+                  "P-P4", "P-P5", "P-P5（P5-b）")
+    }
+    $ store.collected = ["H16"]
+    $ _qa_b12_b2_submit = hs_submit("U1-B2")
+    $ store.collected = ["H01", "H04", "H19"]
+    $ _qa_b12_m8_submit = hs_submit("U1-M8")
     "QA gate done"
     return
 
@@ -223,6 +234,18 @@ testsuite dot_card_gate:
         assert eval _qa_b11_b1 == ["H05", "H33"]
         assert eval _qa_b11_b8 == ["H04"]
         assert eval _qa_b11_c15 == []
+        assert eval _qa_b12_drive["U1-B2"] == ["H16"]
+        assert eval _qa_b12_b2_submit["result"] == "rejected"
+        assert eval _qa_b12_drive["U1-C1"] == ["H21", "R09"]
+        assert eval _qa_b12_drive["U1-C8"] == ["H25"]
+        assert eval _qa_b12_drive["U1-C9"] == ["H26"]
+        assert eval _qa_b12_drive["U1-M8"] == ["H01", "H04", "H19"]
+        assert eval _qa_b12_m8_submit["result"] == "rejected"
+        assert eval _qa_b12_drive["U2-F2"] == ["H08"]
+        assert eval _qa_b12_drive["U5-F2"] == ["H45", "H52"]
+        assert eval _qa_b12_drive["P-P4"] == ["H10", "H32", "R19", "R21", "R22"]
+        assert eval _qa_b12_drive["P-P5"] == ["U51", "U52"]
+        assert eval _qa_b12_drive["P-P5（P5-b）"] == ["U51", "U52"]
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
