@@ -93,6 +93,11 @@ def parse_grants():
         for rx in RE_GRANT:
             for m in rx.finditer(txt):
                 grants.setdefault(m.group(1), set()).add(os.path.relpath(p, ROOT))
+    # 组合产物（R14/R15/R16）由 attempt_combination() 揭示，无字面 add_clue；
+    # 以 CLUE_COMBINATIONS 的键为授予点，避免把合法组合件误报为「无授予点」。
+    comb = read(os.path.join(ROOT, "data", "clue_combinations.rpy"))
+    for m in re.finditer(r'^\s*"([A-Z]\d+)"\s*:\s*\{', comb, re.M):
+        grants.setdefault(m.group(1), set()).add("data/clue_combinations.rpy")
     return grants
 
 

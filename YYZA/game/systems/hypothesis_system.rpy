@@ -331,7 +331,7 @@ init python:
     # 2026-12-14（B01）：跨案叠加解（P 谱）把全案摊开说，L4 前不进手帐；
     #   直接说破「香月＝麦卡托」「夕颜＝共犯」的几张留到 L5（epilogue 才给）。
     HS_LATE_MIN_LAYER = {
-        "P-P1": 5, "P-P2": 5, "P-P11": 5,
+        "P-P1": 5, "P-P2": 5, "P-P5": 5, "P-P11": 5,
     }
 
     # 2026-12-14（B02）：写明了「谁是凶手」的 L4 卡，要等玩家在 N4 亲口指认之后
@@ -2113,6 +2113,25 @@ init python:
     # 假设共振事件（案件提交率 ≥80% 且有矛盾时触发）
     # ================================================================
 
+    def hs_resonance_visible_cases():
+        """历史触发记录保留；只展示当前至少有一张可见卡的主线案件。"""
+        _pending = {_case for _case, _triggered in (store.hs_resonance_triggered or {}).items()
+                    if _triggered and _case and _case != "C1"}
+        if not _pending:
+            return []
+        return sorted({_card["case"] for _sid, _card in SOLUTION_CARDS.items()
+                       if _card.get("case") in _pending and hs_visible(_sid)})
+
+    def hs_resonance_case_message(case_id):
+        return "◎ 共振（{}）：这个案件在你说出全部判断之后，开始自己说话了。".format(hs_case_label(case_id))
+
+    def hs_visible_resonance_toast():
+        _message = store.hs_resonance_toast
+        if _message and any(_message == hs_resonance_case_message(_case)
+                            for _case in hs_resonance_visible_cases()):
+            return _message
+        return ""
+
     def hs_check_resonance():
         """扫描所有案件，检查是否触发共振。
 
@@ -2150,7 +2169,7 @@ init python:
                 continue
             if _st["total"] >= 3 and _st["submitted"] / _st["total"] >= 0.8 and _st["has_conflict"]:
                 store.hs_resonance_triggered[_case] = True
-                _new_toast = "◎ 共振（{}）：这个案件在你说出全部判断之后，开始自己说话了。".format(hs_case_label(_case))
+                _new_toast = hs_resonance_case_message(_case)
                 # 发放共振奖励线索
                 if not has("C_推理共振"):
                     add_clue("C_推理共振", title="推理共振", text="当你把全部判断说出来之后，案件本身开始回应你。", category="C", silent=True)
@@ -2433,7 +2452,7 @@ init python:
         _verified = len([s for s, r in _results.items() if r == "verified"])
         _partial = len([s for s, r in _results.items() if r == "partial"])
         _achievements = hs_achievement_names()
-        _resonance_cases = sorted(store.hs_resonance_triggered.keys())
+        _resonance_cases = hs_resonance_visible_cases()
         _notes_count = len(store.hs_case_notes)
         _timeline_count = len(hs_timeline_get())
 
