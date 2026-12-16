@@ -152,6 +152,14 @@ label dot_card_gate_matrix:
     $ store.collected = ["H05", "H33"]
     $ _qa_b9_whys = [hs_can_reject(s) for s in ("U2-W1", "U2-W2")]
     $ _qa_b9_why_submit = [hs_submit(s)["result"] for s in ("U2-W1", "U2-W2")]
+
+    # ⑰ F01 第十批：可驳回卡清洗后的反证不得残留研发措辞或残句
+    python:
+        _qa_b10_ids = ("U1-A13", "U2-G13", "U2-S3", "U4-M6", "U7-M6", "U7-M7", "AP-A1", "AP-C1", "AP-C2")
+        _qa_b10_texts = {
+            s: " ".join(hs_player_text(str(r)) for r in SOLUTION_CARDS[s].get("rebuttals", []))
+            for s in _qa_b10_ids
+        }
     "QA gate done"
     return
 
@@ -201,6 +209,10 @@ testsuite dot_card_gate:
         assert eval _qa_u2s5_text and "官方" not in _qa_u2s5_text and "共犯" not in _qa_u2s5_text
         assert eval not any(_qa_b9_whys)
         assert eval all(r == "partial" for r in _qa_b9_why_submit)
+        assert eval all(_qa_b10_texts.values())
+        assert eval not any(term in t for t in _qa_b10_texts.values() for term in ("本条为", "反证方向", "官方形态", "预设的作品分配表", "共犯机制", "咬合有趣", "无层采用", "太泛，更精确", "、的", "宪法 #3", "本作"))
+        assert eval "密室" in _qa_b10_texts["U1-A13"] and "时间线" in _qa_b10_texts["U2-S3"]
+        assert eval "预先排好" in _qa_b10_texts["AP-C1"] and "预先排好" in _qa_b10_texts["AP-C2"]
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
