@@ -111,10 +111,22 @@ label dot_card_gate_matrix:
     $ _qa_u3e9_drive = hs_drive_state("U3-E9")
     $ store.collected = ["H48"]
     $ _qa_u6e5_drive = hs_drive_state("U6-E5")
-    $ store.collected = ["H08", "H09", "H38", "H43", "H48", "H50", "H51", "R10", "U56", "U61"]
+    $ store.collected = ["H08", "H09", "H12", "H38", "H43", "H48", "H50", "H51", "R10", "U56", "U61"]
     $ _qa_unfounded_more_ids = ("U2-E6", "U2-G3", "U3-E7", "U3-E9", "U3-E12", "U4-E11", "U6-E5", "U6-E10")
     $ _qa_unfounded_more_rejectable = [hs_can_reject(s) for s in _qa_unfounded_more_ids]
-    $ _qa_unfounded_more_submit = [hs_submit(s)["result"] for s in _qa_unfounded_more_ids]
+    $ _qa_unfounded_more_submit = [hs_submit(s)["result"] for s in _qa_unfounded_more_ids if s != "U3-E12"]
+
+    # ⑭ F01 第七批：U3-E12/G4 判定不投放应不可见；五张非独立答案/无支撑卡不得驳回；U3-F9→H09、U6-E10→H12
+    $ store.collected = ["H08", "H09", "H11", "H38", "H41", "H50", "H52", "R06", "U56"]
+    $ _qa_u3_not_deployed = [hs_visible(s) for s in ("U3-G1", "U3-E12", "U3-G4")]
+    $ store.collected = ["H09"]
+    $ _qa_u3f9_drive = hs_drive_state("U3-F9")
+    $ store.collected = ["H12"]
+    $ _qa_u6e10_drive = hs_drive_state("U6-E10")
+    $ store.collected = ["H08", "H09", "H12", "H20", "H21", "H23", "H38", "R06", "U56"]
+    $ _qa_more_support_ids = ("U2-F5", "U2-M12", "U2-M16", "U3-F9")
+    $ _qa_more_support_rejectable = [hs_can_reject(s) for s in _qa_more_support_ids]
+    $ _qa_more_support_submit = [hs_submit(s)["result"] for s in _qa_more_support_ids]
     "QA gate done"
     return
 
@@ -148,6 +160,10 @@ testsuite dot_card_gate:
         assert eval _qa_u3e9_drive == _qa_u6e5_drive == "full"
         assert eval not any(_qa_unfounded_more_rejectable)
         assert eval all(r == "partial" for r in _qa_unfounded_more_submit)
+        assert eval not any(_qa_u3_not_deployed)
+        assert eval _qa_u3f9_drive == _qa_u6e10_drive == "full"
+        assert eval not any(_qa_more_support_rejectable)
+        assert eval all(r == "partial" for r in _qa_more_support_submit)
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
