@@ -292,6 +292,16 @@ label dot_chain_proof_copy:
     "QA chain proof copy"
     return
 
+label dot_pattern_line_copy:
+    $ main_menu = False
+    python:
+        _qa_pl_all = {}
+        for _qa_sid, _qa_c in SOLUTION_CARDS.items():
+            if _qa_c.get("pattern_line"):
+                _qa_pl_all[_qa_sid] = pt_player_line(_qa_c.get("pattern_line"))
+    "QA pattern line copy"
+    return
+
 testsuite dot_card_sources:
     testcase separate_suspects:
         run Start("dot_separate_suspects")
@@ -359,3 +369,12 @@ testsuite dot_card_sources:
         assert eval any("A2: H3 需要" in _x for _x in _qa_rc_l4h) and "这一条" not in " ".join(_qa_rc_l4h + _qa_rc_l4h_dv)
         assert eval "S1: H2 与 H3 都需要" in " ".join(_qa_rc_l4h_dv)
         assert eval "线径不超过孔径" in _qa_rc_math and "≤" not in _qa_rc_math
+
+    testcase pattern_line_copy_is_clean:
+        run Start("dot_pattern_line_copy")
+        advance until "QA pattern line copy" timeout 12.0
+        assert eval len(_qa_pl_all) == 10 and all(str(_v).strip() for _v in _qa_pl_all.values())
+        assert eval "前四案他根本不在场" in _qa_pl_all["P-P1"] and "U-1" not in _qa_pl_all["P-P1"]
+        assert eval "木更津代言" in _qa_pl_all["P-P5"] and "M-01" not in _qa_pl_all["P-P5"]
+        assert eval "第三次错置" in _qa_pl_all["P-P8"] and "D-01" not in _qa_pl_all["P-P8"]
+        assert eval "那条推理" in _qa_pl_all["P-P11"] and "L5" not in _qa_pl_all["P-P11"] and "第五层" not in _qa_pl_all["P-P11"]

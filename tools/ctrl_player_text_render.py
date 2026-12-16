@@ -3,8 +3,8 @@
 """tools/ctrl_player_text_render.py —— check_player_text_render.py 的阳性对照（2026-12-14）
 
 四段：
-  ① 基线：真卡库＋真推理链 ⇒ 期望 rc=0（零候选），扫描面含推理链。
-  ② 注入卡库：临时卡库里塞一条 `。残句测试` ⇒ 期望 rc=1 且输出含「行首标点/英文占位」。
+  ① 基线：真卡库＋真推理链 ⇒ 期望 rc=0（零候选），扫描面含推理链 21 条与 pattern_line 10 条。
+  ② 注入卡库：临时卡库塞一条 `。残句测试`＋坏 `pattern_line` ⇒ 期望 rc=1 且输出含「行首标点/英文占位」并点名 pattern_line。
   ③ 注入推理链：临时 reasoning_chains.rpy 塞一条坏推导 `(, , Modus Ponens)` ⇒ 期望 rc=1 且命中 RC_ZZ_BAD。
   ④ 还原：临时文件删除，真卡库与真推理链 md5 不变。
 
@@ -51,23 +51,23 @@ def main():
     before = md5(CARDS)
     chains_before = md5(CHAINS)
     rc0, out0 = run()
-    ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0)
-    print("① 基线    rc=%d  零候选=%s  推理链面=%s  %s" % (rc0, "零候选" in out0, "推理链 21 条" in out0, "PASS" if ok0 else "FAIL"))
+    ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0 and "pattern_line 10 条" in out0)
+    print("① 基线    rc=%d  零候选=%s  推理链面=%s  pattern_line面=%s  %s" % (rc0, "零候选" in out0, "推理链 21 条" in out0, "pattern_line 10 条" in out0, "PASS" if ok0 else "FAIL"))
 
     src = io.open(CARDS, encoding="utf-8").read()
     marker = "SOLUTION_CARDS = {"
     if marker not in src:
         print("⛔ 注入点缺失（找不到 %r）" % marker)
         return 1
-    bad = '    "ZZ-X1": dict(case="U1", title="。残句测试", summary="TODO 占位测试", rebuttals=["。残句"], drive=[], layer=0, status="已实装"),\n'
+    bad = '    "ZZ-X1": dict(case="U1", title="。残句测试", summary="TODO 占位测试", pattern_line="D-09，TODO 占位", rebuttals=["。残句"], drive=[], layer=0, status="已实装"),\n'
     injected = src.replace(marker, marker + "\n" + bad, 1)
 
     tmp = Path(tempfile.mkdtemp(prefix="yyza_ptr_")) / "solution_cards.rpy"
     tmp.write_text(injected, encoding="utf-8")
     rc1, out1 = run(tmp)
-    ok1 = (rc1 == 1 and ("行首标点" in out1 or "英文占位" in out1) and "ZZ-X1" in out1)
-    print("② 注入    rc=%d  命中残句/占位=%s  命中卡号=%s  %s"
-          % (rc1, ("行首标点" in out1 or "英文占位" in out1), "ZZ-X1" in out1, "PASS" if ok1 else "FAIL"))
+    ok1 = (rc1 == 1 and ("行首标点" in out1 or "英文占位" in out1) and "ZZ-X1" in out1 and "pattern_line" in out1)
+    print("② 注入    rc=%d  命中残句/占位=%s  命中卡号=%s  命中 pattern_line=%s  %s"
+          % (rc1, ("行首标点" in out1 or "英文占位" in out1), "ZZ-X1" in out1, "pattern_line" in out1, "PASS" if ok1 else "FAIL"))
     try:
         tmp.unlink()
         tmp.parent.rmdir()

@@ -11,8 +11,9 @@
 `solution_proofs.rpy` 里的证明清洗函数**原样取出来执行**（去缩进后 exec），
 再对全部可见卡与 67 条 proof 的 title/summary/rebuttals/steps/公理/推导等字段
 逐条「模拟上屏」，并扫 21 条推理链（REASONING_CHAINS）的提示/结论/步骤/证明文本
-（证明字段走 reasoning_chain_ui.rpy 的 rc_player_chain_proof_text），最后按可疑模式扫残句。
-清洗规则改了，本器自动跟着变（单一事实源）。
+（证明字段走 reasoning_chain_ui.rpy 的 rc_player_chain_proof_text），以及卡面附字段
+nature/proposer 与 10 条 pattern_line（走 pattern_theatre.rpy 的 pt_player_line），
+最后按可疑模式扫残句。清洗规则改了，本器自动跟着变（单一事实源）。
 
 【判据】
   PT-1 括号/破折号残句：`（` 紧跟 `的`、`——` 紧跟 `的`、空括号；
@@ -47,10 +48,12 @@ CARDS = Path(os.environ.get("PTR_CARDS") or (ROOT / "YYZA" / "game" / "data" / "
 PROOFS = Path(os.environ.get("PTR_PROOFS") or (ROOT / "YYZA" / "game" / "data" / "solution_proofs.rpy"))
 CHAINS = Path(os.environ.get("PTR_CHAINS") or (ROOT / "YYZA" / "game" / "data" / "reasoning_chains.rpy"))
 RC_UI = Path(os.environ.get("PTR_RC_UI") or (ROOT / "YYZA" / "game" / "screens" / "reasoning_chain_ui.rpy"))
+PATTERN_THEATRE = Path(os.environ.get("PTR_PATTERN_THEATRE") or (ROOT / "YYZA" / "game" / "systems" / "pattern_theatre.rpy"))
 
 MIN_CARDS = 350
 MIN_PROOFS = 60
 MIN_CHAINS = 20
+MIN_PATTERN_LINES = 10
 
 PATTERNS = [
     (r"（\s*的", "括号残句"),
@@ -129,19 +132,34 @@ def _load_funcs():
         return None
     src = SYSTEM.read_text(encoding="utf-8")
     parts = {}
-    for name in ("hs_player_text", "hs_player_title"):
+    for name in ("hs_player_text", "hs_player_title", "hs_proposer", "hs_short_nature"):
         code = _extract_func(src, name)
         if not code:
             return None
         parts[name] = code
     ns = {"re": re}
-    for name in ("hs_player_text", "hs_player_title"):
+    for name in ("hs_player_text", "hs_player_title", "hs_proposer", "hs_short_nature"):
         try:
             exec(compile(parts[name], "<%s>" % name, "exec"), ns)
         except Exception as exc:  # noqa: BLE001 - 解析失败必须判红，⛔ 不给跳过留后门
             print("⛔ 函数抽取/编译失败 %s: %r" % (name, exc))
             return None
     return ns
+
+
+def _load_pattern_line_func(player_text):
+    """抽 pattern_theatre.rpy 的 pt_player_line（排除演出用清洗；pt 依赖 hs_player_text）。"""
+    if not PATTERN_THEATRE.exists():
+        return None
+    code = _extract_func(PATTERN_THEATRE.read_text(encoding="utf-8"), "pt_player_line")
+    if not code:
+        return None
+    ns = {"re": re, "hs_player_text": player_text}
+    try:
+        exec(compile(code, "<pt_player_line>", "exec"), ns)
+    except Exception:  # noqa: BLE001
+        return None
+    return ns.get("pt_player_line")
 
 
 def _load_proof_funcs():
@@ -297,8 +315,13 @@ def main():
         print("⛔ 扫描面异常：只解析到 %d 张卡（下限 %d）" % (len(cards), MIN_CARDS))
         return 2
 
+    item_pt = _load_pattern_line_func(ns["hs_player_text"])
+    if item_pt is None:
+        print("⛔ 扫描面异常：取不到 pattern_theatre.rpy 的 pt_player_line（%s）" % PATTERN_THEATRE)
+        return 2
     candidates = []
     hidden = 0
+    pattern_lines = 0
     for sid, seg in cards:
         # 与 hs_visible 同口径：⛔／pending／not_implemented 的卡玩家永远看不到，
         # 它们身上的研发占位不算候选（判据同源，⛔ 另立一套可见性）。
@@ -307,7 +330,13 @@ def main():
             hidden += 1
             continue
         fields = [("title", player_title(_get(seg, "title"))),
-                  ("summary", player_text(_get(seg, "summary")))]
+                  ("summary", player_text(_get(seg, "summary"))),
+                  ("nature", ns["hs_short_nature"](_get(seg, "nature"))),
+                  ("proposer", ns["hs_proposer"](_get(seg, "proposer")))]
+        _pat = _get(seg, "pattern_line")
+        if _pat:
+            pattern_lines += 1
+            fields.append(("pattern_line", item_pt(_pat)))
         for i, rb in enumerate(_get_list(seg, "rebuttals"), 1):
             fields.append(("rebuttal%d" % i, player_text(rb)))
         for field, out in fields:
@@ -327,11 +356,15 @@ def main():
                     break
             if matched:
                 continue
-            if field in ("title", "summary"):
+            if field in ("title", "summary", "pattern_line"):
                 for rx, label in STRICT_COMPILED:
                     if rx.search(out):
                         candidates.append((sid, field, label, out[:110]))
                         break
+
+    if pattern_lines < MIN_PATTERN_LINES:
+        print("⛔ 扫描面异常：只扫到 %d 条 pattern_line（下限 %d）" % (pattern_lines, MIN_PATTERN_LINES))
+        return 2
 
     proofs, proof_ns = _load_proof_funcs()
     if proofs is None or proof_ns is None:
@@ -435,11 +468,11 @@ def main():
 
     print("=" * 78)
     print("check_player_text_render —— 卡面/证明上屏后残句与研发记号")
-    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
-          % (len(cards), len(cards) - hidden, hidden, len(proofs), proof_fields, len(chains), chain_fields))
+    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ pattern_line %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
+          % (len(cards), len(cards) - hidden, hidden, pattern_lines, len(proofs), proof_fields, len(chains), chain_fields))
     print("=" * 78)
     if not candidates:
-        print("✅ 零候选：卡面、证明与推理链上屏文本无残句、无研发记号")
+        print("✅ 零候选：卡面（含 nature/proposer/pattern_line）、证明与推理链上屏文本无残句、无研发记号")
         return 0
 
     print("🔍 候选 %d 条（人工复核；⛔ 不等于已确认缺陷）:" % len(candidates))
