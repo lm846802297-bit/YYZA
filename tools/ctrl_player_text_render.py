@@ -2,14 +2,16 @@
 # -*- coding: utf-8 -*-
 """tools/ctrl_player_text_render.py —— check_player_text_render.py 的阳性对照（2026-12-14）
 
-六段：
-  ① 基线：真卡库＋真推理链＋真系统脚本＋真 Pattern 剧场 ⇒ 期望 rc=0（零候选），扫描面含推理链 21 条、
-     pattern_line 10 条、演出标题/行 20 字段、演出固定文案 18 条与回访追记 44 条。
+七段：
+  ① 基线：真卡库＋真推理链＋真系统脚本＋真 Pattern 剧场＋真 screens/systems ⇒ 期望 rc=0（零候选），
+     扫描面含推理链 21 条、pattern_line 10 条、演出标题/行 20 字段、演出固定文案 18 条、
+     全仓 UI 固定文案 1454 条／118 文件与回访追记 44 条。
   ② 注入卡库：临时卡库塞一条 `。残句测试`＋坏 `pattern_line` ⇒ 期望 rc=1 且输出含「行首标点/英文占位」并点名 pattern_line。
   ③ 注入推理链：临时 reasoning_chains.rpy 塞一条坏推导 `(, , Modus Ponens)` ⇒ 期望 rc=1 且命中 RC_ZZ_BAD。
   ④ 注入追记：临时 hypothesis_system.rpy 把 AP-A1 换成 `——TODO 占位` ⇒ 期望 rc=1 且点名 AP-A1／revisited_note／英文占位。
   ⑤ 注入演出文案：临时 pattern_theatre.rpy 把 `被划掉的假设` 改成带 TODO ⇒ 期望 rc=1 且点名 PT_STATIC／英文占位。
-  ⑥ 还原：临时文件删除，真卡库、真推理链、真系统脚本与真 Pattern 剧场 md5 不变。
+  ⑥ 注入全仓 UI 文案：临时 screen 文件（PTR_SCREEN_EXTRA）塞一条 `text "TODO 残句"` ⇒ 期望 rc=1 且点名 SCREEN_STATIC／英文占位。
+  ⑦ 还原：临时文件删除，真卡库、真推理链、真系统脚本与真 Pattern 剧场 md5 不变。
 
 ⛔ 只读真卡库；注入只写 %TEMP%。退出码 0=全过｜1=对照失败。
 """
@@ -41,7 +43,7 @@ def md5(path):
     return h.hexdigest()
 
 
-def run(cards_path=None, chains_path=None, system_path=None, pattern_theatre_path=None):
+def run(cards_path=None, chains_path=None, system_path=None, pattern_theatre_path=None, screen_extra=None):
     env = dict(os.environ)
     if cards_path:
         env["PTR_CARDS"] = str(cards_path)
@@ -51,6 +53,8 @@ def run(cards_path=None, chains_path=None, system_path=None, pattern_theatre_pat
         env["PTR_SYSTEM"] = str(system_path)
     if pattern_theatre_path:
         env["PTR_PATTERN_THEATRE"] = str(pattern_theatre_path)
+    if screen_extra:
+        env["PTR_SCREEN_EXTRA"] = str(screen_extra)
     p = subprocess.run([sys.executable, "-X", "utf8", str(CHECKER)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -63,11 +67,13 @@ def main():
     pt_before = md5(PATTERN_THEATRE)
     rc0, out0 = run()
     ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0 and "pattern_line 10 条" in out0
-           and "回访追记 44 条" in out0 and "演出标题/行 20 字段" in out0 and "演出固定文案 18 条" in out0)
-    print("① 基线    rc=%d  零候选=%s  推理链面=%s  pattern_line面=%s  追记面=%s  演出面=%s  %s"
+           and "回访追记 44 条" in out0 and "演出标题/行 20 字段" in out0 and "演出固定文案 18 条" in out0
+           and "全仓 UI 固定文案 1454 条／118 文件" in out0)
+    ok0_all = "全仓 UI 固定文案 1454 条／118 文件" in out0
+    print("① 基线    rc=%d  零候选=%s  推理链面=%s  pattern_line面=%s  追记面=%s  演出面=%s  全仓文案面=%s  %s"
           % (rc0, "零候选" in out0, "推理链 21 条" in out0, "pattern_line 10 条" in out0,
              "回访追记 44 条" in out0, ("演出标题/行 20 字段" in out0 and "演出固定文案 18 条" in out0),
-             "PASS" if ok0 else "FAIL"))
+             ok0_all, "PASS" if ok0 else "FAIL"))
 
     src = io.open(CARDS, encoding="utf-8").read()
     marker = "SOLUTION_CARDS = {"
@@ -144,14 +150,26 @@ def main():
     except OSError:
         pass
 
+    xtmp = Path(tempfile.mkdtemp(prefix="yyza_ptr_screen_")) / "yyza_ptr_screen.rpy"
+    xtmp.write_text('screen yyza_ptr_screen():\n    text "TODO 残句"\n', encoding="utf-8")
+    rc5, out5 = run(screen_extra=xtmp)
+    ok5 = (rc5 == 1 and "SCREEN_STATIC" in out5 and "英文占位" in out5)
+    print("⑥ 全仓 UI 文案注入    rc=%d  命中 SCREEN_STATIC=%s  命中英文占位=%s  %s"
+          % (rc5, "SCREEN_STATIC" in out5, "英文占位" in out5, "PASS" if ok5 else "FAIL"))
+    try:
+        xtmp.unlink()
+        xtmp.parent.rmdir()
+    except OSError:
+        pass
+
     after = md5(CARDS)
     chains_after = md5(CHAINS)
     system_after = md5(SYSTEM)
     pt_after = md5(PATTERN_THEATRE)
-    ok5 = (before == after and chains_before == chains_after and system_before == system_after
+    ok6 = (before == after and chains_before == chains_after and system_before == system_after
            and pt_before == pt_after)
-    print("⑥ 还原    真卡库/真推理链/真系统脚本/真 Pattern 剧场 md5 %s  %s" % ("不变" if ok5 else "变了！", "PASS" if ok5 else "FAIL"))
-    return 0 if (ok0 and ok1 and ok2 and ok3 and ok4 and ok5) else 1
+    print("⑦ 还原    真卡库/真推理链/真系统脚本/真 Pattern 剧场 md5 %s  %s" % ("不变" if ok6 else "变了！", "PASS" if ok6 else "FAIL"))
+    return 0 if (ok0 and ok1 and ok2 and ok3 and ok4 and ok5 and ok6) else 1
 
 
 if __name__ == "__main__":

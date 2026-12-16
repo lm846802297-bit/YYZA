@@ -14,7 +14,8 @@
 （证明字段走 reasoning_chain_ui.rpy 的 rc_player_chain_proof_text），卡面附字段
 nature/proposer 与 10 条 pattern_line（走 pattern_theatre.rpy 的 pt_player_line），
 P 卡演出标题/行（按 pattern_theatre.rpy 的 PATTERN_ORDER 显式覆盖，含隐藏卡边缘）
-与演出 screen 固定文案literal（pattern_theatre.rpy 的 text/textbutton 字面量），
+与演出 screen 固定文案 literal（pattern_theatre.rpy 的 text/textbutton 字面量），
+全仓 screens/ 与 systems/ 的 text/textbutton 固定文案（pattern_theatre.rpy 除外，单独计），
 以及 44 条回访追记（AP_REVISITED_NOTES 43 条＋P-P3 特例，走 hypothesis_system.rpy
 的 hs_revisited_note 真函数模拟 revisited 态），
 最后按可疑模式扫残句。清洗规则改了，本器自动跟着变（单一事实源）。
@@ -30,7 +31,7 @@ P 卡演出标题/行（按 pattern_theatre.rpy 的 PATTERN_ORDER 显式覆盖�
   PT-6 标点病：行首标点、连续标点。
   PT-7 结构残：括号不配对（`（` 数 ≠ `）` 数）、句末悬空（以「，」「：」「、」收尾）。
 
-退出码：0=零候选｜1=有候选（人工复核）｜2=扫描面异常（函数取不到/卡数<350/追记<40）。
+退出码：0=零候选｜1=有候选（人工复核）｜2=扫描面异常（函数取不到/卡数<350/追记<40/全仓 UI 文案面塌）。
 
 【阳性对照】tools/ctrl_player_text_render.py —— 注入一条残句必红、还原后必绿。
 """
@@ -53,6 +54,8 @@ PROOFS = Path(os.environ.get("PTR_PROOFS") or (ROOT / "YYZA" / "game" / "data" /
 CHAINS = Path(os.environ.get("PTR_CHAINS") or (ROOT / "YYZA" / "game" / "data" / "reasoning_chains.rpy"))
 RC_UI = Path(os.environ.get("PTR_RC_UI") or (ROOT / "YYZA" / "game" / "screens" / "reasoning_chain_ui.rpy"))
 PATTERN_THEATRE = Path(os.environ.get("PTR_PATTERN_THEATRE") or (ROOT / "YYZA" / "game" / "systems" / "pattern_theatre.rpy"))
+SCREENS_DIR = ROOT / "YYZA" / "game" / "screens"
+SYSTEMS_DIR = ROOT / "YYZA" / "game" / "systems"
 
 MIN_CARDS = 350
 MIN_PROOFS = 60
@@ -60,6 +63,8 @@ MIN_CHAINS = 20
 MIN_PATTERN_LINES = 10
 MIN_PATTERN_ORDER = 10
 MIN_PATTERN_STATIC = 12
+MIN_SCREEN_FILES = 90
+MIN_SCREEN_COPY = 1200
 MIN_REVISITED_NOTES = 40
 
 PATTERNS = [
@@ -112,6 +117,17 @@ PROOF_STRICT_PATTERNS = [
     (r"不得入库|P 家族|M-\d+", "研发口径"),
 ]
 PROOF_STRICT_COMPILED = [(re.compile(p), name) for p, name in PROOF_STRICT_PATTERNS]
+# 2026-12-16 F03 第十轮：全仓 screen 固定文案有大量「标签：」型文本（如「依据：」后接独立
+# text 节点），句末冒号不按「句末悬空」报；「方向（不是结论）」这类正常词不按断句残括号报。
+SCREEN_STRICT_PATTERNS = [
+    (r"(?:[：:＝是与同和为把将被对在从及或]|(?<!方)向)\s*（", "断句残括号"),
+    (r"它把的|它是的|为什么的|把的|[（(]\s*的", "断句残句"),
+    (r"（\s*）|（\s+[^）]*）", "空/带空括号"),
+    (r"与-[a-zA-Z]|与关系是竞争", "碎编号"),
+    (r"不得入库|P 家族|M-\d+", "研发口径"),
+]
+SCREEN_STRICT_COMPILED = [(re.compile(p), name) for p, name in SCREEN_STRICT_PATTERNS]
+SCREEN_LITERAL_RE = re.compile(r'^\s*(?:text|textbutton)\s+"((?:[^"\\]|\\.)*)"')
 PROOF_FUNCS = (
     "solution_proof_qed",
     "solution_proof_scrub_ids",
@@ -184,6 +200,45 @@ def _load_pattern_meta():
         if mm:
             static.append(mm.group(1).replace('\\"', '"'))
     return order, static
+
+
+def _iter_screen_static():
+    """扫 YYZA/game/{screens,systems}/*.rpy 的 text/textbutton 固定字面量（pattern_theatre 除外）。"""
+    files = []
+    for d in (SCREENS_DIR, SYSTEMS_DIR):
+        if d.exists():
+            files.extend(sorted(d.glob("*.rpy")))
+    extra = os.environ.get("PTR_SCREEN_EXTRA")
+    if extra:
+        ep = Path(extra)
+        if ep.exists():
+            files.append(ep)
+    pt_res = PATTERN_THEATRE.resolve() if PATTERN_THEATRE.exists() else None
+    entries = []
+    files_n = 0
+    for f in files:
+        try:
+            if pt_res is not None and f.resolve() == pt_res:
+                continue
+        except OSError:
+            pass
+        try:
+            txt = f.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        got = 0
+        for lineno, line in enumerate(txt.splitlines(), 1):
+            mm = SCREEN_LITERAL_RE.match(line)
+            if not mm:
+                continue
+            s = mm.group(1).replace('\\"', '"')
+            if not s.strip():
+                continue
+            entries.append((f.name, lineno, s))
+            got += 1
+        if got:
+            files_n += 1
+    return files_n, len(entries), entries
 
 
 def _load_revisited_funcs():
@@ -503,6 +558,30 @@ def main():
                 candidates.append(("PT_STATIC", "static_%d" % i, label, out[:110]))
                 break
 
+    # 全仓 screens/ 与 systems/ 的 text/textbutton 固定文案（pattern_theatre 已在上面单列）。
+    # 标签型「依据：」允许以冒号收尾；其余模式同通用＋screen 专用 strict（避开「方向（」误报）。
+    screen_files_n, screen_copy_n, screen_entries = _iter_screen_static()
+    if screen_files_n < MIN_SCREEN_FILES or screen_copy_n < MIN_SCREEN_COPY:
+        print("⛔ 扫描面异常：全仓 UI 固定文案只扫到 %d 个文件／%d 条（下限 %d／%d）"
+              % (screen_files_n, screen_copy_n, MIN_SCREEN_FILES, MIN_SCREEN_COPY))
+        return 2
+    screen_static_fields = 0
+    for fname, lineno, out in screen_entries:
+        if not out.strip():
+            continue
+        screen_static_fields += 1
+        loc = "%s:%d" % (fname, lineno)
+        if out.count("（") != out.count("）"):
+            candidates.append(("SCREEN_STATIC", loc, "括号不配对", out[:110]))
+            continue
+        if out.rstrip()[-1:] in ("，", "、", "；"):
+            candidates.append(("SCREEN_STATIC", loc, "句末悬空", out[:110]))
+            continue
+        for rx, label in COMPILED + SCREEN_STRICT_COMPILED:
+            if rx.search(out):
+                candidates.append(("SCREEN_STATIC", loc, label, out[:110]))
+                break
+
     notes, note_fn = _load_revisited_funcs()
     if notes is None or note_fn is None:
         print("⛔ 扫描面异常：取不到 AP_REVISITED_NOTES 或 hs_revisited_note（%s）" % SYSTEM)
@@ -633,11 +712,11 @@ def main():
 
     print("=" * 78)
     print("check_player_text_render —— 卡面/证明上屏后残句与研发记号")
-    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ pattern_line %d 条｜ 演出标题/行 %d 字段｜ 演出固定文案 %d 条｜ 回访追记 %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
-          % (len(cards), len(cards) - hidden, hidden, pattern_lines, pattern_title_fields, pattern_static_fields, revisited_fields, len(proofs), proof_fields, len(chains), chain_fields))
+    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ pattern_line %d 条｜ 演出标题/行 %d 字段｜ 演出固定文案 %d 条｜ 全仓 UI 固定文案 %d 条／%d 文件｜ 回访追记 %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
+          % (len(cards), len(cards) - hidden, hidden, pattern_lines, pattern_title_fields, pattern_static_fields, screen_static_fields, screen_files_n, revisited_fields, len(proofs), proof_fields, len(chains), chain_fields))
     print("=" * 78)
     if not candidates:
-        print("✅ 零候选：卡面（含 nature/proposer/pattern_line）、Pattern 演出标题/固定文案、回访追记、证明与推理链上屏文本无残句、无研发记号")
+        print("✅ 零候选：卡面（含 nature/proposer/pattern_line）、Pattern 演出标题/固定文案、全仓 UI 固定文案、回访追记、证明与推理链上屏文本无残句、无研发记号")
         return 0
 
     print("🔍 候选 %d 条（人工复核；⛔ 不等于已确认缺陷）:" % len(candidates))
