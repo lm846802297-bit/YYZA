@@ -139,6 +139,19 @@ label dot_card_gate_matrix:
     $ _qa_narrative_ids = ("U5-M9", "U6-F8", "U6-F10", "U6-M6", "U6-S6", "U7-M9")
     $ _qa_narrative_rejectable = [hs_can_reject(s) for s in _qa_narrative_ids]
     $ _qa_narrative_submit = [hs_submit(s)["result"] for s in _qa_narrative_ids]
+
+    # ⑯ F01 第九批：U2-M15/U2-S5 可被驳回但玩家可见文本不得泄底或带研发备注；U2-W1/W2 不得被彻底驳回
+    $ store.collected = ["H05"]
+    $ _qa_u2m15_rejectable = hs_can_reject("U2-M15")
+    $ _qa_u2m15_submit = hs_submit("U2-M15")
+    $ _qa_u2m15_text = hs_player_text(" ".join(SOLUTION_CARDS["U2-M15"].get("rebuttals", [])))
+    $ store.collected = ["H08", "U16"]
+    $ _qa_u2s5_rejectable = hs_can_reject("U2-S5")
+    $ _qa_u2s5_submit = hs_submit("U2-S5")
+    $ _qa_u2s5_text = hs_player_text(" ".join(SOLUTION_CARDS["U2-S5"].get("rebuttals", [])))
+    $ store.collected = ["H05", "H33"]
+    $ _qa_b9_whys = [hs_can_reject(s) for s in ("U2-W1", "U2-W2")]
+    $ _qa_b9_why_submit = [hs_submit(s)["result"] for s in ("U2-W1", "U2-W2")]
     "QA gate done"
     return
 
@@ -180,6 +193,14 @@ testsuite dot_card_gate:
         assert eval not _qa_u2s13_before and _qa_u2s13_after
         assert eval not any(_qa_narrative_rejectable)
         assert eval all(r == "partial" for r in _qa_narrative_submit)
+        assert eval _qa_u2m15_rejectable
+        assert eval _qa_u2m15_submit["result"] == "rejected"
+        assert eval _qa_u2m15_text and "双头计" not in _qa_u2m15_text and "多侍摩" not in _qa_u2m15_text
+        assert eval _qa_u2s5_rejectable
+        assert eval _qa_u2s5_submit["result"] == "rejected"
+        assert eval _qa_u2s5_text and "官方" not in _qa_u2s5_text and "共犯" not in _qa_u2s5_text
+        assert eval not any(_qa_b9_whys)
+        assert eval all(r == "partial" for r in _qa_b9_why_submit)
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
