@@ -76,6 +76,12 @@ label dot_card_gate_matrix:
     $ _qa_drive_partial = hs_drive_state("U7-S2")
     $ store.collected = ["R05", "R06"]
     $ _qa_drive_full = hs_drive_state("U7-S2")
+
+    # ⑨ F01 第二批：U5 三张便条卡改挂现场锦书 H52，不再误挂后期无关的 U01/U03/U93
+    $ store.collected = ["U01", "U03", "U93"]
+    $ _qa_u5_note_old = [hs_drive_state(s) for s in ("U5-E11", "U5-E12", "U5-F1")]
+    $ store.collected = ["H52"]
+    $ _qa_u5_note_h52 = [hs_drive_state(s) for s in ("U5-E11", "U5-E12", "U5-F1")]
     "QA gate done"
     return
 
@@ -96,6 +102,8 @@ testsuite dot_card_gate:
         assert eval not _qa_u7e10_gated and _qa_u7e10_open
         assert eval not _qa_u7f6_gated and _qa_u7f6_open
         assert eval not _qa_u6f2_before and _qa_u6f2_after
+        assert eval all(s == "none" for s in _qa_u5_note_old)
+        assert eval all(s == "full" for s in _qa_u5_note_h52)
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
