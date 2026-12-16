@@ -10,7 +10,10 @@
 本器不复刻清洗逻辑，而是把 `hypothesis_system.rpy` 里的两个函数、
 `solution_proofs.rpy` 里的证明清洗函数**原样取出来执行**（去缩进后 exec），
 再对全部可见卡与 67 条 proof 的 title/summary/rebuttals/steps/公理/推导等字段
-逐条「模拟上屏」，并扫 21 条推理链（REASONING_CHAINS）的提示/结论/步骤/证明文本
+逐条「模拟上屏」；其中可驳回卡（与 `hs_can_reject` 同口径：有 drive/rebuttals、
+非 HS_SUPPORT_ONLY、非不可证伪、proof kind 非开放类）清洗后的 rebuttals
+另过 STRICT 残句模式（2026-12-17 第十五批补），避免支撑卡永不展示的反证被误扫。
+并扫 21 条推理链（REASONING_CHAINS）的提示/结论/步骤/证明文本
 （证明字段走 reasoning_chain_ui.rpy 的 rc_player_chain_proof_text），卡面附字段
 nature/proposer 与 10 条 pattern_line（走 pattern_theatre.rpy 的 pt_player_line），
 P 卡演出标题/行（按 pattern_theatre.rpy 的 PATTERN_ORDER 显式覆盖，含隐藏卡边缘）
@@ -66,6 +69,8 @@ MIN_PATTERN_STATIC = 12
 MIN_SCREEN_FILES = 90
 MIN_SCREEN_COPY = 1200
 MIN_REVISITED_NOTES = 40
+MIN_REJECTABLE_CARDS = 120
+MIN_REBUTTAL_FIELDS = 150
 
 PATTERNS = [
     (r"（\s*的", "括号残句"),
@@ -98,8 +103,8 @@ PROOF_PATTERNS = [
 PROOF_COMPILED = [(re.compile(p), name) for p, name in PROOF_PATTERNS]
 
 # 2026-12-16 F03 第五轮：摘要/标题里删号后常见的断句残括号与残句。
-# 只用于 title/summary（摘要必上屏）；反证只在可驳回卡上屏，若放宽到全部卡
-# 会把永远不展示的支撑卡反证也扫进来，故另在回归测试里按 can_reject 精确守。
+# 只用于 title/summary；反证只在可驳回卡上屏，2026-12-17 第十五批起另按
+# hs_can_reject 同口径筛出可驳回卡，对其清洗后的 rebuttals 也套 STRICT。
 STRICT_PATTERNS = [
     (r"[：:＝是与同和为把将被对在从向及或]\s*（", "断句残括号"),
     (r"它把的|它是的|为什么的|把的|[（(]\s*的", "断句残句"),
@@ -168,6 +173,28 @@ def _load_funcs():
             print("⛔ 函数抽取/编译失败 %s: %r" % (name, exc))
             return None
     return ns
+
+
+def _load_support_only():
+    """从 hypothesis_system.rpy 解析 HS_SUPPORT_ONLY 集合（与运行时同源）。"""
+    if not SYSTEM.exists():
+        return None
+    src = SYSTEM.read_text(encoding="utf-8")
+    m = re.search(r"HS_SUPPORT_ONLY\s*=\s*frozenset\(\((.*?)\)\)", src, re.S)
+    if not m:
+        return None
+    return set(re.findall(r'"([^"]+)"', m.group(1)))
+
+
+def _proof_kind_for_card(proofs, sid):
+    """与 solution_proof(sid) 同口径：AP-X→A-X，AP-→A-P-，其余原样。"""
+    if sid.startswith("AP-X"):
+        pid = "A-" + sid[3:]
+    elif sid.startswith("AP-"):
+        pid = "A-P-" + sid[3:]
+    else:
+        pid = sid
+    return str((proofs.get(pid) or {}).get("kind", ""))
 
 
 def _load_pattern_line_func(player_text):
@@ -618,6 +645,44 @@ def main():
         print("⛔ 扫描面异常：只解析到 %d 条 proof（下限 %d）" % (len(proofs), MIN_PROOFS))
         return 2
 
+    # 2026-12-17 第十五批：可驳回卡的反证会真实展示，但 ⛔ 不能把所有卡的反证都套 STRICT
+    # （HS_SUPPORT_ONLY 等支撑卡永不展示反证，会引入无关候选）。按 hs_can_reject 同口径
+    # 精确筛选后，对清洗后的 rebuttals 另过 STRICT 残句模式。
+    support_only = _load_support_only()
+    if support_only is None:
+        print("⛔ 扫描面异常：解析不到 HS_SUPPORT_ONLY（%s）" % SYSTEM)
+        return 2
+    rejectable_cards = 0
+    rebuttal_fields = 0
+    for sid, seg in cards:
+        _status = _get(seg, "status")
+        if "⛔" in _status or "pending" in _status or "not_implemented" in _status:
+            continue
+        raw_rbs = _get_list(seg, "rebuttals")
+        if not (_get_list(seg, "drive") and raw_rbs):
+            continue
+        if "不可证伪" in _get(seg, "nature") or sid in support_only:
+            continue
+        if _proof_kind_for_card(proofs, sid) in ("open", "unfalsifiable", "pending", "boundary", "fact"):
+            continue
+        _raw = [r.strip() for r in raw_rbs if r.strip()]
+        if _raw and all(any(mark in r for mark in ("设计内豁免", "不可证伪")) for r in _raw):
+            continue
+        rejectable_cards += 1
+        for i, rb in enumerate(raw_rbs, 1):
+            out = player_text(rb)
+            if not out.strip():
+                continue
+            rebuttal_fields += 1
+            for rx, label in STRICT_COMPILED:
+                if rx.search(out):
+                    candidates.append((sid, "rebuttal%d" % i, label, out[:110]))
+                    break
+    if rejectable_cards < MIN_REJECTABLE_CARDS or rebuttal_fields < MIN_REBUTTAL_FIELDS:
+        print("⛔ 扫描面异常：可驳回卡只扫到 %d 张／反证字段 %d 个（下限 %d／%d）"
+              % (rejectable_cards, rebuttal_fields, MIN_REJECTABLE_CARDS, MIN_REBUTTAL_FIELDS))
+        return 2
+
     proof_fields = 0
     for pid in sorted(proofs):
         pf = proofs[pid]
@@ -712,8 +777,8 @@ def main():
 
     print("=" * 78)
     print("check_player_text_render —— 卡面/证明上屏后残句与研发记号")
-    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ pattern_line %d 条｜ 演出标题/行 %d 字段｜ 演出固定文案 %d 条｜ 全仓 UI 固定文案 %d 条／%d 文件｜ 回访追记 %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
-          % (len(cards), len(cards) - hidden, hidden, pattern_lines, pattern_title_fields, pattern_static_fields, screen_static_fields, screen_files_n, revisited_fields, len(proofs), proof_fields, len(chains), chain_fields))
+    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ 可驳回卡 %d／反证字段 %d｜ pattern_line %d 条｜ 演出标题/行 %d 字段｜ 演出固定文案 %d 条｜ 全仓 UI 固定文案 %d 条／%d 文件｜ 回访追记 %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
+          % (len(cards), len(cards) - hidden, hidden, rejectable_cards, rebuttal_fields, pattern_lines, pattern_title_fields, pattern_static_fields, screen_static_fields, screen_files_n, revisited_fields, len(proofs), proof_fields, len(chains), chain_fields))
     print("=" * 78)
     if not candidates:
         print("✅ 零候选：卡面（含 nature/proposer/pattern_line）、Pattern 演出标题/固定文案、全仓 UI 固定文案、回访追记、证明与推理链上屏文本无残句、无研发记号")
