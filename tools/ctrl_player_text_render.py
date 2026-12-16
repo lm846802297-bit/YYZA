@@ -2,12 +2,14 @@
 # -*- coding: utf-8 -*-
 """tools/ctrl_player_text_render.py —— check_player_text_render.py 的阳性对照（2026-12-14）
 
-五段：
-  ① 基线：真卡库＋真推理链＋真系统脚本 ⇒ 期望 rc=0（零候选），扫描面含推理链 21 条、pattern_line 10 条与回访追记 44 条。
+六段：
+  ① 基线：真卡库＋真推理链＋真系统脚本＋真 Pattern 剧场 ⇒ 期望 rc=0（零候选），扫描面含推理链 21 条、
+     pattern_line 10 条、演出标题/行 20 字段、演出固定文案 18 条与回访追记 44 条。
   ② 注入卡库：临时卡库塞一条 `。残句测试`＋坏 `pattern_line` ⇒ 期望 rc=1 且输出含「行首标点/英文占位」并点名 pattern_line。
   ③ 注入推理链：临时 reasoning_chains.rpy 塞一条坏推导 `(, , Modus Ponens)` ⇒ 期望 rc=1 且命中 RC_ZZ_BAD。
   ④ 注入追记：临时 hypothesis_system.rpy 把 AP-A1 换成 `——TODO 占位` ⇒ 期望 rc=1 且点名 AP-A1／revisited_note／英文占位。
-  ⑤ 还原：临时文件删除，真卡库、真推理链与真系统脚本 md5 不变。
+  ⑤ 注入演出文案：临时 pattern_theatre.rpy 把 `被划掉的假设` 改成带 TODO ⇒ 期望 rc=1 且点名 PT_STATIC／英文占位。
+  ⑥ 还原：临时文件删除，真卡库、真推理链、真系统脚本与真 Pattern 剧场 md5 不变。
 
 ⛔ 只读真卡库；注入只写 %TEMP%。退出码 0=全过｜1=对照失败。
 """
@@ -28,6 +30,7 @@ CHECKER = Path(__file__).with_name("check_player_text_render.py")
 CARDS = ROOT / "YYZA" / "game" / "data" / "solution_cards.rpy"
 CHAINS = ROOT / "YYZA" / "game" / "data" / "reasoning_chains.rpy"
 SYSTEM = ROOT / "YYZA" / "game" / "systems" / "hypothesis_system.rpy"
+PATTERN_THEATRE = ROOT / "YYZA" / "game" / "systems" / "pattern_theatre.rpy"
 
 
 def md5(path):
@@ -38,7 +41,7 @@ def md5(path):
     return h.hexdigest()
 
 
-def run(cards_path=None, chains_path=None, system_path=None):
+def run(cards_path=None, chains_path=None, system_path=None, pattern_theatre_path=None):
     env = dict(os.environ)
     if cards_path:
         env["PTR_CARDS"] = str(cards_path)
@@ -46,6 +49,8 @@ def run(cards_path=None, chains_path=None, system_path=None):
         env["PTR_CHAINS"] = str(chains_path)
     if system_path:
         env["PTR_SYSTEM"] = str(system_path)
+    if pattern_theatre_path:
+        env["PTR_PATTERN_THEATRE"] = str(pattern_theatre_path)
     p = subprocess.run([sys.executable, "-X", "utf8", str(CHECKER)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
@@ -55,9 +60,14 @@ def main():
     before = md5(CARDS)
     chains_before = md5(CHAINS)
     system_before = md5(SYSTEM)
+    pt_before = md5(PATTERN_THEATRE)
     rc0, out0 = run()
-    ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0 and "pattern_line 10 条" in out0 and "回访追记 44 条" in out0)
-    print("① 基线    rc=%d  零候选=%s  推理链面=%s  pattern_line面=%s  追记面=%s  %s" % (rc0, "零候选" in out0, "推理链 21 条" in out0, "pattern_line 10 条" in out0, "回访追记 44 条" in out0, "PASS" if ok0 else "FAIL"))
+    ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0 and "pattern_line 10 条" in out0
+           and "回访追记 44 条" in out0 and "演出标题/行 20 字段" in out0 and "演出固定文案 18 条" in out0)
+    print("① 基线    rc=%d  零候选=%s  推理链面=%s  pattern_line面=%s  追记面=%s  演出面=%s  %s"
+          % (rc0, "零候选" in out0, "推理链 21 条" in out0, "pattern_line 10 条" in out0,
+             "回访追记 44 条" in out0, ("演出标题/行 20 字段" in out0 and "演出固定文案 18 条" in out0),
+             "PASS" if ok0 else "FAIL"))
 
     src = io.open(CARDS, encoding="utf-8").read()
     marker = "SOLUTION_CARDS = {"
@@ -118,12 +128,30 @@ def main():
     except OSError:
         pass
 
+    psrc = io.open(PATTERN_THEATRE, encoding="utf-8").read()
+    old_pt = 'text "被划掉的假设":'
+    assert old_pt in psrc, "注入点缺失：pattern_theatre 固定文案"
+    injected_p = psrc.replace(old_pt, 'text "被划掉的假设 TODO":', 1)
+    ptmp = Path(tempfile.mkdtemp(prefix="yyza_ptr_pt_")) / "pattern_theatre.rpy"
+    ptmp.write_text(injected_p, encoding="utf-8")
+    rc4, out4 = run(pattern_theatre_path=ptmp)
+    ok4 = (rc4 == 1 and "PT_STATIC" in out4 and "英文占位" in out4)
+    print("⑤ 演出文案注入    rc=%d  命中 PT_STATIC=%s  命中英文占位=%s  %s"
+          % (rc4, "PT_STATIC" in out4, "英文占位" in out4, "PASS" if ok4 else "FAIL"))
+    try:
+        ptmp.unlink()
+        ptmp.parent.rmdir()
+    except OSError:
+        pass
+
     after = md5(CARDS)
     chains_after = md5(CHAINS)
     system_after = md5(SYSTEM)
-    ok4 = before == after and chains_before == chains_after and system_before == system_after
-    print("⑤ 还原    真卡库/真推理链/真系统脚本 md5 %s  %s" % ("不变" if ok4 else "变了！", "PASS" if ok4 else "FAIL"))
-    return 0 if (ok0 and ok1 and ok2 and ok3 and ok4) else 1
+    pt_after = md5(PATTERN_THEATRE)
+    ok5 = (before == after and chains_before == chains_after and system_before == system_after
+           and pt_before == pt_after)
+    print("⑥ 还原    真卡库/真推理链/真系统脚本/真 Pattern 剧场 md5 %s  %s" % ("不变" if ok5 else "变了！", "PASS" if ok5 else "FAIL"))
+    return 0 if (ok0 and ok1 and ok2 and ok3 and ok4 and ok5) else 1
 
 
 if __name__ == "__main__":

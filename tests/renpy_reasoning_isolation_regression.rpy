@@ -316,6 +316,19 @@ label dot_revisited_note_copy:
     "QA revisited note copy"
     return
 
+label dot_pattern_theatre_copy:
+    $ main_menu = False
+    python:
+        _qa_pt_ids = [str(_qa_e[0] or "") for _qa_e in PATTERN_LINES]
+        _qa_pt_titles = [hs_player_title(str(_qa_e or "")) for _qa_e in PATTERN_TITLES]
+        _qa_pt_lines = [pt_player_line(_qa_e[1]) for _qa_e in PATTERN_LINES]
+        _qa_pt_bad = []
+        for _qa_t in _qa_pt_titles + _qa_pt_lines:
+            if (not str(_qa_t).strip()) or ("TODO" in str(_qa_t)) or ("TBD" in str(_qa_t)):
+                _qa_pt_bad.append(str(_qa_t))
+    "QA pattern theatre copy"
+    return
+
 testsuite dot_card_sources:
     testcase separate_suspects:
         run Start("dot_separate_suspects")
@@ -402,3 +415,14 @@ testsuite dot_card_sources:
         assert eval "始终没人开过" in _qa_rev_all["AP-X2"]
         assert eval "十部作品" in _qa_rev_all["AP-B2"]
         assert eval all("TODO" not in _v and "TBD" not in _v for _v in _qa_rev_all.values())
+
+    testcase pattern_theatre_copy_is_clean:
+        run Start("dot_pattern_theatre_copy")
+        advance until "QA pattern theatre copy" timeout 12.0
+        assert eval len(_qa_pt_titles) == 10 and len(_qa_pt_lines) == 10
+        assert eval all(str(_x).strip() for _x in _qa_pt_ids) and all(str(_x).strip() for _x in _qa_pt_titles + _qa_pt_lines)
+        assert eval not _qa_pt_bad
+        assert eval _qa_pt_titles[0] == hs_player_title(SOLUTION_CARDS["P-P1"]["title"])
+        assert eval _qa_pt_titles[7] == hs_player_title(SOLUTION_CARDS["P-P5"]["title"])
+        assert eval "双胞胎共谋" in _qa_pt_titles[0] and "木更津代言" in _qa_pt_titles[7]
+        assert eval all(("U-1" not in _x) and ("L5" not in _x) and ("M-01" not in _x) and ("D-01" not in _x) for _x in _qa_pt_lines)

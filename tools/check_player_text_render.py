@@ -13,6 +13,8 @@
 逐条「模拟上屏」，并扫 21 条推理链（REASONING_CHAINS）的提示/结论/步骤/证明文本
 （证明字段走 reasoning_chain_ui.rpy 的 rc_player_chain_proof_text），卡面附字段
 nature/proposer 与 10 条 pattern_line（走 pattern_theatre.rpy 的 pt_player_line），
+P 卡演出标题/行（按 pattern_theatre.rpy 的 PATTERN_ORDER 显式覆盖，含隐藏卡边缘）
+与演出 screen 固定文案literal（pattern_theatre.rpy 的 text/textbutton 字面量），
 以及 44 条回访追记（AP_REVISITED_NOTES 43 条＋P-P3 特例，走 hypothesis_system.rpy
 的 hs_revisited_note 真函数模拟 revisited 态），
 最后按可疑模式扫残句。清洗规则改了，本器自动跟着变（单一事实源）。
@@ -56,6 +58,8 @@ MIN_CARDS = 350
 MIN_PROOFS = 60
 MIN_CHAINS = 20
 MIN_PATTERN_LINES = 10
+MIN_PATTERN_ORDER = 10
+MIN_PATTERN_STATIC = 12
 MIN_REVISITED_NOTES = 40
 
 PATTERNS = [
@@ -163,6 +167,23 @@ def _load_pattern_line_func(player_text):
     except Exception:  # noqa: BLE001
         return None
     return ns.get("pt_player_line")
+
+
+def _load_pattern_meta():
+    """从 pattern_theatre.rpy 解析 PATTERN_ORDER（演出卡顺序）与 screen 固定文案字面量。"""
+    if not PATTERN_THEATRE.exists():
+        return None, None
+    src = PATTERN_THEATRE.read_text(encoding="utf-8")
+    m = re.search(r"PATTERN_ORDER\s*=\s*\[(.*?)\]", src, re.S)
+    if not m:
+        return None, None
+    order = [x.replace('\\"', '"') for x in re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1))]
+    static = []
+    for line in src.splitlines():
+        mm = re.match(r'^\s*(?:text|textbutton)\s+"((?:[^"\\]|\\.)*)"', line)
+        if mm:
+            static.append(mm.group(1).replace('\\"', '"'))
+    return order, static
 
 
 def _load_revisited_funcs():
@@ -378,6 +399,17 @@ def main():
     if item_pt is None:
         print("⛔ 扫描面异常：取不到 pattern_theatre.rpy 的 pt_player_line（%s）" % PATTERN_THEATRE)
         return 2
+    pattern_order, pattern_static = _load_pattern_meta()
+    if pattern_order is None or pattern_static is None:
+        print("⛔ 扫描面异常：取不到 pattern_theatre.rpy 的 PATTERN_ORDER 或固定文案（%s）" % PATTERN_THEATRE)
+        return 2
+    if len(pattern_order) < MIN_PATTERN_ORDER:
+        print("⛔ 扫描面异常：PATTERN_ORDER 只解析到 %d 张（下限 %d）" % (len(pattern_order), MIN_PATTERN_ORDER))
+        return 2
+    if len(pattern_static) < MIN_PATTERN_STATIC:
+        print("⛔ 扫描面异常：只解析到 %d 条演出固定文案（下限 %d）" % (len(pattern_static), MIN_PATTERN_STATIC))
+        return 2
+    card_map = dict(cards)
     candidates = []
     hidden = 0
     pattern_lines = 0
@@ -424,6 +456,52 @@ def main():
     if pattern_lines < MIN_PATTERN_LINES:
         print("⛔ 扫描面异常：只扫到 %d 条 pattern_line（下限 %d）" % (pattern_lines, MIN_PATTERN_LINES))
         return 2
+
+    # Pattern 剧场按 PATTERN_ORDER 直接取卡（不看 hs_visible）——显式覆盖演出标题与行，
+    # 防「P 卡被标隐藏但剧场仍播 ⇒ 卡库循环跳过」的漏扫；同时以 hs_player_title 为单一来源。
+    pattern_title_fields = 0
+    for sid in pattern_order:
+        seg = card_map.get(sid)
+        if seg is None:
+            candidates.append((sid, "pattern_title", "演出卡缺失", ""))
+            continue
+        if not _get(seg, "pattern_line").strip():
+            candidates.append((sid, "pattern_line", "演出缺行", ""))
+            continue
+        out_title = player_title(_get(seg, "title"))
+        out_line = item_pt(_get(seg, "pattern_line"))
+        for field, out in (("pattern_title", out_title), ("pattern_line_theatre", out_line)):
+            if not out:
+                candidates.append((sid, field, "演出文本为空", ""))
+                continue
+            pattern_title_fields += 1
+            if out.count("（") != out.count("）"):
+                candidates.append((sid, field, "括号不配对", out[:110]))
+                continue
+            if out.rstrip()[-1:] in ("，", "：", "、", "；"):
+                candidates.append((sid, field, "句末悬空", out[:110]))
+                continue
+            for rx, label in COMPILED + STRICT_COMPILED:
+                if rx.search(out):
+                    candidates.append((sid, field, label, out[:110]))
+                    break
+
+    # pattern_theatre.rpy 的 screen 固定文案（text/textbutton 字面量）直接上屏，不走清洗函数。
+    pattern_static_fields = 0
+    for i, out in enumerate(pattern_static):
+        if not out.strip():
+            continue
+        pattern_static_fields += 1
+        if out.count("（") != out.count("）"):
+            candidates.append(("PT_STATIC", "static_%d" % i, "括号不配对", out[:110]))
+            continue
+        if out.rstrip()[-1:] in ("，", "：", "、", "；"):
+            candidates.append(("PT_STATIC", "static_%d" % i, "句末悬空", out[:110]))
+            continue
+        for rx, label in COMPILED + STRICT_COMPILED:
+            if rx.search(out):
+                candidates.append(("PT_STATIC", "static_%d" % i, label, out[:110]))
+                break
 
     notes, note_fn = _load_revisited_funcs()
     if notes is None or note_fn is None:
@@ -555,11 +633,11 @@ def main():
 
     print("=" * 78)
     print("check_player_text_render —— 卡面/证明上屏后残句与研发记号")
-    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ pattern_line %d 条｜ 回访追记 %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
-          % (len(cards), len(cards) - hidden, hidden, pattern_lines, revisited_fields, len(proofs), proof_fields, len(chains), chain_fields))
+    print("扫描面: 卡数 %d（可见 %d／隐藏 %d）｜ pattern_line %d 条｜ 演出标题/行 %d 字段｜ 演出固定文案 %d 条｜ 回访追记 %d 条｜ proof %d 条／文本字段 %d 个｜ 推理链 %d 条／文本字段 %d 个｜ 函数抽取 OK"
+          % (len(cards), len(cards) - hidden, hidden, pattern_lines, pattern_title_fields, pattern_static_fields, revisited_fields, len(proofs), proof_fields, len(chains), chain_fields))
     print("=" * 78)
     if not candidates:
-        print("✅ 零候选：卡面（含 nature/proposer/pattern_line）、回访追记、证明与推理链上屏文本无残句、无研发记号")
+        print("✅ 零候选：卡面（含 nature/proposer/pattern_line）、Pattern 演出标题/固定文案、回访追记、证明与推理链上屏文本无残句、无研发记号")
         return 0
 
     print("🔍 候选 %d 条（人工复核；⛔ 不等于已确认缺陷）:" % len(candidates))
