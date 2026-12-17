@@ -45,7 +45,8 @@ label dot_case_comparison:
     $ main_menu = False
     $ set_story_day(8)
     $ set_layer(5)
-    $ collected = ["H20", "H21", "R09", "R10", "R11", "H05", "H33", "H30", "R20", "R21", "U06", "R31", "H09", "H14"]
+    # P-P2 的现行 drive 为 H31/R19/R20/R21/U06；缺 H31/R19 时只能 partial。
+    $ collected = ["H20", "H21", "R09", "R10", "R11", "H05", "H33", "H30", "R20", "R21", "U06", "R31", "H09", "H14", "H31", "R19"]
     $ _qa_match = rc_try_complete("RC_L4_001", ["H21", "H20", "R09"])
     $ hs_submit_ui("U1-C1")
     $ hs_submit_ui("U3-E1")
@@ -54,6 +55,15 @@ label dot_case_comparison:
     $ hs_submit_ui("U7-M6")
     "QA one comparison"
     $ hs_submit_ui("P-P2")
+    # F01 修正真实 drive 后，P-P2 不再与 U1-C1 共享 H20；跨案图阈值改用隔离合成边验证，
+    # 不为凑旧测试把已纠正的线索映射改回去。
+    python:
+        collected.append("QA_CROSS_CLUE")
+        SOLUTION_CARDS["ZZ-QA-CROSS-V"] = dict(case="QAV", fam="QA", title="QA verified", summary="QA", rebuttals=[], drive=["QA_CROSS_CLUE"], layer=0, status="QA fixture")
+        SOLUTION_CARDS["ZZ-QA-CROSS-R"] = dict(case="QAR", fam="QA", title="QA rejected", summary="QA", rebuttals=[], drive=["QA_CROSS_CLUE"], layer=0, status="QA fixture")
+        hs_results["ZZ-QA-CROSS-V"] = "verified"
+        hs_results["ZZ-QA-CROSS-R"] = "rejected"
+        hs_check_achievements()
     "QA second comparison"
     return
 
@@ -61,7 +71,8 @@ label dot_reject_supports:
     $ main_menu = False
     $ set_story_day(8)
     $ set_layer(5)
-    $ collected = list({d for c in SOLUTION_CARDS.values() if c.get("case") != "C1" for d in c.get("drive", [])} | {"R10"})
+    # P-P7 的可见门是动态「未解之物全集」；只并各卡 drive 不能替代该集合。
+    $ collected = list({d for c in SOLUTION_CARDS.values() if c.get("case") != "C1" for d in c.get("drive", [])} | {"R10"} | set(unresolved_clue_ids()))
     $ _qa_support_issues = [s for s in sorted(HS_SUPPORT_ONLY) if s not in SOLUTION_CARDS or hs_can_reject(s) or hs_submit(s)["result"] == "rejected"]
     "QA all supporting cards"
     python:
