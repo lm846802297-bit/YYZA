@@ -1708,7 +1708,7 @@ init python:
         },
         "thorough": {
             "name": "全面思考者",
-            "desc": "提交过同一个案件的全部可见假设。",
+            "desc": "用证据检验过同一个案件的全部可见假设。",
             "trigger": "case_full >= 1",
         },
         "stubborn": {
@@ -1733,12 +1733,12 @@ init python:
         },
         "cross_case": {
             "name": "跨案推理者",
-            "desc": "在三个及以上的案件中提交过假设。",
+            "desc": "在三个及以上的案件中用证据检验过假设。",
             "trigger": "case_count >= 3",
         },
         "perfect_case": {
             "name": "完美案件",
-            "desc": "将某个案件的全部可见假设提交完毕。",
+            "desc": "将某个案件的全部可见假设用证据检验完毕。",
             "trigger": "case_full_any",
         },
         "speed_demon": {
