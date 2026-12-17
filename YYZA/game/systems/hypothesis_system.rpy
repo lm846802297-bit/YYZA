@@ -112,6 +112,7 @@ default hs_ai_reflect_fired = {}      # kg_id → True（本 run 该 KG 已发�
 
 init python:
     import time as _hs_time
+    from functools import lru_cache
 
     # ================================================================
     # 推理→线索反馈（跨系统 A·2026-09-29）
@@ -1103,7 +1104,7 @@ init python:
             _s = _s[:14] + "…"
         return _s
 
-    def hs_player_text(s):
+    def _hs_player_text_uncached(s):
         """玩家可见文本清洗（2026-10-07 四不准则）。
         洗掉：markdown **、开发批注句（含日期）、emoji、开发括注、**卡库编号**（括号内自包含
         （U2-F1）、行内「与 A6 同源」、缩写「-E11」）、原作行号 Lnnnn、层号 L1-L6、
@@ -1495,6 +1496,20 @@ init python:
         if re.fullmatch(r"[—\-–／/·、，。\s]*", _s):
             return ""
         return _s.strip()
+
+    @lru_cache(maxsize=4096)
+    def _hs_player_text_cached(s):
+        return _hs_player_text_uncached(s)
+
+    def hs_player_text(s):
+        # O02：清洗规则是纯字符串函数，而手帐每次切案/重绘都会重复处理同一批卡面。
+        # 只缓存字符串入参；不可哈希的异常入参退回原路径，避免影响调用方。
+        if not s:
+            return ""
+        try:
+            return _hs_player_text_cached(str(s))
+        except TypeError:
+            return _hs_player_text_uncached(str(s))
 
     def hs_player_title(s):
         """标题显示层清洗：去掉卡号、层号与研发括注（⛔ 不改数据）。"""

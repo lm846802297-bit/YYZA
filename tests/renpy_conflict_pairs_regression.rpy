@@ -1,6 +1,7 @@
-# O01 · 并读配对的「一次计算、多处共用」等价性与性能护栏（2026-12-15）
+# O01/O02 · 并读配对、按案计数与玩家文本清洗的等价性和性能护栏
 #   交接文档 O01 的验收点：合并计算后，列表/详情的 ⚡ 标记与逐卡自算必须完全一致；
-#   O02 的按案计数也必须与逐案重算一致。另加一条宽松耗时上限，防未来退回三重循环。
+#   O02 的按案计数也必须与逐案重算一致。2026-12-17 引擎内复测发现卡面文本清洗是
+#   比聚合函数更大的重复热点，因此固化纯文本缓存命中与宽松耗时上限。
 #   ⛔ 本文件只读卡库与统计函数，不写卡库、不改剧情。
 
 label dot_conflict_pairs_equivalence:
@@ -56,6 +57,31 @@ label dot_conflict_pairs_equivalence:
         _visible_n = len(_vis)
         _sample_n = len(_sample)
 
+        # O02 文本投影：模拟手帐列表对标题与摘要的显示层清洗。先预热，再测稳态。
+        def _project_visible_text():
+            _chars = 0
+            for _sid in _vis:
+                _card = SOLUTION_CARDS[_sid]
+                _chars += len(hs_player_title(_card.get("title", "")))
+                _chars += len(hs_player_text(_card.get("summary", "")))
+            return _chars
+
+        for _warm_i in range(3):
+            _text_chars = _project_visible_text()
+        _text_cache_info_before = _hs_player_text_cached.cache_info()
+        _text_t0 = time.perf_counter()
+        _text_chars = _project_visible_text()
+        _text_elapsed_ms = (time.perf_counter() - _text_t0) * 1000.0
+        _text_cache_info_after = _hs_player_text_cached.cache_info()
+        _text_cache_hits = _text_cache_info_after.hits - _text_cache_info_before.hits
+
+        # 缓存只是包了一层纯函数；抽样与未缓存实现逐字一致，防止缓存键/类型包装改文案。
+        _text_mismatch = []
+        for _sid in _sample[:20]:
+            _raw_summary = SOLUTION_CARDS[_sid].get("summary", "")
+            if hs_player_text(_raw_summary) != _hs_player_text_uncached(str(_raw_summary)):
+                _text_mismatch.append(_sid)
+
     "QA pairs measured"
     python:
         store.hs_results = {}
@@ -94,4 +120,15 @@ testsuite dot_conflict_pairs:
         #   只拦「退回三重循环」级别的退化，不拦机器差异与正常波动。
         #   真正的收益在界面侧：旧写法 204 行各算一次 = 每帧上百毫秒，现在整屏只算一次。
         assert eval _elapsed_ms < 100.0
+        advance until "QA pairs done" timeout 20.0
+
+    testcase player_text_projection_uses_pure_cache:
+        run Start("dot_conflict_pairs_equivalence")
+        advance until "QA pairs measured" timeout 40.0
+        assert eval _text_chars > 0
+        assert eval not _text_mismatch
+        # 364 张可见卡的标题+摘要在预热后应大量命中缓存；阈值只拦缓存整体失效。
+        assert eval _text_cache_hits >= len(_vis)
+        # 2026-12-17 实测中位数约 1.4 ms；给慢机器与测试环境留足余量。
+        assert eval _text_elapsed_ms < 50.0
         advance until "QA pairs done" timeout 20.0

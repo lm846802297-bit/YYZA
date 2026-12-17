@@ -160,13 +160,21 @@ def _load_funcs():
         return None
     src = SYSTEM.read_text(encoding="utf-8")
     parts = {}
-    for name in ("hs_player_text", "hs_player_title", "hs_proposer", "hs_short_nature"):
+    func_names = (
+        "_hs_player_text_uncached",
+        "_hs_player_text_cached",
+        "hs_player_text",
+        "hs_player_title",
+        "hs_proposer",
+        "hs_short_nature",
+    )
+    for name in func_names:
         code = _extract_func(src, name)
         if not code:
             return None
         parts[name] = code
     ns = {"re": re}
-    for name in ("hs_player_text", "hs_player_title", "hs_proposer", "hs_short_nature"):
+    for name in func_names:
         try:
             exec(compile(parts[name], "<%s>" % name, "exec"), ns)
         except Exception as exc:  # noqa: BLE001 - 解析失败必须判红，⛔ 不给跳过留后门
