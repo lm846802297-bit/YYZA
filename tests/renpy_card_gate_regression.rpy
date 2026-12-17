@@ -199,6 +199,13 @@ label dot_card_gate_matrix:
             s: " ".join(hs_player_text(str(r)) for r in SOLUTION_CARDS[s].get("rebuttals", []))
             for s in _qa_b15_ids
         }
+
+    # ㉒ F01 第二十批：并悬／未收敛／叙述读法／证据错配卡，线索齐套也不能硬驳回。
+    $ store.collected = ["H05", "H08", "H20", "H21", "H33", "H37", "U61"]
+    $ _qa_b20_open_ids = ("U1-C5", "U2-W3", "U2-W7", "U2-F6", "U2-F7", "U2-G13", "U2-M13")
+    $ _qa_b20_rejectable = [hs_can_reject(s) for s in _qa_b20_open_ids]
+    $ _qa_b20_drive = {s: hs_drive_state(s) for s in _qa_b20_open_ids}
+    $ _qa_b20_submit = [hs_submit(s)["result"] for s in _qa_b20_open_ids]
     "QA gate done"
     return
 
@@ -278,6 +285,9 @@ testsuite dot_card_gate:
         assert eval "不能据此排除：" in _qa_b15_texts["U1-C14"]
         assert eval all("另一种读法：" in _qa_b15_texts[s] for s in ("U2-F6", "U2-G13", "U3-F8"))
         assert eval "只是把原来的疑问换了一个说法" in _qa_b15_texts["P-P11"]
+        assert eval not any(_qa_b20_rejectable)
+        assert eval all(v == "full" for v in _qa_b20_drive.values())
+        assert eval all(r == "partial" for r in _qa_b20_submit)
 
     testcase p_spectrum_waits_for_layer_five:
         run Start("dot_card_gate_matrix")
