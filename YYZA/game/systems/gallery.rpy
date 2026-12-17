@@ -887,6 +887,8 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
     default sel_idx = 0
     default role_filter = initial_role   # 角色特写分类的角色筛选（"全部"/role code）
 
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
+
     add Solid("#0a0806")
 
     ## 顶部栏：CG/Music 切换 + 标题 + 关闭（2026-09-13 修复：xpos 40→100 避开左上角装饰 0-80）
@@ -928,7 +930,7 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
         null xfill True
 
         text "有翼之暗 · 档案":
-            size 18
+            size int(18 * _xs)
             xoffset -156
             color "#8a8075"
 
@@ -1074,7 +1076,7 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
                 text "▣ 点击大图全屏预览（Esc 返回）":
                     xalign 0.5
                     yalign 1.0
-                    size 16
+                    size int(16 * _xs)
                     color "#6a5f4a"
             else:
                 add Solid("#0a0806")
@@ -1082,11 +1084,11 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
                     xalign 0.5
                     yalign 0.5
                     color "#555"
-                    size 28
+                    size int(28 * _xs)
 
         ## 右栏：信息面板
         frame:
-            xsize 340
+            xsize 440
             ysize 880
             padding (20, 20)
             style "gallery_info_frame"
@@ -1097,11 +1099,11 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
                     $ cn = CG_CATALOG[sel][0]
                     $ ch = CG_CATALOG[sel][1]
                     text cn:
-                        size 32
+                        size int(32 * (1.0 + 0.42 * (_xs - 1.0)))
                         color "#ece7dd"
                         font gui.chapter_font
                     text ch:
-                        size 22
+                        size min(int(22 * _xs), 32)
                         color "#b8924a"
                     null height 8
                     if chapter == "角色特写" and role_filter != "全部":
@@ -1110,11 +1112,11 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
                             action SetScreenVariable("role_filter", "全部")
                             style "gallery_tab"
                     text "已在档案里":
-                        size 20
+                        size min(int(20 * _xs), 28)
                         color "#555"
                 else:
                     text "":
-                        size 28
+                        size int(28 * _xs)
                         color "#333"
 
     # 屏幕四角哥特角花（公共领域纹样，染金 #b8924a，2026-09-13）
@@ -1287,6 +1289,9 @@ screen music_gallery():
     default loop_mode = "single"  # single / list / shuffle
     default autoplay = False      # 2026-09-13：True=播完自动切曲（list/shuffle），手动停止后为 False
 
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _mg_row_h = int(56 * (1.0 + 0.45 * (max(1.0, _xs) - 1.0)))
+
     add Solid("#0a0806")
 
     ## 顶部栏：CG/Music 切换 + 标题 + 关闭（2026-09-13 修复：xpos 40→100 避开左上角装饰）
@@ -1328,7 +1333,7 @@ screen music_gallery():
         null xfill True
 
         text "有翼之暗 · 档案":
-            size 18
+            size int(18 * _xs)
             xoffset -156
             color "#8a8075"
 
@@ -1379,7 +1384,7 @@ screen music_gallery():
                         $ is_playing = (playing == tid and renpy.music.get_playing("music") is not None)
                         button:
                             xsize 660
-                            ysize 56
+                            ysize _mg_row_h
                             # 2026-09-13 修复：Play 会自动替换当前 music 通道的音频，
                             # 不需要先 Stop("music")；Stop 会让 Play 在同一 action 列表中失败。
                             # 2026-09-13：统一走 music_gallery_play（记录状态 + 按 loop_mode 决定循环）
@@ -1398,18 +1403,18 @@ screen music_gallery():
                                 yalign 0.5
                                 if is_playing:
                                     text "▶":
-                                        size 18
+                                        size int(18 * _xs)
                                         color "#e8cf9a"
                                 else:
                                     text gallery_symbol("primary"):
-                                        size 18
+                                        size int(18 * _xs)
                                         color "#b8924a"
                                 text name:
-                                    size 24
+                                    size int(24 * _xs)
                                     color "#ece7dd"
                                     font gui.chapter_font
                                 text artist:
-                                    size 18
+                                    size int(18 * _xs)
                                     color "#888888"
                     elif not music_is_sfx(tid):
                         # 音效走「未听过整行不渲染」：⛔ 不剧透「有这个音」+ ⛔ 零分母（灰条占位＝把总数摊开）
@@ -1418,7 +1423,7 @@ screen music_gallery():
                         # 仅灰化+锁定背景区分；font 必须与解锁一致（gui.chapter_font），否则两行高度不齐
                         button:
                             xsize 660
-                            ysize 56
+                            ysize _mg_row_h
                             action None
                             style "music_item_locked"
                             hbox:
@@ -1426,14 +1431,14 @@ screen music_gallery():
                                 xalign 0.0
                                 yalign 0.5
                                 text gallery_symbol("square"):
-                                    size 18
+                                    size int(18 * _xs)
                                     color "#3a352c"
                                 text name:
-                                    size 24
+                                    size int(24 * _xs)
                                     color "#7a6f5e"
                                     font gui.chapter_font
                                 text artist:
-                                    size 18
+                                    size int(18 * _xs)
                                     color "#5a5248"
 
         ## 右栏：信息 + 播放控制
@@ -1450,15 +1455,15 @@ screen music_gallery():
                     $ ca = MUSIC_CATALOG[sel][1]
                     $ cc = MUSIC_CATALOG[sel][2]
                     text cn:
-                        size 40
+                        size int(40 * _xs)
                         color "#ece7dd"
                         font gui.chapter_font
                     text ca + " · " + cc:
-                        size 24
+                        size int(24 * _xs)
                         color "#888888"
                 else:
                     text "":
-                        size 28
+                        size int(28 * _xs)
                         color "#333"
                     null height 120
 
@@ -1481,6 +1486,7 @@ screen music_gallery():
                         if prev_tid is not None:
                             textbutton "◀◀":
                                 style "music_ctrl_btn"
+                                text_size min(int(32 * _xs), 44)
                                 action [
                                     SetScreenVariable("sel", prev_tid),
                                     SetScreenVariable("playing", prev_tid),
@@ -1490,12 +1496,14 @@ screen music_gallery():
                         else:
                             textbutton "◀◀":
                                 style "music_ctrl_btn"
+                                text_size min(int(32 * _xs), 44)
                                 action None
 
                         ## 播放 / 停止 双状态
                         if cur_is_playing:
                             textbutton "■ 停止":
                                 style "music_ctrl_btn"
+                                text_size min(int(32 * _xs), 44)
                                 action [
                                     Stop("music", fadeout=0.3),
                                     SetScreenVariable("playing", None),
@@ -1505,6 +1513,7 @@ screen music_gallery():
                         else:
                             textbutton "▶ 播放":
                                 style "music_ctrl_btn"
+                                text_size min(int(32 * _xs), 44)
                                 sensitive music_can_play(sel)
                                 action [
                                     SetScreenVariable("playing", sel),
@@ -1516,6 +1525,7 @@ screen music_gallery():
                         if next_tid is not None:
                             textbutton "▶▶":
                                 style "music_ctrl_btn"
+                                text_size min(int(32 * _xs), 44)
                                 action [
                                     SetScreenVariable("sel", next_tid),
                                     SetScreenVariable("playing", next_tid),
@@ -1525,6 +1535,7 @@ screen music_gallery():
                         else:
                             textbutton "▶▶":
                                 style "music_ctrl_btn"
+                                text_size min(int(32 * _xs), 44)
                                 action None
 
                     ## 循环模式（2026-09-13 实现：切换模式时若在播，按新模式重播当前曲）
@@ -1533,6 +1544,7 @@ screen music_gallery():
                         spacing 16
                         textbutton "单曲":
                             style "music_loop_btn"
+                            text_size min(int(20 * _xs), 28)
                             selected (loop_mode == "single")
                             action [
                                 SetScreenVariable("loop_mode", "single"),
@@ -1540,6 +1552,7 @@ screen music_gallery():
                             ]
                         textbutton "列表":
                             style "music_loop_btn"
+                            text_size min(int(20 * _xs), 28)
                             selected (loop_mode == "list")
                             action [
                                 SetScreenVariable("loop_mode", "list"),
@@ -1547,6 +1560,7 @@ screen music_gallery():
                             ]
                         textbutton "随机":
                             style "music_loop_btn"
+                            text_size min(int(20 * _xs), 28)
                             selected (loop_mode == "shuffle")
                             action [
                                 SetScreenVariable("loop_mode", "shuffle"),
@@ -1565,7 +1579,7 @@ screen music_gallery():
     textbutton "× 关闭" action Function(music_back_to_menu):
         xpos 960
         xanchor 0.5
-        ypos 1040
+        ypos 1020
         style "gallery_close"
 
     # 屏幕四角哥特角花（公共领域纹样，染金 #b8924a，2026-09-13）
@@ -2100,6 +2114,9 @@ screen achievement_gallery():
     tag menu
     modal True
 
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _ach_top = int(140 + 16 * (max(1.0, _xs) - 1.0))
+
     add Solid("#0a0806")
 
     ## 顶部栏（与 cg_gallery / music_gallery 一致）
@@ -2140,7 +2157,7 @@ screen achievement_gallery():
         null xfill True
 
         text "有翼之暗 · 档案":
-            size 18
+            size int(18 * _xs)
             color "#8a8075"
 
         textbutton "× 关闭":
@@ -2153,7 +2170,7 @@ screen achievement_gallery():
     $ _ach = [a for a in get_achievements() if a[3]]
 
     text "档案 · 你留下的痕迹":
-        size 22
+        size int(22 * _xs)
         color "#b8924a"
         xpos 100
         ypos 90
@@ -2162,9 +2179,9 @@ screen achievement_gallery():
         vpgrid:
             cols 2
             xpos 100
-            ypos 140
+            ypos _ach_top
             xsize 1780
-            ysize 820
+            ysize 960 - _ach_top
             spacing 12
             draggable True
             mousewheel True
@@ -2181,19 +2198,19 @@ screen achievement_gallery():
                     hbox:
                         spacing 10
                         text "●":
-                            size 18
+                            size int(18 * _xs)
                             color "#b8924a"
 
                         vbox:
                             text _aname:
-                                size 20
+                                size int(20 * _xs)
                                 color "#e8e0d0"
                             text _adesc:
-                                size 14
+                                size int(14 * _xs)
                                 color "#8a8075"
     else:
         text "还没有留下痕迹。":
-            size 16
+            size int(16 * _xs)
             color "#8a8075"
             xpos 100
             ypos 140

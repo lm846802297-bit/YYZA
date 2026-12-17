@@ -166,6 +166,11 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
     default _sg_fam = initial_fam    # 当前下钻的族 key
     default _sg_query = initial_query  # 搜索词
 
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _sg_bar_fs = min(int(18 * _xs), 24)
+    $ _sg_vp_top = 98 + _sg_bar_fs
+    $ _sg_vp_h = 890 - _sg_vp_top
+
     add Solid("#0a0806")
 
     ## 顶部栏（与 cg_gallery / music_gallery / achievement_gallery / ending_gallery 一致）
@@ -203,7 +208,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
         null xfill True
 
         text "有翼之暗 · 档案":
-            size 18
+            size int(18 * _xs)
             color "#8a8075"
 
         textbutton "× 关闭":
@@ -216,12 +221,12 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
     ## ---- 门槛：未看过「木更津的挑战」→ 只留一句指路（零占位、零分母）----
     if not logic_graduation_viewed():
         text "——":
-            size 30
+            size int(30 * _xs)
             color "#4a4239"
             xalign 0.5
             ypos 220
         text "（有些读法，翻过《逻辑学讲义》末页才看得见。）":
-            size 20
+            size int(20 * _xs)
             color "#6a6258"
             xalign 0.5
             ypos 280
@@ -233,21 +238,21 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
             spacing 14
 
             textbutton "读法":
-                text_size 18
+                text_size _sg_bar_fs
                 text_color ("#b8924a" if _sg_mode == "readings" else "#6a6258")
                 text_hover_color "#f3e2bc"
                 action [SetScreenVariable("_sg_mode", "readings"),
                         SetScreenVariable("_sg_fam", None)]
 
             textbutton "族级":
-                text_size 18
+                text_size _sg_bar_fs
                 text_color ("#b8924a" if _sg_mode == "families" else "#6a6258")
                 text_hover_color "#f3e2bc"
                 action [SetScreenVariable("_sg_mode", "families"),
                         SetScreenVariable("_sg_fam", None)]
 
             textbutton "搜索":
-                text_size 18
+                text_size _sg_bar_fs
                 text_color ("#b8924a" if _sg_mode == "search" else "#6a6258")
                 text_hover_color "#f3e2bc"
                 action SetScreenVariable("_sg_mode", "search")
@@ -255,7 +260,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
             ## 🆕 2026-10-09 · 第四区「痕迹」（通道 F 五区的最后一块）
             ##   规格＝总方案 §4.6.2 第五行；⛔ 零分母、⛔ 未提交不占位
             textbutton "痕迹":
-                text_size 18
+                text_size _sg_bar_fs
                 text_color ("#b8924a" if _sg_mode == "trace" else "#6a6258")
                 text_hover_color "#f3e2bc"
                 action SetScreenVariable("_sg_mode", "trace")
@@ -268,16 +273,16 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
             if not _sg_secs:
                 ## 无可展示（理论上不会发生：24 条无卡条目恒在）
                 text "——":
-                    size 30
+                    size int(30 * _xs)
                     color "#4a4239"
                     xalign 0.5
                     ypos 220
             else:
                 viewport:
                     xpos 100
-                    ypos 116
+                    ypos _sg_vp_top
                     xsize 1720
-                    ysize 774
+                    ysize _sg_vp_h
                     scrollbars "vertical"
                     mousewheel True
 
@@ -285,7 +290,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                         spacing 22
 
                         text "被写下的读法":
-                            size 22
+                            size int(22 * _xs)
                             color "#b8924a"
 
                         for _sname, _ssub, _sitems in _sg_secs:
@@ -293,17 +298,17 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                                 spacing 10
 
                                 text _sname:
-                                    size 20
+                                    size int(20 * _xs)
                                     color "#b8924a"
                                 text _ssub:
-                                    size 15
+                                    size int(15 * _xs)
                                     color "#6a6258"
 
                                 ## 该区条目：一行一条，点开看证明
                                 for _sid, _pf in _sitems:
                                     $ _stitle = hs_player_title(_pf.get("title") or "一张卡")
                                     textbutton "·　{}".format(_stitle):
-                                        text_size 22
+                                        text_size int(22 * _xs)
                                         text_color "#d8cbb8"
                                         text_hover_color "#f3e2bc"
                                         xalign 0.0
@@ -321,9 +326,9 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
             $ _sg_traces = sg_trace_groups()
             viewport:
                 xpos 100
-                ypos 116
+                ypos _sg_vp_top
                 xsize 1720
-                ysize 774
+                ysize _sg_vp_h
                 scrollbars "vertical"
                 mousewheel True
 
@@ -331,16 +336,16 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                     spacing 22
 
                     text "你在这里留下的痕迹":
-                        size 22
+                        size int(22 * _xs)
                         color "#b8924a"
                     text "（这些不是答案——是你交出去、又自己收回去的。）":
-                        size 15
+                        size int(15 * _xs)
                         color "#6a6258"
 
                     if not _sg_traces:
                         ## ⛔ 零分母：未提交时**不占位**，只留一句指路
                         text "（还没有。等你把某个念头交出去，它就会出现在这里。）":
-                            size 16
+                            size int(16 * _xs)
                             color "#8a8075"
                     else:
                         for _tname, _tsub, _titems in _sg_traces:
@@ -348,22 +353,22 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                                 spacing 10
 
                                 text _tname:
-                                    size 20
+                                    size int(20 * _xs)
                                     color "#b8924a"
                                 text _tsub:
-                                    size 15
+                                    size int(15 * _xs)
                                     color "#6a6258"
 
                                 for _tsid, _ttitle, _tnote in _titems:
                                     vbox:
                                         spacing 2
                                         text "·　{}".format(_ttitle):
-                                            size 22
+                                            size int(22 * _xs)
                                             color "#d8cbb8"
                                         if _tnote:
                                             ## ⛔ 追记只写追问、不写结论（C.3b）
                                             text "　　{}".format(_tnote):
-                                                size 15
+                                                size int(15 * _xs)
                                                 color "#8a8075"
 
         ## ============================================================
@@ -377,9 +382,9 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                 ## ---- 族列表 ----
                 viewport:
                     xpos 100
-                    ypos 116
+                    ypos _sg_vp_top
                     xsize 1720
-                    ysize 774
+                    ysize _sg_vp_h
                     scrollbars "vertical"
                     mousewheel True
 
@@ -387,15 +392,15 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                         spacing 14
 
                         text "这本书里，还被人想过这些":
-                            size 22
+                            size int(22 * _xs)
                             color "#b8924a"
                         text "（外部推演留下的说法——它们不是这座宅子的答案。）":
-                            size 15
+                            size int(15 * _xs)
                             color "#6a6258"
 
                         for _fk, _unit, _code, _fname, _fcnt in b_family_list():
                             textbutton "·　{}　{}".format(hs_case_label(_unit), _fname):
-                                text_size 22
+                                text_size int(22 * _xs)
                                 text_color "#d8cbb8"
                                 text_hover_color "#f3e2bc"
                                 xalign 0.0
@@ -405,9 +410,9 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                 $ _fam_items = b_items_of_family(_sg_fam)
                 viewport:
                     xpos 100
-                    ypos 116
+                    ypos _sg_vp_top
                     xsize 1720
-                    ysize 774
+                    ysize _sg_vp_h
                     scrollbars "vertical"
                     mousewheel True
 
@@ -415,7 +420,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                         spacing 12
 
                         textbutton "← 回到族列表":
-                            text_size 18
+                            text_size int(18 * _xs)
                             text_color "#8a8075"
                             text_hover_color "#b8924a"
                             action SetScreenVariable("_sg_fam", None)
@@ -424,7 +429,7 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                             vbox:
                                 spacing 2
                                 text "·　{}".format(hs_player_title(_it["name"])):
-                                    size 20
+                                    size int(20 * _xs)
                                     color "#d8cbb8"
 
         ## ============================================================
@@ -438,12 +443,12 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
             $ _sg_hits = b_search_items(_sg_query)
             vbox:
                 xpos 100
-                ypos 116
+                ypos _sg_vp_top
                 xsize 1720
                 spacing 14
 
                 text "查一查，有没有人这样想过":
-                    size 22
+                    size int(22 * _xs)
                     color "#b8924a"
 
                 hbox:
@@ -454,18 +459,21 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                         value ScreenVariableInputValue("_sg_query")
                         length 24
                         style "sg_search_box"
+                        size int(20 * _xs)
+                        xsize int(520 * _xs)
+                        ysize int(40 * _xs)
                     textbutton "清空":
-                        text_size 16
+                        text_size int(16 * _xs)
                         text_color "#8a8075"
                         action SetScreenVariable("_sg_query", "")
 
                 if not _sg_query.strip():
                     text "（写点什么——一个人的名字，或者一件事。）":
-                        size 18
+                        size int(18 * _xs)
                         color "#5a5048"
                 elif not _sg_hits:
                     text "（没有人这样想过。）":
-                        size 18
+                        size int(18 * _xs)
                         color "#5a5048"
                 else:
                     viewport:
@@ -480,10 +488,10 @@ screen solution_gallery(initial_mode="readings", initial_fam=None, initial_query
                                 vbox:
                                     spacing 2
                                     text "·　{}".format(hs_player_title(_it["name"])):
-                                        size 20
+                                        size int(20 * _xs)
                                         color "#d8cbb8"
                                     text "　　{}".format(_it["fam_name"]):
-                                        size 13
+                                        size int(13 * _xs)
                                         color "#5a5048"
 
 
@@ -492,6 +500,9 @@ screen solution_proof_view(sid=""):
     tag menu
     modal True
     zorder 50
+
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _pv_top = int(40 + 58 * _xs)
 
     $ _pf = solution_proof(sid)
     $ _ptitle = hs_player_title(_pf.get("title") or "一张卡")
@@ -505,14 +516,14 @@ screen solution_proof_view(sid=""):
     text _ptitle:
         xpos 140
         ypos 40
-        size 28
+        size int(28 * _xs)
         color "#b8924a"
 
     if not _pf:
         text "（这一条没有留下证明。）":
             xpos 140
             ypos 110
-            size 20
+            size int(20 * _xs)
             color "#6a6258"
     else:
         ## 🔴 viewport 高度 860：实测（真机截图）需容纳「符号＋公理＋推导＋∴结论」——
@@ -520,9 +531,9 @@ screen solution_proof_view(sid=""):
         ##   860 可让常见证明（≤12 行）一屏见底；更长的证明仍可滚动。
         viewport:
             xpos 140
-            ypos 95
+            ypos _pv_top
             xsize 1620
-            ysize 860
+            ysize 955 - _pv_top
             scrollbars "vertical"
             mousewheel True
 
@@ -536,61 +547,61 @@ screen solution_proof_view(sid=""):
                 ##   ⛔ 无 steps 的条目不显示该段（零占位）。
                 if _pf.get("steps"):
                     text "【推理过程】":
-                        size 18
+                        size int(18 * _xs)
                         color "#b8924a"
                     for _s in _pf.get("steps", []):
                         text solution_proof_player_step(_s):
-                            size 16
+                            size int(16 * _xs)
                             color "#d8cbb8"
-                            line_leading 26
+                            line_leading int(26 * _xs)
                     null height 10
                     text "—— 以下是同一推理的形式化表达 ——":
-                        size 14
+                        size int(14 * _xs)
                         color "#6a6258"
                     null height 10
 
                 text "【命题符号】":
-                    size 18
+                    size int(18 * _xs)
                     color "#b8924a"
                 for _k, _v in _pf.get("symbols", {}).items():
                     text "{} = {}".format(_k, solution_proof_player_text(_v)):
-                        size 16
+                        size int(16 * _xs)
                         color "#c8c0b0"
-                        line_leading 24
+                        line_leading int(24 * _xs)
 
                 text "【公理】":
-                    size 18
+                    size int(18 * _xs)
                     color "#b8924a"
                 for _a in _pf.get("axioms", []):
                     text solution_proof_player_text(_a):
-                        size 16
+                        size int(16 * _xs)
                         color "#c8c0b0"
-                        line_leading 24
+                        line_leading int(24 * _xs)
 
                 text "【推导】":
-                    size 18
+                    size int(18 * _xs)
                     color "#b8924a"
                 for _d in _pf.get("derivation", []):
                     text solution_proof_player_text(_d):
-                        size 16
+                        size int(16 * _xs)
                         color "#e8e0d0"
-                        line_leading 24
+                        line_leading int(24 * _xs)
 
                 ## 真值表（有则渲染，与推理链 L3 同规格）
                 if _pf.get("truth_table"):
                     text "【真值表】":
-                        size 18
+                        size int(18 * _xs)
                         color "#b8924a"
                     for _r in _pf.get("truth_rows", []):
                         hbox:
                             spacing 10
                             for _cell in _r.get("cells", []):
                                 text str(_cell):
-                                    size 15
+                                    size int(15 * _xs)
                                     color "#c8c0b0"
                             $ _mk = _r.get("mark", "")
                             text _mk:
-                                size 15
+                                size int(15 * _xs)
                                 color ("#00ff00" if _mk.startswith("✅") else "#ff5555")
 
                 null height 6
@@ -598,14 +609,14 @@ screen solution_proof_view(sid=""):
                 ##   §3.5.4／is_step／classified(...) 等开发者术语 → 违反四不红线）。
                 ##   数据不改（保留规范锚点），只在渲染层清洗。
                 text "∴ {}".format(solution_proof_player_conclusion(_pf)):
-                    size 18
+                    size int(18 * _xs)
                     color "#ffd700"
-                    line_leading 26
+                    line_leading int(26 * _xs)
 
     textbutton "（合上档案）":
         xpos 140
         ypos 975
-        text_size 20
+        text_size int(20 * _xs)
         text_color "#8a8075"
         action ShowMenu("solution_gallery")
 
