@@ -18,6 +18,8 @@
         # 期望 GEOM_OK=0 / RESULT=FAIL（证明本探针不是恒绿）。
 结果：tools/_art_hotspot_runtime_probe_result.txt
 退出码：0=PASS｜1= FAIL｜3=环境不满足（缺 SDK/副本建链失败）
+QA 第十七批（2026-12-17）：正点点击由单次 pause(0.05) 改为轮询等待路由（上限 0.6s），
+  负门控 pause 0.05→0.15；修复系统繁忙时 6/10 漏路由假红（独立复跑 10/10 PASS）。
 """
 import importlib.util
 import io
@@ -160,14 +162,19 @@ init 1900 python:
                 try:
                     renpy.hide_screen("investigation")
                     renpy.show_screen("investigation", site_id=_sid)
-                    renpy.pause(0.01)
+                    renpy.pause(0.05)
                     for _h in _hs:
                         _x, _y = store.hotspot_pos(_h)
                         _cx, _cy = _x + 60, _y + 60
                         _n0 = len(_clicked)
                         _tm.click_mouse(1, _cx, _cy)
+                        # QA 第十七批：单次 pause 在系统繁忙时会假红（04:10 closeout 实测 6/10 漏路由，
+                        # 独立复跑 10/10 PASS）。改为轮询等待路由（上限 0.6s），仍不路由才记失败。
                         try:
-                            renpy.pause(0.05)
+                            for _w in range(20):
+                                renpy.pause(0.03)
+                                if len(_clicked) > _n0:
+                                    break
                         except Exception as _e:
                             _click_errors.append("%s:%s=pause=%r" % (_sid, _h.get("id"), _e))
                         if len(_clicked) == _n0:
@@ -255,12 +262,16 @@ init 1900 python:
                         import renpy.test.testmouse as _tm2
                         renpy.hide_screen("investigation")
                         renpy.show_screen("investigation", site_id="ossuary")
-                        renpy.pause(0.01)
+                        renpy.pause(0.05)
                         store.investigation_hotspot_action = _record_action
                         _n0 = len(_clicked)
                         _tm2.click_mouse(1, _cx, _cy)
-                        renpy.pause(0.05)
-                        _hc_new = _clicked[_n0:]
+                        # QA 第十七批：轮询等待路由（上限 0.6s），消掉系统繁忙时的假红
+                        for _w in range(20):
+                            renpy.pause(0.03)
+                            _hc_new = _clicked[_n0:]
+                            if _hc_new:
+                                break
                         _hc_clicked = 1 if _hc_new == ["ossuary:obs_bloodstain"] else 0
                         if not _hc_clicked:
                             _hc_err.append("w2_click=%r" % (_hc_new,))
@@ -281,11 +292,11 @@ init 1900 python:
                         import renpy.test.testmouse as _tm3
                         renpy.hide_screen("investigation")
                         renpy.show_screen("investigation", site_id="ossuary")
-                        renpy.pause(0.01)
+                        renpy.pause(0.05)
                         store.investigation_hotspot_action = _record_action
                         _n1 = len(_clicked)
                         _tm3.click_mouse(1, _cx, _cy)
-                        renpy.pause(0.05)
+                        renpy.pause(0.15)
                         _hc_w1_clicked = len(_clicked) - _n1
                         if _hc_w1_clicked:
                             _hc_err.append("w1_click=%r" % (_clicked[_n1:],))
@@ -306,11 +317,11 @@ init 1900 python:
                         import renpy.test.testmouse as _tm4
                         renpy.hide_screen("investigation")
                         renpy.show_screen("investigation", site_id="ossuary")
-                        renpy.pause(0.01)
+                        renpy.pause(0.05)
                         store.investigation_hotspot_action = _record_action
                         _n2 = len(_clicked)
                         _tm4.click_mouse(1, _cx, _cy)
-                        renpy.pause(0.05)
+                        renpy.pause(0.15)
                         _hc_nc_clicked = len(_clicked) - _n2
                         if _hc_nc_clicked:
                             _hc_err.append("nc_click=%r" % (_clicked[_n2:],))
