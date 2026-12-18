@@ -91,11 +91,35 @@ init python:
 # ============================================================================
 # Screen：内心独白弹窗（轻量提示）
 # ============================================================================
-screen monologue_overlay():
-    """内心独白的轻量浮层（在屏幕底部显示）。"""
-    # 这个 screen 是 transient 的，需要时手动 show
-    # 示例：renpy.show_screen("monologue_overlay", text="……")
-    pass
+screen monologue_overlay(msg=""):
+    """内心独白弹层（QA103：在 screen action 交互中替代 renpy.say 防嵌套交互异常）。"""
+    modal True
+    zorder 260
+    key "K_ESCAPE" action Hide("monologue_overlay")
+    key "game_menu" action Hide("monologue_overlay")
+    add Solid("#00000099")
+
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize 680
+        background "#211c16"
+        padding (36, 28, 36, 28)
+
+        vbox:
+            spacing 16
+            text "✦ 内心独白" size 24 color "#cdbfa0" bold True
+            add Solid("#8b7355") xsize 608 ysize 1
+            text msg:
+                substitute False
+                size 20
+                color "#f3e2bc"
+                line_leading 6
+            textbutton "收起":
+                action Hide("monologue_overlay")
+                xalign 1.0
+                text_color "#cdbfa0"
+                text_size 18
 
 
 # ============================================================================
@@ -103,8 +127,17 @@ screen monologue_overlay():
 # ============================================================================
 init python:
     def say_monologue(event="new_clue", context=""):
-        """显示一段内心独白（作为对话文本显示）。"""
+        """显示一段内心独白。
+
+        QA103：在 screen action（Function 动作）里调用时，当前 interaction 尚未
+        结束，直接 renpy.say 会触发 Ren'Py「Cannot start an interaction in the
+        middle of an interaction」异常（工具箱「内心独白 · 软提示」一点即崩）。
+        检测到正在交互时改走轻量弹层屏，不嵌套交互；脚本里仍保持原来的对白行为。
+        """
         text = get_monologue_hint(event, context)
+        if renpy.game.context().interacting:
+            renpy.show_screen("monologue_overlay", msg="（%s）" % text)
+            return
         # 用方括号表示内心OS
         renpy.say(None, "（%s）" % text)
 
