@@ -296,47 +296,55 @@ screen scene_replay_screen():
     zorder 260  # 高于 notebook_3d_screen(200) / family_tree(250)
     key "K_ESCAPE" action Hide("scene_replay_screen")
 
+    # QA68：字号随大字档缩放（≤1.0 守原值，1.75 档封顶）；面板同步放宽。
+    $ _s = preferences.text_size_scale
+    $ _k = max(0.0, min((_s - 1.0) / 0.75, 1.0))
+    $ _sr_w = 900 + int(round(160 * _k))
+    $ _sr_h = 360 + int(round(40 * _k))
+    $ _sr_gap = 20 + int(round(4 * _k))
+    $ _sr_row_gap = 12 + int(round(4 * _k))
+
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
 
     # 标题
     text "场景重看":
-        xalign 0.5 yalign 0.06 size 26 color "#cdbfa0" bold True
+        xalign 0.5 yalign 0.06 size max(min(int(26 * _s), 36), 26) color "#cdbfa0" bold True
     text "指定那一天的场景，重新看一看当时的光景。":
-        xalign 0.5 yalign 0.11 size 14 color "#888"
+        xalign 0.5 yalign 0.11 size max(min(int(14 * _s), 20), 14) color "#888"
 
     # 三旋钮区
     frame:
-        xalign 0.5 yalign 0.32 xsize 900 ysize 360 background "#1c1814" padding (24, 24, 24, 24)
+        xalign 0.5 yalign 0.32 xsize _sr_w ysize _sr_h background "#1c1814" padding (24, 24)
         vbox:
-            spacing 20
+            spacing _sr_gap
             # 旋钮①：哪一天
             hbox:
-                spacing 12
-                text "哪一天：" size 16 color "#cdbfa0" xalign 0.0 yalign 0.5
+                spacing _sr_row_gap
+                text "哪一天：" size max(min(int(16 * _s), 22), 16) color "#cdbfa0" xalign 0.0 yalign 0.5
                 for _d in scene_index_all_days():
                     textbutton ("第%d天" % _d):
                         text_color ("#f3e2bc" if scene_replay_day == _d else "#888")
-                        text_size 16
+                        text_size max(min(int(16 * _s), 22), 16)
                         action SetVariable("scene_replay_day", _d)
             # 旋钮②：哪间房
             hbox:
-                spacing 12
-                text "哪间房：" size 16 color "#cdbfa0" xalign 0.0 yalign 0.5
+                spacing _sr_row_gap
+                text "哪间房：" size max(min(int(16 * _s), 22), 16) color "#cdbfa0" xalign 0.0 yalign 0.5
                 for _p in scene_index_all_places():
                     $ _pn = ESTATE_PLACES.get(_p, {}).get("name") or "一处地方"
                     textbutton _pn:
                         text_color ("#f3e2bc" if scene_replay_place == _p else "#888")
-                        text_size 16
+                        text_size max(min(int(16 * _s), 22), 16)
                         action SetVariable("scene_replay_place", _p)
             # 旋钮③：谁在场（单选·指认一人；命中＝该人在场）
             hbox:
-                spacing 12
-                text "谁在场：" size 16 color "#cdbfa0" xalign 0.0 yalign 0.5
+                spacing _sr_row_gap
+                text "谁在场：" size max(min(int(16 * _s), 22), 16) color "#cdbfa0" xalign 0.0 yalign 0.5
                 for _c in scene_index_all_casts():
                     $ _cn = scene_index_cast_names([_c])[0]
                     textbutton _cn:
                         text_color ("#f3e2bc" if scene_replay_cast == _c else "#888")
-                        text_size 16
+                        text_size max(min(int(16 * _s), 22), 16)
                         action SetVariable("scene_replay_cast", _c)
 
     # 命中 → 回放；未命中 → 静默（⛔ 无「此组合无内容」提示）
@@ -344,13 +352,13 @@ screen scene_replay_screen():
         xalign 0.5 yalign 0.80 spacing 20
         textbutton "回看":
             text_color "#cdbfa0"
-            text_size 18
+            text_size max(min(int(18 * _s), 26), 18)
             # ⛔ 未命中静默：命中才触发（scene_index_match 返回 None 时不动作）
             action Function(_scene_replay_try)
         textbutton "合上":
             action Hide("scene_replay_screen")
             text_color "#888"
-            text_size 16
+            text_size max(min(int(16 * _s), 22), 16)
 init python:
     def _scene_replay_try():
         """回看按钮：命中 → 关 UI＋回放；未命中 → 静默（⛔ 不提示「无内容」）。

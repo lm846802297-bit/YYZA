@@ -148,233 +148,288 @@ screen retrial_panel():
     $ _circ = "①②③④⑤⑥⑦⑧⑨⑩"
     $ _full_col = "#e8e0d0" if _full else "#6a6258"
     $ _pick_col = "#b8924a"
+    # QA68：字号随大字档缩放（≤1.0 守原值，1.75 档封顶）；面板同步放宽，
+    # 主内容放进滚动视口，底部操作条固定——长旧结论/长选项不再把按钮挤出屏幕。
+    $ _s = preferences.text_size_scale
+    $ _k = max(0.0, min((_s - 1.0) / 0.75, 1.0))
+    $ _panel_w = 1160 + int(round(240 * _k))
+    $ _panel_h = 700 + int(round(320 * _k))
+    $ _pad_x = 40
+    $ _pad_y = 26
+    $ _gap = 12
+    $ _inner_w = _panel_w - _pad_x * 2 - 24
+    $ _col_gap = 20
+    $ _col_w = (_inner_w - _col_gap) // 2
+    $ _col_inner_w = _col_w - 32 - 48
+    $ _col_h = 300 + int(round(110 * _k))
+    $ _vp_h = _col_h - (62 + int(round(40 * _k)))
+    $ _btn_h = 46 + int(round(12 * _k))
+    $ _res_h = 66 + int(round(84 * _k))
+    $ _body_h = _panel_h - _pad_y * 2 - (44 + int(round(20 * _k))) - _btn_h - _gap * 2 - ((_res_h + _gap) if _res is not None else 0)
+    $ _lead_old = 24 - int(round(8 * _k))
+    $ _lead_done = 34 - int(round(12 * _k))
+    $ _lead_res = 26 - int(round(8 * _k))
 
     add Solid("#0a0806ee")
 
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 1160
-        ysize 700
+        xsize _panel_w
+        ysize _panel_h
         background Solid("#14100c")
-        padding (40, 26)
+        padding (_pad_x, _pad_y)
 
         vbox:
-            spacing 12
+            xfill True
+            spacing _gap
 
-            # ---- 标题 & 关闭 ----
+            # ---- 标题 & 关闭（固定，不随内容滚动）----
             hbox:
                 xfill True
                 text _cfg.get("name", "重审"):
-                    size 34
+                    size max(min(int(34 * _s), 46), 34)
                     color "#e8e0d0"
+                    xmaximum _panel_w - _pad_x * 2 - 72
                 null xfill True
                 textbutton "×" action Hide("retrial_panel"):
                     style "nb_tab_btn"
-                    text_size 30
+                    text_size max(min(int(30 * _s), 42), 30)
                     xalign 1.0
 
-            # ---- 拍1 · 旧结论复盘（被推翻的旧结论；⛔ 中间结论，非真解）----
-            if not done:
-                frame:
-                    xsize 1080
-                    background Solid("#1a140c")
-                    padding (18, 14)
-                    vbox:
-                        spacing 6
-                        text "◎ 旧结论复盘":
-                            size 17
-                            color "#8a8075"
-                        for _claim in rt_targets_text(_uid):
-                            text _claim:
-                                size 18
-                                color "#a09588"
-                                line_leading 24
+            # ---- 主内容滚动视口（长旧结论/长碎片/长选项都在此区内滚动）----
+            viewport:
+                xfill True
+                ysize _body_h
+                scrollbars "vertical"
+                mousewheel True
+                vbox:
+                    xfill True
+                    spacing _gap
 
-            if done:
-                # ---- 拍4 · 重结（已完成态）----
+                    if done:
+                        # ---- 拍4 · 重结（已完成态）----
+                        frame:
+                            xsize _inner_w
+                            background Solid("#1a1c14")
+                            padding (24, 20)
+                            vbox:
+                                spacing 10
+                                text "◎ 重结":
+                                    size max(min(int(18 * _s), 26), 18)
+                                    color "#6a8542"
+                                text rt_reconclusion(_uid):
+                                    size max(min(int(22 * _s), 32), 22)
+                                    color "#e8e0d0"
+                                    line_leading _lead_done
+                                null height 8
+                                $ _rw = _cfg.get("reward_clue")
+                                if _rw:
+                                    text "新线索已记入手帐：{}".format(rc_clue_title(_rw)):
+                                        size max(min(int(17 * _s), 24), 17)
+                                        color "#a09588"
+                    else:
+                        # ---- 拍1 · 旧结论复盘（被推翻的旧结论；⛔ 中间结论，非真解）----
+                        frame:
+                            xsize _inner_w
+                            background Solid("#1a140c")
+                            padding (18, 14)
+                            vbox:
+                                spacing 6
+                                text "◎ 旧结论复盘":
+                                    size max(min(int(17 * _s), 24), 17)
+                                    color "#8a8075"
+                                for _claim in rt_targets_text(_uid):
+                                    text _claim:
+                                        size max(min(int(18 * _s), 25), 18)
+                                        color "#a09588"
+                                        line_leading _lead_old
+
+                        # ---- 拍2 · 左：碎片池 ／ 右：已排次序 ----
+                        hbox:
+                            spacing _col_gap
+
+                            frame:
+                                xsize _col_w
+                                ysize _col_h
+                                background Solid("#1a140c")
+                                padding (16, 12)
+                                vbox:
+                                    spacing 10
+                                    text "新证据·碎片池（点此排入次序）":
+                                        size max(min(int(17 * _s), 24), 17)
+                                        color "#8a8075"
+                                    viewport:
+                                        ysize _vp_h
+                                        scrollbars "vertical"
+                                        mousewheel True
+                                        vbox:
+                                            xsize _col_inner_w
+                                            spacing 8
+                                            if not _pool:
+                                                text "（碎片都已排入。）":
+                                                    size max(min(int(16 * _s), 22), 16)
+                                                    color "#4a4438"
+                                            for _ln in _pool:
+                                                button:
+                                                    xfill True
+                                                    xmaximum _col_inner_w
+                                                    background Solid("#2a2520")
+                                                    hover_background Solid("#3a352c")
+                                                    action Function(rt_take_line, _ln)
+                                                    padding (14, 10)
+                                                    hbox:
+                                                        spacing 12
+                                                        text "○":
+                                                            size max(min(int(20 * _s), 28), 20)
+                                                            color "#6a6258"
+                                                        text _ln:
+                                                            size max(min(int(18 * _s), 25), 18)
+                                                            color "#e8e0d0"
+                                                            xfill True
+
+                            frame:
+                                xsize _col_w
+                                ysize _col_h
+                                background Solid("#1a140c")
+                                padding (16, 12)
+                                vbox:
+                                    spacing 10
+                                    text "已排的次序（↑ ↓ 调序　× 退回）":
+                                        size max(min(int(17 * _s), 24), 17)
+                                        color "#8a8075"
+                                    viewport:
+                                        ysize _vp_h
+                                        scrollbars "vertical"
+                                        mousewheel True
+                                        vbox:
+                                            xsize _col_inner_w
+                                            spacing 8
+                                            if not _seq:
+                                                text "（尚未排入任何碎片。）":
+                                                    size max(min(int(16 * _s), 22), 16)
+                                                    color "#4a4438"
+                                            for _i, _ln in enumerate(_seq):
+                                                frame:
+                                                    xfill True
+                                                    xmaximum _col_inner_w
+                                                    background Solid("#2a241c")
+                                                    padding (12, 8)
+                                                    hbox:
+                                                        spacing 8
+                                                        text _circ[_i]:
+                                                            size max(min(int(22 * _s), 30), 22)
+                                                            color "#b8924a"
+                                                        vbox:
+                                                            xfill True
+                                                            spacing 2
+                                                            text _ln:
+                                                                size max(min(int(17 * _s), 24), 17)
+                                                                color "#e8e0d0"
+                                                                xfill True
+                                                            # QA68：调序/退回按钮放在文字下方右对齐，
+                                                            # 长文折行时不会被文字挤出卡片（原版会整组被推出可视区）。
+                                                            hbox:
+                                                                spacing 6
+                                                                xalign 0.0
+                                                                textbutton "↑" action Function(rt_move_line, _i, -1):
+                                                                    text_size max(min(int(18 * _s), 26), 18)
+                                                                    text_color "#cdbfa0"
+                                                                textbutton "↓" action Function(rt_move_line, _i, 1):
+                                                                    text_size max(min(int(18 * _s), 26), 18)
+                                                                    text_color "#cdbfa0"
+                                                                textbutton "×" action Function(rt_drop_line, _ln):
+                                                                    text_size max(min(int(18 * _s), 26), 18)
+                                                                    text_color "#8a8075"
+
+                        # ---- 拍3 · 推翻点选择（2-3 选 1，零剧透；⛔ 不渲染 correct）----
+                        frame:
+                            xsize _inner_w
+                            background Solid("#1a140c")
+                            padding (18, 14)
+                            vbox:
+                                spacing 8
+                                text "◎ 指认：旧结论的哪一条被新证据击穿？":
+                                    size max(min(int(17 * _s), 24), 17)
+                                    color "#8a8075"
+                                for _op_id, _op_label in rt_overturn_options(_uid):
+                                    $ _sel = (_op_id == _pick)
+                                    $ _bg = Solid("#3a2c1c") if _sel else Solid("#2a241c")
+                                    $ _hbg = Solid("#3a2c1c")
+                                    button:
+                                        xfill True
+                                        background _bg
+                                        hover_background _hbg
+                                        action Function(rt_set_pick, _op_id)
+                                        padding (14, 10)
+                                        hbox:
+                                            spacing 12
+                                            text ("●" if _sel else "○"):
+                                                size max(min(int(20 * _s), 28), 20)
+                                                color _pick_col
+                                            text _op_label:
+                                                size max(min(int(18 * _s), 25), 18)
+                                                color "#e8e0d0"
+                                                xfill True
+
+            # ---- 判定结果（固定显示在操作条上方，提交后无需滚动即可看到）----
+            if _res is not None:
+                $ _r_ok = bool(_res.get("success"))
+                $ _r_col = "#6a8542" if _r_ok else "#8a8075"
+                $ _r_bg = Solid("#1a1c14") if _r_ok else Solid("#1a140c")
                 frame:
-                    xsize 1080
-                    ysize 300
-                    background Solid("#1a1c14")
-                    padding (24, 20)
-                    vbox:
-                        spacing 10
-                        text "◎ 重结":
-                            size 18
-                            color "#6a8542"
-                        text rt_reconclusion(_uid):
-                            size 22
-                            color "#e8e0d0"
-                            line_leading 34
-                        null height 8
-                        $ _rw = _cfg.get("reward_clue")
-                        if _rw:
-                            text "新线索已记入手帐：{}".format(rc_clue_title(_rw)):
-                                size 17
-                                color "#a09588"
+                    xsize _inner_w
+                    background _r_bg
+                    padding (20, 16)
+                    viewport:
+                        ysize _res_h - 32
+                        scrollbars "vertical"
+                        mousewheel True
+                        text _res.get("message", ""):
+                            size max(min(int(18 * _s), 25), 18)
+                            color _r_col
+                            line_spacing 4
+                            xfill True
+
+            # ---- 底部固定操作条（始终在屏幕内，不被长内容挤出）----
+            if done:
                 button:
                     xalign 0.5
-                    ysize 46
+                    xsize 180 + int(round(60 * _k))
+                    ysize _btn_h
                     background Solid("#2a241c")
                     hover_background Solid("#3a352c")
                     action Hide("retrial_panel")
                     text "返回":
                         xalign 0.5
                         yalign 0.5
-                        size 22
+                        size max(min(int(22 * _s), 30), 22)
                         color "#e8e0d0"
             else:
-                # ---- 拍2 · 左：碎片池 ／ 右：已排次序 ----
-                hbox:
-                    spacing 20
-
-                    frame:
-                        xsize 530
-                        ysize 300
-                        background Solid("#1a140c")
-                        padding (16, 12)
-                        vbox:
-                            spacing 10
-                            text "新证据·碎片池（点此排入次序）":
-                                size 17
-                                color "#8a8075"
-                            viewport:
-                                ysize 240
-                                scrollbars "vertical"
-                                mousewheel True
-                                vbox:
-                                    spacing 8
-                                    if not _pool:
-                                        text "（碎片都已排入。）" size 16 color "#4a4438"
-                                    for _ln in _pool:
-                                        button:
-                                            xfill True
-                                            background Solid("#2a2520")
-                                            hover_background Solid("#3a352c")
-                                            action Function(rt_take_line, _ln)
-                                            padding (14, 10)
-                                            hbox:
-                                                spacing 12
-                                                text "○":
-                                                    size 20
-                                                    color "#6a6258"
-                                                text _ln:
-                                                    size 18
-                                                    color "#e8e0d0"
-                                                    xfill True
-
-                    frame:
-                        xsize 530
-                        ysize 300
-                        background Solid("#1a140c")
-                        padding (16, 12)
-                        vbox:
-                            spacing 10
-                            text "已排的次序（↑ ↓ 调序　× 退回）":
-                                size 17
-                                color "#8a8075"
-                            viewport:
-                                ysize 240
-                                scrollbars "vertical"
-                                mousewheel True
-                                vbox:
-                                    spacing 8
-                                    if not _seq:
-                                        text "（尚未排入任何碎片。）" size 16 color "#4a4438"
-                                    for _i, _ln in enumerate(_seq):
-                                        frame:
-                                            xfill True
-                                            background Solid("#2a241c")
-                                            padding (12, 8)
-                                            hbox:
-                                                spacing 8
-                                                text _circ[_i]:
-                                                    size 22
-                                                    color "#b8924a"
-                                                text _ln:
-                                                    size 17
-                                                    color "#e8e0d0"
-                                                    xfill True
-                                                textbutton "↑" action Function(rt_move_line, _i, -1):
-                                                    text_size 18
-                                                    text_color "#cdbfa0"
-                                                textbutton "↓" action Function(rt_move_line, _i, 1):
-                                                    text_size 18
-                                                    text_color "#cdbfa0"
-                                                textbutton "×" action Function(rt_drop_line, _ln):
-                                                    text_size 18
-                                                    text_color "#8a8075"
-
-                # ---- 拍3 · 推翻点选择（2-3 选 1，零剧透；⛔ 不渲染 correct）----
-                frame:
-                    xsize 1080
-                    background Solid("#1a140c")
-                    padding (18, 14)
-                    vbox:
-                        spacing 8
-                        text "◎ 指认：旧结论的哪一条被新证据击穿？":
-                            size 17
-                            color "#8a8075"
-                        for _op_id, _op_label in rt_overturn_options(_uid):
-                            $ _sel = (_op_id == _pick)
-                            $ _bg = Solid("#3a2c1c") if _sel else Solid("#2a241c")
-                            $ _hbg = Solid("#3a2c1c")
-                            button:
-                                xfill True
-                                background _bg
-                                hover_background _hbg
-                                action Function(rt_set_pick, _op_id)
-                                padding (14, 10)
-                                hbox:
-                                    spacing 12
-                                    text ("●" if _sel else "○"):
-                                        size 20
-                                        color _pick_col
-                                    text _op_label:
-                                        size 18
-                                        color "#e8e0d0"
-                                        xfill True
-
-                # ---- 结果区（失败定性否定 / partial 投追问；不显比例；不显对错计数）----
-                if _res is not None:
-                    $ _r_ok = bool(_res.get("success"))
-                    $ _r_col = "#6a8542" if _r_ok else "#8a8075"
-                    $ _r_bg = Solid("#1a1c14") if _r_ok else Solid("#1a140c")
-                    frame:
-                        xsize 1080
-                        background _r_bg
-                        padding (20, 16)
-                        text _res.get("message", ""):
-                            size 18
-                            color _r_col
-                            line_leading 26
-
-                # ---- 操作按钮 ----
                 hbox:
                     spacing 16
                     xalign 0.5
 
                     button:
-                        xsize 160
-                        ysize 46
+                        xsize 160 + int(round(40 * _k))
+                        ysize _btn_h
                         background Solid("#2a241c")
                         hover_background Solid("#3a352c")
                         action Function(rt_reset_seq)
                         text "清空":
                             xalign 0.5
                             yalign 0.5
-                            size 20
+                            size max(min(int(20 * _s), 28), 20)
                             color "#cdbfa0"
 
                     button:
-                        xsize 220
-                        ysize 46
+                        xsize 220 + int(round(60 * _k))
+                        ysize _btn_h
                         background (Solid("#2a3c1c") if _can_submit else Solid("#2a241c"))
                         hover_background Solid("#3a352c")
                         action (Function(rt_submit_ui) if _can_submit else NullAction())
                         text "提交重审":
                             xalign 0.5
                             yalign 0.5
-                            size 20
+                            size max(min(int(20 * _s), 28), 20)
                             color (_full_col if _can_submit else "#6a6258")

@@ -7,10 +7,5 @@
     "why": "美术热点运行时探针的历史产物，只按结论块读取，不进任何工作流",
     "ref": "YYZA/game/_art_probe.rpy",
     "date": "2026-12-14"
-  },
-  "_fontdiag_stage.txt": {
-    "why": "字体诊断探针的中间落盘（字体链对照），只读结论行；删了会让 check_probe_mount 判产物缺失",
-    "ref": "YYZA/game/_fontdiag_probe.rpy",
-    "date": "2026-12-14"
   }
 }

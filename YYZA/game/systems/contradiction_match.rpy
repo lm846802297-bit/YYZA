@@ -166,102 +166,138 @@ screen contradiction_match():
     modal True
     zorder 100
 
+    # QA68：字号随大字档缩放（≤1.0 守原值，1.75 档封顶）；面板放宽，证词列改为可滚动视口。
+    $ _s = preferences.text_size_scale
+    $ _k = max(0.0, min((_s - 1.0) / 0.75, 1.0))
+    $ _cm_w = 480 + int(round(280 * _k))
+    $ _cm_h = 470 + int(round(230 * _k))
+    $ _cm_h_r = _cm_h - 20
+    $ _cm_top = 160 + int(round(34 * _k))
+    $ _cm_gap = 40 + int(round(8 * _k))
+
     add Solid("#1a1a1a")
 
     if current_contradiction:
-        # 标题
-        text "⚖️ 矛盾指认 · [current_contradiction.title]":
+        # 标题区（改成 vbox，长标题折行时不会压住副说明）
+        vbox:
             xalign 0.5
-            yalign 0.05
-            size 28
-            color "#cdbfa0"
-            bold True
+            ypos 34
+            spacing 8
 
-        # 装饰线
-        add "#b8924a" xalign 0.5 yalign 0.09 xsize 350 ysize 1
+            text "⚖️ 矛盾指认 · [current_contradiction.title]":
+                xalign 0.5
+                text_align 0.5
+                size max(min(int(28 * _s), 40), 28)
+                color "#cdbfa0"
+                bold True
+                xmaximum 1600
 
-        text "找出两份证词中互相矛盾的两句话":
-            xalign 0.5
-            yalign 0.11
-            size 16
-            color "#888"
+            # 装饰线
+            add "#b8924a" xalign 0.5 xsize 350 ysize 1
+
+            text "找出两份证词中互相矛盾的两句话":
+                xalign 0.5
+                size max(min(int(16 * _s), 22), 16)
+                color "#888"
 
         # 左右分屏
         hbox:
             xalign 0.5
-            ypos 160
-            spacing 40
+            ypos _cm_top
+            spacing _cm_gap
 
             # 左侧记录
             frame:
                 style "cm_left_panel"
-                xsize 480
-                ysize 470
+                xsize _cm_w
+                ysize _cm_h
+                padding (20, 20)
 
                 # 🔴 2026-10-11 修（Bug#57/#58 同款 · dict 点号访问渲染即 AttributeError）：
                 #   原写 "📜 左证 · [current_contradiction.left_record.title]"——left_record 是
                 #   从 CONTRADICTION_PAIRS 读入的 **dict**（{title, lines[]}），.title 渲染即崩。
                 #   同段 L205/L231 本就用 left_record["lines"] 键访问，此处补齐一致；右侧 L221
                 #   原本就是 right_record["title"] 键访问，仅左侧漏改。改 $ 预取 + 键访问。
-                has vbox
-                $ _cm_left_title = current_contradiction.left_record["title"]
-                text "📜 左证 · [_cm_left_title]":
-                    size 20
-                    color "#6b5335"
-                    bold True
-
-                null height 15
-
-                # 左侧句子列表
-                vbox:
-                    spacing 8
-                    for i, line in enumerate(current_contradiction.left_record["lines"]):
-                        button:
-                            action Function(current_contradiction.select_left, i)
+                viewport:
+                    ysize _cm_h - 40
+                    scrollbars "vertical"
+                    mousewheel True
+                    vbox:
+                        xfill True
+                        $ _cm_left_title = current_contradiction.left_record["title"]
+                        text "📜 左证 · [_cm_left_title]":
+                            size max(min(int(20 * _s), 28), 20)
+                            color "#6b5335"
+                            bold True
                             xfill True
-                            ypadding 8
-                            background ("#cdb47f" if current_contradiction.selected_left == i else "#f0e8d8")
-                            hover_background ("#b89c69" if current_contradiction.selected_left == i else "#d4c8b0")
 
-                            text line size 19 color "#2a2a2a"
+                        null height 15
+
+                        # 左侧句子列表
+                        vbox:
+                            xfill True
+                            spacing 8
+                            for i, line in enumerate(current_contradiction.left_record["lines"]):
+                                button:
+                                    action Function(current_contradiction.select_left, i)
+                                    xfill True
+                                    ypadding 8
+                                    background ("#cdb47f" if current_contradiction.selected_left == i else "#f0e8d8")
+                                    hover_background ("#b89c69" if current_contradiction.selected_left == i else "#d4c8b0")
+
+                                    text line:
+                                        size max(min(int(19 * _s), 28), 19)
+                                        color "#2a2a2a"
+                                        xfill True
 
             # 右侧记录
             frame:
                 style "cm_right_panel"
-                xsize 480
-                ysize 450
+                xsize _cm_w
+                ysize _cm_h_r
+                padding (20, 20)
 
-                has vbox
-                text "📜 %s" % current_contradiction.right_record["title"]:
-                    size 22
-                    color "#5a4325"
-                    bold True
-
-                null height 15
-
-                # 右侧句子列表
-                vbox:
-                    spacing 8
-                    for i, line in enumerate(current_contradiction.right_record["lines"]):
-                        button:
-                            action Function(current_contradiction.select_right, i)
+                viewport:
+                    ysize _cm_h_r - 40
+                    scrollbars "vertical"
+                    mousewheel True
+                    vbox:
+                        xfill True
+                        text "📜 %s" % current_contradiction.right_record["title"]:
+                            size max(min(int(22 * _s), 30), 22)
+                            color "#5a4325"
+                            bold True
                             xfill True
-                            ypadding 8
-                            background ("#cdb47f" if current_contradiction.selected_right == i else "#e8e0d0")
-                            hover_background ("#b89c69" if current_contradiction.selected_right == i else "#c8c0b0")
 
-                            text line size 19 color "#2a2a2a"
+                        null height 15
+
+                        # 右侧句子列表
+                        vbox:
+                            xfill True
+                            spacing 8
+                            for i, line in enumerate(current_contradiction.right_record["lines"]):
+                                button:
+                                    action Function(current_contradiction.select_right, i)
+                                    xfill True
+                                    ypadding 8
+                                    background ("#cdb47f" if current_contradiction.selected_right == i else "#e8e0d0")
+                                    hover_background ("#b89c69" if current_contradiction.selected_right == i else "#c8c0b0")
+
+                                    text line:
+                                        size max(min(int(19 * _s), 28), 19)
+                                        color "#2a2a2a"
+                                        xfill True
 
         # 底部按钮
         hbox:
             xalign 0.5
-            yalign 0.9
+            yalign 0.93
             spacing 30
 
             textbutton "提交指认":
                 action Function(submit_contradiction)
                 text_color "#cdbfa0"
-                text_size 22
+                text_size max(min(int(22 * _s), 30), 22)
 
             # 🔴 2026-10-11 修：本屏由 renpy.show_screen("contradiction_match") 打开
             #    （L125 叠加层，答对路径已用 hide_screen 对称关闭 L137）。
@@ -269,12 +305,12 @@ screen contradiction_match():
             textbutton "清空重选":
                 action Function(cm_reset_selection)
                 text_color "#888"
-                text_size 18
+                text_size max(min(int(18 * _s), 26), 18)
 
             textbutton "放弃":
                 action Hide("contradiction_match")
                 text_color "#888"
-                text_size 18
+                text_size max(min(int(18 * _s), 26), 18)
 
 
 # ============================================================================

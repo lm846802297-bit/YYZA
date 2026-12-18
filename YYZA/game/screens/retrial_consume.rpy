@@ -34,16 +34,20 @@ screen rt_toast():
     tag rt_toast
     zorder 300
 
+    # QA75：字号随大字档缩放（≤1.0 守原值 20，1.75 档封顶 30），内边距同步放宽。
+    $ _s = preferences.text_size_scale
+    $ _k = max(0.0, min((_s - 1.0) / 0.75, 1.0))
+
     if store.rt_pending_notify:
         button:
             xalign 0.5
             ypos 220          # 与 mr_toast(150) 错开，避免同 zorder 互盖
             background Solid("#14100cee")
             hover_background Solid("#1c1812ee")
-            padding (26, 14)
+            padding (26 + int(round(10 * _k)), 14 + int(round(6 * _k)))
             action Show("rt_entry")
             text "（有旧结论，似乎可以重审了。）":
-                size 20
+                size max(min(int(20 * _s), 30), 20)
                 color "#a09588"
         timer 3.0 action SetVariable("rt_pending_notify", False)
 
@@ -67,43 +71,52 @@ screen rt_entry():
 
     $ _avail = rt_available_ids() or []
     $ _has_any = len(_avail) > 0
+    # QA68：字号随大字档缩放（≤1.0 守原值，1.75 档封顶）；面板放宽，列表项改为自适应高度。
+    $ _s = preferences.text_size_scale
+    $ _k = max(0.0, min((_s - 1.0) / 0.75, 1.0))
+    $ _panel_w = 1040 + int(round(300 * _k))
+    $ _panel_h = 560 + int(round(260 * _k))
+    $ _gap = 14 + int(round(4 * _k))
+    $ _vp_h = _panel_h - 48 - (38 + int(round(16 * _k))) - (21 + int(round(7 * _k))) - _gap * 2
 
     add Solid("#0a0806ee")
 
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 1040
-        ysize 560
+        xsize _panel_w
+        ysize _panel_h
         background Solid("#14100c")
         padding (36, 24)
 
         vbox:
-            spacing 14
+            xfill True
+            spacing _gap
 
             # ---- 标题 & 关闭 ----
             hbox:
                 xfill True
                 text "◎ 可重审的旧结论":
-                    size 28
+                    size max(min(int(28 * _s), 38), 28)
                     color "#e8e0d0"
                 null xfill True
                 textbutton "×" action Hide("rt_entry"):
                     style "nb_tab_btn"
-                    text_size 30
+                    text_size max(min(int(30 * _s), 42), 30)
                     xalign 1.0
 
             # ---- 副说明（现象层，零分母）----
             text "——新证据或能推翻旧结论。点条目进入重审。":
-                size 15
+                size max(min(int(15 * _s), 20), 15)
                 color "#8a8075"
 
             # ---- 列表 ----
             viewport:
-                ysize 420
+                ysize _vp_h
                 scrollbars "vertical"
                 mousewheel True
                 vbox:
+                    xfill True
                     spacing 10
 
                     if _has_any:
@@ -118,7 +131,6 @@ screen rt_entry():
 
                             button:
                                 xfill True
-                                ysize 86
                                 background _bg
                                 hover_background _hbg
                                 action (NullAction() if _done else [Function(rt_open_panel, _uid), Show("retrial_panel")])
@@ -126,29 +138,37 @@ screen rt_entry():
 
                                 hbox:
                                     spacing 14
+                                    xfill True
 
                                     # 完成状态图标（无数字分母）
                                     text _icon:
-                                        size 30
+                                        size max(min(int(30 * _s), 40), 30)
                                         color _icon_col
                                         yalign 0.5
 
                                     vbox:
+                                        xfill True
                                         spacing 5
                                         yalign 0.5
 
                                         text _name:
-                                            size 21
+                                            size max(min(int(21 * _s), 28), 21)
                                             color ("#e8e0d0" if not _done else "#6a6258")
+                                            xfill True
 
                                         text (_targets[0] if _targets else "（旧结论待复盘）"):
-                                            size 14
+                                            size max(min(int(14 * _s), 20), 14)
                                             color ("#a09588" if not _done else "#4a4438")
+                                            xfill True
 
                                         if _done:
-                                            text "已重审" size 13 color "#6a8542"
+                                            text "已重审":
+                                                size max(min(int(13 * _s), 18), 13)
+                                                color "#6a8542"
                                         else:
-                                            text "可重审" size 13 color "#8a8075"
+                                            text "可重审":
+                                                size max(min(int(13 * _s), 18), 13)
+                                                color "#8a8075"
 
                     else:
                         frame:
@@ -156,6 +176,6 @@ screen rt_entry():
                             yalign 0.5
                             background None
                             text "——（暂无可重审的旧结论。）":
-                                size 18
+                                size max(min(int(18 * _s), 25), 18)
                                 color "#4a4438"
                                 xalign 0.5

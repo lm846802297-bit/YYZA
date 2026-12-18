@@ -297,6 +297,9 @@ init python:
             tuple(bool(((getattr(store, "timeline_marks", None) or {}).get(day) or {}).get(slot))
                   for day in range(1, 8) for slot in (0, 1)),
             tuple(sorted(getattr(store, "hidden_contradictions_caught", None) or [])),
+            tuple(sorted(int(u) for u in (getattr(store, "revealed_units", []) or [])
+                         if str(u).lstrip("-").isdigit())),
+            tuple(getattr(store, "notebook_timeline_beats", ()) or ()),
         )
         if store._journal_pages_cache is not None and store._journal_pages_cache_key == _cache_key:
             return store._journal_pages_cache
@@ -679,23 +682,23 @@ init python:
                     _pg["content"].append({"type": "meta_hint_block"})
                     break
 
-        # 共犯潜力（front · 文件11.3 §6.9.2.1；有已揭示格时出现）
-        if "COCONSPIRACY_EDGES" in globals() and COCONSPIRACY_EDGES:
+        # 共犯潜力（front · 文件11.3 §6.9.2.1；当前层有可见关系格时出现）
+        if "COCONSPIRACY_EDGES" in globals() and co_conspiracy_has_visible_edge():
             pages.append({
                 "side": "front",
                 "type": "content",
                 "title": "共犯潜力",
-                "kicker": "COCONSPIRACY",
+                "kicker": "卷二 · 共谋",
                 "content": [{"type": "co_conspiracy_entry"}],
             })
 
-        # 共犯可行性（front · 文件22.3 §6.9.2.2；有已揭示单元时出现）
-        if "UNIT2D_CELLS" in globals() and UNIT2D_CELLS:
+        # 共犯可行性（front · 文件22.3；剧情已揭示且通过身份门的单元出现）
+        if "UNIT2D_CELLS" in globals() and unit2d_visible_units():
             pages.append({
                 "side": "front",
                 "type": "content",
                 "title": "共犯可行性",
-                "kicker": "UNIT2D",
+                "kicker": "卷二 · 可行性",
                 "content": [{"type": "unit2d_entry"}],
             })
 
@@ -732,7 +735,7 @@ init python:
         #   玩家提取后无任何可见结果（半截功能）。本页即补上消费端。
         #   零吸引铁律：词库为空时**整页不存在**（书签同步隐藏，不出空壳、⛔ 不写
         #   「还没有…」之类缺口表达——C3 不暴露计数与缺口）。
-        #   ⛔ title「词条」不入 JOURNAL_BOOKMARK_BASE ⇒ 天然不出书签。
+        #   QA73：词条入第二行条件书签 JOURNAL_BOOKMARK_EXTRA；词库空＝页不存在＝书签隐藏，零吸引不变。
         _kbank = get_keyword_bank() if "get_keyword_bank" in globals() else []
         if _kbank:
             pages.append({
@@ -788,6 +791,7 @@ default _journal_pages_cache_key = 0   # 缓存键（状态哈希）
 
 
 init python:
+    import re as _journal_re
     import time as _journal_time
 
     def _journal_flip_timer_callback():
@@ -1044,9 +1048,10 @@ init python:
         #   _cat_pages 兜底」遮蔽未触发，属潜伏地雷），整段删除。
 
 
-# 书签直达页（封面/概要/人物/动线/线索/推理/分析/关联/我的推理/追记/重构/推理链——
+# 书签直达页（封面/概要/人物/动线/线索/推理/图解/分析/关联/我的推理/追记/重构/推理链/假设/重审/矛盾/档案——
 # 2026-09-19 体检修复 B4：注释与实际 JOURNAL_BOOKMARK_BASE 对齐，原缺「分析/我的推理」；
-# 2026-09-22：补齐「重构」（M4）＋「推理链」（DLC 1 迁挂）＝十二枚）
+# 2026-09-22：补齐「重构」（M4）＋「推理链」（DLC 1 迁挂）＝十二枚；
+# 2026-12-19 QA73：补「档案」（主行第 17 枚）＋条件页第二行（嫁祸关系/共犯潜力/共犯可行性/共犯穷举/你的归因/词条））
 image icon_clue_h_14 = "images/ui/icons/icon_clue_h_14.png"
 image icon_clue_r_14 = "images/ui/icons/icon_clue_r_14.png"
 image icon_clue_u_14 = "images/ui/icons/icon_clue_u_14.png"
@@ -1085,6 +1090,17 @@ init python:
         ("假设", "假设", None, None),       # 2026-09-29 接入（条件页，同构「推理链」）
         ("重审", "重审", None, None),       # DLC 重审（条件页，同构「假设」）
         ("矛盾", "矛盾", None, None),       # 矛盾捕捉（条件页 · 2026-10 E 轮 · 同构「重审」）
+        ("档案", "档案", None, None),       # QA73：常驻背页，补书签直达
+    ]
+    # QA73：条件页第二行书签（只在对应页存在时出现；页不存在＝书签隐藏，保守零吸引）。
+    # 开局没有任何条件页时该行为空，书签栏保持原来的单行外观。
+    JOURNAL_BOOKMARK_EXTRA = [
+        ("嫁祸关系", "嫁祸关系", None, None),
+        ("共犯潜力", "共犯潜力", None, None),
+        ("共犯可行性", "共犯可行性", None, None),
+        ("共犯穷举", "共犯穷举", None, None),
+        ("你的归因", "你的归因", None, None),
+        ("词条", "词条", None, None),
     ]
 
     def _journal_filter_clue_rows(rows, page_data, day_filter, status_filter):
@@ -1099,16 +1115,129 @@ init python:
             )
         ]
 
+    def _journal_clue_preview(text, limit=42):
+        """Single-line plain-text preview for clue cards; never truncate text tags."""
+        if not text:
+            return ""
+        plain = _journal_re.sub(r"\{[^{}]*\}", "", str(text))
+        plain = " ".join(plain.replace("\n", " ").split())
+        if len(plain) > limit:
+            return plain[:limit].rstrip() + "…"
+        return plain
+
+    def _journal_keyword_rows(words, text_scale, max_width=448):
+        """按中英文字宽估算，为词条芯片做贪心换行。
+
+        书页正文宽度固定；默认档每行三个词可用，但大字档或超长词条会溢出。
+        单个超长词仍作为一个芯片返回，由芯片内部文本换行承接。
+        """
+        font_size = max(min(int(14 * float(text_scale)), 20), 14)
+        # QA71：词条芯片改为 1px 描边＋(9,5) 内边距卡面 ⇒ 横向占位 1×2 + 9×2 = 20
+        chip_padding_x = 20
+        chip_gap = 8
+        rows = []
+        row = []
+        row_width = 0
+
+        for raw_word in words or ():
+            word = str(raw_word)
+            word_width = chip_padding_x
+            for ch in word:
+                word_width += font_size if ord(ch) >= 0x2E80 else int(font_size * 0.58)
+
+            if row:
+                candidate_width = row_width + chip_gap + word_width
+            else:
+                candidate_width = word_width
+
+            if row and candidate_width > max_width:
+                rows.append(row)
+                row = [word]
+                row_width = word_width
+            else:
+                row.append(word)
+                row_width = candidate_width
+
+        if row:
+            rows.append(row)
+        return rows
+
+    def _journal_clue_spread_context(cid):
+        """当前跨页档案对应的线索、页签与前后切换序列。
+
+        线索详情在 QA69 改为覆盖左右两页的整幅档案纸；上下文仍按当前展开的
+        左右页查找，避免跨页层显示不属于本章/当前筛选序列的线索。
+        """
+        if not cid:
+            return None
+
+        pages = get_journal_pages()
+        current_idx = _journal_safe_page(store.journal_current, len(pages))
+
+        for page_idx in (current_idx, current_idx - 1):
+            if not (0 <= page_idx < len(pages)):
+                continue
+
+            page_data = pages[page_idx]
+            for item in page_data.get("content", []):
+                if item.get("type") != "clues":
+                    continue
+
+                cat = item.get("cat", "")
+                rows = clue_rows_by_cat(cat) if cat else []
+                filtered_rows = _journal_filter_clue_rows(
+                    rows,
+                    page_data,
+                    store.journal_day_filter,
+                    store.journal_status_filter,
+                )
+                known_cids = {row["cid"] for row in rows if not row["hidden"]}
+                if cid not in known_cids:
+                    continue
+
+                visible_cids = [row["cid"] for row in filtered_rows if not row["hidden"]]
+                pos = visible_cids.index(cid) if cid in visible_cids else -1
+                has_nav = pos >= 0 and len(visible_cids) > 1
+                prev_cid = visible_cids[(pos - 1) % len(visible_cids)] if has_nav else cid
+                next_cid = visible_cids[(pos + 1) % len(visible_cids)] if has_nav else cid
+
+                return {
+                    "page_index": page_idx,
+                    "kicker": page_data.get("kicker", ""),
+                    "page_title": page_data.get("title", ""),
+                    "cat": cat,
+                    "visible_cids": visible_cids,
+                    "count": len(visible_cids),
+                    "index": pos,
+                    "has_nav": has_nav,
+                    "prev_cid": prev_cid,
+                    "next_cid": next_cid,
+                }
+
+        return None
+
+    def _journal_eat_spread_click():
+        """吞掉跨页档案空白处点击，避免穿透到下层翻页热区。"""
+        return None
+
+    def _journal_bookmarks_for(pages, table):
+        """按给定书签表解析页码；页不存在则该项隐藏（QA73 拆表共用）。"""
+        t2i = {}
+        for i, p in enumerate(pages):
+            t2i.setdefault(p.get("title"), i)
+        return [(n, t2i[t], ic, ck) for (n, t, ic, ck) in table if t in t2i]
+
     def _journal_bookmarks(pages):
-        """按页 title 解析书签页码；页不存在则书签隐藏。
+        """主行书签：按页 title 解析页码；页不存在则书签隐藏。
 
         返回 [(显示名, 页码, 图标名, 色盲符号 kind)]。每次交互由 screen
         重算（pages 每次交互重建，条件页增减实时反映）。
         """
-        t2i = {}
-        for i, p in enumerate(pages):
-            t2i.setdefault(p.get("title"), i)
-        return [(n, t2i[t], ic, ck) for (n, t, ic, ck) in JOURNAL_BOOKMARK_BASE if t in t2i]
+        return _journal_bookmarks_for(pages, JOURNAL_BOOKMARK_BASE)
+
+    def _journal_extra_bookmarks(pages):
+        """QA73 第二行书签：条件页专用，页不存在时整项隐藏（零吸引）。"""
+        return _journal_bookmarks_for(pages, JOURNAL_BOOKMARK_EXTRA)
 
 
 ## ===========================================================================
@@ -1124,6 +1253,38 @@ init python:
 ##                           Return() 结束 call screen，回到剧本流。
 ##   · modal True + zorder 200 高于 quick_menu(100)，点透全部拦截。
 ## ===========================================================================
+## QA73：书签行（主行／条件页第二行共用）——每行独立居中，样式与旧单行完全一致
+screen journal_bookmark_row(bms, page_idx, bm_font, bm_pad, bm_gap):
+    hbox:
+        xalign 0.5
+        spacing bm_gap
+
+        for _bm_name, _bm_page, _bm_icon, _bm_ck in bms:
+            # ⛔ 复杂表达式（嵌套三元＋函数调用）必须先入 $ 变量——screen lexer
+            #   对 textbutton <expr>: 的简单表达式解析在嵌套结构上截断
+            #   （v16 实测「textbutton expects a non-empty block」）
+            $ _bm_text = (("{image=%s} " % _bm_icon) if _bm_icon else "") + (cb_label(_bm_ck, _bm_name) if _bm_ck else _bm_name)
+            $ _bm_selected = page_idx == _bm_page
+            $ _bm_bg = Solid(jgold) if _bm_selected else Solid("#241d15")
+            $ _bm_fg = "#1b140a" if _bm_selected else jtext_sub
+            textbutton _bm_text:
+                padding bm_pad
+                text_size bm_font
+                text_font "fonts/SourceHanSerifSC-Regular.otf"
+                text_color _bm_fg
+                text_insensitive_color _bm_fg
+                text_selected_color _bm_fg
+                text_selected_insensitive_color _bm_fg
+                background _bm_bg
+                hover_background Solid("#3a2f18")
+                insensitive_background _bm_bg
+                selected_background _bm_bg
+                selected_insensitive_background _bm_bg
+                text_hover_color jtext_hi
+                action Function(_journal_jump_to, _bm_page)
+                sensitive (not journal_flipping) and not _bm_selected
+
+
 screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
 
     # ⛔ 不使用 tag menu —— 避免与主菜单 tag 冲突
@@ -1297,7 +1458,7 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
             text "调 查 手 账":
                 xalign 0.5
                 ypos 555
-                size 26
+                size max(min(int(26 * preferences.text_size_scale), 36), 26)
                 color "#a88840"
                 font "fonts/SourceHanSerifSC-Regular.otf"
                 kerning 14
@@ -1321,23 +1482,25 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
             text "「谜团多一点好。矛盾点越多，抵达真相的路也就越多。」":
                 xalign 0.5
                 ypos 645
-                size 15
+                size max(min(int(15 * preferences.text_size_scale), 22), 15)
                 color "#c9a84c"
                 font "fonts/SourceHanSerifSC-Regular.otf"
                 kerning 1
             text "木更津悠也":
                 xalign 0.5
                 ypos 678
-                size 12
+                size max(min(int(12 * preferences.text_size_scale), 16), 14)
                 color "#8a7040"
                 font "fonts/SourceHanSerifSC-Regular.otf"
                 kerning 6
             
             # ---- 页脚（暗金）----
+            # QA76：原 ypos 950 正好压在封面内金线（底边 951）上，文字被边框横线穿过；
+            #   上移至内框底边上方留白处。
             text "苍 鸦 城 · 十 二 月":
                 xalign 0.5
-                ypos 950
-                size 12
+                ypos 900
+                size max(min(int(12 * preferences.text_size_scale), 16), 14)
                 color "#7a6530"
                 font "fonts/SourceHanSerifSC-Regular.otf"
                 kerning 8
@@ -1377,26 +1540,22 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
                              if 0 <= _page_idx < len(pages) else ""))
 
         $ _bms = _journal_bookmarks(pages)
-        hbox:
+        $ _bms_extra = _journal_extra_bookmarks(pages)
+        # QA73：条件页书签出现时才排第二行（略缩内边距/行距，仍留在书本上方的空隙内）；
+        # 没有条件页时与旧单行书签栏完全一致。
+        $ _bm_has_extra = bool(_bms_extra)
+        $ _bm_font = max(min(int(15 * preferences.text_size_scale), 22), 15)
+        $ _bm_pad = (12, 5) if _bm_has_extra else (16, 7)
+        $ _bm_gap = 6 if _bm_has_extra else 10
+        $ _bm_ypos = 10 if _bm_has_extra else 38
+        $ _bm_vgap = 6 if _bm_has_extra else 0
+        vbox:
             xalign 0.5
-            ypos 38
-            spacing 10
-
-            for _bm_name, _bm_page, _bm_icon, _bm_ck in _bms:
-                # ⛔ 复杂表达式（嵌套三元＋函数调用）必须先入 $ 变量——screen lexer
-                #   对 textbutton <expr>: 的简单表达式解析在嵌套结构上截断
-                #   （v16 实测「textbutton expects a non-empty block」）
-                $ _bm_text = (("{image=%s} " % _bm_icon) if _bm_icon else "") + (cb_label(_bm_ck, _bm_name) if _bm_ck else _bm_name)
-                textbutton _bm_text:
-                    padding (16, 6)
-                    text_size 15
-                    text_font "fonts/SourceHanSerifSC-Regular.otf"
-                    text_color (jtext_hi if _page_idx == _bm_page else jtext_sub)
-                    background (Solid(jgold) if _page_idx == _bm_page else Solid("#241d15"))
-                    hover_background Solid("#3d3220")
-                    hover_foreground jtext_hi
-                    action Function(_journal_jump_to, _bm_page)
-                    sensitive (not journal_flipping) and _page_idx != _bm_page
+            ypos _bm_ypos
+            spacing _bm_vgap
+            use journal_bookmark_row(_bms, _page_idx, _bm_font, _bm_pad, _bm_gap)
+            if _bm_has_extra:
+                use journal_bookmark_row(_bms_extra, _page_idx, _bm_font, _bm_pad, _bm_gap)
 
         # 书本容器（居中，金色边框——对齐 HTML 原型暗金调）
         frame:
@@ -1706,6 +1865,10 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
                         for _right_scroll_key index _right_scroll_key in (_journal_scroll_key(pages[_page_idx]),):
                             use journal_page_content(pages[_page_idx], "right")
 
+                # QA69：线索详情展开为覆盖左右页的整幅档案纸，避免左页关联图/
+                # 时序与右页窄详情同时露出，形成“两页各说一事”的割裂感。
+                use journal_clue_spread_layer()
+
                 # ---- 翻页叶片层（真实扫描纸页，xzoom 卷曲翻过）----
                 # ⛔ 2026-09-22：叶片移到**最顶层**（内容之上）——它必须盖住切页跳变
                 #   （journal_current 在 _journal_start_flip 里预切换，叶片只做视觉遮挡）。
@@ -1735,7 +1898,7 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
 
             # 页名（中式居中）
             text "[_cp_title]":
-                size 15
+                size max(min(int(15 * preferences.text_size_scale), 20), 15)
                 color jtext_sub
                 xalign 0.5
                 font "fonts/SourceHanSerifSC-Regular.otf"
@@ -1743,7 +1906,7 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
             # 剧情强制提示语（journal_forced 调用时显示；空串不占位）
             if journal_forced_hint:
                 text "[journal_forced_hint]":
-                    size 14
+                    size max(min(int(14 * preferences.text_size_scale), 20), 14)
                     color jtext_hi
                     xalign 0.5
                     font "fonts/SourceHanSerifSC-Regular.otf"
@@ -1798,18 +1961,18 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
             #     关掉抽屉后仍在手帐上。
             if d3_questionnaire_review_pending():
                 textbutton "补看第三日问讯":
-                    text_size 16
+                    text_size max(min(int(16 * preferences.text_size_scale), 22), 16)
                     action Show("d3_questionnaire_review")
 
             if can_recompare_read_letters():
                 textbutton "重读两封信":
-                    text_size 16
+                    text_size max(min(int(16 * preferences.text_size_scale), 22), 16)
                     action Show("recompare_read_letters")
 
             textbutton "抽屉":
                 xalign 0.5
                 padding (18, 6)
-                text_size 16
+                text_size max(min(int(16 * preferences.text_size_scale), 22), 16)
                 text_font _yyza_font("fonts/SourceHanSerifSC-Regular.otf")  # ⛔ 勿写裸字面量：会撞 check_my_text_style 的 NPC_RE 误报
                 text_color jtext_sub
                 text_hover_color jtext_hi
@@ -1821,7 +1984,7 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
                 id "journal_close_button"
                 xalign 0.5
                 padding (22, 8)
-                text_size 16
+                text_size max(min(int(16 * preferences.text_size_scale), 22), 16)
                 text_font "fonts/SourceHanSerifSC-Regular.otf"
                 text_color jtext_hi
                 text_hover_color "#ffffff"
@@ -1834,6 +1997,279 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
         #   丝带垂下、书脊阴影；点击封面 → _journal_open() 翻开进入浏览态。
         #   ⛔ 必须画在 screen 末尾（后绘者盖先绘者）——闭合态时封面盖住浏览态，
         #     且封面按钮拦截全部点击（点任何位置=翻开）。
+
+
+## ===========================================================================
+## QA69：线索详情跨页档案层
+## ---------------------------------------------------------------------------
+## 选中线索后，在原 3D 书体之上覆盖一张横跨左右页的连续档案纸；返回后恢复
+## 双页。所有数据动作与旧右页详情一致，不改变线索/批注/追问语义。
+## ===========================================================================
+screen journal_clue_spread_layer():
+    $ _spread = _journal_clue_spread_context(journal_sel_clue)
+
+    if _spread:
+        $ _s = preferences.text_size_scale
+        $ _cid = journal_sel_clue
+        $ _d = store.clue_meta.get(_cid, {}) or {}
+        $ _dt = _d.get("title") or "一条线索"
+        $ _de = " 〔彩蛋〕" if _d.get("easter_egg", False) else ""
+        $ _dm = "  {color=#8a7a5a}◆{/color}" if checker_mark(_cid) else ""
+        $ _dx = _d.get("text", "")
+        $ _kws = _d.get("keywords", []) or []
+        $ _kw_rows = _journal_keyword_rows(_kws, _s, 930)
+        $ _kw_done = all(kw in (getattr(store, "keyword_bank", []) or []) for kw in _kws)
+        $ _stm = source_trust_mark(_cid)
+        $ _under = _d.get("under")
+        $ _ann = visible_annotations(_cid)
+        $ _has_ink = bool(_under and reached_layer() >= _d.get("ink_layer", 4))
+        $ _is_turtle = (_d.get("category") == "U" and _cid in TURTLE_SOUPS)
+
+        fixed:
+            xpos 20
+            ypos 16
+            xsize 1190
+            ysize 798
+
+            # 连续纸面与拦截层：空白点击不穿透到下层翻页热区。
+            button:
+                xpos 0
+                ypos 0
+                xsize 1190
+                ysize 798
+                background Solid("#282115")
+                hover_background Solid("#282115")
+                padding (0, 0)
+                action Function(_journal_eat_spread_click)
+
+            add Solid(jgold):
+                xpos 0 ypos 0 xsize 1190 ysize 2 alpha 0.55
+            add Solid(jgold):
+                xpos 0 ypos 796 xsize 1190 ysize 2 alpha 0.42
+            add Solid(jgold):
+                xpos 0 ypos 0 xsize 2 ysize 798 alpha 0.42
+            add Solid(jgold):
+                xpos 1188 ypos 0 xsize 2 ysize 798 alpha 0.42
+            add Solid("#000000"):
+                xpos 18 ypos 18 xsize 1154 ysize 762 alpha 0.22
+            add Solid(jgold):
+                xpos 28 ypos 28 xsize 1134 ysize 1 alpha 0.16
+            add Solid(jgold):
+                xpos 28 ypos 769 xsize 1134 ysize 1 alpha 0.16
+
+            add "images/ui/ui_orn_corner_ul.png":
+                xpos 20 ypos 20 size (54, 54) alpha 0.72
+            add "images/ui/ui_orn_corner_ur.png":
+                xpos 1170 ypos 20 xanchor 1.0 yanchor 0.0 size (54, 54) alpha 0.72
+            add "images/ui/ui_orn_corner_dl.png":
+                xpos 20 ypos 778 yanchor 1.0 size (54, 54) alpha 0.72
+            add "images/ui/ui_orn_corner_dr.png":
+                xpos 1170 ypos 778 xanchor 1.0 yanchor 1.0 size (54, 54) alpha 0.72
+
+            vbox:
+                xpos 82
+                ypos 42
+                xsize 1026
+                ysize 718
+                spacing 12
+
+                hbox:
+                    xfill True
+                    spacing 12
+
+                    text _spread["kicker"]:
+                        yalign 0.5
+                        size max(int(13 * _s), 14)
+                        color jtext_sub
+                        kerning 2
+
+                    null xfill True
+
+                    if _spread["has_nav"]:
+                        textbutton "前一条":
+                            background Solid("#241f14")
+                            hover_background Solid("#3a2f18")
+                            padding (14, 7)
+                            text_size max(min(int(14 * _s), 19), 15)
+                            text_color jgold
+                            text_hover_color jtext_hi
+                            action SetVariable("journal_sel_clue", _spread["prev_cid"])
+
+                        textbutton "后一条":
+                            background Solid("#241f14")
+                            hover_background Solid("#3a2f18")
+                            padding (14, 7)
+                            text_size max(min(int(14 * _s), 19), 15)
+                            text_color jgold
+                            text_hover_color jtext_hi
+                            action SetVariable("journal_sel_clue", _spread["next_cid"])
+
+                viewport:
+                    xfill True
+                    ysize 600
+                    mousewheel True
+                    draggable False
+                    scrollbars None
+
+                    vbox:
+                        xfill True
+                        spacing 12
+
+                        text "[_dt][_de][_dm]":
+                            xfill True
+                            size max(min(int(29 * _s), 42), 22)
+                            color jtext_hi
+                            bold True
+                            line_spacing 5
+
+                        frame:
+                            xsize 86
+                            ysize 2
+                            background Solid(jgold)
+
+                        # QA74：正文卡补 1px 棕金描边（与其余手帐卡片同一套 1px #4a3d22＋#1a160e）
+                        frame:
+                            xfill True
+                            background Solid("#4a3d22")
+                            padding (1, 1)
+
+                            frame:
+                                xfill True
+                                background Solid("#1a160e")
+                                padding (20, 17)
+
+                                text "[_dx]":
+                                    xfill True
+                                    size max(int(16 * _s), 15)
+                                    color jtext_main
+                                    line_spacing 7
+
+                        if _kws:
+                            vbox:
+                                xfill True
+                                spacing 8
+
+                                text "关键词":
+                                    size max(int(14 * _s), 14)
+                                    color jtext_sub
+
+                                for _kw_row in _kw_rows:
+                                    hbox:
+                                        xfill True
+                                        spacing 8
+                                        for _kw in _kw_row:
+                                            # QA74：关键词芯片同步为棕金描边卡（与词条页一致，宽度占位 20）
+                                            frame:
+                                                background Solid("#4a3d22")
+                                                padding (1, 1)
+                                                xmaximum 930
+                                                frame:
+                                                    background Solid("#1a160e")
+                                                    padding (9, 5)
+                                                    text "[_kw]":
+                                                        xmaximum 910
+                                                        # QA74：上限 20 与 _journal_keyword_rows 的宽度估算一致
+                                                        # （原来 1.75 档实排 24px，估算按 20px ⇒ 长词芯片冲出右缘被裁）
+                                                        size max(min(int(14 * _s), 20), 14)
+                                                        color "#c9b47a"
+                                                        line_spacing 3
+
+                                if _kw_done:
+                                    text "（已记下）":
+                                        xfill True
+                                        size max(int(13 * _s), 14)
+                                        color jtext_dim
+                                else:
+                                    textbutton "提取关键词":
+                                        background Solid("#241f14")
+                                        hover_background Solid("#3a2f18")
+                                        padding (13, 7)
+                                        xalign 0.0
+                                        text_size max(int(14 * _s), 14)
+                                        text_color "#c9b47a"
+                                        text_hover_color jtext_hi
+                                        action Function(extract_keywords_ui, _cid)
+
+                        if _stm:
+                            text "[_stm] 来源存疑":
+                                xfill True
+                                size max(int(14 * _s), 14)
+                                color jtext_dim
+
+                        if _has_ink:
+                            if not ink_uncovered(_cid):
+                                textbutton "（此处有一道被涂去的墨痕）":
+                                    text_size max(int(15 * _s), 14)
+                                    text_color jtext_dim
+                                    text_hover_color jgold
+                                    action Function(open_ink, _cid)
+                            else:
+                                text "[_under]":
+                                    xfill True
+                                    size max(int(15 * _s), 15)
+                                    color "#6f6455"
+                                    line_spacing 5
+
+                        if _ann:
+                            # QA74：批注框同步为棕金描边卡（与正文卡/其余手帐卡片一致）
+                            frame:
+                                xfill True
+                                background Solid("#4a3d22")
+                                padding (1, 1)
+
+                                frame:
+                                    xfill True
+                                    background Solid("#1a160e")
+                                    padding (16, 13)
+
+                                    vbox:
+                                        xfill True
+                                        spacing 5
+
+                                        text "▪ 批注":
+                                            xfill True
+                                            size max(int(13 * _s), 14)
+                                            color jgold
+                                            font serif_font("tracing", _s)
+
+                                        for _note_line in _ann:
+                                            text "[_note_line]":
+                                                xfill True
+                                                size max(int(13 * _s), 14)
+                                                color jtext_main
+                                                line_spacing 5
+                                                font serif_font("tracing", _s)
+
+                frame:
+                    xfill True
+                    ysize 1
+                    background "#4a3d22"
+
+                hbox:
+                    xfill True
+                    spacing 10
+
+                    if _is_turtle:
+                        textbutton "向它追问":
+                            background Solid("#241f14")
+                            hover_background Solid("#3a2f18")
+                            padding (18, 8)
+                            text_size max(min(int(14 * _s), 19), 15)
+                            text_color jgold
+                            text_hover_color jtext_hi
+                            action Function(open_turtle_soup, _cid)
+
+                    null xfill True
+
+                    textbutton "返回列表":
+                        id "qa69_spread_back"
+                        background Solid("#241f14")
+                        hover_background Solid("#3a2f18")
+                        padding (18, 8)
+                        text_size max(min(int(14 * _s), 19), 15)
+                        text_color "#c9b47a"
+                        text_hover_color jtext_hi
+                        action SetVariable("journal_sel_clue", None)
 
 
 ## ===========================================================================
@@ -1937,7 +2373,7 @@ screen journal_page_content(page_data, side):
                 # 封面特殊布局
                 null height 200
                 text page_data.get("title", ""):
-                    size 48
+                    size max(min(int(48 * preferences.text_size_scale), 64), 48)
                     color jgold
                     xalign 0.5
                     text_align 0.5
@@ -1946,7 +2382,7 @@ screen journal_page_content(page_data, side):
                     outlines [(3, "#3a2c14", 0, 0), (1, "#000000", 0, 0)]  # 提对比：双层描边
                 null height 20
                 text page_data.get("subtitle", ""):
-                    size 20
+                    size max(min(int(20 * preferences.text_size_scale), 28), 20)
                     color jtext_main
                     xalign 0.5
                     text_align 0.5
@@ -1964,13 +2400,14 @@ screen journal_page_content(page_data, side):
                 add "images/ui/ui_title_logo_gothic.png":
                     xalign 0.5
                     xsize 360
+                    ysize 172
                     alpha 0.85
                 null height 40
                 # 「调查手账」文字（对齐 HTML letter-spacing .46em）
                 text "调 查 手 账":
                     xalign 0.5
                     text_align 0.5
-                    size 18
+                    size max(min(int(18 * preferences.text_size_scale), 24), 18)
                     color "#8f6d32"
                     font "fonts/SourceHanSerifSC-Regular.otf"
                     kerning 8
@@ -1979,7 +2416,7 @@ screen journal_page_content(page_data, side):
                 # 内容页布局
                 if page_data.get("kicker"):
                     text page_data["kicker"]:
-                        size 12
+                        size max(min(int(12 * preferences.text_size_scale), 16), 14)
                         color jtext_sub
                         kerning 2
                         # 🔴 对齐 HTML kicker：letter-spacing .42em，用 kerning 模拟
@@ -1991,7 +2428,7 @@ screen journal_page_content(page_data, side):
                     if page_data.get("icon"):
                         add Transform(page_data["icon"], xysize=(22, 22)) yalign 0.5
                     text page_data.get("title", ""):
-                        size 26
+                        size max(min(int(26 * preferences.text_size_scale), 36), 26)
                         color jtext_hi
                         font "fonts/SourceHanSerifSC-Regular.otf"
                         kerning 3
@@ -2018,21 +2455,21 @@ screen journal_page_content(page_data, side):
                     hbox:
                         spacing 5
                         textbutton "全部":
-                            padding (7, 3)
-                            text_size 13
+                            padding (9, 5)
+                            text_size max(min(int(13 * preferences.text_size_scale), 16), 15)
                             text_font "fonts/SourceHanSerifSC-Regular.otf"
-                            text_color (jtext_hi if journal_day_filter == -1 else jtext_sub)
+                            text_color ("#17110a" if journal_day_filter == -1 else jtext_sub)
                             background (Solid(jgold) if journal_day_filter == -1 else Solid("#241d15"))
-                            hover_background Solid("#3d3220")
+                            hover_background Solid("#3a2f18")
                             action SetVariable("journal_day_filter", -1)
                         for _d in range(0, 10):
                             textbutton CLUE_DAY_LABEL[_d]:
-                                padding (7, 3)
-                                text_size 13
+                                padding (9, 5)
+                                text_size max(min(int(13 * preferences.text_size_scale), 16), 15)
                                 text_font "fonts/SourceHanSerifSC-Regular.otf"
-                                text_color (jtext_hi if journal_day_filter == _d else jtext_sub)
+                                text_color ("#17110a" if journal_day_filter == _d else jtext_sub)
                                 background (Solid(jgold) if journal_day_filter == _d else Solid("#241d15"))
-                                hover_background Solid("#3d3220")
+                                hover_background Solid("#3a2f18")
                                 action SetVariable("journal_day_filter", _d)
                     null height 10
                 
@@ -2041,28 +2478,28 @@ screen journal_page_content(page_data, side):
                     hbox:
                         spacing 5
                         textbutton "全部":
-                            padding (7, 3)
-                            text_size 13
+                            padding (9, 5)
+                            text_size max(min(int(13 * preferences.text_size_scale), 16), 15)
                             text_font "fonts/SourceHanSerifSC-Regular.otf"
-                            text_color (jtext_hi if journal_status_filter == -1 else jtext_sub)
+                            text_color ("#17110a" if journal_status_filter == -1 else jtext_sub)
                             background (Solid(jgold) if journal_status_filter == -1 else Solid("#241d15"))
-                            hover_background Solid("#3d3220")
+                            hover_background Solid("#3a2f18")
                             action SetVariable("journal_status_filter", -1)
                         textbutton "未收集":
-                            padding (7, 3)
-                            text_size 13
+                            padding (9, 5)
+                            text_size max(min(int(13 * preferences.text_size_scale), 16), 15)
                             text_font "fonts/SourceHanSerifSC-Regular.otf"
-                            text_color (jtext_hi if journal_status_filter == 0 else jtext_sub)
+                            text_color ("#17110a" if journal_status_filter == 0 else jtext_sub)
                             background (Solid(jgold) if journal_status_filter == 0 else Solid("#241d15"))
-                            hover_background Solid("#3d3220")
+                            hover_background Solid("#3a2f18")
                             action SetVariable("journal_status_filter", 0)
                         textbutton "已收集":
-                            padding (7, 3)
-                            text_size 13
+                            padding (9, 5)
+                            text_size max(min(int(13 * preferences.text_size_scale), 16), 15)
                             text_font "fonts/SourceHanSerifSC-Regular.otf"
-                            text_color (jtext_hi if journal_status_filter == 1 else jtext_sub)
+                            text_color ("#17110a" if journal_status_filter == 1 else jtext_sub)
                             background (Solid(jgold) if journal_status_filter == 1 else Solid("#241d15"))
-                            hover_background Solid("#3d3220")
+                            hover_background Solid("#3a2f18")
                             action SetVariable("journal_status_filter", 1)
                     null height 10
                 
@@ -2079,34 +2516,44 @@ screen journal_page_content(page_data, side):
                         for item in page_data.get("content", []):
                                 if item["type"] == "para":
                                     text item["text"]:
-                                        size 14
+                                        size max(min(int(14 * preferences.text_size_scale), 20), 14)
                                         color jtext_main
                                         line_spacing 8
                                         
                                 elif item["type"] == "lead":
                                     text item["text"]:
-                                        size 15
+                                        size max(min(int(15 * preferences.text_size_scale), 22), 15)
                                         color jtext_hi
                                         line_spacing 8
                                 
                                 elif item["type"] == "quote":
                                     text item["text"]:
-                                        size 16
+                                        size max(min(int(16 * preferences.text_size_scale), 24), 16)
                                         color jtext_main
                                         italic True
                                         xalign 0.5
                                         text_align 0.5
                                 
                                 elif item["type"] == "roster":
+                                    # QA72：名录条目改为棕金卡片（1px 描边＋#1a160e 卡面）
                                     for person in item.get("items", []):
-                                        hbox:
-                                            spacing 8
-                                            text "◆":
-                                                size 14
-                                                color jgold
-                                            text person.get("name", ""):
-                                                size 16
-                                                color jtext_main
+                                        frame:
+                                            xfill True
+                                            background Solid("#4a3d22")
+                                            padding (1, 1)
+                                            frame:
+                                                xfill True
+                                                background Solid("#1a160e")
+                                                padding (12, 8)
+                                                hbox:
+                                                    spacing 10
+                                                    text "◆":
+                                                        size max(min(int(14 * preferences.text_size_scale), 18), 14)
+                                                        color jgold
+                                                        yalign 0.5
+                                                    text person.get("name", ""):
+                                                        size max(min(int(16 * preferences.text_size_scale), 22), 16)
+                                                        color jtext_hi
                                 
                                 elif item["type"] == "timeline":
                                     # 可视化时间轴：案件日节点 + 竖线 + 昼夜在场槽
@@ -2128,13 +2575,13 @@ screen journal_page_content(page_data, side):
                                                     xpos 6
                                                     ypos 6
                                             text _td["label"]:
-                                                size 14
+                                                size max(min(int(14 * preferences.text_size_scale), 20), 14)
                                                 color jtext_main
                                                 yalign 0.5
                                             # 昼夜槽（在场=实线，缺/空=网点带）
                                             for _s, _present in enumerate(_td["slots"]):
                                                 text ("昼" if _s == 0 else "夜"):
-                                                    size 12
+                                                    size max(min(int(12 * preferences.text_size_scale), 16), 14)
                                                     color jtext_sub
                                                     yalign 0.5
                                                 if _present:
@@ -2188,14 +2635,16 @@ screen journal_page_content(page_data, side):
                                                 #   点击穿透到底下 imagebutton（后绘者盖先绘者）。
                                                 #   ⛔ 复杂表达式先入 $ 变量（screen lexer 截断教训）。
                                                 #   字号/截断长随缩放（14 卡 0.78 → 9 号字、8 字截断）。
-                                                $ _gnmax = max(6, int(10 * _gsc))
+                                                $ _gbase = int(12 * _gsc)
+                                                $ _gfs = max(min(int(_gbase * preferences.text_size_scale), 16), _gbase)
+                                                $ _gnmax = int(10 * _gsc) if _gfs <= _gbase else max(4, int(105 * _gsc / _gfs + 0.5))
                                                 $ _gnt = _nd.get("title") or _nd["cid"]
                                                 $ _gnt = _gnt if len(_gnt) <= _gnmax else _gnt[:_gnmax - 1] + "…"
                                                 text _gnt:
                                                     pos (_nx, _ny)
                                                     xanchor 0.5
                                                     yanchor 0.5
-                                                    size int(12 * _gsc)
+                                                    size _gfs
                                                     color jtext_hi
                                                     font "fonts/SourceHanSerifSC-Regular.otf"
                                         # hover 浮层（tooltip 值非空即显示，优先级高于选中详情）
@@ -2203,17 +2652,22 @@ screen journal_page_content(page_data, side):
                                         $ _hover_title = next((n.get("title") or n["cid"] for n in _gnodes if _focus == ("yyza_journal_graph", side, n["cid"])), None)
                                         if _hover_title:
                                             null height 6
+                                            # QA72：悬停浮层改棕金描边卡片
                                             frame:
-                                                background Solid("#2a2a20")
-                                                padding (10, 6)
                                                 xsize 460
-                                                # ⛔ 2026-09-19 体检修复 A4：原带「〔hover〕」
-                                                #   调试前缀，玩家可见；浮层只在悬停时出现，
-                                                #   语境自明，前缀删除。
-                                                text _hover_title:
-                                                    size 13
-                                                    color jtext_hi
-                                                    font "fonts/SourceHanSerifSC-Regular.otf"
+                                                background Solid("#4a3d22")
+                                                padding (1, 1)
+                                                frame:
+                                                    xfill True
+                                                    background Solid("#1a160e")
+                                                    padding (10, 6)
+                                                    # ⛔ 2026-09-19 体检修复 A4：原带「〔hover〕」
+                                                    #   调试前缀，玩家可见；浮层只在悬停时出现，
+                                                    #   语境自明，前缀删除。
+                                                    text _hover_title:
+                                                        size max(min(int(13 * preferences.text_size_scale), 18), 15)
+                                                        color jtext_hi
+                                                        font "fonts/SourceHanSerifSC-Regular.otf"
                                         # 选中节点详情（标题 + 文本；未选留白）
                                         $ _sel = None
                                         for _nd in _gnodes:
@@ -2221,21 +2675,34 @@ screen journal_page_content(page_data, side):
                                                 $ _sel = _nd
                                         if _sel is not None:
                                             null height 8
-                                            text _sel.get("title", ""):
-                                                size 14
-                                                color jtext_hi
-                                                bold True
-                                            text _sel.get("text", ""):
-                                                size 12
-                                                color jtext_sub
-                                                line_spacing 4
+                                            # QA72：选中节点详情改棕金描边卡片
+                                            frame:
+                                                xfill True
+                                                background Solid("#4a3d22")
+                                                padding (1, 1)
+                                                frame:
+                                                    xfill True
+                                                    background Solid("#1a160e")
+                                                    padding (12, 10)
+                                                    vbox:
+                                                        spacing 4
+                                                        text _sel.get("title", ""):
+                                                            size max(min(int(14 * preferences.text_size_scale), 20), 14)
+                                                            color jtext_hi
+                                                            bold True
+                                                        text _sel.get("text", ""):
+                                                            size max(min(int(12 * preferences.text_size_scale), 16), 15)
+                                                            color jtext_sub
+                                                            line_spacing 4
                                         elif not _hover_title:
                                             text "点击节点查看关联线索详情":
-                                                size 12
+                                                size max(min(int(12 * preferences.text_size_scale), 16), 14)
                                                 color jtext_dim
                                 
                                 elif item["type"] == "diagrams":
                                     # 2026-10-01 P0-3 图解系统：图解列表 + 点击全屏查看
+                                    # QA72：图解条目改为棕金卡片（1px 描边＋#1a160e 卡面），
+                                    #   标题去默认按钮框，缩略图补深底。
                                     $ _diagram_ids = item.get("diagram_ids", [])
                                     vbox:
                                         spacing 12
@@ -2243,244 +2710,111 @@ screen journal_page_content(page_data, side):
                                             $ _ddata = get_diagram_data(_did)
                                             $ _dtitle = _ddata.get("title") or "图解"
                                             $ _dthumb = _ddata.get("thumbnail", "")
-                                            
-                                            hbox:
-                                                spacing 10
-                                                
-                                                # 缩略图
-                                                if _dthumb:
-                                                    button:
-                                                        xysize (120, 90)
-                                                        background Frame("#1a1612", 4, 4)
-                                                        action Function(open_diagram_from_ui, _did)
-                                                        add _dthumb:
-                                                            fit "contain"
-                                                            xalign 0.5
-                                                            yalign 0.5
-                                                
-                                                # 标题和说明
-                                                vbox:
-                                                    spacing 4
-                                                    textbutton "[_dtitle]":
-                                                        text_size 18
-                                                        text_color jtext_hi
-                                                        text_hover_color jgold
-                                                        action Function(open_diagram_from_ui, _did)
-                                                    
-                                                    text _ddata.get("description", ""):
-                                                        size 13
-                                                        color jtext_sub
-                                                        xmaximum 320
+                                            frame:
+                                                xfill True
+                                                background Solid("#4a3d22")
+                                                padding (1, 1)
+                                                frame:
+                                                    xfill True
+                                                    background Solid("#1a160e")
+                                                    padding (10, 10)
+                                                    hbox:
+                                                        spacing 12
+                                                        # 缩略图
+                                                        if _dthumb:
+                                                            button:
+                                                                xysize (120, 90)
+                                                                background Solid("#0a0908")
+                                                                action Function(open_diagram_from_ui, _did)
+                                                                add _dthumb:
+                                                                    fit "contain"
+                                                                    xalign 0.5
+                                                                    yalign 0.5
+                                                        # 标题和说明
+                                                        vbox:
+                                                            spacing 4
+                                                            textbutton "[_dtitle]":
+                                                                background None
+                                                                hover_background None
+                                                                padding (0, 0)
+                                                                text_size max(min(int(18 * preferences.text_size_scale), 24), 18)
+                                                                text_color jtext_hi
+                                                                text_hover_color jgold
+                                                                action Function(open_diagram_from_ui, _did)
+                                                            text _ddata.get("description", ""):
+                                                                size max(min(int(13 * preferences.text_size_scale), 18), 14)
+                                                                color jtext_sub
+                                                                xmaximum 320
                                 
                                 elif item["type"] == "clues":
                                     # 2026-09-18 旧账搬迁重构：渲染层改走 clue_rows_by_cat——
                                     #   · 含「（已抹）」占位行（M3 空缺标记：不可点、零文案泄露）
-                                    #   · 点击条目 → journal_sel_clue 页内详情视图（标题◆ +
-                                    #     正文 + 墨痕 + 追记）；未选时不出详情壳（零吸引）
-                                    #   · 详情只在该条目所属页渲染（翻页离开自然收起，无需清理）
+                                    #   · 点击条目设置 journal_sel_clue；详情由 QA69 外层
+                                    #     journal_clue_spread_layer 跨页档案接管（本分支只渲染列表）
                                     $ _cat = item.get("cat", "")
                                     $ _rows = clue_rows_by_cat(_cat) if _cat else []
                                     $ _filtered_rows = _journal_filter_clue_rows(_rows, page_data, journal_day_filter, journal_status_filter)
-                                    $ _page_cids = set(r["cid"] for r in _rows if not r["hidden"])
-                                    if journal_sel_clue in _page_cids:
-                                        ## ---- 详情视图（页内切换；旧账详情栏搬迁）----
-                                        ## 2026-09-18 呈现补全：①包 ui_notebook_detail
-                                        ##   羊皮底图（旧账详情栏同款 Frame 拉伸）；②正文
-                                        ##   提到 15/24 号；③阅读文本接入
-                                        ##   preferences.text_size_scale 字号缩放；④追记
-                                        ##   接 serif_font("tracing") 手写衬线（旧账 EP01-S08 同款）。
-                                        $ _s = preferences.text_size_scale
-                                        $ _d = store.clue_meta.get(journal_sel_clue, {})
-                                        $ _dt = _d.get("title") or "一条线索"
-                                        $ _de = " 〔彩蛋〕" if _d.get("easter_egg", False) else ""
-                                        $ _dm = "  {color=#8a7a5a}◆{/color}" if checker_mark(journal_sel_clue) else ""
-                                        $ _dx = _d.get("text", "")
-                                        # P6 关键词：数据源＝clue_meta（2026-10-11 起 add_clue 已拷贝）。
-                                        #   顿号分隔，⛔ 不显示词数。
-                                        $ _kws = _d.get("keywords", []) or []
-                                        $ _kw_text = "、".join(_kws)
-                                        frame:
-                                            background Frame("images/ui/ui_notebook_detail.png", 12, 12, 12, 12)
-                                            padding (14, 12)
-                                            xfill True
-                                            vbox:
-                                                spacing 6
-                                                # 2026-09-19 优化：条目快捷导航——恢复旧账双栏
-                                                #   同屏的核心优势（不返回列表即可前后切换）。
-                                                #   序列跟随按日筛选；sel 被筛选遮挡时防御归 0。
-                                                #   ⛔ 箭头用中文「前/后」单字——几何符号（◂▶）
-                                                #   有字形缺口风险（emoji 翻车前科），不冒险。
-                                                $ _vis = [r["cid"] for r in _filtered_rows if not r["hidden"]]
-                                                $ _n = len(_vis)
-                                                $ _idx = _vis.index(journal_sel_clue) if journal_sel_clue in _vis else 0
-                                                $ _prev_cid = _vis[(_idx - 1) % _n] if _n else journal_sel_clue
-                                                $ _next_cid = _vis[(_idx + 1) % _n] if _n else journal_sel_clue
-                                                # 2026-09-19 优化①：单条目页（_n<=1）隐藏导航——
-                                                #   循环到自己是冗余装饰，零噪声
-                                                if _n > 1 and journal_sel_clue in _vis:
-                                                    hbox:
-                                                        xalign 0.5
-                                                        spacing 14
-                                                        textbutton "前":
-                                                            text_size 13
-                                                            text_color jtext_sub
-                                                            text_hover_color jgold
-                                                            action SetVariable("journal_sel_clue", _prev_cid)
-                                                        null width 8
-                                                        textbutton "后":
-                                                            text_size 13
-                                                            text_color jtext_sub
-                                                            text_hover_color jgold
-                                                            action SetVariable("journal_sel_clue", _next_cid)
-                                                text "[_dt][_de][_dm]":
-                                                    size int(24 * _s)
-                                                    color jtext_hi
-                                                    bold True
-                                                text "[_dx]":
-                                                    size int(15 * _s)
-                                                    color jtext_main
-                                                    line_spacing 6
-                                                # ── 关键词（P6 词库式线索索引 · 2026-10-11 接通生产账）──
-                                                #   旧账 `systems/notebook.rpy:886-897` 的渲染面搬来：
-                                                #   该功能此前**只存在于调试旧账**（主菜单「◇ 手账（旧版·对比）」，
-                                                #   注释载「打包前可整体移除」），生产玩家零感知；且底层
-                                                #   `add_clue` 从不拷 keywords ⇒ 连旧账也恒空（双死）。
-                                                #   2026-10-11 修：`flags.rpy:88-106` 补拷 keywords（数据通）
-                                                #   ＋ 此处补生产渲染面（可达通）。
-                                                #   ⛔ 零分母（C3）：只列词，⛔ 不出「已提取 N/M 个」。
-                                                #   ⛔ 无词时不渲染整块（零吸引，不出空壳）。
-                                                $ _kws = _d.get("keywords", []) or []
-                                                if _kws:
-                                                    null height 4
-                                                    text "关键词：[_kw_text]":
-                                                        size int(13 * _s)
-                                                        color jtext_sub
-                                                    # 提取反馈（同屏可见，⛔ 不弹提示、不计数）：
-                                                    #   全部词已在词库中 → 只读「已记下」，⛔ 不重复追加。
-                                                    $ _kw_done = all(kw in (getattr(store, "keyword_bank", []) or []) for kw in _kws)
-                                                    if _kw_done:
-                                                        text "（已记下）":
-                                                            size int(12 * _s)
-                                                            color jtext_dim
-                                                    else:
-                                                        textbutton "提取关键词":
-                                                            text_size int(13 * _s)
-                                                            text_color jgold
-                                                            text_hover_color jtext_hi
-                                                            # 🔴 2026-10-11 修：⛔ 不可直接 Function(extract_keywords, …)
-                                                            #   —— 它首次提取返回非空 list，Ren'Py 约定 action 返回
-                                                            #   非 None 即「结束当前交互」⇒ 手帐一按即关（四入口）
-                                                            #   ／推进宿主对话（S 键 overlay）。改走吞返回值的 UI 包装。
-                                                            action Function(extract_keywords_ui, journal_sel_clue)
-                                                # ── source_trust 角标（Portopia 借鉴 §2.1 · 2026-10-10 P2）──
-                                                #   2026-10-11：同款移植——原渲染面只在调试旧账
-                                                #   （`systems/notebook.rpy:898-903`），生产账 0 命中；
-                                                #   文档却记「✅ 已落 + 探针 T15 PASS」（探针测的是旧账）。
-                                                #   ⛔ 纪律（约束 #9 · A.5）：不可点击、静默呈现、
-                                                #   ⛔ 不显示「可信 N 条/存疑 M 条」；只读判定不写状态。
-                                                $ _stm = source_trust_mark(journal_sel_clue)
-                                                if _stm:
-                                                    null height 4
-                                                    text "[_stm] 来源存疑":
-                                                        size int(13 * _s)
-                                                        color jtext_dim
-                                                # ── 墨痕（P0-B 矛盾捕捉：reached_layer 闸门；翻开前可点）──
-                                                $ _under = _d.get("under")
-                                                if _under and reached_layer() >= _d.get("ink_layer", 4):
-                                                    if not ink_uncovered(journal_sel_clue):
-                                                        textbutton "（此处有一道被涂去的墨痕）":
-                                                            text_size int(14 * _s)
-                                                            text_color jtext_dim
-                                                            text_hover_color jgold
-                                                            action Function(open_ink, journal_sel_clue)
-                                                    else:
-                                                        # 翻开后：被压住的那层字（暗色，与正文区分）
-                                                        text "[_under]":
-                                                            size int(15 * _s)
-                                                            color "#6f6455"
-                                                            line_spacing 4
-                                                # ── 追记（C.3b：只写追问，按 max_layer_ever 显现）──
-                                                $ _ann = visible_annotations(journal_sel_clue)
-                                                if _ann:
-                                                    null height 4
+                                    ## ---- 列表视图 ----
+                                    vbox:
+                                        spacing 12
+                                        $ _bk_rows = [] if _bk_blank else _filtered_rows
+                                        for _row in _bk_rows:
+                                            if _row["hidden"]:
+                                                # [M3 空缺标记] 占位行：不可点、不解释（空缺本身即叙事）
+                                                text "　（已抹）":
+                                                    size max(min(int(15 * preferences.text_size_scale), 20), 15)
+                                                    color jtext_dim
+                                            else:
+                                                $ _rt = _row["title"]
+                                                $ _rmeta = store.clue_meta.get(_row["cid"], {})
+                                                $ _ree = " 〔彩蛋〕" if _rmeta.get("easter_egg", False) else ""
+                                                $ _rm = "  {color=#8a7a5a}◆{/color}" if checker_mark(_row["cid"]) else ""
+                                                $ _rsummary = _journal_clue_preview(_rmeta.get("text", ""))
+                                                # QA62：原手帐条目卡片化。仍保留类别符号、彩蛋/核实标记、
+                                                #   点击进详情与按筛选序列导航；只改层级、留白和摘要预览。
+                                                button:
+                                                    xfill True
+                                                    background Solid("#4a3d22")
+                                                    hover_background Solid(jgold)
+                                                    padding (1, 1)
+                                                    action SetVariable("journal_sel_clue", _row["cid"])
+
                                                     frame:
-                                                        # 2026-09-18 补搬：入场动画（旧账详情栏同款
-                                                        #   淡入＋升起，约 1 秒——「作者后来补的一行小字」）
-                                                        at transform:
-                                                            alpha 0.0
-                                                            yoffset 8
-                                                            easein 0.4 alpha 1.0
-                                                            easeout 0.6 yoffset 0
-                                                        background "#00000044"
-                                                        padding (10, 6)
                                                         xfill True
-                                                        vbox:
-                                                            spacing 4
-                                                            text "▪ 批注":
-                                                                size int(12 * _s)
-                                                                color jgold
-                                                                font serif_font("tracing", _s)
-                                                            for line in _ann:
-                                                                text "[line]":
-                                                                    size int(12 * _s)
-                                                                    color jtext_main
-                                                                    line_spacing 4
-                                                                    font serif_font("tracing", _s)
-                                                null height 4
-                                                # ── 2026-10-03：对 U 谜团提问（海龟汤入口②）──
-                                                # 仅 U 类线索详情显示：玩家对这条未解之物发问，
-                                                # 系统只答 是/否/无关/无法回答（"无法回答"传达理性边界）。
-                                                # category 由 add_clue fallback（cid[:1]）得 "U"。
-                                                if _d.get("category") == "U" and journal_sel_clue in TURTLE_SOUPS:
-                                                    textbutton "向它追问":
-                                                        text_size int(12 * _s)
-                                                        text_color jgold
-                                                        text_hover_color jtext_hi
-                                                        action Function(open_turtle_soup, journal_sel_clue)
-                                                    null height 2
-                                                textbutton "合上":
-                                                    text_size 13
-                                                    text_color jtext_sub
-                                                    text_hover_color jtext_hi
-                                                    action SetVariable("journal_sel_clue", None)
-                                    else:
-                                        ## ---- 列表视图 ----
-                                        vbox:
-                                            spacing 8
-                                            $ _bk_rows = [] if _bk_blank else _filtered_rows
-                                            for _row in _bk_rows:
-                                                if _row["hidden"]:
-                                                    # [M3 空缺标记] 占位行：不可点、不解释（空缺本身即叙事）
-                                                    text "　（已抹）":
-                                                        size 15
-                                                        color jtext_dim
-                                                else:
-                                                    $ _rt = _row["title"]
-                                                    $ _rmeta = store.clue_meta.get(_row["cid"], {})
-                                                    $ _ree = " 〔彩蛋〕" if _rmeta.get("easter_egg", False) else ""
-                                                    $ _rm = "  {color=#8a7a5a}◆{/color}" if checker_mark(_row["cid"]) else ""
-                                                    # 🔴 2026-09-20 菱形◆子弹（对齐 HTML .dlist li::before）
-                                                    #   HTML 用 6px 金色边框方块 rotate(45deg)；Ren'Py 用 ◆ 字符
-                                                    # 🔴 2026-09-18：子弹颜色改按**线索类别**取（systems/clue_colors.rpy
-                                                    #   唯一源）。此前四类一律 jgold，四色体系在正文里看不到；
-                                                    #   现 H 红 / R 金 / U 绿 / A 靛蓝，与分色图例屏一致。
-                                                    #   符号在色盲模式下取类别专属形（●◆▲◇），色相解耦。
-                                                    hbox:
-                                                        spacing 6
-                                                        text (cb_sym(clue_cat_cbkey(_cat)) or "◆"):
-                                                            size 10
-                                                            color clue_cat_color(_cat)
-                                                        textbutton "[_rt][_ree][_rm]":
-                                                            text_size 15
-                                                            text_color jtext_hi
-                                                            text_hover_color jgold
-                                                            action SetVariable("journal_sel_clue", _row["cid"])
-                                            # 空位留白：不写"暂无"/"未解锁"（零吸引）
-                                            # H 页签空态加一行极轻指引（旧账 2026-09-17 主人拍板同款）
-                                            if _cat == "H" and not [r for r in _rows if not r["hidden"]]:
-                                                text "（桌上还摊着两封信，去看看。）":
-                                                    size 14
-                                                    color jtext_sub
+                                                        yminimum 72
+                                                        background Solid("#1a160e")
+                                                        padding (17, 14)
+
+                                                        hbox:
+                                                            xfill True
+                                                            spacing 14
+
+                                                            text (cb_sym(clue_cat_cbkey(_cat)) or "◆"):
+                                                                yalign 0.5
+                                                                size max(min(int(13 * preferences.text_size_scale), 18), 15)
+                                                                color clue_cat_color(_cat)
+
+                                                            vbox:
+                                                                xfill True
+                                                                spacing 5
+
+                                                                text "[_rt][_ree][_rm]":
+                                                                    xfill True
+                                                                    size max(min(int(16 * preferences.text_size_scale), 22), 16)
+                                                                    color jtext_hi
+
+                                                                if _rsummary:
+                                                                    text _rsummary:
+                                                                        xfill True
+                                                                        size max(min(int(13 * preferences.text_size_scale), 18), 14)
+                                                                        color jtext_sub
+                                                                        line_spacing 5
+                                        # 空位留白：不写"暂无"/"未解锁"（零吸引）
+                                        # H 页签空态加一行极轻指引（旧账 2026-09-17 主人拍板同款）
+                                        if _cat == "H" and not [r for r in _rows if not r["hidden"]]:
+                                            text "（桌上还摊着两封信，去看看。）":
+                                                size max(min(int(14 * preferences.text_size_scale), 20), 14)
+                                                color jtext_sub
                                 
                                 if _bk_blank:
                                     # [P2-5 崩坏空间] 崩坏段的一次性展示态：这一页是空的
@@ -2490,7 +2824,7 @@ screen journal_page_content(page_data, side):
                                         add Solid("#3a352c", xsize=420, ysize=1):
                                             xalign 0.5
                                     text "（这一页是空的。）":
-                                        size 14
+                                        size max(min(int(14 * preferences.text_size_scale), 20), 14)
                                         color jtext_sub
                                         xalign 0.5
     
@@ -2500,7 +2834,7 @@ screen journal_page_content(page_data, side):
                                     #   关闭时原样返回，与默认零差异）
                                     for ch in item.get("items", []):
                                         text cb_label("square", ch.get("name", "")):
-                                            size 24
+                                            size max(min(int(24 * preferences.text_size_scale), 32), 24)
                                             color jtext_hi
                                             xalign 0.5
                                             text_align 0.5
@@ -2521,45 +2855,55 @@ screen journal_page_content(page_data, side):
                                     if _hints:
                                         for _h in _hints:
                                             text _h.get("hint", ""):
-                                                size 12
+                                                size max(min(int(12 * preferences.text_size_scale), 16), 14)
                                                 color jgold
                                         null height 4
                                     text "选择两条相关线索进行推理：":
-                                        size 14
+                                        size max(min(int(14 * preferences.text_size_scale), 20), 14)
                                         color jtext_main
                                     # ── 结果区（页首常驻，确认后立即入眼——2026-09-20 巡检修复）──
                                     # P7: 解包四元组 (success, r_cid, error_count, feedback)
                                     $ _res = analysis_visible_result()
                                     if _res:
                                         null height 4
-                                        if _res[0]:  # 成功
-                                            # 成功：显示揭示的 R 类线索（标题+原文）
-                                            text "推理成功。":
-                                                size 14
-                                                color "#7fb87f"
-                                            $ _rc = _res[1]
-                                            text "[CLUE_COMBINATIONS[_rc]['title']]":
-                                                size 16
-                                                color jtext_hi
-                                                bold True
-                                            text "[CLUE_COMBINATIONS[_rc]['text']]":
-                                                size 13
-                                                color jtext_sub
-                                                line_spacing 4
-                                            null height 6
-                                        elif len(_res) > 3 and _res[3]:  # P7: 部分正确，显示模糊反馈
-                                            text "[_res[3]]":
-                                                size 14
-                                                color "#d4a84b"
-                                            text "（再想想……）":
-                                                size 12
-                                                color "#8a7a5a"
-                                            null height 6
-                                        else:  # 失败
-                                            text "推理失败——这两条线索似乎没有直接关联。":
-                                                size 13
-                                                color "#b87f7f"
-                                            null height 6
+                                        # QA72：结果区改棕金描边卡片
+                                        frame:
+                                            xfill True
+                                            background Solid("#4a3d22")
+                                            padding (1, 1)
+                                            frame:
+                                                xfill True
+                                                background Solid("#1a160e")
+                                                padding (12, 10)
+                                                vbox:
+                                                    spacing 4
+                                                    xfill True
+                                                    if _res[0]:  # 成功
+                                                        # 成功：显示揭示的 R 类线索（标题+原文）
+                                                        text "推理成功。":
+                                                            size max(min(int(14 * preferences.text_size_scale), 20), 14)
+                                                            color "#7fb87f"
+                                                        $ _rc = _res[1]
+                                                        text "[CLUE_COMBINATIONS[_rc]['title']]":
+                                                            size max(min(int(16 * preferences.text_size_scale), 22), 16)
+                                                            color jtext_hi
+                                                            bold True
+                                                        text "[CLUE_COMBINATIONS[_rc]['text']]":
+                                                            size max(min(int(13 * preferences.text_size_scale), 18), 15)
+                                                            color jtext_sub
+                                                            line_spacing 4
+                                                    elif len(_res) > 3 and _res[3]:  # P7: 部分正确，显示模糊反馈
+                                                        text "[_res[3]]":
+                                                            size max(min(int(14 * preferences.text_size_scale), 20), 14)
+                                                            color "#d4a84b"
+                                                        text "（再想想……）":
+                                                            size max(min(int(12 * preferences.text_size_scale), 16), 14)
+                                                            color "#8a7a5a"
+                                                    else:  # 失败
+                                                        text "推理失败——这两条线索似乎没有直接关联。":
+                                                            size max(min(int(13 * preferences.text_size_scale), 18), 15)
+                                                            color "#b87f7f"
+                                        null height 4
                                     # ── 已选择行＋确认钮（与结果区同置顶——2026-09-20 巡检
                                     #   修复二：同根问题，列表一长按完两条勾就找不到确认按钮；
                                     #   旧账确认钮常驻视口外屏底，置顶对齐其语义）──
@@ -2567,37 +2911,56 @@ screen journal_page_content(page_data, side):
                                         $ _sel_names = [store.clue_meta.get(c, {}).get("title") or "一条线索" for c in _analysis_selection]
                                         $ _sel_titles = " ＋ ".join(_sel_names)
                                         text "已选择：[_sel_titles]":
-                                            size 12
+                                            size max(min(int(12 * preferences.text_size_scale), 16), 14)
                                             color jgold
                                     if len(_analysis_selection) == 2:
                                         null height 2
+                                        # QA72：金字按钮统一深字（与筛选条选中态同款）
                                         textbutton "确认推理":
-                                            text_size 14
-                                            text_color jtext_hi
+                                            padding (14, 6)
+                                            text_size max(min(int(14 * preferences.text_size_scale), 20), 14)
+                                            text_color "#17110a"
+                                            text_hover_color "#17110a"
                                             background Solid(jgold)
+                                            hover_background Solid("#d4a84b")
                                             action Function(analysis_confirm_combination)
                                     null height 8
                                     vbox:
-                                        spacing 6
+                                        spacing 8
                                         for cid in clues_by_cat("H"):
                                             $ _meta = store.clue_meta.get(cid, {})
                                             $ _at = _meta.get("title") or "一条线索"
-                                            $ _achk = "■ " if cid in _analysis_selection else "・ "
-                                            textbutton "[_achk][_at]":
-                                                text_size 13
-                                                text_color jtext_hi
-                                                text_hover_color jgold
-                                                # 2026-09-18 真机探针修复后：函数内已
-                                                # restart_interaction，action 无需再挂
-                                                action Function(analysis_toggle_selection, cid)
-                                            # 2026-09-18 补搬：线索正文小字（旧账
-                                            #   analysis_screen 同款灰色正文——组合推理
-                                            #   需要看内容，只给标题无法判断关联）
-                                            if _meta.get("text"):
-                                                text "[_meta['text']]":
-                                                    size 12
-                                                    color jtext_sub
-                                                    line_spacing 3
+                                            $ _a_selected = cid in _analysis_selection
+                                            $ _achk = "■ " if _a_selected else "・ "
+                                            # QA72：单条线索改棕金卡片，整卡可点；选中态金边＋浅底
+                                            frame:
+                                                xfill True
+                                                background (Solid(jgold) if _a_selected else Solid("#4a3d22"))
+                                                padding (1, 1)
+                                                button:
+                                                    xfill True
+                                                    background (Solid("#241f14") if _a_selected else Solid("#1a160e"))
+                                                    hover_background Solid("#241f14")
+                                                    padding (12, 9)
+                                                    # 2026-09-18 真机探针修复后：函数内已
+                                                    # restart_interaction，action 无需再挂
+                                                    action Function(analysis_toggle_selection, cid)
+                                                    vbox:
+                                                        spacing 4
+                                                        xfill True
+                                                        text "[_achk][_at]":
+                                                            xfill True
+                                                            size max(min(int(14 * preferences.text_size_scale), 20), 15)
+                                                            color jtext_hi
+                                                        # 2026-09-18 补搬：线索正文小字（旧账
+                                                        #   analysis_screen 同款灰色正文——组合推理
+                                                        #   需要看内容，只给标题无法判断关联）
+                                                        if _meta.get("text"):
+                                                            text "[_meta['text']]":
+                                                                xfill True
+                                                                size max(min(int(12 * preferences.text_size_scale), 16), 15)
+                                                                color jtext_sub
+                                                                line_spacing 3
                                     # （已选择行＋确认钮已置顶，见列表前——2026-09-20 巡检修复二）
     
                                 elif item["type"] == "thought_log":
@@ -2607,7 +2970,7 @@ screen journal_page_content(page_data, side):
                                     # 这里只渲染经过手帐可见性判断的文本，不再直读存档键。
                                     for _line in item["lines"]:
                                         text "　[_line]":
-                                            size 15
+                                            size max(min(int(15 * preferences.text_size_scale), 22), 15)
                                             color jtext_main
                                             line_spacing 6
     
@@ -2625,52 +2988,52 @@ screen journal_page_content(page_data, side):
                                     $ _cat_pages = {"H": "案件线索", "R": "推理钥匙", "U": "未解之物"}
                                     for _ne in item.get("items", []):
                                         $ _tgt_title = _cat_pages.get(_ne["cid"][0], "案件线索")
-                                        # 2026-10-15 自查修复（Bug#C）：原「2px 金竖线 frame」把
-                                        #   内容 vbox 夹进 2px 宽容器（文字 wrap 到不可见），且
-                                        #   frame 收双子节点（vbox＋null）触发 Fixed 不堆叠——
-                                        #   真机截图实证追记条目全部消失只剩竖线。改 hbox 结构：
-                                        #   竖线降为独立装饰元素（add Solid）＋内容列并排（间距 8），
-                                        #   渐变条 8×56=448px 适配书页视口（原 72 会溢出 480 宽）。
-                                        hbox:
-                                            spacing 8
-                                            add Solid(jgold):
-                                                xsize 2
-                                                ysize 60
-                                            vbox:
-                                                spacing 3
+                                        # QA71：追记条目改为棕金卡片（1px 旧金描边＋#1a160e 卡面），
+                                        #   左侧金色竖线保留并随内容高度伸缩；标题不再套默认按钮圆角框。
+                                        frame:
+                                            xfill True
+                                            background Solid("#4a3d22")
+                                            padding (1, 1)
+                                            hbox:
                                                 xfill True
-                                                # 渐变背景：8 条 Solid 从 alpha 0.08 递减到 0
-                                                hbox:
-                                                    spacing 0
-                                                    xalign 0.0
-                                                    for _gi in range(8):
-                                                        $ _galpha = max(0.01, 0.08 - _gi * 0.01)
-                                                        add Solid(jgold):
-                                                            xsize 56
-                                                            ysize 1
-                                                            alpha _galpha
-                                                if _ne.get("plain"):
-                                                    # 🔴 2026-10-11（bug②）非线索条目（如「我的走法」）
-                                                    #   没有对应线索详情页 ⇒ 只读标题、⛔ 不做跳转
-                                                    #   （否则点下去是「点了没反应」的死交互）。
-                                                    text _ne["title"]:
-                                                        size int(14 * _s)
-                                                        color jtext_hi
-                                                else:
-                                                    textbutton _ne["title"]:
-                                                        text_size int(14 * _s)
-                                                        text_color jtext_hi
-                                                        text_hover_color jgold
-                                                        # ⛔ 页码解析走 _journal_jump_to_title 全局函数
-                                                        #   （子 screen 作用域无 pages，v23 NameError 实证）
-                                                        action Function(_journal_jump_to_note_clue, _tgt_title, _ne["cid"])
-                                                for _line in _ne["lines"]:
-                                                    text "[_line]":
-                                                        size int(13 * _s)
-                                                        color jtext_main
-                                                        line_spacing 4
-                                                        font serif_font("tracing", _s)
-                                        null height 6
+                                                spacing 0
+                                                # 高度跟随整条批注；大字折行后不再只留下
+                                                # 一段与正文脱节的固定短金线。
+                                                frame:
+                                                    xsize 3
+                                                    yfill True
+                                                    background Solid(jgold)
+                                                frame:
+                                                    xfill True
+                                                    background Solid("#1a160e")
+                                                    padding (12, 11)
+                                                    vbox:
+                                                        spacing 5
+                                                        xfill True
+                                                        if _ne.get("plain"):
+                                                            # 🔴 2026-10-11（bug②）非线索条目（如「我的走法」）
+                                                            #   没有对应线索详情页 ⇒ 只读标题、⛔ 不做跳转
+                                                            #   （否则点下去是「点了没反应」的死交互）。
+                                                            text _ne["title"]:
+                                                                size max(int(14 * _s), 15)
+                                                                color jtext_hi
+                                                        else:
+                                                            textbutton _ne["title"]:
+                                                                background None
+                                                                hover_background None
+                                                                padding (0, 0)
+                                                                text_size max(int(14 * _s), 15)
+                                                                text_color jtext_hi
+                                                                text_hover_color jgold
+                                                                # ⛔ 页码解析走 _journal_jump_to_title 全局函数
+                                                                #   （子 screen 作用域无 pages，v23 NameError 实证）
+                                                                action Function(_journal_jump_to_note_clue, _tgt_title, _ne["cid"])
+                                                        for _line in _ne["lines"]:
+                                                            text "[_line]":
+                                                                size max(int(13 * _s), 15)
+                                                                color jtext_main
+                                                                line_spacing 4
+                                                                font serif_font("tracing", _s)
     
                                 elif item["type"] == "keyword_entry":
                                     # ── 词条（P6 词库式线索索引 · 2026-10-11 补生产消费端）──
@@ -2680,24 +3043,34 @@ screen journal_page_content(page_data, side):
                                     #      ＝替玩家把线索串起来（系统不得代劳推理 · 宪法）。
                                     #   ⛔ 空词库时整页不存在（页构造侧已拦，此处仅防御）。
                                     $ _kw_words = item.get("words", []) or []
+                                    $ _kw_scale = preferences.text_size_scale
+                                    $ _kw_rows = _journal_keyword_rows(_kw_words, _kw_scale)
                                     if _kw_words:
                                         text "从线索里摘出的词":
-                                            size 12
+                                            size max(min(int(12 * _kw_scale), 16), 14)
                                             color jtext_sub
                                         null height 6
-                                        # 行式排布（每行 3 词）：⛔ 不用 grid——本项目已有
-                                        #   「grid 4×2 与词项数不匹配 ⇒ 显示即崩」前科
-                                        #   （systems/fill_blank_puzzle.rpy:313 注释）。
-                                        for _r in range(0, len(_kw_words), 3):
+                                        # 按估算宽度换行，而不是固定每行 3 词：
+                                        # 大字档或长词条不会冲出纸页。⛔ 不用 grid——
+                                        # 本项目已有「grid 行列数与词项数不匹配即崩」前科。
+                                        # QA71：词条芯片改为棕金卡面（1px #4a3d22 描边＋#1a160e 底），
+                                        #   与线索详情/线索卡同一套描边语言；宽度估算同步为 20。
+                                        for _kw_row in _kw_rows:
                                             hbox:
                                                 spacing 8
-                                                for _w in _kw_words[_r:_r + 3]:
+                                                yalign 0.0
+                                                for _w in _kw_row:
                                                     frame:
-                                                        background "#00000033"
-                                                        padding (8, 4)
-                                                        text "[_w]":
-                                                            size 14
-                                                            color jtext_main
+                                                        background Solid("#4a3d22")
+                                                        padding (1, 1)
+                                                        frame:
+                                                            background Solid("#1a160e")
+                                                            padding (9, 5)
+                                                            text "[_w]":
+                                                                xmaximum 410
+                                                                size max(min(int(14 * _kw_scale), 20), 14)
+                                                                color jtext_hi
+                                                                line_spacing 3
                                         null height 8
 
                                 elif item["type"] == "profile_card":
@@ -2711,74 +3084,117 @@ screen journal_page_content(page_data, side):
                                     $ _pblurb = char_blurb(_pc)
                                     $ _pfull = char_full_name(_pc)
                                     $ _prole = char_meta(_pc)[1]
-                                    hbox:
-                                        spacing 16
-                                        # 左：立绘／剪影框（等比适配，防拉伸变形）
+                                    $ _ps = preferences.text_size_scale
+                                    $ _pimg = int(max(126, min(168, 168 - max(0.0, _ps - 1.0) * 24)))
+                                    # QA71：人物卡改为棕金卡片（1px #4a3d22 描边＋#1a160e 卡面），
+                                    #   立绘框同款描边，与线索卡片同一套描边语言。
+                                    frame:
+                                        xfill True
+                                        background Solid("#4a3d22")
+                                        padding (1, 1)
                                         frame:
-                                            xsize 168
-                                            ysize 168
-                                            background "#0a0908"
-                                            xalign 0.5
-                                            yalign 0.5
-                                            if _prev:
-                                                add char_fit_portrait(_ppid, 150):
-                                                    xalign 0.5
-                                                    yalign 0.5
-                                            else:
-                                                add char_fit_silhouette(_ppid, _pop, 150):
-                                                    xalign 0.5
-                                                    yalign 0.5
-                                        # 右：全名 + 定位语 + 简介（字号分级对齐旧账图鉴；
-                                        #   2026-09-18 呈现补全：全名接 serif_font("normal")
-                                        #   ＋字号缩放——旧账 characters_screen 345 行同款）
-                                        $ _ps = preferences.text_size_scale
-                                        vbox:
-                                            spacing 6
-                                            yalign 0.5
-                                            text "[_pfull]":
-                                                size int(20 * _ps)
-                                                color jtext_hi
-                                                bold True
-                                                font serif_font("normal", _ps)
-                                            text "[_prole]":
-                                                size 13
-                                                color jgold
-                                            text "[_pblurb]":
-                                                size 13
-                                                color jtext_main
-                                                line_spacing 5
+                                            xfill True
+                                            background Solid("#1a160e")
+                                            padding (17, 14)
+                                            hbox:
+                                                spacing 16
+                                                # 左：立绘／剪影框（等比适配，防拉伸变形）
+                                                frame:
+                                                    xsize _pimg
+                                                    ysize _pimg
+                                                    background Solid("#4a3d22")
+                                                    padding (1, 1)
+                                                    xalign 0.0
+                                                    yalign 0.0
+                                                    frame:
+                                                        xsize _pimg - 2
+                                                        ysize _pimg - 2
+                                                        background "#0a0908"
+                                                        padding (0, 0)
+                                                        if _prev:
+                                                            add char_fit_portrait(_ppid, _pimg - 18):
+                                                                xalign 0.5
+                                                                yalign 0.5
+                                                        else:
+                                                            add char_fit_silhouette(_ppid, _pop, _pimg - 18):
+                                                                xalign 0.5
+                                                                yalign 0.5
+                                                # 右：全名 + 定位语 + 简介（字号分级对齐旧账图鉴；
+                                                #   文本区显式占满剩余宽度，长简介在书页内折行，
+                                                #   外层书页 viewport 负责继续向下滚动。）
+                                                vbox:
+                                                    spacing 8
+                                                    xfill True
+                                                    yalign 0.0
+                                                    text "[_pfull]":
+                                                        xfill True
+                                                        size int(20 * _ps)
+                                                        color jtext_hi
+                                                        bold True
+                                                        font serif_font("normal", _ps)
+                                                    text "[_prole]":
+                                                        xfill True
+                                                        size max(min(int(13 * preferences.text_size_scale), 18), 14)
+                                                        color jgold
+                                                    viewport:
+                                                        xfill True
+                                                        yfill False
+                                                        ymaximum 248
+                                                        mousewheel True
+                                                        draggable True
+                                                        text "[_pblurb]":
+                                                            xfill True
+                                                            size max(min(int(13 * preferences.text_size_scale), 18), 15)
+                                                            color jtext_main
+                                                            line_spacing 5
     
                                 elif item["type"] == "profile_page":
                                     # ── 档案（旧账 profile 页签搬迁 · C-4 · P1）──
                                     # 心理倾向 + 追记深度行 + 作者笔记（get_player_profile 在 gallery.rpy）
                                     $ _pt, _ptn, _pnotes, _pml, _pw, _pe = get_player_profile()
                                     text "心理倾向":
-                                        size 12
+                                        xfill True
+                                        size max(min(int(12 * preferences.text_size_scale), 14), 14)
                                         color jtext_sub
                                     hbox:
                                         spacing 8
+                                        xfill True
                                         text cb_sym(_pt):
-                                            size 22
+                                            size max(min(int(22 * preferences.text_size_scale), 26), 22)
                                             color jgold
                                         text "[_ptn]":
-                                            size 18
+                                            xfill True
+                                            size max(min(int(18 * preferences.text_size_scale), 22), 18)
                                             color jtext_hi
                                     text "你已经在手帐里留下了自己的脚印":
-                                        size 11
+                                        xfill True
+                                        size max(min(int(11 * preferences.text_size_scale), 14), 14)
                                         color jtext_sub
                                     null height 10
                                     text "留在边页的字":
-                                        size 12
+                                        xfill True
+                                        size max(min(int(12 * preferences.text_size_scale), 14), 14)
                                         color jtext_sub
                                     if _pnotes:
                                         for _nid, _ntext in _pnotes:
-                                            text "[_ntext]":
-                                                size 13
-                                                color jtext_main
-                                                line_spacing 5
+                                            # QA72：边页便签改棕金描边卡片
+                                            frame:
+                                                xfill True
+                                                background Solid("#4a3d22")
+                                                padding (1, 1)
+                                                frame:
+                                                    xfill True
+                                                    background Solid("#1a160e")
+                                                    padding (11, 9)
+                                                    text "[_ntext]":
+                                                        xfill True
+                                                        size max(min(int(13 * preferences.text_size_scale), 16), 15)
+                                                        color jtext_main
+                                                        line_spacing 5
                                     else:
                                         text "——（通关后，这里会留下什么。）":
-                                            size 13
+                                            xfill True
+                                            size max(min(int(13 * preferences.text_size_scale), 16), 15)
                                             color jtext_dim
 
                                     # ── 场景重看（推理逆向 #1 · 三重编码索引 · P1）──
@@ -2788,11 +3204,16 @@ screen journal_page_content(page_data, side):
                                     #   入口按钮只显示「重看」，⛔ 不给计数/分母（C3）。
                                     null height 12
                                     text "重看旧景":
-                                        size 12
+                                        size max(min(int(12 * preferences.text_size_scale), 14), 14)
                                         color jtext_sub
                                     textbutton "指定组合，重看那时的光景":
+                                        # QA72：去掉默认圆角按钮框，统一为金色文字链（悬停提亮）
+                                        background None
+                                        hover_background None
+                                        padding (0, 0)
                                         text_color jgold
-                                        text_size 14
+                                        text_hover_color jtext_hi
+                                        text_size max(min(int(14 * preferences.text_size_scale), 18), 14)
                                         action Function(renpy.show_screen, "scene_replay_screen")
 
                                 elif item["type"] == "mr_recon_list":
@@ -2820,35 +3241,39 @@ screen journal_page_content(page_data, side):
                                         $ _is_done = _sid in completed_memory_scenarios
                                         $ _icon = "✓" if _is_done else "○"
                                         $ _icon_col = "#7fb87f" if _is_done else jtext_sub
-                                        $ _bg = "#1c1610" if not _is_done else "#1a1c14"
-                                        $ _hbg = "#2b2318" if not _is_done else "#2a2c24"
-                                        button:
+                                        $ _bg = "#1a160e"
+                                        $ _hbg = "#241f14"
+                                        # QA72：卡片条目统一为 1px 旧金描边＋#1a160e 卡面
+                                        frame:
                                             xfill True
-                                            background Solid(_bg)
-                                            hover_background Solid(_hbg)
-                                            action [Function(mr_open_panel, _sid),
-                                                    Function(renpy.show_screen, "memory_recon_panel")]
-                                            padding (16, 10)
-                                            vbox:
-                                                spacing 4
-                                                hbox:
-                                                    spacing 10
-                                                    text _icon:
-                                                        size int(20 * _s)
-                                                        color _icon_col
-                                                    text _cfg.get("name", "???"):
-                                                        size int(18 * _s)
-                                                        color jtext_hi
-                                                        bold True
-                                                        font serif_font("normal", _s)
-                                                text (mr_derivation(_sid) if _is_done else mr_hint(_sid)):
-                                                    size int(12 * _s)
-                                                    color jtext_sub
-                                                    line_spacing 4
-                                                text ("次序已归位" if _is_done else "可重构"):
-                                                    size 11
-                                                    color (jgold if _is_done else jtext_dim)
-                                        null height 8
+                                            background Solid("#4a3d22")
+                                            padding (1, 1)
+                                            button:
+                                                xfill True
+                                                background Solid(_bg)
+                                                hover_background Solid(_hbg)
+                                                action [Function(mr_open_panel, _sid),
+                                                        Function(renpy.show_screen, "memory_recon_panel")]
+                                                padding (16, 10)
+                                                vbox:
+                                                    spacing 4
+                                                    hbox:
+                                                        spacing 10
+                                                        text _icon:
+                                                            size int(20 * _s)
+                                                            color _icon_col
+                                                        text _cfg.get("name", "???"):
+                                                            size max(int(18 * _s), 15)
+                                                            color jtext_hi
+                                                            bold True
+                                                            font serif_font("normal", _s)
+                                                    text (mr_derivation(_sid) if _is_done else mr_hint(_sid)):
+                                                        size max(int(12 * _s), 14)
+                                                        color jtext_sub
+                                                        line_spacing 4
+                                                    text ("次序已归位" if _is_done else "可重构"):
+                                                        size max(min(int(11 * preferences.text_size_scale), 16), 14)
+                                                        color (jgold if _is_done else jtext_dim)
     
                                 elif item["type"] == "rt_retrial_list":
                                     # ── 重审（DLC · 重审列表，书页内嵌）──
@@ -2871,37 +3296,41 @@ screen journal_page_content(page_data, side):
                                         $ _targets = rt_targets_text(_uid) or []
                                         $ _icon = "✓" if _done else "○"
                                         $ _icon_col = "#7fb87f" if _done else jtext_sub
-                                        $ _bg = "#1c1610" if not _done else "#1a1c14"
-                                        $ _hbg = "#2b2318" if not _done else "#2a2c24"
-                                        button:
+                                        $ _bg = "#1a160e"
+                                        $ _hbg = "#241f14"
+                                        # QA72：卡片条目统一为 1px 旧金描边＋#1a160e 卡面
+                                        frame:
                                             xfill True
-                                            background Solid(_bg)
-                                            hover_background Solid(_hbg)
-                                            action ([Function(rt_open_panel, _uid),
-                                                    Function(renpy.show_screen, "retrial_panel")]
-                                                    if not _done else NullAction())
-                                            padding (16, 10)
-                                            vbox:
-                                                spacing 4
-                                                hbox:
-                                                    spacing 10
-                                                    text _icon:
-                                                        size int(20 * _s)
-                                                        color _icon_col
-                                                    text _name:
-                                                        size int(18 * _s)
-                                                        color jtext_hi
-                                                        bold True
-                                                        font serif_font("normal", _s)
-                                                if not _done and _targets:
-                                                    text _targets[0]:
-                                                        size int(12 * _s)
-                                                        color jtext_sub
-                                                        line_spacing 4
-                                                text ("已重审" if _done else "可重审"):
-                                                    size 11
-                                                    color (jgold if _done else jtext_dim)
-                                        null height 8
+                                            background Solid("#4a3d22")
+                                            padding (1, 1)
+                                            button:
+                                                xfill True
+                                                background Solid(_bg)
+                                                hover_background Solid(_hbg)
+                                                action ([Function(rt_open_panel, _uid),
+                                                        Function(renpy.show_screen, "retrial_panel")]
+                                                        if not _done else NullAction())
+                                                padding (16, 10)
+                                                vbox:
+                                                    spacing 4
+                                                    hbox:
+                                                        spacing 10
+                                                        text _icon:
+                                                            size int(20 * _s)
+                                                            color _icon_col
+                                                        text _name:
+                                                            size max(int(18 * _s), 15)
+                                                            color jtext_hi
+                                                            bold True
+                                                            font serif_font("normal", _s)
+                                                    if not _done and _targets:
+                                                        text _targets[0]:
+                                                            size max(int(12 * _s), 14)
+                                                            color jtext_sub
+                                                            line_spacing 4
+                                                    text ("已重审" if _done else "可重审"):
+                                                        size max(min(int(11 * preferences.text_size_scale), 16), 14)
+                                                        color (jgold if _done else jtext_dim)
     
                                 elif item["type"] == "hc_caught_list":
                                     # ── 矛盾捕捉（P3-3 · 已捕捉列表，书页内嵌 · 2026-10 E 轮）──
@@ -2911,32 +3340,36 @@ screen journal_page_content(page_data, side):
                                     $ _s = preferences.text_size_scale
                                     for _hid in item.get("ids", []):
                                         $ _hc = HIDDEN_CONTRADICTIONS.get(_hid, {})
-                                        button:
+                                        # QA72：卡片条目统一为 1px 旧金描边＋#1a160e 卡面
+                                        frame:
                                             xfill True
-                                            background Solid("#1c1610")
-                                            hover_background Solid("#2b2318")
-                                            action NullAction()
-                                            padding (16, 10)
-                                            vbox:
-                                                spacing 4
-                                                hbox:
-                                                    spacing 10
-                                                    text "◆":
-                                                        size int(20 * _s)
+                                            background Solid("#4a3d22")
+                                            padding (1, 1)
+                                            button:
+                                                xfill True
+                                                background Solid("#1a160e")
+                                                hover_background Solid("#241f14")
+                                                action NullAction()
+                                                padding (16, 10)
+                                                vbox:
+                                                    spacing 4
+                                                    hbox:
+                                                        spacing 10
+                                                        text "◆":
+                                                            size int(20 * _s)
+                                                            color jtext_sub
+                                                        text _hc.get("title", "???"):
+                                                            size max(int(18 * _s), 15)
+                                                            color jtext_hi
+                                                            bold True
+                                                            font serif_font("normal", _s)
+                                                    text _hc.get("description", ""):
+                                                        size max(int(12 * _s), 14)
                                                         color jtext_sub
-                                                    text _hc.get("title", "???"):
-                                                        size int(18 * _s)
-                                                        color jtext_hi
-                                                        bold True
-                                                        font serif_font("normal", _s)
-                                                text _hc.get("description", ""):
-                                                    size int(12 * _s)
-                                                    color jtext_sub
-                                                    line_spacing 4
-                                                text "已捕捉":
-                                                    size 11
-                                                    color jgold
-                                        null height 8
+                                                        line_spacing 4
+                                                    text "已捕捉":
+                                                        size max(min(int(11 * preferences.text_size_scale), 16), 14)
+                                                        color jgold
     
                                 elif item["type"] == "rc_chain_list":
                                     # ── 推理链（DLC 1 · 排序列表，书页内嵌 · 2026-09-22 迁挂）──
@@ -2969,61 +3402,70 @@ screen journal_page_content(page_data, side):
                                         $ _rc_is_done = (chain_id in completed_reasoning_chains)
                                         $ _rc_icon = "✓" if _rc_is_done else "○"
                                         $ _rc_icon_col = "#7fb87f" if _rc_is_done else jtext_sub
-                                        $ _rc_bg = "#1c1610" if not _rc_is_done else "#1a1c14"
-                                        $ _rc_hbg = "#2b2318" if not _rc_is_done else "#2a2c24"
-                                        button:
+                                        $ _rc_bg = "#1a160e"
+                                        $ _rc_hbg = "#241f14"
+                                        # QA72：卡片条目统一为 1px 旧金描边＋#1a160e 卡面
+                                        frame:
                                             xfill True
-                                            background Solid(_rc_bg)
-                                            hover_background Solid(_rc_hbg)
-                                            action [Function(rc_open, chain_id),
-                                                    Function(renpy.show_screen, "reasoning_chain_panel")]
-                                            padding (16, 10)
-                                            vbox:
-                                                spacing 4
-                                                hbox:
-                                                    spacing 10
-                                                    text _rc_icon:
-                                                        size int(20 * _s)
-                                                        color _rc_icon_col
-                                                    text _cd.get("name", "???"):
-                                                        size int(18 * _s)
-                                                        color jtext_hi
-                                                        bold True
-                                                        font serif_font("normal", _s)
-                                                text _cd.get("hint", ""):
-                                                    size int(12 * _s)
-                                                    color jtext_sub
-                                                    line_spacing 4
-                                                text ("已收纳于推理链" if _rc_is_done else "可推理"):
-                                                    size 11
-                                                    color (jgold if _rc_is_done else jtext_dim)
-                                        null height 8
+                                            background Solid("#4a3d22")
+                                            padding (1, 1)
+                                            button:
+                                                xfill True
+                                                background Solid(_rc_bg)
+                                                hover_background Solid(_rc_hbg)
+                                                action [Function(rc_open, chain_id),
+                                                        Function(renpy.show_screen, "reasoning_chain_panel")]
+                                                padding (16, 10)
+                                                vbox:
+                                                    spacing 4
+                                                    hbox:
+                                                        spacing 10
+                                                        text _rc_icon:
+                                                            size int(20 * _s)
+                                                            color _rc_icon_col
+                                                        text _cd.get("name", "???"):
+                                                            size max(int(18 * _s), 15)
+                                                            color jtext_hi
+                                                            bold True
+                                                            font serif_font("normal", _s)
+                                                    text _cd.get("hint", ""):
+                                                        size max(int(12 * _s), 14)
+                                                        color jtext_sub
+                                                        line_spacing 4
+                                                    text ("已收纳于推理链" if _rc_is_done else "可推理"):
+                                                        size max(min(int(11 * preferences.text_size_scale), 16), 14)
+                                                        color (jgold if _rc_is_done else jtext_dim)
                                     if not _rc_show:
                                         text "——（此处留白，等线索连成一线。）":
-                                            size 13
+                                            size max(min(int(13 * preferences.text_size_scale), 18), 14)
                                             color jtext_dim
     
                                 elif item["type"] == "attribution_graph_entry":
                                     # 文件25玩家关系图：完整矩阵由独立 modal screen 呈现。
                                     $ _s = preferences.text_size_scale
-                                    button:
+                                    # QA72：入口卡统一为棕金描边卡片（1px 旧金描边＋#1a160e 卡面）
+                                    frame:
                                         xfill True
-                                        background Solid("#1c1610")
-                                        hover_background Solid("#2b2318")
-                                        padding (16, 12)
-                                        action Function(renpy.show_screen, "attribution_matrix_player", _as_overlay=True)
-                                        vbox:
-                                            spacing 4
-                                            text "嫁祸关系图":
-                                                size int(18 * _s)
-                                                color jtext_hi
-                                                bold True
-                                            text "查看已发现的方向关系与历史记录。":
-                                                size int(12 * _s)
-                                                color jtext_sub
-                                            text "打开":
-                                                size 11
-                                                color jgold
+                                        background Solid("#4a3d22")
+                                        padding (1, 1)
+                                        button:
+                                            xfill True
+                                            background Solid("#1a160e")
+                                            hover_background Solid("#241f14")
+                                            padding (16, 12)
+                                            action Function(renpy.show_screen, "attribution_matrix_player", _as_overlay=True)
+                                            vbox:
+                                                spacing 4
+                                                text "嫁祸关系图":
+                                                    size max(int(18 * _s), 15)
+                                                    color jtext_hi
+                                                    bold True
+                                                text "查看已发现的方向关系与历史记录。":
+                                                    size max(int(12 * _s), 14)
+                                                    color jtext_sub
+                                                text "打开":
+                                                    size max(min(int(11 * preferences.text_size_scale), 16), 15)
+                                                    color jgold
     
                                 elif item["type"] == "meta_hint_block":
                                     # 元层提示「这一环，嫌疑落在谁身」（W1 方向格投影 · 文件26）
@@ -3039,113 +3481,133 @@ screen journal_page_content(page_data, side):
                                             for _mhrow in mh_rows_for_render():
                                                 if _mhrow["kind"] == "title":
                                                     text _mhrow["text"]:
-                                                        size int(18 * _s)
+                                                        size max(int(18 * _s), 15)
                                                         color jtext_hi
                                                         bold True
                                                 elif _mhrow["kind"] == "level":
                                                     text _mhrow["text"]:
-                                                        size int(12 * _s)
+                                                        size max(int(12 * _s), 14)
                                                         color jtext_sub
                                                 elif _mhrow["kind"] == "cell":
                                                     text _mhrow["text"]:
-                                                        size int(15 * _s)
+                                                        size max(int(15 * _s), 15)
                                                         color _mhrow["color"]
                                                         bold _mhrow["strong"]
                                                 elif _mhrow["kind"] == "notice":
                                                     # ⛔ 禁止性信息，⛔ 不得用亮色（规格 §6.5）
                                                     text _mhrow["text"]:
-                                                        size int(11 * _s)
+                                                        size max(int(11 * _s), 14)
                                                         color _mhrow["color"]
                                             null height 4
     
                                 elif item["type"] == "co_conspiracy_entry":
                                     # 文件11.3共犯潜力（§6.9.2.1）：对称上三角矩阵。
                                     $ _s = preferences.text_size_scale
-                                    button:
+                                    # QA72：入口卡统一为棕金描边卡片
+                                    frame:
                                         xfill True
-                                        background Solid("#1c1610")
-                                        hover_background Solid("#2b2318")
-                                        padding (16, 12)
-                                        action Function(renpy.show_screen, "co_conspiracy_player", _as_overlay=True)
-                                        vbox:
-                                            spacing 4
-                                            text "共犯潜力矩阵":
-                                                size int(18 * _s)
-                                                color jtext_hi
-                                                bold True
-                                            text "查看谁能和谁搭伙做凶手（对称·上三角）。":
-                                                size int(12 * _s)
-                                                color jtext_sub
-                                            text "打开":
-                                                size 11
-                                                color jgold
+                                        background Solid("#4a3d22")
+                                        padding (1, 1)
+                                        button:
+                                            xfill True
+                                            background Solid("#1a160e")
+                                            hover_background Solid("#241f14")
+                                            padding (16, 12)
+                                            action Function(renpy.show_screen, "co_conspiracy_player", _as_overlay=True)
+                                            vbox:
+                                                spacing 4
+                                                text "谁能和谁搭伙":
+                                                    size max(int(18 * _s), 15)
+                                                    color jtext_hi
+                                                    bold True
+                                                text "把眼下能看清的人物关联，摊开来看。":
+                                                    size max(int(12 * _s), 14)
+                                                    color jtext_sub
+                                                text "打开":
+                                                    size max(min(int(11 * preferences.text_size_scale), 16), 15)
+                                                    color jgold
     
                                 elif item["type"] == "unit2d_entry":
                                     # 文件22.3逐单元二维矩阵（§6.9.2.2）：7张矩阵。
                                     $ _s = preferences.text_size_scale
-                                    button:
+                                    # QA72：入口卡统一为棕金描边卡片
+                                    frame:
                                         xfill True
-                                        background Solid("#1c1610")
-                                        hover_background Solid("#2b2318")
-                                        padding (16, 12)
-                                        action Function(renpy.show_screen, "unit_2d_matrices_player", _as_overlay=True)
-                                        vbox:
-                                            spacing 4
-                                            text "共犯可行性矩阵":
-                                                size int(18 * _s)
-                                                color jtext_hi
-                                                bold True
-                                            text "按单元查看双人共犯可行性（7张·对角线+上三角）。":
-                                                size int(12 * _s)
-                                                color jtext_sub
-                                            text "打开":
-                                                size 11
-                                                color jgold
+                                        background Solid("#4a3d22")
+                                        padding (1, 1)
+                                        button:
+                                            xfill True
+                                            background Solid("#1a160e")
+                                            hover_background Solid("#241f14")
+                                            padding (16, 12)
+                                            action Function(renpy.show_screen, "unit_2d_matrices_player", _as_overlay=True)
+                                            vbox:
+                                                spacing 4
+                                                text "逐组查看":
+                                                    size max(int(18 * _s), 15)
+                                                    color jtext_hi
+                                                    bold True
+                                                text "随着案件推进，把这一案里可能的搭档关系逐组摊开。":
+                                                    size max(int(12 * _s), 14)
+                                                    color jtext_sub
+                                                text "打开":
+                                                    size max(min(int(11 * preferences.text_size_scale), 16), 15)
+                                                    color jgold
     
                                 elif item["type"] == "unit_combo_entry":
                                     # 文件22.8/22.9共犯穷举组合：二人/三人/四人组。
                                     $ _s = preferences.text_size_scale
-                                    button:
+                                    # QA72：入口卡统一为棕金描边卡片
+                                    frame:
                                         xfill True
-                                        background Solid("#1c1610")
-                                        hover_background Solid("#2b2318")
-                                        padding (16, 12)
-                                        action Function(renpy.show_screen, "unit_combinations_player", _as_overlay=True)
-                                        vbox:
-                                            spacing 4
-                                            text "共犯穷举组合":
-                                                size int(18 * _s)
-                                                color jtext_hi
-                                                bold True
-                                            text "穷举所有共犯组合（二人12组·三人3组·四人12组）。":
-                                                size int(12 * _s)
-                                                color jtext_sub
-                                            text "打开":
-                                                size 11
-                                                color jgold
+                                        background Solid("#4a3d22")
+                                        padding (1, 1)
+                                        button:
+                                            xfill True
+                                            background Solid("#1a160e")
+                                            hover_background Solid("#241f14")
+                                            padding (16, 12)
+                                            action Function(renpy.show_screen, "unit_combinations_player", _as_overlay=True)
+                                            vbox:
+                                                spacing 4
+                                                text "共犯穷举组合":
+                                                    size max(int(18 * _s), 15)
+                                                    color jtext_hi
+                                                    bold True
+                                                text "穷举所有共犯组合（二人12组·三人3组·四人12组）。":
+                                                    size max(int(12 * _s), 14)
+                                                    color jtext_sub
+                                                text "打开":
+                                                    size max(min(int(11 * preferences.text_size_scale), 16), 15)
+                                                    color jgold
     
                                 elif item["type"] == "coverage_entry":
                                     # 你的归因（玩家侧覆盖率 · 2026-10-07 重做）
                                     #   ⛔ 只给玩家侧数据；不显示真解 / 层号 / 分母。
                                     $ _s = preferences.text_size_scale
-                                    button:
+                                    # QA72：入口卡统一为棕金描边卡片
+                                    frame:
                                         xfill True
-                                        background Solid("#1c1610")
-                                        hover_background Solid("#2b2318")
-                                        padding (16, 12)
-                                        action Function(renpy.show_screen, "coverage_matrix_player", _as_overlay=True)
-                                        vbox:
-                                            spacing 4
-                                            text "你的归因":
-                                                size int(18 * _s)
-                                                color jtext_hi
-                                                bold True
-                                            text "你一路读下来，说通了七个单元里的几个。":
-                                                size int(12 * _s)
-                                                color jtext_sub
-                                            text "打开":
-                                                size 11
-                                                color jgold
+                                        background Solid("#4a3d22")
+                                        padding (1, 1)
+                                        button:
+                                            xfill True
+                                            background Solid("#1a160e")
+                                            hover_background Solid("#241f14")
+                                            padding (16, 12)
+                                            action Function(renpy.show_screen, "coverage_matrix_player", _as_overlay=True)
+                                            vbox:
+                                                spacing 4
+                                                text "你的归因":
+                                                    size max(int(18 * _s), 15)
+                                                    color jtext_hi
+                                                    bold True
+                                                text "你一路读下来，说通了七个单元里的几个。":
+                                                    size max(int(12 * _s), 14)
+                                                    color jtext_sub
+                                                text "打开":
+                                                    size max(min(int(11 * preferences.text_size_scale), 16), 15)
+                                                    color jgold
     
                                 elif item["type"] == "hs_entry":
                                     # ── 解答假设（手帐新玩法 · 2026-09-29 接入）──
@@ -3156,26 +3618,31 @@ screen journal_page_content(page_data, side):
                                     # （modal 覆盖层，zorder 250，不依赖书页布局）。
                                     # 零分母：页内不显卡数（列表在面板内）。
                                     $ _s = preferences.text_size_scale
-                                    button:
+                                    # QA72：入口卡统一为棕金描边卡片
+                                    frame:
                                         xfill True
-                                        background Solid("#1c1610")
-                                        hover_background Solid("#2b2318")
-                                        action Function(renpy.show_screen, "hypothesis_panel")
-                                        padding (16, 10)
-                                        vbox:
-                                            spacing 4
-                                            text "解答假设":
-                                                size int(18 * _s)
-                                                color jtext_hi
-                                                bold True
-                                                font serif_font("normal", _s)
-                                            text "（把想过的解答写下来，再用证据去撞它。）":
-                                                size int(12 * _s)
-                                                color jtext_sub
-                                                line_spacing 4
-                                            text "翻开":
-                                                size 11
-                                                color jgold
+                                        background Solid("#4a3d22")
+                                        padding (1, 1)
+                                        button:
+                                            xfill True
+                                            background Solid("#1a160e")
+                                            hover_background Solid("#241f14")
+                                            action Function(renpy.show_screen, "hypothesis_panel")
+                                            padding (16, 10)
+                                            vbox:
+                                                spacing 4
+                                                text "解答假设":
+                                                    size max(int(18 * _s), 15)
+                                                    color jtext_hi
+                                                    bold True
+                                                    font serif_font("normal", _s)
+                                                text "（把想过的解答写下来，再用证据去撞它。）":
+                                                    size max(int(12 * _s), 14)
+                                                    color jtext_sub
+                                                    line_spacing 4
+                                                text "翻开":
+                                                    size max(min(int(11 * preferences.text_size_scale), 16), 15)
+                                                    color jgold
 
 
 ## ===========================================================================
