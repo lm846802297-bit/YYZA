@@ -90,12 +90,14 @@ init python:
 
     # 当前审讯会话
     current_interrogation = None
+    interrogation_last_answer = ""
 
 
     def start_interrogation(suspect_name, questions, secrets):
         """启动一次审讯。"""
-        global current_interrogation
+        global current_interrogation, interrogation_last_answer
         current_interrogation = InterrogationSession(suspect_name, questions, secrets)
+        interrogation_last_answer = ""
         renpy.show_screen("interrogation_screen")
 
     def ask_question_via_ui(question_id):
@@ -118,7 +120,9 @@ init python:
 
         返回语义保留在 ask_question_via_ui 本体（供引擎/探针读判定），按钮走本封装。
         """
-        ask_question_via_ui(question_id)
+        global interrogation_last_answer
+        _level, _answer, _secret = ask_question_via_ui(question_id)
+        interrogation_last_answer = _answer if _answer else ""
 
 
 # ============================================================================
@@ -190,6 +194,24 @@ screen interrogation_screen():
                 text "崩溃 · 防线失守" size 18 color "#ccc":
                     xalign 0.5
                     yalign 0.65
+
+        # 回答显示（QA95）：问完立刻显示对方刚才那句话，不再只沉默地换表情
+        frame:
+            xalign 0.5
+            yalign 0.56
+            xsize 900
+            ysize 110
+            background "#2a2520"
+            padding (18, 12, 18, 12)
+
+            $ _ie_line = (current_interrogation.suspect_name + "：「" + interrogation_last_answer + "」") if interrogation_last_answer else "选一个问题，听对方如何回答。"
+            text _ie_line:
+                size 17
+                color ("#f3e2bc" if interrogation_last_answer else "#777")
+                xalign 0.5
+                yalign 0.5
+                xmaximum 860
+                text_align 0.5
 
         # 问题列表
         frame:
