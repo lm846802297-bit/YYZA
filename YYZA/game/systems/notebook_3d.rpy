@@ -3602,7 +3602,7 @@ screen journal_page_content(page_data, side):
                                                     size max(int(18 * _s), 15)
                                                     color jtext_hi
                                                     bold True
-                                                text "你一路读下来，说通了七个单元里的几个。":
+                                                text "你一路读下来，亲手圆上的地方，都会留在这里。":
                                                     size max(int(12 * _s), 14)
                                                     color jtext_sub
                                                 text "打开":
