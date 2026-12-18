@@ -25,6 +25,25 @@ init -1 python:
     def ai_display_name(char):
         return AI_CHARACTERS.get(char, {}).get("display", char)
 
+    class AIApiKeyInput(InputValue):
+        default = True
+
+        def get_text(self):
+            return _AIRuntime.api_key_draft
+
+        def set_text(self, value):
+            _AIRuntime.api_key_draft = value
+
+    def ai_discard_key_draft():
+        _AIRuntime.api_key_draft = ""
+
+    def ai_accept_key_draft():
+        if ai_update_api_key(_AIRuntime.api_key_draft):
+            renpy.hide_screen("ai_api_key_settings")
+        else:
+            renpy.notify("请输入有效格式的 Agnes AI 密钥。")
+        renpy.restart_interaction()
+
 # ────────────────────────────────────────────────────────────────────────
 # 对话 screen
 # ────────────────────────────────────────────────────────────────────────
@@ -74,6 +93,12 @@ screen ai_chat_screen(char):
                     color "#8890A0"
                     size 20
                     yalign 0.5
+
+    textbutton ("API 设置（已填写）" if _AIRuntime.api_key else "API 设置（预设对话）"):
+        xpos 1550
+        ypos 46
+        style "ai_style_button"
+        action [Function(ai_discard_key_draft), Show("ai_api_key_settings")]
 
     # ── 中部：对话历史（viewport 滚动）──
     frame:
@@ -160,6 +185,44 @@ screen ai_chat_screen(char):
     # 首次显示后聚焦输入框
     if _ab_first:
         timer 0.01 action [SetScreenVariable("_ab_first", False), Function(ai_try_focus)]
+
+screen ai_api_key_settings():
+    modal True
+    zorder 510
+
+    on "hide" action Function(ai_discard_key_draft)
+    key "game_menu" action Hide("ai_api_key_settings")
+    key "rollback" action NullAction()
+    key "rollforward" action NullAction()
+
+    add Solid("#00000099")
+    frame:
+        align (0.5, 0.5)
+        xsize 850
+        padding (34, 30)
+        background Solid("#1C1C24")
+        vbox:
+            spacing 16
+            text "在线对话 · Agnes AI" size 32 color "#F5F5F0"
+            text "填入你自己的 Agnes AI（中国站）API 密钥。只在本次运行中保留，不写入存档。未填写时使用预设对话。" size 23 color "#E8E8E8" xsize 770
+            text "在线模式会把相关对话内容发给 Agnes AI，并使用你的账号额度。" size 21 color "#C5D4E3" xsize 770
+            frame:
+                xfill True
+                background Solid("#30303C")
+                input:
+                    value AIApiKeyInput()
+                    mask "*"
+                    length 256
+                    copypaste True
+                    action Function(ai_accept_key_draft)
+                    xsize 740
+                    size 22
+                    color "#FFFFFF"
+            hbox:
+                spacing 20
+                textbutton "本次启用" action Function(ai_accept_key_draft) style "ai_style_button"
+                textbutton "清除并离线" action [Function(ai_clear_api_key), Hide("ai_api_key_settings")] style "ai_style_button"
+                textbutton "取消" action Hide("ai_api_key_settings") style "ai_style_button"
 
 # ────────────────────────────────────────────────────────────────────────
 # 样式与变换

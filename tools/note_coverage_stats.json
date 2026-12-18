@@ -131,6 +131,41 @@
       "date": "2026-12-10",
       "reporters": 8,
       "total": 287
+    },
+    {
+      "date": "2026-12-11",
+      "reporters": 8,
+      "total": 287
+    },
+    {
+      "date": "2026-12-14",
+      "reporters": 8,
+      "total": 288
+    },
+    {
+      "date": "2026-12-15",
+      "reporters": 8,
+      "total": 299
+    },
+    {
+      "date": "2026-12-16",
+      "reporters": 8,
+      "total": 299
+    },
+    {
+      "date": "2026-12-17",
+      "reporters": 8,
+      "total": 299
+    },
+    {
+      "date": "2026-12-18",
+      "reporters": 8,
+      "total": 299
+    },
+    {
+      "date": "2026-12-19",
+      "reporters": 8,
+      "total": 299
     }
   ]
 }

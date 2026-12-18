@@ -315,3 +315,10 @@ tools/_rollback_fringefix_src_20261025/
 
 # 2026-12-10 加：ctrl_bak_rotate_safe.py 自愈生成的阳性/阴性样本（运行期夹具，⛔ 不入库）
 tools/_ctrl_samples/
+
+# 2026-12-19 QA90：11-19 历史归档批与归档区日志本地留档、不入库（README 保持跟踪）
+# 保留原因：归档批含旧版美术/文档/截图证据，体量大且非运行依赖；将来需追溯走本地归档区。
+design/_旧版归档_20261119/
+docs/03_质检与审计/_archive_20261119/
+docs/04_CG与美术/_archive_20261119/
+美术/_旧版归档/.retire_log.tsv

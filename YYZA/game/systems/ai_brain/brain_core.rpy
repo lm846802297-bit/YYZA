@@ -24,12 +24,10 @@ init -1 python:
     import urllib.error
 
     # ────────────────────────────────────────────────────────────────────
-    # 一、配置（开发期把 enabled 置 True；base_url 可换任意 OpenAI 兼容端点）
+    # 一、服务配置；玩家密钥单独驻留当前进程内存。
     # ────────────────────────────────────────────────────────────────────
     ai_config = {
         "enabled": True,
-        "base_url": "https://api.agnes-ai.cn/v1",
-        "api_key": "sk-gMj8zb3QUv5ZnjRygJBlBVujCRwhxzl7zw7T2eIHqpAOnEyl",
         "model": "agnes-2.5-flash",
         "timeout": 60.0,
         "max_history": 12,
@@ -46,6 +44,8 @@ init -1 python:
     from time import monotonic as _ai_now
 
     class _AIRuntime:
+        api_key = ""  # never serialize to saves or persistent
+        api_key_draft = ""
         deadline = {}  # per-character UI wait deadline, not part of saves
         result_lock = threading.Lock()
         results = {}    # {char: (kind, payload, layer_mode, generation)}
@@ -465,49 +465,37 @@ init -1 python:
     # ────────────────────────────────────────────────────────────────────
     # 六、LLM provider（OpenAI 兼容；仅线程内调用，同步阻塞）
     # ────────────────────────────────────────────────────────────────────
-    def ai_provider_chat(messages):
-        cfg = ai_config
+    class _AINoRedirect(urllib.request.HTTPRedirectHandler):
+        # Never forward a bearer credential to a redirected endpoint.
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    def ai_provider_chat(messages, api_key):
         payload = {
-            "model": cfg.get("model", "qwen2.5:7b-instruct"),
+            "model": ai_config.get("model", "agnes-2.5-flash"),
             "messages": messages,
             "temperature": 0.7,
             "stream": False,
         }
-        url = cfg.get("base_url", "").rstrip("/") + "/chat/completions"
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(
-            url, data=body,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + cfg.get("api_key", "ollama"),
-            },
+            "https://api.agnes-ai.cn/v1/chat/completions",
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": "Bearer " + api_key},
         )
-        timeout = cfg.get("timeout", 60.0)
-        # 🔴 2026-09-18 L2 E2E 实测：Ren'Py 内置 python 在本机（Windows）找不到
-        #   CA 根证书 → `SSLCertVerificationError: unable to get local issuer
-        #   certificate`，L2 调用 100% 失败（秒回 fallback）。
-        #   处置：先走证书校验；仅在「证书验证失败」时降级到不校验上下文。
-        #   ⚠️ 发行前需替换为随包 CA 捆绑（或改用 certifi），勿长期裸用降级路径。
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.URLError as exc:
-            _reason = repr(getattr(exc, "reason", exc))
-            if "CERTIFICATE_VERIFY_FAILED" not in _reason:
-                raise
-            import ssl
-            _ctx = ssl._create_unverified_context()
-            with urllib.request.urlopen(req, timeout=timeout, context=_ctx) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+        # Use normal TLS verification, and never retry with it disabled.
+        with urllib.request.build_opener(_AINoRedirect()).open(
+            req, timeout=ai_config.get("timeout", 60.0)
+        ) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
         return data["choices"][0]["message"]["content"]
 
-    def _ai_worker(char, prompt_messages, generation, layer_mode):
-        """后台线程：仅发布仍在等待的当前请求，不读写 Ren'Py 存档状态。"""
+    def _ai_worker(char, prompt_messages, generation, layer_mode, api_key):
+        """后台线程只发布当前请求的结果，不输出原始异常或密钥。"""
         try:
-            reply = ai_provider_chat(prompt_messages)
+            reply = ai_provider_chat(prompt_messages, api_key)
             result = ("ok", reply, layer_mode, generation)
-        except Exception as exc:
-            result = ("error", repr(exc), None, generation)
+        except Exception:
+            result = ("error", "在线对话不可用，请检查密钥、额度或网络。", None, generation)
         # Check and publish under the same lock: a late reply must not overwrite a newer one.
         with _AIRuntime.result_lock:
             if (_AIRuntime.generation.get(char) == generation
@@ -649,6 +637,22 @@ init -1 python:
     # ────────────────────────────────────────────────────────────────────
     # 八、对外接口（全部主线程调用）
     # ────────────────────────────────────────────────────────────────────
+    def ai_update_api_key(value):
+        key = value.strip()
+        if not key or len(key) > 256 or not all(33 <= ord(c) <= 126 for c in key):
+            return False
+        for char in tuple(_AIRuntime.pending):
+            ai_close_session(char)
+        _AIRuntime.api_key = key
+        _AIRuntime.api_key_draft = ""
+        return True
+
+    def ai_clear_api_key():
+        for char in tuple(_AIRuntime.pending):
+            ai_close_session(char)
+        _AIRuntime.api_key = ""
+        _AIRuntime.api_key_draft = ""
+
     def ai_close_session(char):
         """Invalidate the pending request without removing saved dialogue."""
         with _AIRuntime.result_lock:
@@ -904,7 +908,8 @@ init -1 python:
             return True
 
         # L2: build and dispatch; a local error must never strand the waiting UI.
-        if ai_config.get("enabled"):
+        api_key = _AIRuntime.api_key
+        if ai_config.get("enabled") and api_key:
             gen = None
             try:
                 messages = ai_build_messages(char, text)
@@ -918,7 +923,7 @@ init -1 python:
                     _AIRuntime.pending[char] = True
                     _AIRuntime.deadline[char] = deadline
                     _AIRuntime.results.pop(char, None)
-                t = threading.Thread(target=_ai_worker, args=(char, messages, gen, layer), daemon=True)
+                t = threading.Thread(target=_ai_worker, args=(char, messages, gen, layer, api_key), daemon=True)
                 t.start()
             except Exception:
                 if gen is not None:
@@ -935,7 +940,8 @@ init -1 python:
 
     def ai_submit_ui(char):
         """Send a message without returning a value to the call-screen interaction."""
-        ai_submit(char)
+        if not renpy.get_screen("ai_api_key_settings"):
+            ai_submit(char)
 
     def ai_poll(char):
         """UI timer 每 0.2s 调用：取后台结果并写入 store。

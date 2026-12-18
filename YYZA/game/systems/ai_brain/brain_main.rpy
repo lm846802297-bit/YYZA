@@ -9,7 +9,7 @@
 #     ai_sessions[char]  对话记录（含 AI 回复，可接入手帐「访谈录」）
 #     ai_last_clue       规则层命中的线索事件 cid（若有）
 # ★ 开发自测：主菜单/任意处 `call ai_chat_demo`（不污染正剧）。
-# ★ 配置：见 brain_core.rpy 的 ai_config（enabled/base_url/model）。
+# ★ 配置：见 brain_core.rpy 的 ai_config（enabled/model）；API 密钥仅驻留当前运行内存（不写存档）。
 # ============================================================================
 
 init python:
