@@ -675,19 +675,23 @@ screen toolbox_menu():
                                 text "▸" size 20 color "#8b7355"
                                 text "海龟汤 · 对未解之物提问" size 18 color "#cdbfa0"
 
-                        button:
-                            action ShowTransient("chat_dialogue_screen", _zorder=250)
-                            xfill True
-                            ypadding 8
-                            background None
-                            hover_background "#3a3530"
-
-                            hbox:
-                                spacing 12
-                                xalign 0
-
-                                text "▸" size 20 color "#8b7355"
-                                text "手机聊天 · 实时对话" size 18 color "#cdbfa0"
+                        # [2026-12-19 隐藏] 手机聊天·实时对话（chat_dialogue_screen）——旧原型留下的通用样例
+                        #   （CHAT_MESSAGES 硬编六句、灵感来自《流言侦探》、设计报告标 L0 未接入），
+                        #   与《有翼之暗》的剧情/线索无关联；留在工具箱即让玩家读到非本作对白，违「玩家面四不·不出戏」。
+                        #   对话已由 ai_brain 承担；旧屏文件保留备查，勿从此处恢复按钮。
+                        # button:
+                            # action ShowTransient("chat_dialogue_screen", _zorder=250)
+                            # xfill True
+                            # ypadding 8
+                            # background None
+                            # hover_background "#3a3530"
+                            #
+                            # hbox:
+                                # spacing 12
+                                # xalign 0
+                            #
+                                # text "▸" size 20 color "#8b7355"
+                                # text "手机聊天 · 实时对话" size 18 color "#cdbfa0"
 
                         # [2026-11-07 撤] 原「伏笔回收日志」→ 旧屏 foreshadowing_log_screen。
                         #   撤因＝① 与本目上方「伏笔日志」是同一功能两处入口；
