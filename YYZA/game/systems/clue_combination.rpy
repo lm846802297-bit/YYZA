@@ -19,6 +19,7 @@ init offset = -3
 # ============================================================================
 default combo_selected_a = None
 default combo_selected_b = None
+default combo_result_title = ""
 
 
 # ============================================================================
@@ -103,11 +104,20 @@ screen clue_combination_screen():
             ysize 80
             background "#3a3530"
 
-            text "？？？":
-                xalign 0.5
-                yalign 0.5
-                size 16
-                color "#888"
+            if combo_result_title:
+                text combo_result_title:
+                    xalign 0.5
+                    yalign 0.5
+                    xmaximum 180
+                    text_align 0.5
+                    size 16
+                    color "#cdbfa0"
+            else:
+                text "？？？":
+                    xalign 0.5
+                    yalign 0.5
+                    size 16
+                    color "#888"
 
     # 线索列表（玩家已收集的）
     frame:
@@ -180,10 +190,11 @@ init python:
         return store.clue_meta.get(cid, {}).get("title") or info.get("title") or "一条线索"
 
     def select_clue_for_combo(clue_id):
-        global combo_selected_a, combo_selected_b
+        global combo_selected_a, combo_selected_b, combo_result_title
 
         if clue_id not in clues_by_cat("H") or not has(clue_id):
             return
+        combo_result_title = ""
         if combo_selected_a == clue_id:
             combo_selected_a, combo_selected_b = combo_selected_b, None
         elif combo_selected_b == clue_id:
@@ -196,11 +207,13 @@ init python:
             combo_selected_a, combo_selected_b = combo_selected_b, clue_id
 
     def clear_combo_selection():
-        global combo_selected_a, combo_selected_b
+        global combo_selected_a, combo_selected_b, combo_result_title
         combo_selected_a = None
         combo_selected_b = None
+        combo_result_title = ""
 
     def try_combine_clues():
+        global combo_result_title
         a, b = combo_selected_a, combo_selected_b
         if not a or not b or a == b or not has(a) or not has(b):
             renpy.notify("请先选择两条不同的已收集线索")
@@ -211,6 +224,7 @@ init python:
                 continue
             if has(result) or result in getattr(store, "pending_r_keys", ()):
                 clear_combo_selection()
+                combo_result_title = combo["title"]
                 return
             if not can_obtain_r_key(result):
                 return
@@ -218,6 +232,7 @@ init python:
             if success:
                 clear_combo_selection()
                 if has(result):
+                    combo_result_title = combo["title"]
                     renpy.notify(combo["title"])
             return
         renpy.notify("这两条线索似乎没有直接关联。")
