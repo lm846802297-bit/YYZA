@@ -164,6 +164,8 @@ init python:
 # ============================================================================
 screen contradiction_match():
     modal True
+    # QA99：补 ESC 出口，与「放弃」按钮同语义（modal 屏原无键盘出口）。
+    key "K_ESCAPE" action Hide("contradiction_match")
     zorder 100
 
     # QA68：字号随大字档缩放（≤1.0 守原值，1.75 档封顶）；面板放宽，证词列改为可滚动视口。

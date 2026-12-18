@@ -136,6 +136,8 @@ init python:
 # ============================================================================
 screen interrogation_screen():
     modal True
+    # QA99：补 ESC 出口，与「结束审讯」按钮同语义（modal 屏原无键盘出口）。
+    key "K_ESCAPE" action [Function(end_interrogation), Hide("interrogation_screen")]
     zorder 100
 
     add Solid("#1a1a1a")
