@@ -100,6 +100,12 @@ init python:
         interrogation_last_answer = ""
         renpy.show_screen("interrogation_screen")
 
+    def end_interrogation():
+        """结束审讯并清掉会话（否则工具箱里的「微表情审讯」入口会长期残留旧会话）。"""
+        global current_interrogation, interrogation_last_answer
+        current_interrogation = None
+        interrogation_last_answer = ""
+
     def ask_question_via_ui(question_id):
         """通过 UI 提问。"""
         global current_interrogation
@@ -248,7 +254,8 @@ screen interrogation_screen():
                 # 🔴 2026-10-11 修：本屏由 renpy.show_screen("interrogation_screen") 打开
                 #    （micro_expression.rpy:99，叠加层）——叠加层里 Return() 无调用方接收，
                 #    点了不关屏、modal True 吞 ESC 直接卡死。正解＝对称的 Hide()。
-                action Hide("interrogation_screen")
+                # QA97：关闭时一并清掉会话，避免工具箱「微表情审讯」残留旧入口。
+                action [Function(end_interrogation), Hide("interrogation_screen")]
                 text_color "#888"
                 text_size 16
 
