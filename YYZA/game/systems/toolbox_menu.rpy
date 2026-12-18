@@ -763,19 +763,22 @@ screen toolbox_menu():
                         spacing 6
                         xalign 0
 
-                        button:
-                            action ShowTransient("loop_memory_screen", _zorder=250)
-                            xfill True
-                            ypadding 8
-                            background None
-                            hover_background "#3a3530"
-
-                            hbox:
-                                spacing 12
-                                xalign 0
-
-                                text "▸" size 20 color "#8b7355"
-                                text "前世的记忆 · 时间循环" size 18 color "#cdbfa0"
+                        # [2026-12-19 隐藏] 前世的记忆·时间循环（loop_memory_screen）——record_loop_memory 全库零调用，
+                        #   persistent.loop_memories 无任何写入点 ⇒ 玩家打开永远只看到「还没有前世记忆。第一次通关后再来看看吧」，
+                        #   通关后也不会变；属死入口/空壳。文件保留备查，待真实跨周目记忆挂点接入后再恢复。
+                        # button:
+                            # action ShowTransient("loop_memory_screen", _zorder=250)
+                            # xfill True
+                            # ypadding 8
+                            # background None
+                            # hover_background "#3a3530"
+                        #
+                            # hbox:
+                                # spacing 12
+                                # xalign 0
+                        #
+                                # text "▸" size 20 color "#8b7355"
+                                # text "前世的记忆 · 时间循环" size 18 color "#cdbfa0"
 
                         button:
                             action ShowTransient("view_mode_switcher", _zorder=250)
