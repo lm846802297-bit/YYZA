@@ -128,6 +128,12 @@ init python:
             current_identity.selected_identity = None
 
 
+    def close_identity_deduction():
+        """关闭面板；已解开时清掉会话，避免工具箱残留已完成的旧入口。"""
+        global current_identity
+        if current_identity is not None and current_identity.solved:
+            current_identity = None
+
     def id_submit_ui():
         """按钮封装：⛔ 吞掉 check_identity 的布尔返回值。
 
@@ -159,7 +165,8 @@ init python:
 screen identity_deduction_screen():
     modal True
     zorder 100
-    key "game_menu" action Hide("identity_deduction_screen")
+    # QA100：关闭时若已解开则清会话（同 QA97 审讯）；ESC 与「关闭」同语义。
+    key "K_ESCAPE" action [Function(close_identity_deduction), Hide("identity_deduction_screen")]
 
     add Solid("#1a1a1a")
 
@@ -310,12 +317,12 @@ screen identity_deduction_screen():
                 text_size 16
 
             textbutton "关闭":
-                action Hide("identity_deduction_screen")
+                action [Function(close_identity_deduction), Hide("identity_deduction_screen")]
                 text_color "#888"
                 text_size 16
     else:
         textbutton "关闭":
-            action Hide("identity_deduction_screen")
+            action [Function(close_identity_deduction), Hide("identity_deduction_screen")]
             xalign 0.5 yalign 0.92 text_color "#888" text_size 16
 
 
