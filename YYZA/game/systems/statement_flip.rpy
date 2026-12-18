@@ -87,7 +87,7 @@ screen statement_flip(fid):
     default _sf_flipped = False
 
     if _sf_data:
-        add Solid("#0a0806", xysize=(1280, 720))
+        add Solid("#0a0806")
 
         text "◈ 旧信息翻面":
             xalign 0.5

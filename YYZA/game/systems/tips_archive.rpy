@@ -91,7 +91,7 @@ screen tips_archive_screen():
     modal True
     zorder 100
     key "K_ESCAPE" action Hide("tips_archive_screen")
-    add Solid("#1a1a1a", xysize=(1280, 720))
+    add Solid("#1a1a1a")
     # 每次打开都按最新进度补齐（幂等；⛔ 不弹"解锁新词条"提示）
     on "show" action Function(refresh_tips)
 

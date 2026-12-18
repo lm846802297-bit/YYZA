@@ -169,7 +169,7 @@ screen timeline_reconstruction_screen():
     key "K_ESCAPE" action Hide("timeline_reconstruction_screen")
     $ _tr_available = tr_available()
 
-    add Solid("#1a1a1a", xysize=(1280, 720))
+    add Solid("#1a1a1a")
 
     text "⏳ 时间线重建 · 事件排序":
         xalign 0.5

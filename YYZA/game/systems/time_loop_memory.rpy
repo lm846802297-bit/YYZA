@@ -57,7 +57,7 @@ screen loop_memory_screen():
     zorder 100
     key "K_ESCAPE" action Hide("loop_memory_screen")
 
-    add Solid("#1a1a1a", xysize=(1280, 720))
+    add Solid("#1a1a1a")
 
     # 标题
     text "🔄 前世的记忆":

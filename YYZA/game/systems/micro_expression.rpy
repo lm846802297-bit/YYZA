@@ -128,7 +128,7 @@ screen interrogation_screen():
     modal True
     zorder 100
 
-    add Solid("#1a1a1a", xysize=(1280, 720))
+    add Solid("#1a1a1a")
 
     if current_interrogation:
         # 标题

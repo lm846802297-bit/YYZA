@@ -100,7 +100,7 @@ screen view_mode_switcher():
     zorder 100
     key "K_ESCAPE" action Hide("view_mode_switcher")
 
-    add Solid("#000000cc", xysize=(1280, 720))
+    add Solid("#000000cc")
 
     frame:
         xalign 0.5

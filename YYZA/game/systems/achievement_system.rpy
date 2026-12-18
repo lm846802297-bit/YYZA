@@ -75,7 +75,7 @@ screen achievement_system_screen():
 
     key "K_ESCAPE" action Hide("achievement_system_screen")
 
-    add Solid("#1a1a1a", xysize=(1280, 720))
+    add Solid("#1a1a1a")
 
     text "🏆 成就":
         xalign 0.5
