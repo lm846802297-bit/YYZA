@@ -96,6 +96,8 @@ init python:
 # Screen：视角切换面板
 # ============================================================================
 screen view_mode_switcher():
+    # QA98：点击选项后同时应用并关闭面板；旧版只有 Function 且无选中态，
+    # 玩家点完面板毫无变化、不知是否生效。关闭后回到手帐/现场即可看到变化。
     modal True
     zorder 100
     key "K_ESCAPE" action Hide("view_mode_switcher")
@@ -133,7 +135,7 @@ screen view_mode_switcher():
             xalign 0.5
 
             button:
-                action Function(set_view_mode, "scientific")
+                action [Function(set_view_mode, "scientific"), Hide("view_mode_switcher")]
                 xsize 400
                 ysize 60
                 background "#2a2520"
@@ -144,7 +146,7 @@ screen view_mode_switcher():
 
             if _dual_active_week() >= 2:
                 button:
-                    action Function(set_view_mode, "occult")
+                    action [Function(set_view_mode, "occult"), Hide("view_mode_switcher")]
                     xsize 400
                     ysize 60
                     background "#2a2520"
@@ -155,7 +157,7 @@ screen view_mode_switcher():
 
             if dual_complete_available():
                 button:
-                    action Function(set_view_mode, "complete")
+                    action [Function(set_view_mode, "complete"), Hide("view_mode_switcher")]
                     xsize 400
                     ysize 60
                     background "#2a2520"
