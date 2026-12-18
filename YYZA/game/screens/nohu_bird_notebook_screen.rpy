@@ -164,7 +164,7 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                 #   ⛔ 不走主线 hs_submit_ui（其 30% 残响/风格统计会带鸦卡入主线），
                 #     走鸦侧专属 hs_submit_bird（hs_submit + hs_timeline_add + restart）。
                 if _bird_sel_visible:
-                    $ _bird_state = (hs_results or {}).get(_bird_sel)
+                    $ _bird_state = bird_card_result(_bird_sel)
                     # 🔴 2026-10-19 二修（试玩探针实锤）：屏局部变量⛔ 与全局函数同名——
                     #   `$ _bird_more_hint = …` 会在 store 建 bool 遮蔽 `_bird_more_hint()`
                     #   ⇒ 下一帧 `TypeError: 'bool' object is not callable`。
@@ -201,8 +201,9 @@ screen nohu_bird_notebook_screen(initial_sel=None, initial_tab=None, initial_clu
                                 text "尚未提交——把你对这个判断的念头记进手账吧。":
                                     size 17
                                     color "#8f867a"
-                            if getattr(store, "hs_bird_last_sid", None) == _bird_sel and getattr(store, "hs_bird_last_text", ""):
-                                text _bird_escape(store.hs_bird_last_text):
+                            $ _bird_cached_feedback = bird_last_feedback(_bird_sel)
+                            if _bird_cached_feedback:
+                                text _bird_escape(_bird_cached_feedback):
                                     size 16
                                     color "#d4c5a9"
                             hbox:

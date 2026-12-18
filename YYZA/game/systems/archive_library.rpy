@@ -329,7 +329,8 @@ screen archive_detail(cid):
 
                     # 相关旧书：正文提到哪部奎因作品，底部冒一个可点链接（链式互链）
                     $ _body_text = detail.get("text", "")
-                    $ _linked = [_w for _w in QUINN_WORKS if _w["title"] in _body_text]
+                    $ _quinn_layer = getattr(persistent, "max_layer_ever", 0)
+                    $ _linked = [_w for _w in QUINN_WORKS if _quinn_layer >= _w["reveal_layer"] and _w["title"] in _body_text]
                     if _linked:
                         null height 16
                         text "── 提到的旧书 ──":

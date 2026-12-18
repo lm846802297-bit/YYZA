@@ -96,6 +96,18 @@ init -1 python:
             need = 1   # 纯接力 ref="" / 其余一周目次要点
         return layer >= need
 
+    def co_conspiracy_has_visible_edge(layer=None):
+        """手帐入口是否至少有一个当前层可见的关系格。"""
+        if layer is None:
+            try:
+                layer = current_layer()
+            except Exception:
+                layer = 0
+        return any(
+            co_conspiracy_edge_unlocked(key, edge, layer)
+            for key, edge in COCONSPIRACY_EDGES.items()
+        )
+
     def co_conspiracy_progress_summary(layer=None):
         """共犯潜力矩阵渐进解锁统计；按当前层过滤，未揭示格不泄露。"""
         if layer is None:

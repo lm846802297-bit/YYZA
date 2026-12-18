@@ -520,6 +520,21 @@ init -1 python:
         beats = getattr(store, "notebook_timeline_beats", ()) or ()
         return "d6_identity_revealed" in beats or has("H60")
 
+    def unit2d_visible_units():
+        """剧情已揭示、且通过后续身份/证据门的单元集合。"""
+        revealed = getattr(store, "revealed_units", []) or []
+        visible = set()
+        for unit in revealed:
+            try:
+                visible.add(int(unit))
+            except (TypeError, ValueError):
+                continue
+        if not has("H10"):
+            visible.discard(4)
+        if not unit2d_d6_identity_known():
+            visible.discard(6)
+        return visible
+
     def unit2d_kg_context(player_text, revealed_units=()):
         """AI 知识查询：玩家问"X 和 Y 在 U-N 能不能共犯"时注入。
         revealed_units＝玩家已揭示的单元集合；

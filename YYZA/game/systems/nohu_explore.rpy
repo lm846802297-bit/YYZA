@@ -54,6 +54,8 @@ default nohu_rain_after = False       # 雨刚停、泥泞未干（呈现层：h
 #   从之后新加的章继续；新周目由 `nohu_enter()` 置 1（0 号＝序＋第一章，由 nohu_main 直入）。
 #   ⚠️ 加新章时必须同步改这里 —— 门禁 ⑩ 会核「本字面值 == 章段条数」。
 default nohu_chapter = 26
+default nohu_bird_feedback_chapter = None
+default nohu_bird_card_results = {}
 default nohu_pending_chapter = None    # 待演章段入口 label（由 take_chapter 置位）
 
 
@@ -355,6 +357,8 @@ init python:
         store.nohu_cast_seen = []
         # 🔴 章段指针＝1：0 号（序＋第一章）即将由 `nohu_main` 直入，⛔ 不经触发。
         store.nohu_chapter = 1
+        store.nohu_bird_feedback_chapter = None
+        store.nohu_bird_card_results = {}
         store.nohu_pending_chapter = None
         # 天气态复位（2026-11-09 探索氛围差分方案 §1.4）：新周目从晴天开始
         store.nohu_rain = False

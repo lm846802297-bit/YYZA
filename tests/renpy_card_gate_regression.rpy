@@ -52,6 +52,31 @@ label dot_card_gate_matrix:
     $ _qa_u6f2_after = hs_visible("U6-F2")
     $ store.n4_identified = False
 
+    # QA56：七张直陈实施者的答案卡必须整体受 N4 亲口指认门，不能只保 U6-F2 单点。
+    python:
+        _qa_answer_all_ids = set(CLUES.keys()) | set(CLUES_H_NEW.keys()) | set(store.clue_meta.keys())
+        store.collected = sorted(_qa_answer_all_ids)
+        store.n4_identified = False
+        _qa_answer_all_before = {_sid: hs_visible(_sid) for _sid in HS_ANSWER_CARDS}
+        store.n4_identified = True
+        _qa_answer_all_after = {_sid: hs_visible(_sid) for _sid in HS_ANSWER_CARDS}
+        store.n4_identified = False
+
+    # QA58：案别筛选签与可见卡同源。首日 H01/H06/H20 只应出现 U1 与 H06 drive 的 AP 伪解答；
+    #   全线索到 L4 且未指认时，答案单卡隐藏不等于整案消失，U2–U7 筛选签仍须存在。
+    $ set_layer(1)
+    $ store.collected = ["H01", "H06", "H20"]
+    $ _qa_available_day1 = hs_available_cases()
+    python:
+        _qa_qa58_all_ids = set(CLUES.keys()) | set(CLUES_H_NEW.keys()) | set(store.clue_meta.keys())
+        set_layer(4)
+        store.collected = sorted(_qa_qa58_all_ids)
+        store.n4_identified = False
+        _qa_available_l4_pre_identify = hs_available_cases()
+        store.n4_identified = True
+        _qa_available_l4_identified = hs_available_cases()
+        store.n4_identified = False
+
     # ⑥ P 谱分层：说破主谋的几张压在 L5
     $ set_layer(4)
     $ store.collected = []
@@ -226,6 +251,11 @@ testsuite dot_card_gate:
         assert eval not _qa_u7e10_gated and _qa_u7e10_open
         assert eval not _qa_u7f6_gated and _qa_u7f6_open
         assert eval not _qa_u6f2_before and _qa_u6f2_after
+        assert eval not any(_qa_answer_all_before.values())
+        assert eval all(_qa_answer_all_after.values())
+        assert eval _qa_available_day1 == ["U1", "AP"]
+        assert eval all(_c in _qa_available_l4_pre_identify for _c in ("U1", "U2", "U3", "U4", "U5", "U6", "U7"))
+        assert eval _qa_available_l4_pre_identify == _qa_available_l4_identified
         assert eval all(s == "none" for s in _qa_u5_note_old)
         assert eval all(s == "full" for s in _qa_u5_note_h52)
         assert eval not any(_qa_u5_note_before)

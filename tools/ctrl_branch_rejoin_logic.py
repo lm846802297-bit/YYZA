@@ -50,8 +50,9 @@ CHECKER = os.path.join(ROOT, "tools", "check_branch_rejoin_logic.py")
 F_D3 = os.path.join(G, "d3_amine.rpy")
 F_D5M = os.path.join(ROOT, "YYZA", "game", "script", "d5_makkato.rpy")
 F_D5B = os.path.join(ROOT, "YYZA", "game", "script", "d5_branch_makkato.rpy")
+F_D5_SUNSET = os.path.join(ROOT, "YYZA", "game", "script", "d5_branch_sunset.rpy")
 
-TARGETS = [F_D3, F_D5M, F_D5B]
+TARGETS = [F_D3, F_D5M, F_D5B, F_D5_SUNSET]
 
 # 🔴 磁盘旁路快照后缀：注入前写入、还原后删除。进程被 kill 时它留在盘上，
 #    下次启动据此**自愈**（内存里的 BAKS 活不过一次 kill）。
@@ -154,9 +155,15 @@ INJECTIONS = [
      lambda s: sub_line(s, "    call d3_deadlock_point\n",
                         "    # [PC] call 已挪走\n", "①死回响")
                 + "\n\nlabel _pc_dummy_d3:\n    call d3_deadlock_point\n"),
-    ("② 时间倒退（上午插在 call 之后）", F_D5M, "②[D5 日落]",
+    ("② 时间倒退（分支入夜＋上午插在 call 之后）", F_D5M, "②[D5 日落]",
      lambda s: sub_line(s, "    call d5_sunset_point\n",
-                        "    call d5_sunset_point\n    \"（那是上午的事。）\"\n", "②时间倒退")),
+                        "    call d5_sunset_point\n    \"（那是上午的事。）\"\n", "②时间倒退"),
+     {F_D5_SUNSET: lambda s: sub_line(
+         s,
+         "    \"（太阳还没落，山影已经伸到了脚边。）\"\n",
+         "    \"（太阳还没落，山影已经伸到了脚边。）\"\n"
+         "    \"（天已经暗了。）\"\n",
+         "②分支晚时间词")}),
     # ③ 同时还原**观察句与紧邻否认句**（⇒ 同时触发 ③ 与 ③b 两条断言）
     #   ⚠️ 2026-10-12 m04769 冰链撤除 + 35dk 修复后，「船板上落了薄薄一层雪」
     #      「我看了很久。」两句已不存在 ⇒ 旧锚点失配会让本对照静默失效（rc=3）。
@@ -183,8 +190,10 @@ try:
     for p in TARGETS:
         BAKS[p] = rd(p)
         wr(side_of(p), BAKS[p])     # 磁盘快照：进程被 kill 时靠它自愈
-    # 逐条注入（累积）后统一断言——每条只改自己的文件，互不干扰
-    for label, path, expect, fn in INJECTIONS:
+    # 逐条注入（累积）后统一断言——每条可改主文件及必要的跨文件前置条件。
+    for injection in INJECTIONS:
+        label, path, expect, fn = injection[:4]
+        extras = injection[4] if len(injection) > 4 else {}
         s = rd(path)
         s2 = fn(s)
         if s2 == s:
@@ -192,6 +201,14 @@ try:
             raise SystemExit(3)
         wr(path, s2)
         print("  · 已注入 %s（%s）" % (label, os.path.basename(path)))
+        for extra_path, extra_fn in extras.items():
+            es = rd(extra_path)
+            es2 = extra_fn(es)
+            if es2 == es:
+                print("🔴 注入「%s」的跨文件前置条件未改变（%s）" % (label, os.path.basename(extra_path)))
+                raise SystemExit(3)
+            wr(extra_path, es2)
+            print("    ↳ 前置注入（%s）" % os.path.basename(extra_path))
 
     out, rc = run_checker()
     fails = [l for l in out.split("\n") if l.startswith("FAIL")]
@@ -202,7 +219,8 @@ try:
 
     ok_n = 0
     print()
-    for label, path, expect, fn in INJECTIONS:
+    for injection in INJECTIONS:
+        label, path, expect, fn = injection[:4]
         hit = has(out, expect)
         ok_n += hit
         print("%s 阳性对照 %s ⇒ %s" % ("PASS" if hit else "FAIL", label,

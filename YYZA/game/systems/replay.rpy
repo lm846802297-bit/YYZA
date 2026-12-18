@@ -263,28 +263,69 @@ init python:
             · n ≤ 14 → 单环 (560,300)（＝原视觉，零回归）
             · n >  14 → 外环放大到 (700,380) 上限，装不下就按 0.72 递减加环；
               各环周长 ÷ 该环节点数 ≥ 150px 才算「装得下」（节点框宽 132）
+            · QA44：n > 14 改由 pack 按每环安全容量比例分配，60 节点落在 4 环
+              （700×380 / 545×296 / 391×212 / 236×128），全部在 1768×834 内。
           实测：20 节点 → 单环 (700,380)；33 节点 → 4 环，全部落在 1700×900 内
         """
         nodes = get_visible_relations()
         n = len(nodes)  # 空线索不硬造节点（否则下面访问 nodes[0] 越界）；n=0 走空布局
 
         def pack(max_rx, max_ry, max_rings):
-            """首个满足「周长÷该环节点数 ≥ 150px」的环配置；都不满足则给最密的那套。"""
-            best = None
+            """QA44：按各环实际容量比例分配节点。
+
+            旧实现把 n 均摊到 R 环，且「周长÷点数 ≥ 150」失败时退回最密的 8 环，
+            60 节点会被摊薄到内圈半径 70×38、节点框 132×60 互相叠压。
+            新实现先求每环在节点框 136×64 安全间距下的最大容量（外环 24、内环
+            20/14/9），选择能装下 n 的最小环数，再按容量比例用最大余数法分配。
+            """
+            def _ring_caps(rings):
+                caps = []
+                for rx, ry in rings:
+                    cap = 1
+                    while cap < 64:
+                        nk = cap + 1
+                        ok = True
+                        for j in range(nk):
+                            a = 2.0 * math.pi * j / nk
+                            b = 2.0 * math.pi * ((j + 1) % nk) / nk
+                            dx = abs(rx * (math.cos(a) - math.cos(b)))
+                            dy = abs(ry * (math.sin(a) - math.sin(b)))
+                            if dx < 136 and dy < 64:
+                                ok = False
+                                break
+                        if not ok:
+                            break
+                        cap = nk
+                    caps.append(cap)
+                return caps
+
             for R in range(1, max_rings + 1):
-                rings = [(int(max_rx * (0.72 ** k)), int(max_ry * (0.72 ** k)))
-                         for k in range(R)]
-                base = n // R
-                counts = [base + (1 if i < n % R else 0) for i in range(R)]
-                good = True
-                for (rx, ry), c in zip(rings, counts):
-                    if c > 1 and _ellipse_perimeter(rx, ry) / c < 150.0:
-                        good = False
+                rings = []
+                for k in range(R):
+                    ry = int(max_ry - k * 84)
+                    if ry < 100:
                         break
-                if good:
-                    return rings, counts
-                best = (rings, counts)
-            return best
+                    rx = int(round(ry * max_rx / float(max_ry)))
+                    rings.append((rx, ry))
+                if len(rings) < R:
+                    break
+                caps = _ring_caps(rings)
+                total = sum(caps)
+                if total < n:
+                    continue
+                raw = [(n * c) / float(total) for c in caps]
+                counts = [min(caps[i], int(raw[i])) for i in range(R)]
+                rem = n - sum(counts)
+                order = sorted(range(R), key=lambda i: (raw[i] - int(raw[i]), caps[i] - counts[i]), reverse=True)
+                idx = 0
+                while rem > 0:
+                    i = order[idx % R]
+                    if counts[i] < caps[i]:
+                        counts[i] += 1
+                        rem -= 1
+                    idx += 1
+                return rings, counts
+            return [(max_rx, max_ry)], [n]
 
         # 画布尺寸 **严格等于视口内容区**（1768×834）——曾取 1700×900，两个毛病：
         #   · 高 900 > 视口 834 → 底部 66px 永远看不到（底部节点被裁）；
@@ -306,18 +347,47 @@ init python:
             i0 += c
 
         pos = {}
+        placed_pts = []
         for ri, idxs in enumerate(groups):
             rx, ry = rings[ri]
             k = max(len(idxs), 1)
-            off = 0.0 if ri == 0 else 0.5 / k
-            for j, i in enumerate(idxs):
-                ang = 2.0 * math.pi * (j / float(k) + off) - math.pi / 2.0
-                # 🔴 坐标必须取 int（2026-09-17 真机实测，lint 查不出）：Ren'Py 把**浮点**
-                #   位置值当「可用空间的比例」解释——`830 + 560*cos` 得 830.0 会被算成
-                #   830 倍屏宽，节点全部飞出屏幕且不报错（对照：同位置 int 字面量正常、
-                #   float 字面量 400.0 亦不渲染）。故一律 round→int。
-                pos[nodes[i]["cid"]] = (int(round(cx + rx * math.cos(ang))),
-                                        int(round(cy + ry * math.sin(ang))))
+
+            def _ring_positions(phase):
+                pts = []
+                for j in range(k):
+                    ang = 2.0 * math.pi * (j / float(k) + phase) - math.pi / 2.0
+                    # 🔴 坐标必须取 int（2026-09-17 真机实测，lint 查不出）：Ren'Py 把**浮点**
+                    #   位置值当「可用空间的比例」解释——`830 + 560*cos` 得 830.0 会被算成
+                    #   830 倍屏宽，节点全部飞出屏幕且不报错（对照：同位置 int 字面量正常、
+                    #   float 字面量 400.0 亦不渲染）。故一律 round→int。
+                    pts.append((int(round(cx + rx * math.cos(ang))),
+                                int(round(cy + ry * math.sin(ang)))))
+                return pts
+
+            if ri == 0:
+                pts = _ring_positions(0.0)
+            else:
+                # QA44：逐环搜索起始相位，在 128 个候选里选与前序环框交叠最少者
+                #（同环容量已由 pack 保证；并列时取最接近旧版半格错位的相位）。
+                best = None
+                for step in range(128):
+                    ph = step / float(k * 64)
+                    cand = _ring_positions(ph)
+                    ov = 0
+                    for ci, p in enumerate(cand):
+                        for q in placed_pts:
+                            if abs(p[0] - q[0]) < 132 and abs(p[1] - q[1]) < 60:
+                                ov += 1
+                        for q in cand[ci + 1:]:
+                            if abs(p[0] - q[0]) < 132 and abs(p[1] - q[1]) < 60:
+                                ov += 1000
+                    key = (ov, abs(ph - 0.5 / k))
+                    if best is None or key < best[0]:
+                        best = (key, cand)
+                pts = best[1]
+            placed_pts.extend(pts)
+            for p, i in zip(pts, idxs):
+                pos[nodes[i]["cid"]] = p
 
         # 边：CLUE_RELATIONS 无向去重；两端都要在图内（未收集的线索不连线）
         edges = []
@@ -544,6 +614,24 @@ screen clue_graph_screen():
     $ _cx, _cy = _graph["center"]
     $ _nodes = _graph["nodes"]
     $ _pos = _graph["pos"]
+    # QA44：线索图字号接入字号档（下限守基准，上限封顶防顶栏/节点/详情框溢出）
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _cg_big = _xs > 1.0
+    $ _cg_title_fs = max(min(int(33 * _xs), 40), 33)
+    $ _cg_title_y = 0 if _cg_big else 8
+    $ _cg_frame_dy = 8 if _cg_big else 0
+    $ _cg_rule_y = 58 if _cg_big else 50
+    $ _cg_hint_y = 77 if _cg_big else 70
+    $ _cg_hint_fs = max(min(int(15 * _xs), 18), 15)
+    $ _cg_zoom_fs = max(min(int(15 * _xs), 18), 15)
+    $ _cg_close_fs = max(min(int(18 * _xs), 22), 18)
+    $ _cg_node_fs = max(min(int(14 * _xs), 17), 14)
+    $ _cg_leg_fs = max(min(int(14 * _xs), 17), 14)
+    $ _cg_leg_sm = max(min(int(13 * _xs), 16), 13)
+    $ _cg_det_title_fs = max(min(int(21 * _xs), 28), 21)
+    $ _cg_det_body_fs = max(min(int(16 * _xs), 21), 16)
+    $ _cg_det_sm_fs = max(min(int(13 * _xs), 17), 13)
+    $ _cg_det_rel_fs = max(min(int(15 * _xs), 19), 15)
     # 焦点＝悬停优先；无悬停时用选中（连线高亮 / 关联高亮都看它）
     $ _focus = _hov if _hov is not None and not _pointer.keyboard else _sel
     # 🔴 v3 聚焦层级：0 焦点 / 1 直接关联 / 2 间接关联 / 3 无关；空 dict＝无聚焦（全图正常亮度）
@@ -594,34 +682,34 @@ screen clue_graph_screen():
     # ── 标题栏（饰线 + 标题 + 提示）──
     #    ⚠️ 勿用 ui_orn_flourish(_r).png —— 那是实心大色块，1:1 贴上来是两块难看的
     #       米色梯形（2026-09-17 实测）；标题饰线改自绘 ui_graph_rule.png
-    add "images/ui/ui_graph_rule.png" at Transform(xpos=500, ypos=50)
+    add "images/ui/ui_graph_rule.png" at Transform(xpos=500, ypos=_cg_rule_y)
     text "线 索 图 · 复 盘":
-        size 33
+        size _cg_title_fs
         xalign 0.5
-        ypos 8
+        ypos _cg_title_y
         color "#f3e2bc"
         outlines [(2, "#2a1d0a99", 0, 0)]
     text "点选可见关联链路　｜　← → 换线索　↑ ↓ 沿链路走　｜　拖拽平移（松手有惯性）　｜　－ = 缩放　｜　ESC 合上":
-        size 15
+        size _cg_hint_fs
         xalign 0.5
-        ypos 70
+        ypos _cg_hint_y
         color "#8a8075"
 
     text "缩放 " + ("%.2f" % _zoom).rstrip("0").rstrip(".") + "×":
         xpos 1600
         ypos 42
-        size 15
+        size _cg_zoom_fs
         color "#8a8075"
 
     # ── 画布框（四角饰纹固定不随拖拽移动，作出「画框」感）──
-    add "images/ui/ui_orn_corner_ul.png" at Transform(xpos=40, ypos=96, alpha=0.52)
-    add "images/ui/ui_orn_corner_ur.png" at Transform(xpos=1680, ypos=96, alpha=0.52)
-    add "images/ui/ui_orn_corner_dl.png" at Transform(xpos=40, ypos=802, alpha=0.52)
-    add "images/ui/ui_orn_corner_dr.png" at Transform(xpos=1680, ypos=802, alpha=0.52)
+    add "images/ui/ui_orn_corner_ul.png" at Transform(xpos=40, ypos=96 + _cg_frame_dy, alpha=0.52)
+    add "images/ui/ui_orn_corner_ur.png" at Transform(xpos=1680, ypos=96 + _cg_frame_dy, alpha=0.52)
+    add "images/ui/ui_orn_corner_dl.png" at Transform(xpos=40, ypos=802 + _cg_frame_dy, alpha=0.52)
+    add "images/ui/ui_orn_corner_dr.png" at Transform(xpos=1680, ypos=802 + _cg_frame_dy, alpha=0.52)
 
     frame:
         xpos 40
-        ypos 96
+        ypos 96 + _cg_frame_dy
         xsize 1780
         ysize 846
         background Solid("#070604")
@@ -733,7 +821,7 @@ screen clue_graph_screen():
                         hovered SetScreenVariable("_hov", _cid)
                         unhovered SetScreenVariable("_hov", None)
                         text _nt:
-                            size 14
+                            size _cg_node_fs
                             xalign 0.5
                             yalign 0.5
                             color _nt_col
@@ -744,28 +832,28 @@ screen clue_graph_screen():
         ypos 1006
         spacing 10
         text "■":
-            size 15
+            size _cg_leg_fs
             color "#ffd778"
         text "选中":
-            size 14
+            size _cg_leg_fs
             color "#7d7365"
         text "　■":
-            size 15
+            size _cg_leg_fs
             color "#d4b86a"
         text "关联":
-            size 14
+            size _cg_leg_fs
             color "#7d7365"
         text "　■":
-            size 15
+            size _cg_leg_fs
             color "#6b6152"
         text "其他":
-            size 14
+            size _cg_leg_fs
             color "#7d7365"
         text "　·　":
-            size 14
+            size _cg_leg_fs
             color "#5f564a"
         text "连线＝物证／同案关联　·　聚焦后：亮＝直接关联／中＝间接／暗＝无关":
-            size 14
+            size _cg_leg_fs
             color "#7d7365"
 
     # ── 图例·案件日色（只列图上实际出现的日；色源＝data/clue_days.rpy）──
@@ -774,17 +862,17 @@ screen clue_graph_screen():
         ypos 1032
         spacing 6
         text "案件日":
-            size 13
+            size _cg_leg_sm
             color "#5f564a"
         for _d in _graph["days"]:
             text "■":
-                size 14
+                size _cg_leg_fs
                 color CLUE_DAY_COLORS.get(_d, "#8a7a52")
             text CLUE_DAY_LABEL.get(_d, str(_d)):
-                size 13
+                size _cg_leg_sm
                 color "#8a8075"
             text " ":
-                size 13
+                size _cg_leg_sm
 
     # ── 详情框（右下；选中节点时显示）──
     if _sel in _pos:
@@ -809,18 +897,18 @@ screen clue_graph_screen():
             vbox:
                 spacing 9
                 text _lab:
-                    size 21
+                    size _cg_det_title_fs
                     color "#ffd778"
                 text _body:
-                    size 16
+                    size _cg_det_body_fs
                     color "#c8b898"
                 if _rel:
                     text "关联线索":
-                        size 13
+                        size _cg_det_sm_fs
                         color "#7d7365"
                     $ _rel_labels = [clue_graph_label(_rcid) for _rcid in _rel]
                     text " · ".join(_rel_labels):
-                        size 15
+                        size _cg_det_rel_fs
                         color "#d4b86a"
 
     # ── 合上（右上角，避开底部快捷菜单）──
@@ -831,7 +919,7 @@ screen clue_graph_screen():
         ysize 52
         background Frame("images/ui/ui_graph_node_idle.png", 16, 16, 16, 16)
         hover_background Frame("images/ui/ui_graph_node_sel.png", 16, 16, 16, 16)
-        text_size 18
+        text_size _cg_close_fs
         text_color "#cbb994"
         text_hover_color "#ffd778"
         action Return()

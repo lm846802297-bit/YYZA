@@ -125,6 +125,7 @@ testsuite dot_reasoning_isolation:
         run Start("dot_reject_supports")
         advance until "QA all supporting cards" timeout 15.0
         assert eval len(HS_SUPPORT_ONLY) >= 148 and not _qa_support_issues
+        assert eval all(_sid in HS_SUPPORT_ONLY and hs_results.get(_sid) != "rejected" for _sid in ("U4-E7", "U4-E9", "U5-E6"))
         assert eval not hs_reveal_count and not hs_excluded
         advance until "QA all reflections" timeout 25.0
         assert eval len(REASON_REFLECTION_MAP) == 14 and set(hs_reflect_fired) == set(REASON_REFLECTION_MAP)

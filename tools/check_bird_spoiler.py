@@ -14,6 +14,7 @@
 方法：静态分析（读源码字符串，⛔ 不跑 Ren'Py）＋ 独立复现 bird_rebuttals_visible 逻辑做逻辑模拟。
 退出码语义：0 = 全 PASS；N = N 个断言失败。
 """
+import ast
 import os
 import re
 import sys
@@ -28,7 +29,7 @@ CLUES = os.path.join(ROOT, "YYZA", "game", "data", "nohu_clues.rpy")
 
 # 权威 L3 行号集（终局真相，锁 ch26）—— 投放表 §3.2
 # L8888 于 2026-10-18 落地时升 L3（乙骨作人偶替大镜是 ch26 H 段内容）
-AUTHORITATIVE_L3 = {8862, 8878, 8888, 8892}
+AUTHORITATIVE_L3 = {8862, 8866, 8874, 8878, 8888, 8892}
 BIRD_CARDS = ["C1-A1", "C1-A2", "C1-A3", "C1-A4", "C1-A5", "C1-A6", "C1-A7", "C1-A8"]
 
 
@@ -83,21 +84,22 @@ def _grab_dict(src, name):
     return out
 
 
-def _c1_rebuttals(cards_src):
-    """抓 C1 卡的 rebuttals 每条的原作行号（**L####**）。
-
-    C1 卡用 `"C1-A1": dict(case="C1", ..., rebuttals=[...], ...)` 结构（非 {...}）。
-    反证列表里每条以 `**L####**` 或 `**L####／L####**` 开头（A2 第③条是双行号）。
-    """
-    out = {}
-    for card in BIRD_CARDS:
-        m = re.search(r'"%s"\s*:\s*dict\(.*?rebuttals=\[(.*?)\],\s*layer' % card, cards_src, re.S)
+def _c1_cards(cards_src):
+    result = {}
+    for line in cards_src.splitlines():
+        m = re.match(r'\s*"(C1-A[1-8])":\s*dict\(', line)
         if not m:
-            out[card] = []
             continue
-        lines = [int(x) for x in re.findall(r"\*\*L(\d+)", m.group(1))]
-        out[card] = lines
-    return out
+        call = ast.parse("{" + line.strip().rstrip(",") + "}", mode="eval").body.values[0]
+        result[m.group(1)] = {kv.arg: ast.literal_eval(kv.value) for kv in call.keywords}
+    return result
+
+
+def _c1_rebuttals(cards_src):
+    return {sid: [int(n) for row in card["rebuttals"]
+                  for start in re.findall(r"^\*\*(L\d+(?:[／/]L\d+)*)\*\*", row)
+                  for n in re.findall(r"L(\d+)", start)]
+            for sid, card in _c1_cards(cards_src).items()}
 
 
 def main():
@@ -305,32 +307,112 @@ def main():
         fails.append(18)
         print("  [FAIL] 18 再提交引导缺件（状态门/判据/屏接线/遮蔽/文案）")
 
-    # 19) 执行源码里的门控：已收束 ch25 时指针已指向 ch26，不能等同于已看完终章。
+    # 19) 直接执行源码门控，使用真实卡面；不能用另写的过滤器代替。
     chapters = _read(os.path.join(ROOT, "YYZA", "game", "data", "nohu_chapters.rpy"))
     keys = re.findall(r'\{"key": "(ch[0-9-]+)",\s*"label": "nohu_', chapters)
     try:
-        final = keys.index("ch26")
+        c1_cards = _c1_cards(cards)
         ctx = dict(
-            store=SimpleNamespace(nohu_chapter=final),
+            store=SimpleNamespace(nohu_chapter=0),
             NOHU_CHAPTERS=[{"key": key} for key in keys],
-            SOLUTION_CARDS={"C1-A5": {"rebuttals": ["**L2258** ordinary", "**L8862** final"]}},
-            BIRD_REBUTTAL_REVEAL=_grab_dict(hs, "BIRD_REBUTTAL_REVEAL"),
+            SOLUTION_CARDS=c1_cards,
+            BIRD_CARD_VISIBLE=visible,
+            BIRD_REBUTTAL_REVEAL=reveal,
         )
-        for name, args in (("_bird_chapter", ""), ("_bird_final_chapter_closed", ""),
-                           ("bird_rebuttals_visible", "sid")):
+        for name, args in (("_bird_chapter", ""), ("_bird_chapter_closed", "chapter"),
+                           ("bird_card_revealed", "sid"), ("bird_rebuttals_visible", "sid")):
             body = textwrap.dedent(_fn_body(hs, name))
             exec("def {}({}):\n{}".format(name, args, textwrap.indent(body, "    ")), ctx)
-        visible = ctx["bird_rebuttals_visible"]
-        assert visible("C1-A5") == ["**L2258** ordinary"]
-        ctx["store"].nohu_chapter = final + 1
-        assert visible("C1-A5") == ["**L2258** ordinary", "**L8862** final"]
-        ctx["store"].nohu_chapter = final
-        assert visible("C1-A5") == ["**L2258** ordinary"]
+        rows = ctx["bird_rebuttals_visible"]
+        available = ctx["bird_card_revealed"]
+        def at(key, done=False):
+            ctx["store"].nohu_chapter = keys.index(key) + int(done)
+
+        at("ch14")
+        assert not rows("C1-A2")
+        at("ch14", True)
+        early = rows("C1-A2")
+        assert len(early) == 1 and early[0].startswith("**L5142／L5194**")
+        assert available("C1-A1")
+        assert not rows("C1-A1")
+        at("ch23")
+        assert not rows("C1-A3")
+        at("ch23", True)
+        assert len(rows("C1-A3")) == 2
+        at("ch25")
+        assert not any(available(sid) for sid in ("C1-A7", "C1-A8"))
+        assert not rows("C1-A6")
+        at("ch25", True)
+        assert all(available(sid) for sid in ("C1-A7", "C1-A8"))
+        assert len(rows("C1-A6")) == 1
+        assert len(rows("C1-A7")) == len(rows("C1-A8")) == 2
+        assert not rows("C1-A1")
+        assert rows("C1-A2") == early
+        at("ch26", True)
+        assert len(rows("C1-A1")) == 3
+        assert rows("C1-A2")[:1] == early and len(rows("C1-A2")) == 3
+        at("ch26")
+        assert rows("C1-A2") == early
+        # Every previously shown prefix remains stable when the chapter moves forward.
+        previous = {sid: [] for sid in BIRD_CARDS}
+        for index in range(len(keys) + 1):
+            ctx["store"].nohu_chapter = index
+            for sid in BIRD_CARDS:
+                current = rows(sid)
+                assert current[:len(previous[sid])] == previous[sid], (index, sid)
+                previous[sid] = current
+        # Old saves may contain feedback made before the stricter chapter gates.
+        # The card itself stays visible at ch14, so filtering cards is not enough.
+        for name, args in (("bird_last_feedback", "sid"),
+                           ("bird_card_result", "sid"),
+                           ("_bird_remember_feedback", "sid, text, result")):
+            body = textwrap.dedent(_fn_body(hs, name))
+            exec("def {}({}):\n{}".format(name, args, textwrap.indent(body, "    ")), ctx)
+        feedback = ctx["bird_last_feedback"]
+        verdict = ctx["bird_card_result"]
+        state = ctx["store"]
+        at("ch14")
+        state.hs_bird_last_sid = "C1-A1"
+        state.hs_bird_last_text = "stored ending feedback"
+        assert available("C1-A1") and not feedback("C1-A1"), "legacy feedback leaked"
+        state.hs_results = {"C1-A1": "rejected"}
+        assert not verdict("C1-A1"), "legacy verdict leaked"
+        ctx["_bird_remember_feedback"]("C1-A5", "early judgment", "partial")
+        assert verdict("C1-A5") == "partial"
+        at("ch26", True)
+        ctx["_bird_remember_feedback"]("C1-A1", "new ending feedback", "rejected")
+        assert feedback("C1-A1") == "new ending feedback"
+        assert not feedback("C1-A2")
+        for key, closed in (("ch26", False), ("ch25", True), ("ch14", False)):
+            at(key, closed)
+            assert available("C1-A1") and not feedback("C1-A1"), (key, closed)
+            assert not verdict("C1-A1"), (key, closed)
+            assert verdict("C1-A5") == "partial", (key, closed)
+        at("ch26", True)
+        assert feedback("C1-A1") == "new ending feedback"
+        assert verdict("C1-A1") == "rejected"
+        at("ch14")
+        ctx["_bird_remember_feedback"]("C1-A1", "current feedback", "thought")
+        assert feedback("C1-A1") == "current feedback"
+        state.nohu_bird_feedback_chapter = "13"
+        assert not feedback("C1-A1")
+        explore = _read(os.path.join(ROOT, "YYZA", "game", "systems", "nohu_explore.rpy"))
+        body = textwrap.dedent(_fn_body(explore, "nohu_enter"))
+        ctx["NOHU_START"] = "start"
+        state.hs_results = {"main": "verified"}
+        exec("def nohu_enter():\n" + textwrap.indent(body, "    "), ctx)
+        ctx["nohu_enter"]()
+        at("ch26", True)
+        assert state.nohu_bird_feedback_chapter is None and not feedback("C1-A1")
+        assert state.hs_results == {"main": "verified"}
+        assert state.nohu_bird_card_results == {} and not verdict("C1-A5")
+        assert "$ _bird_state = bird_card_result(_bird_sel)" in _scr_code
+        assert "bird_last_feedback(_bird_sel)" in _scr_code and "store.hs_bird_last_text" not in _scr_code
         assert _scr_code.count("if _bird_sel_visible:") == 2
-        print("  [OK ] 19 终章前后及回退：终局反证只在演完终章后可见")
-    except (AssertionError, ValueError, SyntaxError, NameError) as exc:
+        print("  [OK ] 19 实际卡面：复合行号、章前后及回退、旧揭示序号")
+    except (AssertionError, ValueError, SyntaxError, NameError, StopIteration) as exc:
         fails.append(19)
-        print(f"  [FAIL] 19 终章反证门控：{exc}")
+        print(f"  [FAIL] 19 反证时点门控：{exc}")
 
     # 20) 第二幕可进阁楼，但终局暗门只在第四幕可走；旧按钮也不能绕过。
     sites = _read(os.path.join(ROOT, "YYZA", "game", "data", "nohu_sites.rpy"))
@@ -352,6 +434,45 @@ def main():
     except (AssertionError, TypeError, ValueError, SyntaxError, NameError) as exc:
         fails.append(20)
         print(f"  [FAIL] 20 阁楼暗门门控：{exc}")
+
+    # 21) Legacy/rollback counters must not jump ahead on the next submission.
+    try:
+        sid, main_sid = "C1-A1", "U1-test"
+        rows = ["first clue", "second clue", "third clue"]
+        cards = {sid: {"case": "C1", "rebuttals": rows}}
+        for mode in ("legacy", "rollback", "restart", "valid"):
+            retries = {sid: 4, main_sid: 5}
+            store = SimpleNamespace(hs_retries=retries, nohu_chapter=2)
+            if mode != "legacy":
+                store.nohu_bird_card_results = ({sid: (4, "rejected")} if mode == "rollback"
+                                                else {sid: (2, "rejected")} if mode == "valid" else {})
+            ctx = dict(store=store, NOHU_CHAPTERS=[{}, {}, {}, {}], SOLUTION_CARDS=cards,
+                       hs_results={sid: "rejected", main_sid: "verified"},
+                       hs_reveal_count={sid: 1 if mode == "valid" else 3, main_sid: 2},
+                       hs_retries=retries, hs_drive_state=lambda _: "full",
+                       _hs_rebuttal_rows=lambda k: cards[k]["rebuttals"],
+                       hs_can_reject=lambda _: True, rc_confirms_hypothesis=lambda _: False,
+                       HS_SUPPORT_ONLY=set(), bird_card_revealed=lambda _: True,
+                       bird_rebuttals_visible=lambda _: rows[:2], _bird_feedback_text=lambda t, _: t,
+                       hs_timeline_add=lambda _: None, renpy=SimpleNamespace(restart_interaction=lambda: None))
+            for name, args in (("hs_submit", "sid"), ("hs_submit_bird", "sid"),
+                               ("bird_card_result", "sid"), ("_bird_remember_feedback", "sid, text, result")):
+                body = textwrap.dedent(_fn_body(hs, name))
+                exec("def {}({}):\n{}".format(name, args, textwrap.indent(body, "    ")), ctx)
+            assert ctx["hs_submit_bird"](sid) is None
+            assert ctx["hs_reveal_count"][sid] == (2 if mode == "valid" else 1), mode
+            assert retries.get(sid, 0) == (5 if mode == "valid" else 0), mode
+            if mode != "valid":
+                assert "first clue" in store.hs_bird_last_text and "second clue" not in store.hs_bird_last_text
+                ctx["hs_submit_bird"](sid)
+                assert ctx["hs_reveal_count"][sid] == 2 and retries[sid] == 1, mode
+            assert "third clue" not in store.hs_bird_last_text and cards[sid]["rebuttals"] == rows
+            assert ctx["hs_results"][main_sid] == "verified" and ctx["hs_reveal_count"][main_sid] == 2
+            assert retries[main_sid] == 5
+        print("  [OK ] 21 DLC verdict restart and progressive reveal")
+    except (AssertionError, TypeError, ValueError, SyntaxError, NameError, StopIteration) as exc:
+        fails.append(21)
+        print(f"  [FAIL] 21 DLC progression: {exc}")
 
     if fails:
         print(f"\nRESULT: FAIL ({len(fails)} 断言失败: {fails})")

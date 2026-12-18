@@ -888,6 +888,13 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
     default role_filter = initial_role   # 角色特写分类的角色筛选（"全部"/role code）
 
     $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _gal_fs = max(min(int(24 * _xs), 36), 18)
+    $ _cg_cat_tabs = ["全部"] + list(CG_CHAPTERS)
+    $ _cg_cat_rows = [_cg_cat_tabs[_i:_i + 7] for _i in range(0, len(_cg_cat_tabs), 7)] if _gal_fs > 30 else [_cg_cat_tabs]
+    $ _cg_cat_top = 90 if _xs <= 1.0 else 94
+    $ _cg_main_top = 150 if _xs <= 1.0 else (160 if len(_cg_cat_rows) == 1 else 246)
+    $ _cg_main_h = 1030 - _cg_main_top
+    $ _cg_img_h = _cg_main_h - 80
 
     add Solid("#0a0806")
 
@@ -900,17 +907,20 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
 
         textbutton "CG 鉴赏":
             style "gallery_tab"
+            text_size _gal_fs
             selected True
             action NullAction()
 
         textbutton "音乐鉴赏":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("music_gallery")
 
 
         textbutton "成就":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("achievement_gallery")
 
@@ -918,19 +928,21 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
         ## （屏在 screens/ending_gallery.rpy；零分母、E7 未达成前不出现在列表）
         textbutton "结局":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("ending_gallery")
 
         # 🆕 2026-10-09 档案第 5 页签「解答」（屏在 screens/solution_gallery.rpy）
         textbutton "解答":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("solution_gallery")
 
         null xfill True
 
         text "有翼之暗 · 档案":
-            size int(18 * _xs)
+            size max(int(18 * _xs), 14)
             xoffset -156
             color "#8a8075"
 
@@ -939,34 +951,33 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
     add renpy.Keymap(K_ESCAPE=Function(music_back_to_menu))
 
     ## 分类页签（2026-09-13 修复：显示所有章节，未解锁的 CG 点进去显示锁定状态）
-    hbox:
+    vbox:
         xpos 100
-        ypos 90
+        ypos _cg_cat_top
         spacing 6
 
-        textbutton gallery_symbol("neutral") + " 全部" action [
-                SetScreenVariable("chapter", "全部"),
-                SetScreenVariable("sel", cg_chapter_select("全部", sel, role_filter))]:
-            style "gallery_tab"
-            selected (chapter == "全部")
-        for ch in CG_CHAPTERS:
-            textbutton gallery_symbol("neutral") + " " + ch action [
-                    SetScreenVariable("chapter", ch),
-                    SetScreenVariable("sel", cg_chapter_select(ch, sel, role_filter))]:
-                style "gallery_tab"
-                selected (chapter == ch)
+        for _cg_row in _cg_cat_rows:
+            hbox:
+                spacing 6
+                for ch in _cg_row:
+                    textbutton gallery_symbol("neutral") + " " + ch action [
+                            SetScreenVariable("chapter", ch),
+                            SetScreenVariable("sel", cg_chapter_select(ch, sel, role_filter))]:
+                        style "gallery_tab"
+                        text_size _gal_fs
+                        selected (chapter == ch)
 
     null height 10
 
 
     ## 主体：左栏缩略图 + 中栏大图 + 右栏信息
     ## 2026-09-13 修复：ypos 130→150，避开分类页签（ypos 90 + 高 ~40 = 130）
-    ## 2026-10-15：顶部角色筛选行已删（角色卡阵为唯一入口），主体统一 ypos 150
+    ## 2026-10-15：顶部角色筛选行已删（角色卡阵为唯一入口）；QA45 大字档随分类行下移
     hbox:
         xpos 100
-        ypos 150
+        ypos _cg_main_top
         xsize 1780
-        ysize 860
+        ysize _cg_main_h
         spacing 20
 
         ## 左栏：缩略图网格（3 列滚动）
@@ -975,7 +986,7 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
         ## 2026-09-13 修复：Frame → Transform(fit="max")，缩略图保持原始比例不变形
         viewport:
             xsize 360
-            ysize 880
+            ysize _cg_main_h
             scrollbars "vertical"
             mousewheel True
             ## 🆕 2026-10-15：角色特写·全部 ⇒ 左栏显示「角色选择卡」（点卡进入该角色 CG），
@@ -1056,16 +1067,16 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
         ## 2026-09-13 修复：Frame → Transform(fit="max") 保持比例不变形；点击/F 进入全屏预览
         frame:
             xsize 900
-            ysize 880
+            ysize _cg_main_h
             padding (16, 16)
             style "gallery_main_frame"
 
             if sel is not None and is_cg_unlocked(sel):
                 $ _img_path = "images/cg/" + CG_CATALOG[sel][2]
-                $ _mw, _mh = compute_fit_size(_img_path, 868, 800)
+                $ _mw, _mh = compute_fit_size(_img_path, 868, _cg_img_h)
                 button:
                     xsize 868
-                    ysize 800
+                    ysize _cg_img_h
                     action [Function(cg_fullscreen_prepare, sel, chapter, role_filter), ShowMenu("cg_fullscreen")]
                     style "gallery_zoom_btn"
 
@@ -1076,20 +1087,20 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
                 text "▣ 点击大图全屏预览（Esc 返回）":
                     xalign 0.5
                     yalign 1.0
-                    size int(16 * _xs)
-                    color "#6a5f4a"
+                    size max(int(16 * _xs), 14)
+                    color "#8a8075"
             else:
                 add Solid("#0a0806")
                 text "（选择一张查看。）":
                     xalign 0.5
                     yalign 0.5
-                    color "#555"
+                    color "#8a8075"
                     size int(28 * _xs)
 
         ## 右栏：信息面板
         frame:
             xsize 440
-            ysize 880
+            ysize _cg_main_h
             padding (20, 20)
             style "gallery_info_frame"
 
@@ -1111,9 +1122,10 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
                         textbutton "← 全部角色":
                             action SetScreenVariable("role_filter", "全部")
                             style "gallery_tab"
+                            text_size _gal_fs
                     text "已在档案里":
                         size min(int(20 * _xs), 28)
-                        color "#555"
+                        color "#8a8075"
                 else:
                     text "":
                         size int(28 * _xs)
@@ -1131,6 +1143,7 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
         xanchor 1.0
         ypos 20
         style "gallery_close"
+        text_size _gal_fs
 
 
 ## ===========================================================================
@@ -1140,6 +1153,14 @@ screen cg_fullscreen():
 
     tag menu
     modal True
+
+    ## QA46：全屏 CG 标题／章节／关闭／底部提示／空态字号随档缩放（≤1.0 守基准，>1.0 封顶）
+    $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _cgfs_title_fs = max(min(int(28 * _xs), 36), 28)
+    $ _cgfs_chapter_fs = max(min(int(20 * _xs), 26), 20)
+    $ _cgfs_close_fs = max(min(int(24 * _xs), 34), 24)
+    $ _cgfs_hint_fs = max(min(int(18 * _xs), 24), 18)
+    $ _cgfs_empty_fs = max(min(int(32 * _xs), 40), 32)
 
     add Solid("#000000")
 
@@ -1168,12 +1189,14 @@ screen cg_fullscreen():
             ypos 20
             spacing 4
             text "《" + CG_CATALOG[store.cg_fullscreen_id][0] + "》":
-                size 28
+                size _cgfs_title_fs
                 color "#ece7dd"
                 font gui.chapter_font
+                outlines [(2, "#000000cc", 0, 0)]
             text CG_CATALOG[store.cg_fullscreen_id][1]:
-                size 20
+                size _cgfs_chapter_fs
                 color "#b8924a"
+                outlines [(2, "#000000cc", 0, 0)]
 
         ## 右上角：关闭按钮
         textbutton "× 关闭" action ShowMenu(
@@ -1185,21 +1208,22 @@ screen cg_fullscreen():
             xanchor 1.0
             ypos 20
             style "gallery_fullscreen_close"
+            text_size _cgfs_close_fs
 
         ## 底部提示
         text "按 Esc 返回档案列表":
             xalign 0.5
             yalign 1.0
-            size 18
-            color "#6a5f4a"
+            size _cgfs_hint_fs
+            color "#8a8075"
 
     else:
         ## 空态：未选 CG 或已锁定
         text "（未选择 CG。）":
             xalign 0.5
             yalign 0.4
-            color "#555"
-            size 32
+            color "#8a8075"
+            size _cgfs_empty_fs
         textbutton "× 关闭" action ShowMenu(
                 "cg_gallery",
                 initial_chapter=cg_fullscreen_back_chapter,
@@ -1208,6 +1232,7 @@ screen cg_fullscreen():
             xalign 0.5
             yalign 0.55
             style "gallery_fullscreen_close"
+            text_size _cgfs_close_fs
 
 
 style gallery_tab is button
@@ -1226,7 +1251,7 @@ style gallery_tab:
     selected_background Solid("#2a2218")
 
 style gallery_tab_text:
-    size 24
+    # QA45：字号由各屏按钮的 text_size _gal_fs 按 preferences.text_size_scale 计算
     color "#9a8f7a"
 
 style gallery_thumb_unlocked:
@@ -1247,7 +1272,7 @@ style gallery_close:
     padding (16, 8, 16, 8)
 
 style gallery_close_text:
-    size 24
+    # QA45：字号由各屏按钮的 text_size _gal_fs 按 preferences.text_size_scale 计算
     color "#9a8f7a"
 
 # 2026-09-13 新增：中栏图片点击按钮，完全透明（hover 加轻微金边提示）
@@ -1263,7 +1288,7 @@ style gallery_fullscreen_close:
     padding (16, 8, 16, 8)
 style gallery_fullscreen_close_text is button_text
 style gallery_fullscreen_close_text:
-    size 24
+    # QA46：字号由按钮行内 text_size _cgfs_close_fs 按 preferences.text_size_scale 计算
     color "#b8924a"
 
 
@@ -1290,6 +1315,11 @@ screen music_gallery():
     default autoplay = False      # 2026-09-13：True=播完自动切曲（list/shuffle），手动停止后为 False
 
     $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _gal_fs = max(min(int(24 * _xs), 36), 18)
+    $ _mg_cat_top = 90 if _xs <= 1.0 else 94
+    $ _mg_main_top = 150 if _xs <= 1.0 else (160 if _gal_fs <= 30 else 170)
+    $ _mg_main_h = 860 if _xs <= 1.0 else (1000 - _mg_main_top)
+    $ _mg_close_y = 1020 if _xs <= 1.0 else 1008
     $ _mg_row_h = int(56 * (1.0 + 0.45 * (max(1.0, _xs) - 1.0)))
 
     add Solid("#0a0806")
@@ -1303,17 +1333,20 @@ screen music_gallery():
 
         textbutton "CG 鉴赏":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("cg_gallery")
 
         textbutton "音乐鉴赏":
             style "gallery_tab"
+            text_size _gal_fs
             selected True
             action NullAction()
 
 
         textbutton "成就":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("achievement_gallery")
 
@@ -1321,19 +1354,21 @@ screen music_gallery():
         ## （屏在 screens/ending_gallery.rpy；零分母、E7 未达成前不出现在列表）
         textbutton "结局":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("ending_gallery")
 
         # 🆕 2026-10-09 档案第 5 页签「解答」（屏在 screens/solution_gallery.rpy）
         textbutton "解答":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("solution_gallery")
 
         null xfill True
 
         text "有翼之暗 · 档案":
-            size int(18 * _xs)
+            size max(int(18 * _xs), 14)
             xoffset -156
             color "#8a8075"
 
@@ -1344,15 +1379,17 @@ screen music_gallery():
     ## 分类页签（2026-09-13 修复：显示所有分类，未解锁的 CG 点进去显示锁定状态）
     hbox:
         xpos 100
-        ypos 90
+        ypos _mg_cat_top
         spacing 6
 
         textbutton gallery_symbol("neutral") + " 全部" action [SetScreenVariable("category", "全部"), SetScreenVariable("sel", music_category_select("全部", sel, playing))]:
             style "gallery_tab"
+            text_size _gal_fs
             selected (category == "全部")
         for cat in music_categories_visible():
             textbutton gallery_symbol("neutral") + " " + cat action [SetScreenVariable("category", cat), SetScreenVariable("sel", music_category_select(cat, sel, playing))]:
                 style "gallery_tab"
+                text_size _gal_fs
                 selected (category == cat)
 
     null height 10
@@ -1361,17 +1398,18 @@ screen music_gallery():
     ## 2026-09-13 修复：ypos 130→150 避开分类页签（同 cg_gallery）；
     ## xpos 40→100 避开左下角装饰（0-80）；xsize 1840→1780
     ## 内容宽 = 700 + 20 + 900 = 1620 < 1780，右缘 100+1620=1720 < 1840 避开右下装饰
+    ## QA45：大字档为分类页签让位并收缩主体，底部关闭随字号上移
     hbox:
         xpos 100
-        ypos 150
+        ypos _mg_main_top
         xsize 1780
-        ysize 860
+        ysize _mg_main_h
         spacing 20
 
         ## 左栏：曲目列表
         viewport:
             xsize 700
-            ysize 860
+            ysize _mg_main_h
             scrollbars "vertical"
             mousewheel True
             vbox:
@@ -1403,18 +1441,18 @@ screen music_gallery():
                                 yalign 0.5
                                 if is_playing:
                                     text "▶":
-                                        size int(18 * _xs)
+                                        size max(int(18 * _xs), 14)
                                         color "#e8cf9a"
                                 else:
                                     text gallery_symbol("primary"):
-                                        size int(18 * _xs)
+                                        size max(int(18 * _xs), 14)
                                         color "#b8924a"
                                 text name:
                                     size int(24 * _xs)
                                     color "#ece7dd"
                                     font gui.chapter_font
                                 text artist:
-                                    size int(18 * _xs)
+                                    size max(int(18 * _xs), 14)
                                     color "#888888"
                     elif not music_is_sfx(tid):
                         # 音效走「未听过整行不渲染」：⛔ 不剧透「有这个音」+ ⛔ 零分母（灰条占位＝把总数摊开）
@@ -1431,20 +1469,20 @@ screen music_gallery():
                                 xalign 0.0
                                 yalign 0.5
                                 text gallery_symbol("square"):
-                                    size int(18 * _xs)
+                                    size max(int(18 * _xs), 14)
                                     color "#3a352c"
                                 text name:
                                     size int(24 * _xs)
                                     color "#7a6f5e"
                                     font gui.chapter_font
                                 text artist:
-                                    size int(18 * _xs)
+                                    size max(int(18 * _xs), 14)
                                     color "#5a5248"
 
         ## 右栏：信息 + 播放控制
         frame:
             xsize 900
-            ysize 860
+            ysize _mg_main_h
             padding (30, 30)
             style "gallery_info_frame"
 
@@ -1579,8 +1617,9 @@ screen music_gallery():
     textbutton "× 关闭" action Function(music_back_to_menu):
         xpos 960
         xanchor 0.5
-        ypos 1020
+        ypos _mg_close_y
         style "gallery_close"
+        text_size _gal_fs
 
     # 屏幕四角哥特角花（公共领域纹样，染金 #b8924a，2026-09-13）
     add "images/ui/ui_orn_corner_ul.png" xpos 0 ypos 0 size (80, 80)
@@ -1594,10 +1633,10 @@ screen music_gallery():
         xanchor 1.0
         ypos 20
         style "gallery_close"
+        text_size _gal_fs
 
 
 style music_item is button
-style music_item_text is button_text
 style music_item_locked is button
 style music_ctrl_btn is button
 style music_ctrl_btn_text is button_text
@@ -1608,10 +1647,6 @@ style music_item:
     background Solid("#1a1610")
     hover_background Solid("#2a2218")
     selected_background Solid("#2a2218")
-
-style music_item_text:
-    size 24
-    color "#ece7dd"
 
 style music_item_locked:
     background Solid("#1a140c")
@@ -2115,6 +2150,7 @@ screen achievement_gallery():
     modal True
 
     $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _gal_fs = max(min(int(24 * _xs), 36), 18)
     $ _ach_top = int(140 + 16 * (max(1.0, _xs) - 1.0))
 
     add Solid("#0a0806")
@@ -2128,16 +2164,19 @@ screen achievement_gallery():
 
         textbutton "CG 鉴赏":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("cg_gallery")
 
         textbutton "音乐鉴赏":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("music_gallery")
 
         textbutton "成就":
             style "gallery_tab"
+            text_size _gal_fs
             selected True
             action NullAction()
 
@@ -2145,23 +2184,26 @@ screen achievement_gallery():
         ## （屏在 screens/ending_gallery.rpy；零分母、E7 未达成前不出现在列表）
         textbutton "结局":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("ending_gallery")
 
         # 🆕 2026-10-09 档案第 5 页签「解答」（屏在 screens/solution_gallery.rpy）
         textbutton "解答":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("solution_gallery")
 
         null xfill True
 
         text "有翼之暗 · 档案":
-            size int(18 * _xs)
+            size max(int(18 * _xs), 14)
             color "#8a8075"
 
         textbutton "× 关闭":
             style "gallery_close"
+            text_size _gal_fs
             action Function(music_back_to_menu)
 
     add renpy.Keymap(K_ESCAPE=Function(music_back_to_menu))
@@ -2198,7 +2240,7 @@ screen achievement_gallery():
                     hbox:
                         spacing 10
                         text "●":
-                            size int(18 * _xs)
+                            size max(int(18 * _xs), 14)
                             color "#b8924a"
 
                         vbox:
@@ -2206,11 +2248,11 @@ screen achievement_gallery():
                                 size int(20 * _xs)
                                 color "#e8e0d0"
                             text _adesc:
-                                size int(14 * _xs)
+                                size max(int(14 * _xs), 14)
                                 color "#8a8075"
     else:
         text "还没有留下痕迹。":
-            size int(16 * _xs)
+            size max(int(16 * _xs), 14)
             color "#8a8075"
             xpos 100
             ypos 140

@@ -111,6 +111,46 @@ init 1000 python:
 >    已在 runner 修：compile 带 `--savedir <temp_root>/compile-saves`，compile 后删 `clone/game/saves/`。
 >    ⚠️ 诊断「内存值 ≠ 文件值」先读 `renpy.persistent.update()/merge()` 与 `savelocation.scan()`，
 >    并留意 main.py:466 早于一切游戏 init 代码。
+> ⑤ **低分辨率截图要在冷启动 init 期写物理尺寸**（2026-12-17 实测）：窗口/draw 建立后再调
+>    `renpy.set_physical_size((1280,720))` 可能受桌面最大窗口尺寸或 draw resize 条件限制，旧探针曾见调用不报错但窗口不变；
+>    在注入探针的 `init python` 里预设 `config.physical_width=1280`、`config.physical_height=720`，首帧前
+>    `renpy.get_physical_size()` 与 `preferences.physical_size` 即可为 1280×720。截图后同时记录虚拟分辨率，避免把缩放后的画布误当物理分辨率。
+> ⑥ **截图包装屏慎用 `use` 嵌带输入框的屏**：`use solution_gallery(...)` 的搜索 `input` 可能经
+>    `ScreenVariableInputValue` 取包装屏 scope 并抛 `KeyError: '_sg_query'`；这是 `use` 改了变量解析的探针夹具问题，
+>    不代表玩家经 `ShowMenu` 进入也崩。需要输入交互时走真实 `ShowMenu` 入口，或只截图无输入框的模式。
+> ⑦ **测试 label 的 `python:` 块不要用裸 `_` 当循环变量**：Ren'Py store 里的 `_` 是翻译函数；`for _ in range(...)`
+>    会把它覆盖成 int，后续自动推进到 say/choice 屏时可能在引擎界面代码里报 `NameError`/类型错误，堆栈不指向测试循环。
+>    用 `_warm_i`、`_idx` 等具名下划线变量；列表推导式局部作用域相对安全，但 label 级赋值仍要避开 `_`。
+> ⑧ **屏体性能微基准不能直接循环 `ScreenDisplayable.update()`**：同一轮交互内 `renpy.display.screen.updated_screens`
+>    会合并更新，第二次起 `update()` 立即返回，测到的是微秒级空转。每轮先
+>    `renpy.display.screen.updated_screens.discard(sd)` 再 `sd.update()`；直接 `render()` 还可能命中显示树缓存，
+>    因此该法只覆盖 screen 语言求值/建显示对象，不等于真实 GPU 帧耗与鼠标事件延迟。需要完整交互口径时仍要跑
+>    rpytest `click`/`pause` 或真机探针。
+> ⑨ **rpytest 到达 say 行前，label 里的整段 `python:` 已同步执行完**：若在同一 Python 块里先构造“仅念头”状态、
+>    再改成“已检验”状态，等 `advance until "文案"` 后再断言实时函数，看到的只会是末态。需要断言中间态时，
+>    必须在状态变更前把统计字典、进度行或布尔结果存入 `_qa_*` 变量；断言只读取快照。
+> ⑩ **文案检查器扫的是清洗后文本，新增禁词的阳性对照要选清洗器不处理的变体**：若 `hs_player_text()` 已把
+>    `咬合` 替换成 `吻合`，再往变异卡塞 `咬合` 只会得到干净文本，无法验证新正则。另一个坑是同一字段命中第一条
+>    规则后可能不再报告后续规则，所以“研发口径”和“F03 工艺词”要分卡注入（如 ZZ-X3／ZZ-X4），不能只塞在同一条 rebuttal 里。
+> ⑪ **rpytest 注入截图／交互用例的三条时点坑（2026-12-17 实测 · F05 档案屏大字走查）**：
+>    ① `game/testcases_inv.rpy` 的 `testsuite global: before testcase` 会把 `_test.timeout` 设回 **5.0**，
+>    注入用例要在 testcase 首行 `$ _test.timeout = 40.0`（长截图序列否则会在 click 上假超时）。
+>    ② 冷启动首帧 MainMenu 上可能有「阅读前须知」modal；未点「我已了解」就 `ShowMenu(...)`，截图会截到
+>    被压暗的旧画面且点击被挡（5s 超时）。先 `if eval not getattr(persistent, "content_warning_ack", False): click "我已了解"`。
+>    ③ `ShowMenu(...)` 切菜单带转场：实测 `pause 0.4` 仍可能截到主菜单残影（CG 屏首张），`pause 0.9` 后再
+>    `$ renpy.screenshot(path)` 即干净；`renpy.screenshot` 在 rpytest 的 `$` 行可直接调用并落盘。
+> ⑫ **窗口物理尺寸会被桌面/纵横比夹回（2026-12-17 实测 · F05 中档走查）**：injected `init python` 里设
+>    `config.physical_width=1440, config.physical_height=900`（16:10）后，Ren'Py 会按虚拟 `1920×1080`（16:9）
+>    取 **1440×810** 并写进 `preferences.physical_size`；本机桌面 `2560×1080` 上请求 `2560×1440` 会被窗口管理
+>    夹回 **1739×978**（默认最大窗口）。⇒ 验证真实物理像素必须读回 `renpy.get_physical_size()` 与 PNG 实际尺寸，
+>    ⛔ 别拿 env/config 的请求值当读数；布局在虚拟 1920×1080 坐标求值，换物理尺寸只影响缩放/清晰度，不影响换行，
+>    大字号布局走 `preferences.text_size_scale` 即可。
+> ⑬ **viewport「底部截图」要确认真的到底**：rpytest `scroll amount 24 pos (...)` 每次位移有限，1.75 档全量结局重读（多层长追问＋20 余条变体）需重复多次才到真底。判据：两组连续 scroll 后 PNG 字节数不再变化，并目检右侧滚动条滑块抵到轨道底（或末行底边贴住视口底）；⛔ 别把中途截图当成「底部无遮挡」结论。另：字号档实际只有五档（0.75／1.0／1.25／1.5／1.75），没有 2.0 档，走查上限用 1.75。
+> ⑭ **搜索输入框聚焦时 ⛔ 别用 `K_ESCAPE` 退主菜单**：rpytest 在 `solution_gallery` 搜索模式下截图后按一次 `K_ESCAPE`，输入焦点会先吃掉该键而不触发屏的返回动作，随后的 `assert screen "main_menu"` 失败（不是 UI 缺陷）；退出带输入框的界面改用 `click "× 关闭"`。
+> ⑮ **字号下限改动的验收须逐式复算五档**（2026-12-18 实测 · QA54）：候选把 `size int(N * _xs)` 改成 `size max(int(N * _xs), F)` 时，若 `N < F`（如 N=13、F=14），1.00 档也会从 13 抬到 14（+1 虚拟 px）——只测 0.75 与 1.75 会漏掉，且「1.0 及以上不变」会写成假。⇒ 写完候选必须对每个改动表达式在 0.75／1.00／1.25／1.50／1.75 逐式代入复算，再在五档实机走查中核对中档布局；宣称「仅 0.75 变化」前先确认所有修改行 `N >= F`。
+> ⑯ **同一表达式有旧上限 cap 时，floor 必须与 cap 同步抬高**（2026-12-18 实测 · QA55）：若原字号形如 `min(13, max(int(N * _s), 10))`，只把内层 floor 改成 14，外层 `min(13, ...)` 仍会把结果压回 13；候选映射必须单独登记 `cap_raised_lines`，并在五档复算中确认高档变化只来自该 cap 修正。临界换行在不同隔离运行中可能因亚像素排版出现单标点/单字换行差异，像素 RMS 只能提示位置，须放大局部目检是否截断、溢出或重叠，不能把低 RMS 差异直接判成布局回归。
+> ⑰ **生成数据文件里的运行时 helper 必须同步生成器模板**（2026-12-18 实测 · QA59）：`unit_2d_matrices.rpy` 等文件由 `tools/gen_*.py` 生成；只在产物里新增查询函数，`check_gen_drift.py` 会判漂移，下次重跑生成器也可能吞掉该函数。正确顺序是先改生成器模板，再运行生成器，最后跑定向测试与 `check_gen_drift.py`。生成器在数据目录留下的 `.bak_gen*` 是备份而非源码，按项目归档规则移走，不要混进提交。
+> ⑱ **textbutton 整块变成浅色无字块，先查 `hover_foreground`**（2026-12-19 实测 · QA70）：`hover_foreground` 是盖在按钮上的前景 displayable，不是“悬停文字色”；误传颜色字符串会在键盘焦点/hover 时用该色铺满按钮并盖住文字。文字状态色用 `text_hover_color`、`text_insensitive_color`、`text_selected_color`、`text_selected_insensitive_color`；背景组合态用 `insensitive_background`、`selected_background`、`selected_insensitive_background`。注意 `idle_text_color` 不是合法 screen 属性（lint 会报 unknown property），普通 `text_color` 已是 idle 底色。rpytest 直接改变量后重启交互可能把键盘焦点留在顶部按钮，因此该问题只在部分截图出现，不能按“偶发缺字/选中色错误”盲改。
 
 ---
 

@@ -116,16 +116,25 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
     default hs_sel = initial_sel      # 当前查看的卡 sid（可被探针预设）
     default _show_proof = initial_proof  # 逻辑证明展开态（A+ · solution_proofs · 2026-10-09）
 
-    # 阅读字号随设置变化；顶部筛选与工具条保留固定尺寸以保持可点击。
+    # 阅读字号随设置变化；顶部筛选与工具条随档放大并封顶，保证可点击且不换行。
     $ _hs_scale = preferences.text_size_scale
+    # QA41：大字档收紧行距与按钮内边距、面板略增高，抵消字号放大后的纵向溢出。
+    $ _hs_btn_pad = (10, 4) if _hs_scale > 1.0 else (14, 6)
+    $ _hs_filter_pad = (8, 4) if _hs_scale > 1.0 else (14, 6)
+    $ _hs_filter_gap = 4
+    $ _hs_vbox_gap = 10 if _hs_scale > 1.0 else 14
+    $ _hs_frame_h = 1000 + int(round(10 * max(0.0, min((_hs_scale - 1.0) / 0.75, 1.0))))
 
     $ _hs_close = [Function(_hs_set_mode, None), Hide("hypothesis_panel")]
     key "K_ESCAPE" action _hs_close
 
     # Re-evaluate storefront visibility after rollback/load even if submitted IDs did not change.
-    $ _cards = [(_sid, SOLUTION_CARDS[_sid]) for _sid in SOLUTION_CARDS
-                 if hs_visible(_sid)
-                 and (hs_case == "all" or SOLUTION_CARDS[_sid].get("case") == hs_case)]
+    # QA58：筛选案签与列表共用同一份可见卡，未到达案件不显示空案签；旧存档残留筛选值回退全部。
+    $ _visible_cards_all = [(_sid, SOLUTION_CARDS[_sid]) for _sid in SOLUTION_CARDS if hs_visible(_sid)]
+    $ _available_cases = hs_available_cases(_visible_cards_all)
+    $ _case_filter = hs_case if hs_case == "all" or hs_case in _available_cases else "all"
+    $ _cards = [(_sid, _card) for _sid, _card in _visible_cards_all
+                 if (_case_filter == "all" or _card.get("case") == _case_filter)]
 
     # O01（2026-12-14）：并读配对**每次界面求值只算一次**，列表每行与详情只查集合。
     #   原来每行都调 hs_conflict_pairs()（过滤→分组→组合），204 张已驳卡时单次约 59ms，
@@ -137,7 +146,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
     #   原来每颗按钮各跑一遍 hs_case_heat(_c) ⇒ 内部再各跑一遍 hs_conflict_pairs(_c)
     #   （整库过滤＋分组＋组合）。改为一次算出全部案别计数，热度按计数算即可。
     $ _hs_pair_counts = hs_conflict_pair_counts(_hs_pairs_cache)
-    $ _hs_heat_cache = {_hc: hs_case_heat(_hc, pair_count=_hs_pair_counts.get(_hc, 0)) for _hc in hs_cases()}
+    $ _hs_heat_cache = {_hc: hs_case_heat(_hc, pair_count=_hs_pair_counts.get(_hc, 0)) for _hc in _available_cases}
 
     add Solid("#0a0806ee")
 
@@ -145,27 +154,27 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
         xalign 0.5
         yalign 0.5
         xsize 1350
-        ysize 1000
+        ysize _hs_frame_h
         background Solid("#14100c")
         padding (40, 30)
 
         vbox:
-            spacing 14
+            spacing _hs_vbox_gap
 
             # ---- 标题 & 关闭 ----
             hbox:
                 xfill True
                 text "解答假设":
-                    size 34
+                    size max(min(int(34 * _hs_scale), 52), 34)
                     color "#e8e0d0"
                 null width 300
                 textbutton "×" action _hs_close:
                     style "nb_tab_btn"
-                    text_size 30
+                    text_size max(min(int(30 * _hs_scale), 44), 30)
                     xalign 1.0
 
             # ---- 已留下判断的案（零分母：只列已触及的案，不显示总数/进度/缺口）----
-            $ _case_prog = [cp for cp in hs_case_progress() if cp["submitted"] > 0]
+            $ _case_prog = [cp for cp in hs_case_progress() if cp["submitted"] > 0 and cp["case"] in _available_cases]
             if _case_prog:
                 frame:
                     xfill True
@@ -178,16 +187,16 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                 background Solid("#1c1810")
                                 padding (8, 4)
                                 text hs_case_label(_cp["case"]):
-                                    size 13
+                                    size max(min(int(13 * _hs_scale), 20), 13)
                                     color "#a09588"
 
             # ---- 案别筛选（全部 / U1…U7 / P）+ 组合模式开关 ----
             hbox:
-                spacing 8
-                $ _cases = ["all"] + hs_cases()
+                spacing _hs_filter_gap
+                $ _cases = ["all"] + _available_cases
                 for _c in _cases:
                     $ _lbl = "全部" if _c == "all" else hs_case_label(_c)
-                    $ _on = (hs_case == _c)
+                    $ _on = (_case_filter == _c)
                     $ _bg = Solid("#3a5520" if _on else "#2a2520")
                     $ _fg = "#f3e2bc" if _on else "#a09588"
                     # 热度指示器（仅非"全部"时显示）
@@ -200,17 +209,17 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     button:
                         background _bg
                         hover_background Solid("#3a3530")
-                        padding (14, 6)
+                        padding _hs_filter_pad
                         # Do not leave an off-filter card selected or submittable.
                         action ([SetScreenVariable("hs_case", _c), SetScreenVariable("hs_sel", None), SetScreenVariable("_show_proof", False)] if hs_sel is not None and _c != "all" and SOLUTION_CARDS.get(hs_sel, {}).get("case") != _c else SetScreenVariable("hs_case", _c))
                         hbox:
                             spacing 4
                             text _lbl:
-                                size 18
+                                size max(min(int(18 * _hs_scale), 20), 18)
                                 color _fg
                             if _heat_bar:
                                 text _heat_bar:
-                                    size 12
+                                    size max(min(int(12 * _hs_scale), 12), 12)
                                     color _heat_color
             # 工具与案别分行，避免按钮挤成竖排或超出画面。
             hbox:
@@ -221,10 +230,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 button:
                     background _tl_bg
                     hover_background Solid("#3a3530")
-                    padding (14, 6)
+                    padding _hs_btn_pad
                     action Function(hs_panel_tool_toggle, "timeline", hs_timeline_toggle)
                     text "📅 推理时间线":
-                        size 16
+                        size max(min(int(16 * _hs_scale), 20), 16)
                         color _tl_fg
                 null width 8
                 $ _notes_on = store.hs_notes_mode
@@ -233,10 +242,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 button:
                     background _notes_bg
                     hover_background Solid("#3a3530")
-                    padding (14, 6)
+                    padding _hs_btn_pad
                     action Function(hs_panel_tool_toggle, "notes", hs_notes_toggle)
                     text "📝 推理笔记":
-                        size 16
+                        size max(min(int(16 * _hs_scale), 20), 16)
                         color _notes_fg
                 null width 8
                 $ _replay_on = store.hs_replay_mode
@@ -245,10 +254,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 button:
                     background _replay_bg
                     hover_background Solid("#3a3530")
-                    padding (14, 6)
+                    padding _hs_btn_pad
                     action Function(hs_panel_tool_toggle, "replay", hs_replay_toggle)
                     text "📊 推理回放":
-                        size 16
+                        size max(min(int(16 * _hs_scale), 20), 16)
                         color _replay_fg
                 null width 8
                 $ _graph_on = store.hs_graph_mode
@@ -257,10 +266,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 button:
                     background _graph_bg
                     hover_background Solid("#3a3530")
-                    padding (14, 6)
+                    padding _hs_btn_pad
                     action Function(hs_panel_tool_toggle, "graph", hs_graph_toggle)
                     text "🕸 关联图":
-                        size 16
+                        size max(min(int(16 * _hs_scale), 20), 16)
                         color _graph_fg
                 null width 8
                 $ _echo_on = store.hs_echo_mode
@@ -269,10 +278,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 button:
                     background _echo_bg
                     hover_background Solid("#3a3530")
-                    padding (14, 6)
+                    padding _hs_btn_pad
                     action Function(hs_panel_tool_toggle, "echo", hs_echo_toggle)
                     text "📖 手帐回响":
-                        size 16
+                        size max(min(int(16 * _hs_scale), 20), 16)
                         color _echo_fg
                 null width 8
                 $ _route_on = store.hs_route_mode
@@ -281,10 +290,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 button:
                     background _route_bg
                     hover_background Solid("#3a3530")
-                    padding (14, 6)
+                    padding _hs_btn_pad
                     action Function(hs_panel_tool_toggle, "route", hs_route_toggle)
                     text "🗺 路线图":
-                        size 16
+                        size max(min(int(16 * _hs_scale), 20), 16)
                         color _route_fg
                 null width 8
                 $ _combo_on = store.hs_combo_mode and not store.hs_timeline_mode
@@ -293,17 +302,17 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                 button:
                     background _combo_bg
                     hover_background Solid("#3a3530")
-                    padding (14, 6)
+                    padding _hs_btn_pad
                     action Function(hs_panel_tool_toggle, "combo", hs_combo_toggle)
                     text "⊕ 组合推理":
-                        size 16
+                        size max(min(int(16 * _hs_scale), 20), 16)
                         color _combo_fg
                 # ---- 成就通知 ----
                 if store.hs_achievement_toast:
                     $ _ach_names = hs_achievement_names()
                     if _ach_names:
                         text "◎ {}".format(_ach_names[-1]):
-                            size 14
+                            size max(min(int(14 * _hs_scale), 20), 14)
                             color "#6a8542"
                         timer 4.0 action SetVariable("hs_achievement_toast", "")
 
@@ -312,7 +321,12 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
             $ _hs_conflict_pairs = _hs_pairs_cache
             $ _hs_rba_items = rba_audit()
             $ _hs_clue_hints = hs_clue_hints()
-            $ _hs_summary_blocks = (1 if _hs_conflict_pairs else 0) + (1 if _hs_rba_items else 0) + (1 if quant_has_any() else 0) + (1 if hs_chain_link_toast else 0) + (1 if _hs_clue_hints else 0) + (1 if store.hs_style_label else 0) + (1 if store.hs_style_reaction else 0) + (1 if store.hs_resonance_toast else 0) + (1 if store.hs_resonance_text else 0)
+            # Saved resonance text is only valid while its quoted card is visible.
+            $ _hs_quote_sid = (store.hs_resonance_quotes or [None])[-1]
+            $ _hs_quote_card = SOLUTION_CARDS.get(_hs_quote_sid) or {}
+            $ _hs_quote_ok = bool(store.hs_resonance_text and _hs_quote_card and _hs_quote_card.get("case") != "C1" and hs_visible(_hs_quote_sid) and (store.hs_results or {}).get(_hs_quote_sid) in ("rejected", "verified", "partial") and store.hs_resonance_text.startswith("「{}」".format(hs_escape(hs_player_title(_hs_quote_card.get("title", ""))))))
+            $ _hs_visible_resonance_toast = hs_visible_resonance_toast()
+            $ _hs_summary_blocks = (1 if _hs_conflict_pairs else 0) + (1 if _hs_rba_items else 0) + (1 if quant_has_any() else 0) + (1 if hs_chain_link_toast else 0) + (1 if _hs_clue_hints else 0) + (1 if store.hs_style_label else 0) + (1 if store.hs_style_reaction else 0) + (1 if _hs_visible_resonance_toast else 0) + (1 if _hs_quote_ok else 0)
             $ _hs_summary_h = min(210, 80 + 50 * max(0, _hs_summary_blocks - 1)) if _hs_summary_blocks else 0
             viewport:
                 id "hs_summary_scroll"
@@ -334,10 +348,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             hbox:
                                 spacing 8
                                 text "⚡ 有几种说法都没站住脚":
-                                    size 16
+                                    size max(min(int(16 * _hs_scale), 24), 16)
                                     color "#e8b84a"
                                 text "（同一件事还有别的解释吗？）":
-                                    size 14
+                                    size max(min(int(14 * _hs_scale), 20), 14)
                                     color "#8a8075"
 
                     # ---- 反证一致性审计（M-1 / P0-A · 2026-10-03 实装）----
@@ -355,11 +369,11 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             vbox:
                                 spacing 6
                                 text "◎ 同一条现象，你碰了不止一次":
-                                    size 16
+                                    size max(min(int(16 * _hs_scale), 24), 16)
                                     color "#7fb8b8"
                                 for _rba_it in _rba_items:
                                     text rba_note_line(_rba_it):
-                                        size 14
+                                        size max(min(int(14 * _hs_scale), 20), 14)
                                         color "#9a9285"
                                         xmaximum 1040
 
@@ -386,11 +400,11 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             hbox:
                                 spacing 10
                                 text "◎ 定量反证":
-                                    size 16
+                                    size max(min(int(16 * _hs_scale), 24), 16)
                                     color "#c8b98a"
                                 textbutton "填一个数":
                                     action Show("quant_panel")
-                                    text_size 14
+                                    text_size max(min(int(14 * _hs_scale), 20), 14)
 
                     # ---- 推理链联动通知 ----
                     if hs_chain_link_toast:
@@ -401,10 +415,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             hbox:
                                 spacing 8
                                 text "◎ 推理链完成":
-                                    size 16
+                                    size max(min(int(16 * _hs_scale), 24), 16)
                                     color "#6a8542"
                                 text "（某些判断的颜色变了。）":
-                                    size 14
+                                    size max(min(int(14 * _hs_scale), 20), 14)
                                     color "#a09588"
                         timer 3.0 action SetVariable("hs_chain_link_toast", False)
 
@@ -417,7 +431,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             padding (12, 6)
                             for _hint, _hid in _clue_hints[:2]:
                                 text _hint:
-                                    size 14
+                                    size max(min(int(14 * _hs_scale), 20), 14)
                                     color "#7a9ab8"
 
                     # ---- 侦探风格标签（≥5 次提交后显现）----
@@ -429,7 +443,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             hbox:
                                 spacing 8
                                 text "{}: {}".format(store.hs_style_label, store.hs_style_desc):
-                                    size 14
+                                    size max(min(int(14 * _hs_scale), 20), 14)
                                     color "#b8a070"
 
                     # ---- AI角色反应（P1 #15）----
@@ -439,29 +453,29 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                             background Solid("#14141c")
                             padding (12, 6)
                             text store.hs_style_reaction:
-                                size 14
+                                size max(min(int(14 * _hs_scale), 20), 14)
                                 color "#8a80b8"
                                 italic True
 
                     # ---- 共振通知 ----
-                    if store.hs_resonance_toast:
+                    if _hs_visible_resonance_toast:
                         frame:
                             xfill True
                             background Solid("#1a1c14")
                             padding (12, 6)
-                            text store.hs_resonance_toast:
-                                size 15
+                            text _hs_visible_resonance_toast:
+                                size max(min(int(15 * _hs_scale), 22), 15)
                                 color "#6a8542"
                         timer 5.0 action SetVariable("hs_resonance_toast", "")
 
                     # ---- 假设残响（P1 #13）----
-                    if store.hs_resonance_text:
+                    if _hs_quote_ok:
                         frame:
                             xfill True
                             background Solid("#14141c")
                             padding (12, 6)
                             text store.hs_resonance_text:
-                                size 15
+                                size max(min(int(15 * _hs_scale), 22), 15)
                                 color "#8a80b8"
                                 italic True
                         timer 5.0 action SetVariable("hs_resonance_text", "")
@@ -475,7 +489,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     spacing 6
                     if not _cards:
                         text "——（这里还没有可写下的假设。）":
-                            size 17
+                            size max(min(int(17 * _hs_scale), 26), 17)
                             color "#4a4438"
                     else:
                         viewport:
@@ -684,10 +698,10 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                     if len(store.hs_reflect_fired) >= 10:
                                         textbutton "⟳ 重演这段演出":
                                             xalign 0.5
-                                            text_size 16
+                                            text_size max(min(int(16 * _hs_scale), 22), 16)
                                             text_color "#b8924a"
                                             text_bold True
-                                            text_font "fonts/SourceHanSerifSC-Regular.otf"
+                                            text_font _yyza_font("fonts/SourceHanSerifSC-Regular.otf")  # QA42：走全局字形回退，⟳ 映射为 ○
                                             background None
                                             hover_background Solid("#1a1a1a")
                                             action Function(_pattern_echo_trigger)
@@ -724,7 +738,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
 
                             # ---- 推理笔记（P0 #12）----
                             elif store.hs_notes_mode:
-                                $ _notes = dict(store.hs_case_notes)
+                                $ _notes = {case_id: note for case_id in (store.hs_case_notes or {}) if (note := hs_gen_case_note(case_id))}
                                 vbox:
                                     spacing 12
                                     text "📝 推理笔记":
@@ -864,7 +878,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             text "分析组合":
                                                 xalign 0.5
                                                 yalign 0.5
-                                                size 18
+                                                size max(min(int(18 * _hs_scale), 24), 18)
                                                 color "#e8e0d0"
                                         button:
                                             xsize 120
@@ -875,7 +889,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                             text "清空":
                                                 xalign 0.5
                                                 yalign 0.5
-                                                size 16
+                                                size max(min(int(16 * _hs_scale), 22), 16)
                                                 color "#a09588"
                     # ---- 单卡模式详情 ----
                     $ _hs_selected_visible = any(_sid == hs_sel for _sid, _card in _cards)
@@ -1132,5 +1146,5 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                     text _btn_txt:
                                         xalign 0.5
                                         yalign 0.5
-                                        size 20
+                                        size max(min(int(20 * _hs_scale), 26), 20)
                                         color "#e8e0d0"

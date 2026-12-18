@@ -43,17 +43,6 @@ init -1 python:
     def _unit2d_player_ids():
         return list(range(12))
 
-    # 获取指定单元已揭示的格子集合
-    def _unit2d_player_revealed_cells():
-        """从 store 变量读取已揭示的单元列表。"""
-        revealed = getattr(store, "revealed_units", []) or []
-        visible = set(int(u) for u in revealed)
-        if not has("H10"):
-            visible.discard(4)
-        if not unit2d_d6_identity_known():
-            visible.discard(6)
-        return visible
-
     # 添加单元到已揭示集合（由剧情调用）
     def unit2d_reveal_unit(unit):
         """将指定单元标记为已揭示（由剧情调用）。"""
@@ -79,9 +68,18 @@ screen unit_2d_matrices_player(_as_overlay=False):
 
     default _ids = _unit2d_player_ids()
     default _current_unit = getattr(store, "_u2d_current_unit", 1)
-    default _revealed = _unit2d_player_revealed_cells()
+    default _revealed = unit2d_visible_units()
     default _sel = getattr(store, "_u2d_sel", None)
     default _feedback = ""
+
+    $ _ui_s = preferences.text_size_scale
+    $ _label_w = int(56 * _ui_s)
+    $ _cell_w = int(42 * _ui_s)
+    $ _cell_h = int(28 * _ui_s)
+    $ _gap = 2
+    $ _grid_w = _label_w + len(_ids) * (_cell_w + _gap) + 12
+    $ _grid_h = len(_ids) * (_cell_h + _gap) + 8
+    $ _grid_max_h = min(_grid_h, int(360 + 120 * _ui_s))
 
     key "K_ESCAPE" action (Hide("unit2d") if _as_overlay else [Hide("unit2d"), Return(True)])
     key "dismiss" action (Hide("unit2d") if _as_overlay else [Hide("unit2d"), Return(True)])
@@ -94,9 +92,20 @@ screen unit_2d_matrices_player(_as_overlay=False):
         spacing 4
 
         # ── 标题 ──────────────────────────────────────────────
-        text "谁能和谁搭得上手" size 24 color "#e8ddc8" xalign 0.5
-        text "每行每列都是一个人；两个人交叉的那格，就是他们能不能合伙作案" size 13 color "#9a8f78" xalign 0.5
-        text "格子里：✅合得上　⚠有点勉强　❌凑不到一块" size 12 color "#9a8f78" xalign 0.5
+        text "谁能和谁搭得上手":
+            size max(int(24 * _ui_s), 18)
+            color "#e8ddc8"
+            xalign 0.5
+        text "每行每列都是一个人；两个人交叉的那格，就是他们能不能合伙作案":
+            size max(int(13 * _ui_s), 12)
+            color "#9a8f78"
+            xalign 0.5
+            xmaximum 1500
+            text_align 0.5
+        text "格子里：✅合得上　⚠有点勉强　❌凑不到一块":
+            size max(int(12 * _ui_s), 11)
+            color "#9a8f78"
+            xalign 0.5
 
         # ── 单元选择器 ────────────────────────────────────────
         hbox:
@@ -113,7 +122,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                 else:
                     $ _unit_text_color = "#5c6470"
                 textbutton _unit_name:
-                    text_size 12
+                    text_size max(int(12 * _ui_s), 11)
                     background Solid(
                         "#8f6f3b" if _is_current
                         else ("#2a3a2a" if _is_revealed else "#191c22")
@@ -138,13 +147,13 @@ screen unit_2d_matrices_player(_as_overlay=False):
         if _current_unit in _revealed:
             $ _stat_text = UNIT2D_UNIT_NAMES.get(_current_unit, "这一组") + "：组合已摊在眼前"
             text _stat_text:
-                size 13
+                size max(int(13 * _ui_s), 12)
                 color "#c9b98a"
                 xalign 0.5
         else:
             $ _locked_text = "这一组还隔着一层雾"
             text _locked_text:
-                size 13
+                size max(int(13 * _ui_s), 12)
                 color "#5c6470"
                 xalign 0.5
 
@@ -152,32 +161,38 @@ screen unit_2d_matrices_player(_as_overlay=False):
         # 列头
         hbox:
             xalign 0.5
-            spacing 1
-            null width 50
+            spacing _gap
+            null width _label_w
             for _t in _ids:
                 $ _short = UNIT2D_NAMES.get(_t, "某")[:2]
                 text _short:
-                    size 11
+                    size max(int(11 * _ui_s), 10)
                     color "#b8a27c"
-                    xminimum 38
+                    xminimum _cell_w
                     xalign 0.5
                     text_align 0.5
 
         viewport:
             xalign 0.5
-            ymaximum 0.5
+            xsize (_grid_w + 18)
+            ymaximum _grid_max_h
             mousewheel True
+            draggable True
             scrollbars "vertical"
             vbox:
-                spacing 1
+                xalign 0.5
+                spacing _gap
                 for _s in _ids:
                     hbox:
-                        spacing 1
+                        spacing _gap
                         $ _short = UNIT2D_NAMES.get(_s, "某")[:2]
                         text _short:
-                            size 11
+                            size max(int(11 * _ui_s), 10)
                             color "#b8a27c"
-                            xminimum 50
+                            xminimum _label_w
+                            xmaximum _label_w
+                            xalign 0.5
+                            text_align 0.5
                             yalign 0.5
                         for _t in _ids:
                             $ _cell = unit2d_cell(_current_unit, _s, _t) if _current_unit in _revealed else None
@@ -190,20 +205,20 @@ screen unit_2d_matrices_player(_as_overlay=False):
                                     $ _icon = UNIT2D_STATUS_ICONS.get(_cell.get("status", ""), "?")
                                     $ _color = UNIT2D_TYPE_COLORS.get(_cell.get("type", "独"), "#e8ddc8") if _unlocked else "#5c6470"
                                     button:
-                                        xysize (38, 26)
+                                        xysize (_cell_w, _cell_h)
                                         background Solid("#b8924a" if _selected else ("#2a2620" if _unlocked else "#191c22"))
                                         hover_background Solid("#3a342a")
                                         action ([SetScreenVariable("_sel", dict(_cell, a=_s, b=_t)), SetScreenVariable("_feedback", _cell.get("label", "?"))] if _unlocked else SetScreenVariable("_feedback", "这一格还隔着一层雾"))
                                         text _icon:
-                                            size 12
+                                            size max(int(12 * _ui_s), 11)
                                             color _color
                                             xalign 0.5
                                             yalign 0.5
                                 else:
                                     frame:
-                                        xysize (38, 26)
+                                        xysize (_cell_w, _cell_h)
                                         background Solid("#1a1d24")
-                                        text "❌" size 11 color "#444a55" xalign 0.5 yalign 0.5
+                                        text "❌" size max(int(11 * _ui_s), 10) color "#444a55" xalign 0.5 yalign 0.5
                             else:
                                 # 上三角
                                 if _cell:
@@ -211,21 +226,21 @@ screen unit_2d_matrices_player(_as_overlay=False):
                                     $ _type = _cell.get("type", "?")
                                     $ _color = UNIT2D_TYPE_COLORS.get(_type, "#e8ddc8") if _unlocked else "#5c6470"
                                     button:
-                                        xysize (38, 26)
+                                        xysize (_cell_w, _cell_h)
                                         background Solid("#b8924a" if _selected else ("#2a2620" if _unlocked else "#191c22"))
                                         hover_background Solid("#3a342a")
                                         action ([SetScreenVariable("_sel", dict(_cell, a=min(_s,_t), b=max(_s,_t))), SetScreenVariable("_feedback", _icon + " " + _cell.get("label", "?"))] if _unlocked else SetScreenVariable("_feedback", "这一格还隔着一层雾"))
                                         text (_type if _unlocked else "?"):
-                                            size 11
+                                            size max(int(11 * _ui_s), 10)
                                             color _color
                                             xalign 0.5
                                             yalign 0.5
                                 else:
                                     # 下三角或空
                                     frame:
-                                        xysize (38, 26)
+                                        xysize (_cell_w, _cell_h)
                                         background Solid("#1a1d24")
-                                        text "—" size 11 color "#444a55" xalign 0.5 yalign 0.5
+                                        text "—" size max(int(11 * _ui_s), 10) color "#444a55" xalign 0.5 yalign 0.5
 
         null height 3
 
@@ -233,36 +248,48 @@ screen unit_2d_matrices_player(_as_overlay=False):
         if _sel:
             frame:
                 xalign 0.5
-                xminimum 400
+                xminimum min(520, _grid_w)
+                xmaximum (_grid_w + 18)
                 background Solid("#1d2129f2")
                 padding (12, 8)
                 vbox:
+                    xfill True
                     spacing 3
                     $ _icon = UNIT2D_STATUS_ICONS.get(_sel.get("status", ""), "?")
                     $ _type_name = UNIT2D_TYPE_NAMES.get(_sel.get("type", ""), _sel.get("type", "?"))
                     $ _detail_text = _icon + " " + _sel.get("label", "?")
                     text _detail_text:
-                        size 15
+                        size max(int(15 * _ui_s), 13)
                         color UNIT2D_TYPE_COLORS.get(_sel.get("type", "?"), "#e8ddc8")
+                        xfill True
                     $ _meta_text = "类型：" + _type_name + "    状态：" + UNIT2D_STATUS_NAMES.get(_sel.get("status", ""), "—")
                     text _meta_text:
-                        size 12
+                        size max(int(12 * _ui_s), 11)
                         color "#9a8f78"
+                        xfill True
         else:
-            text "点击格子查看详情" size 12 color "#5c6470" xalign 0.5
+            text "点击格子查看详情":
+                size max(int(12 * _ui_s), 11)
+                color "#5c6470"
+                xalign 0.5
 
         null height 3
 
         # ── 反馈 ──────────────────────────────────────────────
         if _feedback:
-            text _feedback size 12 color "#d98a7a" xalign 0.5
+            text _feedback:
+                size max(int(12 * _ui_s), 11)
+                color "#d98a7a"
+                xalign 0.5
+                xmaximum (_grid_w + 18)
+                text_align 0.5
 
         null height 4
 
         # ── 关闭 ──────────────────────────────────────────────
         textbutton "关闭":
             xalign 0.5
-            text_size 15
+            text_size max(int(15 * _ui_s), 13)
             text_color "#e8ddc8"
             text_hover_color "#ffffff"
             action (Hide("unit2d") if _as_overlay else [Hide("unit2d"), Return(True)])

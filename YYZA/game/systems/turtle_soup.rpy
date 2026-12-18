@@ -334,71 +334,164 @@ screen turtle_soup_screen():
 
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
 
-    if current_soup and current_soup in TURTLE_SOUPS:
-        $ soup_data = TURTLE_SOUPS[current_soup]
+    $ _ts = float(getattr(preferences, "text_size_scale", 1.0) or 1.0)
+    $ _title_fs = max(min(int(24 * _ts), 30), 20)
+    $ _body_fs = max(min(int(16 * _ts), 21), 15)
+    $ _small_fs = max(min(int(13 * _ts), 18), 13)
+    $ _panel_w = int(max(820, min(1180, config.screen_width * 0.86)))
 
-        text "对未解之物提问 · [soup_data['title']]":
-            xalign 0.5 yalign 0.04 size 24 color "#cdbfa0" bold True
+    frame:
+        xalign 0.5
+        yalign 0.5
+        xsize _panel_w
+        ymaximum 980
+        background Solid("#17130e")
+        padding (28, 24)
 
-        add "#b8924a" xalign 0.5 yalign 0.075 xsize 300 ysize 1
+        vbox:
+            xfill True
+            spacing 12
 
-        text "只能问是／否的问题。有些问题——没有人能回答。":
-            xalign 0.5 yalign 0.11 size 13 color "#888"
+            if current_soup and current_soup in TURTLE_SOUPS:
+                $ soup_data = TURTLE_SOUPS[current_soup]
+                $ _questions = list(soup_data.get("questions", []) or [])
+                $ _q_rows = [_questions[_i:_i + 2] for _i in range(0, len(_questions), 2)]
+                $ _q_full_w = _panel_w - 84
+                $ _q_half_w = int((_q_full_w - 10) / 2)
 
-        # 情景描述
-        frame:
-            xalign 0.5 yalign 0.16 xsize 800 ysize 130 background "#2a2520" padding (20, 20, 20, 20)
-            has vbox
-            text "情景：":
-                size 16 color "#8b7355" bold True
-            null height 6
-            text "[soup_data['scenario']]":
-                size 17 color "#f3e2bc" line_leading 1.5
+                text "对未解之物提问 · [soup_data['title']]":
+                    xfill True
+                    size _title_fs
+                    color "#f3e2bc"
+                    bold True
 
-        # 已问问题列表
-        frame:
-            xalign 0.5 yalign 0.4 xsize 800 ysize 230 background "#1c1814" padding (18, 18, 18, 18)
-            has vbox
-            text "问过的问题：":
-                size 14 color "#8b7355" bold True
-            null height 8
-            if current_soup_questions:
-                viewport:
-                    mousewheel True
-                    draggable True
-                    xsize 764 ysize 170
-                    vbox spacing 6:
-                        for q in current_soup_questions:
-                            text "· [q['q']] → [q['a']]":
-                                size 14 color "#f3e2bc"
+                add Solid("#b8924a"):
+                    xsize 300
+                    ysize 1
+
+                text "只能问是／否的问题。有些问题——没有人能回答。":
+                    xfill True
+                    size _small_fs
+                    color "#9d8b6f"
+
+                # 情景描述：限高内部滚动，长情景不再把问题按钮挤出屏幕。
+                frame:
+                    xfill True
+                    background Solid("#241f14")
+                    padding (18, 14)
+
+                    vbox:
+                        xfill True
+                        spacing 6
+                        text "情景":
+                            size _small_fs
+                            color "#b8924a"
+                            bold True
+                        viewport:
+                            xfill True
+                            yfill False
+                            ymaximum 132
+                            mousewheel True
+                            draggable True
+                            vbox:
+                                xfill True
+                                text "[soup_data['scenario']]":
+                                    xfill True
+                                    size _body_fs
+                                    color "#f3e2bc"
+                                    line_spacing 5
+
+                # 已问问题列表
+                frame:
+                    xfill True
+                    background Solid("#1c1814")
+                    padding (18, 14)
+
+                    vbox:
+                        xfill True
+                        spacing 8
+                        text "问过的问题":
+                            size _small_fs
+                            color "#b8924a"
+                            bold True
+                        if current_soup_questions:
+                            viewport:
+                                xfill True
+                                yfill False
+                                ymaximum 238
+                                mousewheel True
+                                draggable True
+                                vbox:
+                                    xfill True
+                                    spacing 7
+                                    for q in current_soup_questions:
+                                        frame:
+                                            xfill True
+                                            background Solid("#241f14")
+                                            padding (11, 9)
+                                            text "· [q['q']] → [q['a']]":
+                                                xfill True
+                                                size _body_fs
+                                                color "#f3e2bc"
+                                                line_spacing 4
+                        else:
+                            text "还没问过——从下面选一个问题。":
+                                xfill True
+                                size _small_fs
+                                color "#7d715f"
+
+                # 可问问题：两列自适应换行；问题很多时在固定区域内滚动。
+                frame:
+                    xfill True
+                    background Solid("#241f14")
+                    padding (14, 12)
+
+                    vbox:
+                        xfill True
+                        spacing 8
+                        text "可以问":
+                            xfill True
+                            size _small_fs
+                            color "#b8924a"
+                        if _q_rows:
+                            vbox:
+                                xfill True
+                                spacing 8
+                                for _q_row in _q_rows:
+                                    hbox:
+                                        xfill True
+                                        spacing 10
+                                        for q in _q_row:
+                                            button:
+                                                xsize (_q_half_w if len(_q_row) == 2 else _q_full_w)
+                                                action Function(ask_soup_question, q["q"], q["answer"])
+                                                background Solid("#342d20")
+                                                hover_background Solid("#4a3d22")
+                                                padding (12, 10)
+                                                text q["q"]:
+                                                    xfill True
+                                                    size _small_fs
+                                                    color "#f3e2bc"
+                                                    line_spacing 3
+                        else:
+                            text "暂时没有可问的问题。":
+                                xfill True
+                                size _small_fs
+                                color "#7d715f"
             else:
-                text "（还没问过——从下面选一个问题吧）":
-                    size 13 color "#666"
+                text "这里暂时没有可展开的追问。":
+                    xfill True
+                    size _body_fs
+                    color "#9d8b6f"
 
-        # 可问问题（横向滚动区）
-        frame:
-            xalign 0.5 yalign 0.78 xsize 800 ysize 90 background "#2a2520" padding (12, 12, 12, 12)
-            has vbox
-            text "可以问：":
-                size 13 color "#8b7355" xalign 0.5
-            null height 6
-            hbox:
-                xalign 0.5 spacing 12
-                for q in soup_data['questions']:
-                    button:
-                        action Function(ask_soup_question, q["q"], q["answer"])
-                        xsize 170 ysize 42
-                        background "#3a3530"
-                        hover_background "#cdbfa0"
-                        text q["q"]:
-                            xalign 0.5 yalign 0.5 size 11 color "#f3e2bc"
-
-    # 底部
-    # ⛔ 2026-10-06 真机探针实锤：show_screen 模式下 Return() 不 dismiss 屏（会卡死），
-    #   正解用 Hide() 对称关闭（open_turtle_soup 用 renpy.show_screen 打开）。
-    textbutton "合上":
-        action Hide("turtle_soup_screen")
-        xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+            # ⛔ 2026-10-06 真机探针实锤：show_screen 模式下 Return() 不 dismiss 屏（会卡死），
+            #   正解用 Hide() 对称关闭（open_turtle_soup 用 renpy.show_screen 打开）。
+            textbutton "合上":
+                action Hide("turtle_soup_screen")
+                xalign 1.0
+                text_color "#c9b47a"
+                text_hover_color "#f3e2bc"
+                text_size _small_fs
 
 
 # ============================================================================

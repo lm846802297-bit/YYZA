@@ -38,6 +38,15 @@ screen co_conspiracy_player(_as_overlay=False):
     default _feedback = ""
     default _tab = "co_tab"   # "co_tab"＝共犯潜力｜"relay_tab"＝死者接力
 
+    $ _ui_s = preferences.text_size_scale
+    $ _label_w = int(60 * _ui_s)
+    $ _cell_w = int(54 * _ui_s)
+    $ _cell_h = int(32 * _ui_s)
+    $ _gap = 2
+    $ _grid_w = _label_w + len(_ids) * (_cell_w + _gap) + 12
+    $ _grid_h = len(_ids) * (_cell_h + _gap) + 8
+    $ _grid_max_h = min(_grid_h, int(380 + 130 * _ui_s))
+
     key "K_ESCAPE" action (Hide("co_conspiracy") if _as_overlay else [Hide("co_conspiracy"), Return(True)])
     key "dismiss" action (Hide("co_conspiracy") if _as_overlay else [Hide("co_conspiracy"), Return(True)])
 
@@ -48,94 +57,120 @@ screen co_conspiracy_player(_as_overlay=False):
         yalign 0.03
         spacing 6
 
-        text "谁能和谁搭伙" size 26 color "#e8ddc8" xalign 0.5
-        text "行 × 列 ＝ 能搭伙做凶手；? ＝ 还没看清" size 14 color "#9a8f78" xalign 0.5
-        text "图例：单独·互证·接力·指使·共谋·主谋" size 12 color "#9a8f78" xalign 0.5
+        text "谁能和谁搭伙":
+            size max(int(26 * _ui_s), 18)
+            color "#e8ddc8"
+            xalign 0.5
+        text "行 × 列 ＝ 能搭伙做凶手；? ＝ 还没看清":
+            size max(int(14 * _ui_s), 12)
+            color "#9a8f78"
+            xalign 0.5
+            xmaximum 1500
+            text_align 0.5
+        text "图例：单独·互证·接力·指使·共谋·主谋":
+            size max(int(12 * _ui_s), 11)
+            color "#9a8f78"
+            xalign 0.5
 
         # ── 共犯潜力 / 死者接力 tab 切换（§6.9.2.3）──────────────
         hbox:
             xalign 0.5
             spacing 6
             textbutton "共犯潜力" action SetScreenVariable("_tab", "co_tab"):
-                text_size 14
+                text_size max(int(14 * _ui_s), 12)
                 text_color ("#e8ddc8" if _tab == "co_tab" else "#6b7280")
             textbutton "死者接力" action SetScreenVariable("_tab", "relay_tab"):
-                text_size 14
+                text_size max(int(14 * _ui_s), 12)
                 text_color ("#e8ddc8" if _tab == "relay_tab" else "#6b7280")
 
         text "有些东西已经对上了。":
-            size 13
+            size max(int(13 * _ui_s), 12)
             color "#8d9a88"
             xalign 0.5
 
         hbox:
             xalign 0.5
             spacing 4
-            text "反查角色：" size 13 color "#9a8f78" yalign 0.5
+            text "反查角色：":
+                size max(int(13 * _ui_s), 12)
+                color "#9a8f78"
+                yalign 0.5
             for _tid in _ids:
                 textbutton COCONSPIRACY_NAMES.get(_tid, "某人"):
                     background Solid("#8f6f3b" if _subject_filter == _tid else "#241d15")
-                    text_size 11
+                    text_size max(int(11 * _ui_s), 10)
                     action SetScreenVariable("_subject_filter", _tid)
             textbutton "清除":
-                text_size 11
+                text_size max(int(11 * _ui_s), 10)
                 action SetScreenVariable("_subject_filter", None)
         if _feedback:
-            text _feedback size 13 color "#d98a7a" xalign 0.5
+            text _feedback:
+                size max(int(13 * _ui_s), 12)
+                color "#d98a7a"
+                xalign 0.5
+                xmaximum (_grid_w + 24)
+                text_align 0.5
 
         # ── 死者接力 tab 内容（§6.9.2.3）────────────────────────
         if _tab == "relay_tab":
             $ _relay_rows = dead_relay_player_cells(set((getattr(store, "timeline_marks", {}) or {}).keys()))
-            text "后面的人，死前能不能对前面的案子动过手" size 13 color "#9a8f78" xalign 0.5
+            text "后面的人，死前能不能对前面的案子动过手" size max(int(13 * _ui_s), 12) color "#9a8f78" xalign 0.5
             for _rc in _relay_rows:
                 $ _later_name = DEAD_RELAY_LATER_NAMES.get(_rc["later_case"], "一人")
                 $ _earlier_name = DEAD_RELAY_EARLIER_NAMES.get(_rc["earlier_day"], "一人")
                 text "%s → %s（%s）" % (
                     _later_name, _earlier_name,
                     "只能看着别人布置" if _rc["status"] == "designer" else "生前来得及动手"):
-                    size 13
+                    size max(int(13 * _ui_s), 12)
                     color ("#c9b98a" if _rc["status"] == "designer" else "#d8c9a3")
                     xalign 0.5
             if _relay_rows:
-                text "多侍摩一个月前就死了，只能看着别人布置；其他后面死的人，死前都来得及对前面的案子动手。" size 12 color "#6b7280" xalign 0.5
+                text "多侍摩一个月前就死了，只能看着别人布置；其他后面死的人，死前都来得及对前面的案子动手。" size max(int(12 * _ui_s), 11) color "#6b7280" xalign 0.5
             else:
-                text "还看不出死者之间的接力，先从前面的案子里找线索。" size 12 color "#6b7280" xalign 0.5
+                text "还看不出死者之间的接力，先从前面的案子里找线索。" size max(int(12 * _ui_s), 11) color "#6b7280" xalign 0.5
             null height 6
         else:
             hbox:
                 xalign 0.5
-                spacing 2
-                null width 56
+                spacing _gap
+                null width _label_w
                 for t in _ids:
                     text COCONSPIRACY_NAMES.get(t, "某人"):
-                        size 13
+                        size max(int(13 * _ui_s), 11)
                         color "#b8a27c"
-                        xminimum 52
+                        xminimum _cell_w
+                        xmaximum _cell_w
                         xalign 0.5
                         text_align 0.5
 
             viewport:
                 xalign 0.5
-                ymaximum 0.55
+                xsize (_grid_w + 18)
+                ymaximum _grid_max_h
                 mousewheel True
+                draggable True
                 scrollbars "vertical"
                 vbox:
-                    spacing 2
+                    xalign 0.5
+                    spacing _gap
                     for s in _ids:
                         hbox:
-                            spacing 2
+                            spacing _gap
                             text COCONSPIRACY_NAMES.get(s, "某人"):
-                                size 13
+                                size max(int(13 * _ui_s), 11)
                                 color "#b8a27c"
-                                xminimum 56
+                                xminimum _label_w
+                                xmaximum _label_w
+                                xalign 0.5
+                                text_align 0.5
                                 yalign 0.5
                             for t in _ids:
                                 if s > t:
                                     # 下三角：对称镜像，不重复渲染，只标「↖」
                                     frame:
-                                        xysize (52, 30)
+                                        xysize (_cell_w, _cell_h)
                                         background Solid("#15171c")
-                                        text "↖" size 12 color "#3c4250" xalign 0.5 yalign 0.5
+                                        text "↖" size max(int(12 * _ui_s), 11) color "#3c4250" xalign 0.5 yalign 0.5
                                 else:
                                     $ _key = (s, t) if s <= t else (t, s)
                                     $ _unlocked = _key in _visible
@@ -146,7 +181,7 @@ screen co_conspiracy_player(_as_overlay=False):
                                     $ _filtered = (_subject_filter is None
                                                   or _subject_filter == s or _subject_filter == t)
                                     button:
-                                        xysize (52, 30)
+                                        xysize (_cell_w, _cell_h)
                                         background Solid("#b8924a" if _selected else
                                                         ("#2a2620" if _unlocked and _filtered else
                                                          ("#191c22" if _known else "#12151b")))
@@ -160,7 +195,7 @@ screen co_conspiracy_player(_as_overlay=False):
                                                                  co_conspiracy_guess_feedback(s, t).get("text", "")))
                                         if _known or _unlocked:
                                             text _typ:
-                                                size 14
+                                                size max(int(14 * _ui_s), 12)
                                                 color ("#e8ddc8" if _unlocked else "#5c6470")
                                                 xalign 0.5
                                                 yalign 0.5
@@ -171,24 +206,30 @@ screen co_conspiracy_player(_as_overlay=False):
         if _sel:
             frame:
                 xalign 0.5
-                xminimum 520
+                xminimum min(520, _grid_w)
+                xmaximum (_grid_w + 18)
                 background Solid("#1d2129f2")
                 padding (16, 10)
                 vbox:
+                    xfill True
                     spacing 4
                     # 🔴 2026-12-11：ref／evidence 编号／note 均为开发注记，⛔ 不上屏（C1/C4）
                     text "%s（类型：%s）" % (co_conspiracy_player_label(_sel.get("label", "?")),
                                                COCONSPIRACY_TYPE_LABEL.get(_sel.get("type", "?"), "?")):
-                        size 17
+                        size max(int(17 * _ui_s), 13)
                         color "#e8ddc8"
+                        xfill True
         else:
-            text "点击亮起的格子查看详情" size 13 color "#5c6470" xalign 0.5
+            text "点击亮起的格子查看详情":
+                size max(int(13 * _ui_s), 12)
+                color "#5c6470"
+                xalign 0.5
 
         null height 6
 
         textbutton "关闭":
             xalign 0.5
-            text_size 16
+            text_size max(int(16 * _ui_s), 13)
             text_color "#e8ddc8"
             text_hover_color "#ffffff"
             action (Hide("co_conspiracy") if _as_overlay else [Hide("co_conspiracy"), Return(True)])

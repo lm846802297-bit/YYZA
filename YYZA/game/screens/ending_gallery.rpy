@@ -28,8 +28,9 @@ screen ending_gallery():
     tag menu
     modal True
 
-    ## F05（2026-12-14）：正文随「字号」档缩放；页签用共享 gallery_tab 样式，不在本屏改。
+    ## F05（2026-12-14）：正文随「字号」档缩放；QA45：页签与关闭随同一档缩放。
     $ _xs = getattr(preferences, "text_size_scale", 1.0)
+    $ _gal_fs = max(min(int(24 * _xs), 36), 18)
 
     add Solid("#0a0806")
 
@@ -42,38 +43,44 @@ screen ending_gallery():
 
         textbutton "CG 鉴赏":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("cg_gallery")
 
         textbutton "音乐鉴赏":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("music_gallery")
 
         textbutton "成就":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("achievement_gallery")
 
         textbutton "结局":
             style "gallery_tab"
+            text_size _gal_fs
             selected True
             action NullAction()
 
         # 🆕 2026-10-09 档案第 5 页签「解答」——24 条无卡证明（L 系 4＋H 系 20）
         textbutton "解答":
             style "gallery_tab"
+            text_size _gal_fs
             selected False
             action ShowMenu("solution_gallery")
 
         null xfill True
 
         text "有翼之暗 · 档案":
-            size int(18 * _xs)
+            size max(int(18 * _xs), 14)
             color "#8a8075"
 
         textbutton "× 关闭":
             style "gallery_close"
+            text_size _gal_fs
             action Function(music_back_to_menu)
 
     ## Esc 返回主菜单（与其余三页签同口径；恢复 bgm_op）
@@ -193,8 +200,8 @@ screen ending_review(layer=0):
                 vbox:
                     spacing 10
                     text "这一结局，曾这样收束：":
-                        size int(18 * _xs)
-                        color "#6a6258"
+                        size max(int(18 * _xs), 15)
+                        color "#8a8075"
                     for _vn, _vw in _vseen:
                         $ _vrow = "·　{}　　第{}周目".format(_vn, _vw) if _vw else "·　{}".format(_vn)
                         text _vrow:
@@ -211,8 +218,8 @@ screen ending_review(layer=0):
                 vbox:
                     spacing 10
                     text "你交出的，是这一版：":
-                        size int(18 * _xs)
-                        color "#6a6258"
+                        size max(int(18 * _xs), 15)
+                        color "#8a8075"
                     for _bm in _bmarks:
                         $ _brow = "·　{}".format(_bm)
                         text _brow:

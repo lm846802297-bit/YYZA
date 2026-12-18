@@ -723,6 +723,22 @@ init python:
         return [ _c for _c in _cases if _c.startswith("U") ] + \
                [ _c for _c in _cases if not _c.startswith("U") and _c != "C1"]
 
+    def hs_available_cases(visible_cards=None):
+        """当前确有可见卡的案别，供筛选条使用。
+
+        QA58：卡面虽已由 hs_visible() 门控，筛选条若仍列全部 U2–U7，会在首日
+        提前暴露后续案件结构。UI 可把当屏已算出的 (sid, card) 列表传入，避免重复遍历。
+        """
+        if visible_cards is None:
+            _present = {
+                str(_card.get("case", ""))
+                for _sid, _card in SOLUTION_CARDS.items()
+                if hs_visible(_sid)
+            }
+        else:
+            _present = {str(_card.get("case", "")) for _sid, _card in visible_cards}
+        return [_c for _c in hs_cases() if _c in _present]
+
     # 🆕 2026-10-09：案别的**显示名**（⛔ case 值是内部编号，不得原样露给玩家）
     #    AP＝外部《解答总集》谱（跨案的全书性猜想）→ 显示为「另解」
     _CASE_LABELS = {"U1": "第一案",
@@ -2495,6 +2511,7 @@ init python:
             "resonance_cases": [str],
             "timeline_count": int,
             "notes_count": int,
+            "note_cases": [str],
         }
         """
         _total_visible = len([s for s in SOLUTION_CARDS if hs_visible(s)])
@@ -2505,7 +2522,9 @@ init python:
         _partial = len([s for s, r in _results.items() if r == "partial"])
         _achievements = hs_achievement_names()
         _resonance_cases = hs_resonance_visible_cases()
-        _notes_count = len(store.hs_case_notes)
+        _note_cases = sorted(case_id for case_id in (store.hs_case_notes or {})
+                             if hs_gen_case_note(case_id))
+        _notes_count = len(_note_cases)
         _timeline_count = len(hs_timeline_get())
 
         _mode_label, _mode_desc = hs_classify_mode()
@@ -2522,6 +2541,7 @@ init python:
             "resonance_cases": _resonance_cases,
             "timeline_count": _timeline_count,
             "notes_count": _notes_count,
+            "note_cases": _note_cases,
             "mode_label": _mode_label,
             "mode_desc": _mode_desc,
             "speed_label": _speed_label,
@@ -2822,9 +2842,8 @@ init python:
         ))
 
         # 段落二：案件层面的回顾
-        _case_notes = store.hs_case_notes
-        if _case_notes:
-            _case_list = "、".join(sorted(_case_notes.keys()))
+        if _rep["note_cases"]:
+            _case_list = "、".join(hs_case_label(case_id) for case_id in _rep["note_cases"])
             _lines.append("你深入了这些案件：{}——每个案件的面貌，都是你推理的切片。".format(
                 _case_list))
 

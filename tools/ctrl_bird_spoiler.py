@@ -62,28 +62,27 @@ INJECTIONS = [
     # 2  删 C1-A5 可见性（断言 2：8 卡覆盖）
     {"rel": HS, "old": '"C1-A5": 0, ', "new": ''},
     # 3  反证行号正则失效（断言 3：函数体内不再有 re.search）
-    {"rel": HS, 'old': '_m = re.search(r"\\*\\*L(\\d+)\\*\\*", str(_r))',
+    {"rel": HS, 'old': '_m = re.search(r"\\*\\*(L\\d+(?:[／/]L\\d+)*)\\*\\*", str(_r))',
      "new": '_m = re.match(r"@NOT@", str(_r))'},
     # 4  卡可见性函数丢映射（断言 4）
-    {"rel": HS, "old": 'return _bird_chapter() >= int(BIRD_CARD_VISIBLE.get(sid, 0))',
-     "new": 'return _bird_chapter() >= int(_UNRELATED.get(sid, 0))'},
+    {"rel": HS, "old": 'need = int(BIRD_CARD_VISIBLE.get(sid, 0))',
+     "new": 'need = int(_UNRELATED.get(sid, 0))'},
     # 5  提交桥丢分级门控调用（断言 5）
     {"rel": HS, "old": '        _visible = bird_rebuttals_visible(sid)',
      "new": '        _visible = bird_rebuttals_visible_DISABLED(sid)'},
     # 6  手账屏丢过滤（断言 7）
     {"rel": SCREEN, "old": 'bird_rebuttals_visible(_bird_sel)',
      "new": 'bird_rebuttals_visible_DISABLED(_bird_sel)'},
-    # 7  _bird_chapter 退回「把下标当章号」旧写法（断言 14·35el 回归形态）
-    {"rel": HS, "old": '        return 0\n\n    def bird_card_revealed(sid):',
-     "new": '        return 0\n\n    def _bird_chapter_legacy_shadow():\n'
-            '        return int(store.nohu_chapter or 0)\n'
-            '        import re\n\n    def bird_card_revealed(sid):'},
+    # 7  _bird_chapter 错把下标当章号（断言 14/19）。
+    {"rel": HS, "old": "        import re\n        _i = int(getattr(store, \"nohu_chapter\", 0) or 0)",
+     "new": "        return int(store.nohu_chapter or 0)\n        import re\n"
+            "        _i = int(getattr(store, \"nohu_chapter\", 0) or 0)"},
     # 8  §五 线索门控阈值失效（断言 15：N04 8→0）
     {"rel": CLUES, "old": '"N04": 8,   #', "new": '"N04": 0,   # [ctrl 注入]'},
-    # 9  反馈清洗管线丢失（断言 16：提交桥退回裸赋值）
+    # 9  反馈清洗管线丢失（断言 16：提交桥退回裸文本；2026-12 反馈暂存抽成 helper）
     {"rel": HS,
-     "old": 'store.hs_bird_last_text = _bird_feedback_text(str((_r or {}).get("text", "")), sid)',
-     "new": 'store.hs_bird_last_text = str((_r or {}).get("text", ""))  # [ctrl 注入]'},
+     "old": '_bird_remember_feedback(sid, _bird_feedback_text(str((_r or {}).get("text", "")), sid),',
+     "new": '_bird_remember_feedback(sid, str((_r or {}).get("text", "")),  # [ctrl 注入]'},
     # 10 手账屏 summary 退回裸渲染（断言 17 调用点一）
     {"rel": SCREEN,
      "old": 'text _bird_escape(hs_player_text(_c.get("summary", ""))):',
@@ -219,7 +218,10 @@ if __name__ == "__main__":
     rc_all = 0
     for inj, exp, bexp, note in zip(INJECTIONS, EXPECTS, BASE_EXPECTS, NOTES):
         rc = run_control(gate=GATE,
-                         files=[HS, SCREEN, CARDS, CLUES],
+                         files=[HS, SCREEN, CARDS, CLUES,
+                                "YYZA/game/data/nohu_chapters.rpy",
+                                "YYZA/game/data/nohu_sites.rpy",
+                                "YYZA/game/script/nohu_ending_main.rpy"],
                          injections=[inj],
                          expect=exp,
                          base_rc=None,        # 二值 rc + 基线可能被并行会话弄脏 ⇒ 不假设干净
