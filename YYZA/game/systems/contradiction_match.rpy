@@ -132,6 +132,12 @@ init python:
             current_contradiction.selected_right = -1
 
 
+    def close_contradiction_match():
+        """关闭指认屏时清空当前矛盾对（QA102：避免放弃/ESC 后门控残留旧题）。"""
+        global current_contradiction
+        current_contradiction = None
+
+
     def submit_contradiction():
         """提交答案，检查对错。"""
         global current_contradiction
@@ -139,17 +145,20 @@ init python:
             return
 
         if current_contradiction.check_answer():
-            # 答对 → 显示解释
+            # 答对 → 先取出回调参数并清空当前矛盾对，再关屏/发奖/进入回调
+            _pair_id = current_contradiction.pair_id
+            _explanation = current_contradiction.explanation
+            _reward_flag = current_contradiction.reward_flag
+            current_contradiction = None
             renpy.hide_screen("contradiction_match")
             # 写入奖励 Flag
-            if current_contradiction.reward_flag:
-                add_clue(current_contradiction.reward_flag)
+            if _reward_flag:
+                add_clue(_reward_flag)
             # 触发完成回调
             renpy.call_in_new_context("after_contradiction_complete",
-                                     pair_id=current_contradiction.pair_id,
-                                     explanation=current_contradiction.explanation,
-                                     reward_flag=current_contradiction.reward_flag)
-            current_contradiction = None
+                                     pair_id=_pair_id,
+                                     explanation=_explanation,
+                                     reward_flag=_reward_flag)
         else:
             # 答错 → 记录重试次数
             current_contradiction.retry_count += 1
@@ -165,7 +174,8 @@ init python:
 screen contradiction_match():
     modal True
     # QA99：补 ESC 出口，与「放弃」按钮同语义（modal 屏原无键盘出口）。
-    key "K_ESCAPE" action Hide("contradiction_match")
+    # QA102：ESC 与「放弃」都先清 current_contradiction，避免工具箱门控残留旧题。
+    key "K_ESCAPE" action [Function(close_contradiction_match), Hide("contradiction_match")]
     zorder 100
 
     # QA68：字号随大字档缩放（≤1.0 守原值，1.75 档封顶）；面板放宽，证词列改为可滚动视口。
@@ -310,7 +320,7 @@ screen contradiction_match():
                 text_size max(min(int(18 * _s), 26), 18)
 
             textbutton "放弃":
-                action Hide("contradiction_match")
+                action [Function(close_contradiction_match), Hide("contradiction_match")]
                 text_color "#888"
                 text_size max(min(int(18 * _s), 26), 18)
 
