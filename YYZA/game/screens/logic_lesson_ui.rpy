@@ -44,6 +44,12 @@ init python:
             logic_lesson_unlock("LG_00")
             store.ll_toast_pending = True
 
+    def ll_clear_feedback():
+        """清掉本课的答题反馈临时态，避免关屏/重开时残留上次揭晓结果。"""
+        store.ll_show_answer = False
+        store.ll_result = None
+        return None
+
 # ============================================================
 # 逻辑课堂面板（讲义正文 / 例题 / 练习 / 末页挑战）
 # ============================================================
@@ -54,8 +60,10 @@ screen logic_lesson_panel():
     tag logic_panel
     modal True
     zorder 250
+    on "show" action Function(ll_clear_feedback)
+    $ _ll_close = [Function(ll_clear_feedback), Hide("logic_lesson_panel")]
 
-    key "K_ESCAPE" action Hide("logic_lesson_panel")
+    key "K_ESCAPE" action _ll_close
 
     $ _lid = store.ll_viewing or "LG_00"
     $ _cfg = LOGIC_LESSONS.get(_lid, {})
@@ -95,7 +103,7 @@ screen logic_lesson_panel():
                 #   ⚠️ 我第一版曾改为 `_keys[_idx]`——那是**内部 ID**（"LG_00"），
                 #      会违四不（无开发者术语）⇒ 已撤回，改为不显示。
                 null width 260
-                textbutton "×" action Hide("logic_lesson_panel"):
+                textbutton "×" action _ll_close:
                     style "nb_tab_btn"
                     text_size 30
                     xalign 1.0
