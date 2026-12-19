@@ -190,6 +190,26 @@ screen memory_recon_list():
 # 重构详情面板
 # ============================================================
 
+init python:
+    def mr_ui_scale():
+        try:
+            return max(0.75, min(1.75, float(preferences.text_size_scale or 1.0)))
+        except Exception:
+            return 1.0
+
+    def mr_fs(base, minimum=10, maximum=None):
+        _v = int(round(base * mr_ui_scale()))
+        if maximum is not None:
+            _v = min(_v, maximum)
+        return max(minimum, _v)
+
+    def mr_lead(base, minimum=16, maximum=None):
+        _v = int(round(base * mr_ui_scale()))
+        if maximum is not None:
+            _v = min(_v, maximum)
+        return max(minimum, _v)
+
+
 screen memory_recon_panel():
     """碎片池点选 + 次序内 ↑/↓ 调序 + 提交。
 
@@ -217,6 +237,20 @@ screen memory_recon_panel():
 
     default done = mr_panel_done()
 
+    $ _mr_sc = mr_ui_scale()
+    $ _mr_g = max(0.0, min(1.0, (_mr_sc - 1.0) / 0.75))
+    $ _mr_panel_w = 1160 if _mr_sc <= 1.0 else int(round(1160 + 380 * _mr_g))
+    $ _mr_panel_h = 700 if _mr_sc <= 1.0 else int(round(700 + 230 * _mr_g))
+    $ _mr_inner_w = _mr_panel_w - 80
+    $ _mr_col_w = 530 if _mr_sc <= 1.0 else int(round((_mr_inner_w - 20) / 2))
+    $ _mr_frame_h = 384 if _mr_sc <= 1.0 else int(round(384 + 186 * _mr_g))
+    $ _mr_vp_h = 324 if _mr_sc <= 1.0 else int(round(324 + 166 * _mr_g))
+    $ _mr_done_h = 300 if _mr_sc <= 1.0 else int(round(300 + 120 * _mr_g))
+    $ _mr_btn_h = 46 if _mr_sc <= 1.0 else int(round(46 + 14 * _mr_g))
+    $ _mr_btn_w = 160 if _mr_sc <= 1.0 else int(round(160 + 30 * _mr_g))
+    $ _mr_btn_w2 = 200 if _mr_sc <= 1.0 else int(round(200 + 50 * _mr_g))
+    $ _mr_gap = 14 if _mr_sc <= 1.0 else int(round(14 + 4 * _mr_g))
+
     key "K_ESCAPE" action Hide("memory_recon_panel")
 
     $ _sid = store.mr_viewing
@@ -235,24 +269,24 @@ screen memory_recon_panel():
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 1160
-        ysize 700
+        xsize _mr_panel_w
+        ysize _mr_panel_h
         background Solid("#14100c")
         padding (40, 26)
 
         vbox:
-            spacing 14
+            spacing _mr_gap
 
             # ---- 标题 & 关闭 ----
             hbox:
                 xfill True
                 text _cfg.get("name", "记忆重构"):
-                    size 34
+                    size mr_fs(34, 24, 48)
                     color "#e8e0d0"
                 null xfill True
                 textbutton "×" action Hide("memory_recon_panel"):
                     style "nb_tab_btn"
-                    text_size 30
+                    text_size mr_fs(30, 22, 42)
                     xalign 1.0
 
             # ---- 描述（未完成=hint 追问；已完成由下方「次序已归位」框承载 derivation）----
@@ -261,13 +295,13 @@ screen memory_recon_panel():
             #   否则与下方「◎ 次序已归位」框的 derivation **重复两遍**（_m4_probe 06 帧实测）。
             if _res is None and not done:
                 frame:
-                    xsize 1080
+                    xsize _mr_inner_w
                     background Solid("#1a140c")
                     padding (18, 14)
                     text (mr_derivation(_sid) if done else mr_hint(_sid)):
-                        size 17
+                        size mr_fs(17, 13, 28)
                         color "#a09588"
-                        line_leading 24
+                        line_leading mr_lead(24, 18, 42)
             elif not done:
                 # partial 结果已含 message，不再重显 hint
                 pass
@@ -275,24 +309,24 @@ screen memory_recon_panel():
             if done:
                 # ---- 已完成态：显示归位后的结论 ----
                 frame:
-                    xsize 1080
-                    ysize 300
+                    xsize _mr_inner_w
+                    ysize _mr_done_h
                     background Solid("#1a1c14")
                     padding (24, 20)
                     vbox:
                         spacing 10
                         text "◎ 次序已归位":
-                            size 18
+                            size mr_fs(18, 14, 30)
                             color "#6a8542"
                         text mr_derivation(_sid):
-                            size 22
+                            size mr_fs(22, 16, 34)
                             color "#e8e0d0"
-                            line_leading 34
+                            line_leading mr_lead(34, 26, 60)
                         null height 8
                         $ _rw = _cfg.get("reward_clue")
                         if _rw:
                             text "新线索已记入手帐：{}".format(rc_clue_title(_rw)):
-                                size 17
+                                size mr_fs(17, 13, 28)
                                 color "#a09588"
                 button:
                     xalign 0.5
@@ -303,7 +337,7 @@ screen memory_recon_panel():
                     text "返回手帐":
                         xalign 0.5
                         yalign 0.5
-                        size 22
+                        size mr_fs(22, 16, 34)
                         color "#e8e0d0"
             else:
                 # ---- 左：碎片池 ／ 右：已排次序 ----
@@ -313,23 +347,23 @@ screen memory_recon_panel():
                     # 🔴 2026-09-27 视觉验证修正：原 ysize 300 < 内容（标题＋viewport 280＋padding≈314）
                     #   → viewport 被 frame 裁掉，第 5 片起要滚动。改为 384 / viewport 324（容 5 片，6–7 片仍滚）。
                     frame:
-                        xsize 530
-                        ysize 384
+                        xsize _mr_col_w
+                        ysize _mr_frame_h
                         background Solid("#1a140c")
                         padding (16, 12)
                         vbox:
                             spacing 10
                             text "碎片池（点此排入次序）":
-                                size 17
+                                size mr_fs(17, 13, 28)
                                 color "#8a8075"
                             viewport:
-                                ysize 324
+                                ysize _mr_vp_h
                                 scrollbars "vertical"
                                 mousewheel True
                                 vbox:
                                     spacing 8
                                     if not _pool:
-                                        text "（碎片都已排入。）" size 16 color "#4a4438"
+                                        text "（碎片都已排入。）" size mr_fs(16, 13, 26) color "#4a4438"
                                     for _ln in _pool:
                                         button:
                                             xfill True
@@ -340,31 +374,31 @@ screen memory_recon_panel():
                                             hbox:
                                                 spacing 12
                                                 text "○":
-                                                    size 20
+                                                    size mr_fs(20, 15, 32)
                                                     color "#6a6258"
                                                 text _ln:
-                                                    size 18
+                                                    size mr_fs(18, 14, 30)
                                                     color "#e8e0d0"
                                                     xfill True
 
                     frame:
-                        xsize 530
-                        ysize 384
+                        xsize _mr_col_w
+                        ysize _mr_frame_h
                         background Solid("#1a140c")
                         padding (16, 12)
                         vbox:
                             spacing 10
                             text "已排的次序（↑ ↓ 调序　× 退回）":
-                                size 17
+                                size mr_fs(17, 13, 28)
                                 color "#8a8075"
                             viewport:
-                                ysize 324
+                                ysize _mr_vp_h
                                 scrollbars "vertical"
                                 mousewheel True
                                 vbox:
                                     spacing 8
                                     if not _seq:
-                                        text "（尚未排入任何碎片。）" size 16 color "#4a4438"
+                                        text "（尚未排入任何碎片。）" size mr_fs(16, 13, 26) color "#4a4438"
                                     for _i, _ln in enumerate(_seq):
                                         frame:
                                             xfill True
@@ -373,20 +407,20 @@ screen memory_recon_panel():
                                             hbox:
                                                 spacing 8
                                                 text _circ[_i]:
-                                                    size 22
+                                                    size mr_fs(22, 16, 34)
                                                     color "#b8924a"
                                                 text _ln:
-                                                    size 17
+                                                    size mr_fs(17, 13, 28)
                                                     color "#e8e0d0"
                                                     xfill True
                                                 textbutton "↑" action Function(mr_move_line, _i, -1):
-                                                    text_size 18
+                                                    text_size mr_fs(18, 14, 30)
                                                     text_color "#cdbfa0"
                                                 textbutton "↓" action Function(mr_move_line, _i, 1):
-                                                    text_size 18
+                                                    text_size mr_fs(18, 14, 30)
                                                     text_color "#cdbfa0"
                                                 textbutton "×" action Function(mr_drop_line, _ln):
-                                                    text_size 18
+                                                    text_size mr_fs(18, 14, 30)
                                                     text_color "#8a8075"
 
                 # ---- 结果区（失败定性否定 / partial 投追问；不显比例）----
@@ -395,13 +429,13 @@ screen memory_recon_panel():
                     $ _r_col = "#6a8542" if _r_ok else "#8a8075"
                     $ _r_bg = Solid("#1a1c14") if _r_ok else Solid("#1a140c")
                     frame:
-                        xsize 1080
+                        xsize _mr_inner_w
                         background _r_bg
                         padding (20, 16)
                         text _res.get("message", ""):
-                            size 18
+                            size mr_fs(18, 14, 30)
                             color _r_col
-                            line_leading 26
+                            line_leading mr_lead(26, 20, 46)
 
                 # ---- 操作按钮 ----
                 hbox:
@@ -409,27 +443,27 @@ screen memory_recon_panel():
                     xalign 0.5
 
                     button:
-                        xsize 160
-                        ysize 46
+                        xsize _mr_btn_w
+                        ysize _mr_btn_h
                         background Solid("#2a241c")
                         hover_background Solid("#3a352c")
                         action Function(mr_reset_seq)
                         text "清空":
                             xalign 0.5
                             yalign 0.5
-                            size 20
+                            size mr_fs(20, 15, 32)
                             color "#cdbfa0"
 
                     button:
-                        xsize 200
-                        ysize 46
+                        xsize _mr_btn_w2
+                        ysize _mr_btn_h
                         background _full_bg
                         hover_background Solid("#3a352c")
                         action Function(mr_submit_seq_ui)
                         text "提交次序":
                             xalign 0.5
                             yalign 0.5
-                            size 20
+                            size mr_fs(20, 15, 32)
                             color _full_col
 
 
