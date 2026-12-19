@@ -26,6 +26,20 @@ init python:
         _t = (_m.get("title") if _m else "") or "一条线索"
         return hs_player_title(_t)
 
+init python:
+    def nl_ui_scale():
+        try:
+            return max(0.75, min(1.75, float(preferences.text_size_scale or 1.0)))
+        except Exception:
+            return 1.0
+
+    def nl_fs(base, minimum=10, maximum=None):
+        _v = int(round(base * nl_ui_scale()))
+        if maximum is not None:
+            _v = min(_v, maximum)
+        return max(minimum, _v)
+
+
 screen notebook_link_editor():
     # Keep the notebook and its selection underneath this modal editor.
     modal True
@@ -38,189 +52,196 @@ screen notebook_link_editor():
     default _sel_type = "support"
     default _msg = ""
 
+    $ _nl_sc = nl_ui_scale()
+    $ _nl_g = max(0.0, min(1.0, (_nl_sc - 1.0) / 0.75))
+    $ _nl_panel_w = 1160 if _nl_sc <= 1.0 else int(round(1160 + 480 * _nl_g))
+    $ _nl_panel_h = 800 if _nl_sc <= 1.0 else int(round(800 + 240 * _nl_g))
+    $ _nl_content_w = _nl_panel_w - 48
+    $ _nl_gap = 12 if _nl_sc <= 1.0 else int(round(12 + 2 * _nl_g))
+    $ _nl_list_vp_h = 200 if _nl_sc <= 1.0 else int(round(200 + 80 * _nl_g))
+    $ _nl_link_row_w = _nl_content_w - 36
+    $ _nl_link_row_h = 42 if _nl_sc <= 1.0 else int(round(42 + 16 * _nl_g))
+    $ _nl_dash_gap = 36 if _nl_sc <= 1.0 else int(round(36 + 14 * _nl_g))
+    $ _nl_col_w = int((_nl_content_w - 2 * _nl_gap - _nl_dash_gap) / 2)
+    $ _nl_clue_btn_w = _nl_col_w - 20
+    $ _nl_clue_btn_h = 30 if _nl_sc <= 1.0 else int(round(30 + 14 * _nl_g))
+    $ _nl_clue_h = 5 * _nl_clue_btn_h + 32
+
     window:
-        xsize 1044
-        ysize 584
+        xsize _nl_panel_w
+        ysize _nl_panel_h
+        xalign 0.5
+        yalign 0.5
+        padding (24, 20)
         background Solid("#0f0c08")
 
-        frame:
-            xsize 1000
-            ysize 540
-            xalign 0.5
-            yalign 0.5
-            padding (24, 20)
-            background None
+        vbox:
+            xfill True
+            spacing _nl_gap
 
-            vbox:
-                spacing 12
+            # ---- 标题 ----
+            text "线索关联编辑器" size nl_fs(26, 20, 38) color "#e8e0d0"
+            text "（纯展示，不改变推理结果）" size nl_fs(14, 12, 22) color "#6a6258"
 
-                # ---- 标题 ----
-                text "线索关联编辑器" size 26 color "#e8e0d0"
-                text "（纯展示，不改变推理结果）" size 14 color "#6a6258"
+            # ---- 关联列表 ----
+            text "已有关联" size nl_fs(18, 15, 28) color "#c8bfa0"
+            viewport:
+                xsize _nl_content_w
+                ysize _nl_list_vp_h
+                scrollbars "vertical"
+                mousewheel True
+                vbox:
+                    spacing 6
+                    if player_links:
+                        for _link in player_links:
+                            $ _type_info = LINK_TYPES.get(_link["type"], {})
+                            $ _type_color = _type_info.get("color", "#888888")
+                            $ _from_title = _clue_title(_link["from"])
+                            $ _to_title = _clue_title(_link["to"])
+                            button:
+                                xsize _nl_link_row_w
+                                ysize _nl_link_row_h
+                                background Solid("#1a1814", alpha=0.8)
+                                hover_background Solid("#2a2418", alpha=0.9)
+                                padding (12, 8)
+                                action [
+                                    Function(remove_player_link_ui, _link["from"], _link["to"]),
+                                    SetScreenVariable("_msg", "已删除关联"),
+                                ]
+                                hbox:
+                                    spacing nl_fs(10, 8, 14)
+                                    yalign 0.5
+                                    text "[_from_title]" size nl_fs(15, 12, 24) color "#d0c8b8" yalign 0.5
+                                    text "→" size nl_fs(15, 12, 24) color _type_color yalign 0.5
+                                    text "[_to_title]" size nl_fs(15, 12, 24) color "#d0c8b8" yalign 0.5
+                                    text "[_type_info.get('label', '?')]" size nl_fs(13, 11, 20) color _type_color yalign 0.5
+                    else:
+                        text "（还没有关联，请在下方创建）" size nl_fs(14, 12, 22) color "#4a4438"
 
-                null height 8
+            # ---- 创建新关联 ----
+            text "创建新关联" size nl_fs(18, 15, 28) color "#c8bfa0"
 
-                # ---- 关联列表 ----
-                text "已有关联" size 18 color "#c8bfa0"
-                viewport:
-                    xsize 996
-                    ysize 200
-                    scrollbars "vertical"
-                    mousewheel True
-                    vbox:
-                        spacing 6
-                        if player_links:
-                            for _link in player_links:
-                                $ _type_info = LINK_TYPES.get(_link["type"], {})
-                                $ _type_color = _type_info.get("color", "#888888")
-                                $ _from_title = _clue_title(_link["from"])
-                                $ _to_title = _clue_title(_link["to"])
-                                button:
-                                    xsize 960
-                                    ysize 40
-                                    background Solid("#1a1814", alpha=0.8)
-                                    hover_background Solid("#2a2418", alpha=0.9)
-                                    padding (12, 8)
-                                    action [
-                                        Function(remove_player_link_ui, _link["from"], _link["to"]),
-                                        SetScreenVariable("_msg", "已删除关联"),
-                                    ]
-                                    hbox:
-                                        spacing 10
-                                        text "[_from_title]" size 15 color "#d0c8b8"
-                                        text "→" size 15 color "[_type_color]"
-                                        text "[_to_title]" size 15 color "#d0c8b8"
-                                        text "[_type_info.get('label', '?')]" size 13 color "[_type_color]"
-                        else:
-                            text "（还没有关联，请在下方创建）" size 14 color "#4a4438"
+            hbox:
+                spacing _nl_gap
+                xalign 0.5
 
-                null height 8
-
-                # ---- 创建新关联 ----
-                text "创建新关联" size 18 color "#c8bfa0"
-
-                hbox:
-                    spacing 12
-
-                    # 线索 A
-                    vbox:
-                        text "线索 A" size 14 color "#a09588"
-                        frame:
-                            xsize 220
-                            ysize 180
-                            background Solid("#1c1410")
-                            padding (8, 8)
-                            viewport:
-                                xfill True
-                                yfill True
-                                scrollbars "vertical"
-                                mousewheel True
-                                vbox:
-                                    spacing 4
-                                    for _cid in get_all_clue_ids():
-                                        $ _meta = clue_meta.get(_cid, {})
-                                        $ _title = hs_player_title(_meta.get("title") or "一条线索")
-                                        if _sel_a == _cid:
-                                            $ _bg = Solid("#2a2c24", alpha=0.95)
-                                        else:
-                                            $ _bg = Solid("#1a1814", alpha=0.8)
-                                        button:
-                                            xsize 200
-                                            ysize 28
-                                            background _bg
-                                            hover_background Solid("#2a2820", alpha=0.9)
-                                            padding (8, 4)
-                                            action SetScreenVariable("_sel_a", _cid)
-                                            text "[_title]" size 14 color "#d0c8b8"
-
-                    # 连接线
-                    text "—" size 20 color "#6a6258"
-
-                    # 线索 B
-                    vbox:
-                        text "线索 B" size 14 color "#a09588"
-                        frame:
-                            xsize 220
-                            ysize 180
-                            background Solid("#1c1410")
-                            padding (8, 8)
-                            viewport:
-                                xfill True
-                                yfill True
-                                scrollbars "vertical"
-                                mousewheel True
-                                vbox:
-                                    spacing 4
-                                    for _cid in get_all_clue_ids():
-                                        $ _meta = clue_meta.get(_cid, {})
-                                        $ _title = hs_player_title(_meta.get("title") or "一条线索")
-                                        if _sel_b == _cid:
-                                            $ _bg = Solid("#2a2c24", alpha=0.95)
-                                        else:
-                                            $ _bg = Solid("#1a1814", alpha=0.8)
-                                        button:
-                                            xsize 200
-                                            ysize 28
-                                            background _bg
-                                            hover_background Solid("#2a2820", alpha=0.9)
-                                            padding (8, 4)
-                                            action SetScreenVariable("_sel_b", _cid)
-                                            text "[_title]" size 14 color "#d0c8b8"
-
-                null height 8
-
-                # 关联类型选择
-                hbox:
-                    spacing 8
-                    text "类型：" size 14 color "#a09588"
-                    for _lt, _info in LINK_TYPES.items():
-                        textbutton _info["label"] action SetScreenVariable("_sel_type", _lt):
-                            text_size 14
-                            text_color ("#e8e0d0" if _sel_type == _lt else "#8a8075")
-                            text_hover_color "#f3e2bc"
-                            background Solid("#1c1410")
-                            hover_background Solid("#2a2418")
-                            selected_background Solid("#2a2c24")
-
-                null height 8
-
-                # 操作按钮
-                hbox:
-                    spacing 12
-
-                    textbutton "创建关联" action [
-                        Function(add_player_link_ui, _sel_a, _sel_b, _sel_type, ""),
-                        SetScreenVariable("_msg", "关联已创建"),
-                    ]:
-                        text_size 16
-                        text_color "#6a8542"
-                        text_hover_color "#8ab060"
-                        background Solid("#1a1c14")
-                        hover_background Solid("#2a2c24")
-                        selected_background Solid("#2a2c24")
-                        sensitive _sel_a and _sel_b and (_sel_a != _sel_b)
-
-                    textbutton "清空" action [
-                        Function(lambda: setattr(store, "player_links", [])),
-                        SetScreenVariable("_msg", ""),
-                    ]:
-                        text_size 16
-                        text_color "#8a5050"
-                        text_hover_color "#b06060"
+                # 线索 A
+                vbox:
+                    xsize _nl_col_w
+                    spacing 6
+                    text "线索 A" size nl_fs(14, 12, 22) color "#a09588"
+                    frame:
+                        xsize _nl_col_w
+                        ysize _nl_clue_h
                         background Solid("#1c1410")
-                        hover_background Solid("#2a1818")
+                        padding (8, 8)
+                        viewport:
+                            xfill True
+                            yfill True
+                            scrollbars "vertical"
+                            mousewheel True
+                            vbox:
+                                spacing 4
+                                for _cid in get_all_clue_ids():
+                                    $ _meta = clue_meta.get(_cid, {})
+                                    $ _title = hs_player_title(_meta.get("title") or "一条线索")
+                                    if _sel_a == _cid:
+                                        $ _bg = Solid("#2a2c24", alpha=0.95)
+                                    else:
+                                        $ _bg = Solid("#1a1814", alpha=0.8)
+                                    button:
+                                        xsize _nl_clue_btn_w
+                                        ysize _nl_clue_btn_h
+                                        background _bg
+                                        hover_background Solid("#2a2820", alpha=0.9)
+                                        padding (8, 4)
+                                        action SetScreenVariable("_sel_a", _cid)
+                                        text "[_title]" size nl_fs(14, 12, 22) color "#d0c8b8" yalign 0.5
 
-                    textbutton "关闭" action Hide("notebook_link_editor"):
-                        text_size 16
-                        text_color "#a09588"
+                # 连接线
+                text "—" size nl_fs(20, 16, 30) color "#6a6258" yalign 0.5
+
+                # 线索 B
+                vbox:
+                    xsize _nl_col_w
+                    spacing 6
+                    text "线索 B" size nl_fs(14, 12, 22) color "#a09588"
+                    frame:
+                        xsize _nl_col_w
+                        ysize _nl_clue_h
+                        background Solid("#1c1410")
+                        padding (8, 8)
+                        viewport:
+                            xfill True
+                            yfill True
+                            scrollbars "vertical"
+                            mousewheel True
+                            vbox:
+                                spacing 4
+                                for _cid in get_all_clue_ids():
+                                    $ _meta = clue_meta.get(_cid, {})
+                                    $ _title = hs_player_title(_meta.get("title") or "一条线索")
+                                    if _sel_b == _cid:
+                                        $ _bg = Solid("#2a2c24", alpha=0.95)
+                                    else:
+                                        $ _bg = Solid("#1a1814", alpha=0.8)
+                                    button:
+                                        xsize _nl_clue_btn_w
+                                        ysize _nl_clue_btn_h
+                                        background _bg
+                                        hover_background Solid("#2a2820", alpha=0.9)
+                                        padding (8, 4)
+                                        action SetScreenVariable("_sel_b", _cid)
+                                        text "[_title]" size nl_fs(14, 12, 22) color "#d0c8b8" yalign 0.5
+
+            # ---- 关联类型选择 ----
+            hbox:
+                spacing nl_fs(8, 6, 12)
+                text "类型：" size nl_fs(14, 12, 22) color "#a09588" yalign 0.5
+                for _lt, _info in LINK_TYPES.items():
+                    textbutton _info["label"] action SetScreenVariable("_sel_type", _lt):
+                        text_size nl_fs(14, 12, 22)
+                        text_color ("#e8e0d0" if _sel_type == _lt else "#8a8075")
                         text_hover_color "#f3e2bc"
                         background Solid("#1c1410")
                         hover_background Solid("#2a2418")
+                        selected_background Solid("#2a2c24")
 
-                null height 8
+            # ---- 操作按钮 ----
+            hbox:
+                spacing _nl_gap
 
-                # 消息提示
-                if _msg:
-                    text "[_msg]" size 14 color "#6a8542"
-                else:
-                    text "选择两条线索后点击「创建关联」" size 14 color "#4a4438"
+                textbutton "创建关联" action [
+                    Function(add_player_link_ui, _sel_a, _sel_b, _sel_type, ""),
+                    SetScreenVariable("_msg", "关联已创建"),
+                ]:
+                    text_size nl_fs(16, 13, 24)
+                    text_color "#6a8542"
+                    text_hover_color "#8ab060"
+                    background Solid("#1a1c14")
+                    hover_background Solid("#2a2c24")
+                    selected_background Solid("#2a2c24")
+                    sensitive _sel_a and _sel_b and (_sel_a != _sel_b)
+
+                textbutton "清空" action [
+                    Function(lambda: setattr(store, "player_links", [])),
+                    SetScreenVariable("_msg", ""),
+                ]:
+                    text_size nl_fs(16, 13, 24)
+                    text_color "#8a5050"
+                    text_hover_color "#b06060"
+                    background Solid("#1c1410")
+                    hover_background Solid("#2a1818")
+
+                textbutton "关闭" action Hide("notebook_link_editor"):
+                    text_size nl_fs(16, 13, 24)
+                    text_color "#a09588"
+                    text_hover_color "#f3e2bc"
+                    background Solid("#1c1410")
+                    hover_background Solid("#2a2418")
+
+            # ---- 消息提示 ----
+            if _msg:
+                text "[_msg]" size nl_fs(14, 12, 22) color "#6a8542"
+            else:
+                text "选择两条线索后点击「创建关联」" size nl_fs(14, 12, 22) color "#4a4438"
