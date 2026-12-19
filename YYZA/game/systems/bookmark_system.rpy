@@ -23,6 +23,11 @@ init python:
             renpy.notify("书签记下了。")
             renpy.save_persistent()
 
+    def close_bookmark_system():
+        """关闭书签屏：清掉未提交的输入草稿，避免下次打开残留。"""
+        store.new_bookmark_text = ""
+        renpy.hide_screen("bookmark_system_screen")
+
 
 screen bookmark_system_screen():
     modal True
@@ -97,6 +102,6 @@ screen bookmark_system_screen():
                                     size 14 color "#f3e2bc"
 
     textbutton "关闭":
-        action Hide("bookmark_system_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+        action Function(close_bookmark_system) xalign 0.5 yalign 0.94 text_color "#888" text_size 14
 
-    key "game_menu" action Hide("bookmark_system_screen")
+    key "game_menu" action Function(close_bookmark_system)
