@@ -126,6 +126,13 @@ init python:
         """获取搜索次数（供 L6 收据系统调用）。"""
         return len(store.archive_search_history)
 
+    def archive_close_library():
+        """关闭档案库：清掉搜索输入/检索结果/已检索标记，避免下次打开残留旧结果。"""
+        store.archive_search_input = ""
+        store.archive_search_results = []
+        store.archive_has_searched = False
+        renpy.hide_screen("archive_library")
+
 
 # 🔴 2026-10-03 修「打开档案库必崩/卡死」三连：
 #   ① input value 曾为 ScreenVariableInputValue("")（空变量名）→ 渲染即
@@ -148,7 +155,7 @@ screen archive_library():
     modal True
     zorder 100
 
-    key "game_menu" action Hide("archive_library")
+    key "game_menu" action Function(archive_close_library)
     add Solid("#1a1a1a")
 
     # 顶部栏
@@ -262,12 +269,12 @@ screen archive_library():
         spacing 30
 
         textbutton "关闭":
-            action Hide("archive_library")
+            action Function(archive_close_library)
             text_color "#cdbfa0"
             text_hover_color "#f3e2bc"
 
         textbutton "返回手帐":
-            action Hide("archive_library")
+            action Function(archive_close_library)
             text_color "#cdbfa0"
             text_hover_color "#f3e2bc"
 
