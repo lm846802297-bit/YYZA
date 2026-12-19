@@ -28,6 +28,7 @@ define PREJUDGE_BLOCKS = {
 screen pre_judgment(theater_id, unit, layer):
     modal True
     zorder 250
+    key "K_ESCAPE" action Return(("skip", []))
     # 遮罩（深于剧场，浅于 toast=300）
     add Solid("#0b0e14f2", xysize=(config.screen_width, config.screen_height))
 

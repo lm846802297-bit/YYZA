@@ -34,6 +34,7 @@ define LOCKED_ROOM_TREE = [
 screen choose_h_for_eliminated(opt_text, available_H):
     modal True
     zorder 260
+    key "K_ESCAPE" action Return(("none", None))
     add Solid("#000000ee", xysize=(config.screen_width, config.screen_height))
     frame:
         xalign 0.5
@@ -88,6 +89,7 @@ screen locked_room_tree(unit_key, step, kept):
             spacing 14
 
             if step < len(LOCKED_ROOM_TREE):
+                key "K_ESCAPE" action Return(("skip", ""))
                 $ node = LOCKED_ROOM_TREE[step]
                 # 🔴 2026-09-18 修（第六起渲染级崩溃 · 由 _d7_church_flow_probe 抓出）：
                 #   原写法 text "密室排查 · 第[node.step] 道…"
