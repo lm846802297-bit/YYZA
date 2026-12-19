@@ -87,6 +87,8 @@ init python:
 screen nohu_ending_screen(ending_id=""):
     modal True
     zorder 260
+    # QA110：ESC 等同「（到此为止。）」。
+    key "K_ESCAPE" action Return("close")
 
     add Solid("#000000")
 
@@ -127,6 +129,8 @@ screen nohu_ending_screen(ending_id=""):
 screen nohu_echo_screen():
     modal True
     zorder 255
+    # QA110：本屏由标题界面 renpy.show_screen 叠加打开，关闭必须 Hide；ESC 同「（收回。）」。
+    key "K_ESCAPE" action Hide("nohu_echo_screen")
 
     add Solid("#000000c8")
 
@@ -172,4 +176,6 @@ screen nohu_echo_screen():
             xalign 0.5
             text_size 18
             text_color "#8a8075"
-            action Return("close")
+            ## QA110：原 Return("close") 在 show_screen 叠加层下会结束标题主菜单交互而非摘屏，
+            ## 改为 Hide 对称关闭（与 quick_menu 手帐/工具箱等 overlay 一致）。
+            action Hide("nohu_echo_screen")
