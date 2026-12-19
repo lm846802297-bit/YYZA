@@ -19,6 +19,8 @@
 screen nohu_scene_screen(pid):
     modal True
     zorder 230
+    # QA109：ESC 等同「（离开）」。
+    key "K_ESCAPE" action Return("leave")
 
     $ _site = nohu_site(pid) or {}
     $ _bg = nohu_site_bg(pid)

@@ -730,6 +730,8 @@ label retro_progress_check:
 screen retro_falsify_screen():
     modal True
     zorder 200
+    # QA109：ESC 等同「离开这里」，由调用方按未全清静默处理。
+    key "K_ESCAPE" action Return("proceed")
     add Solid("#0a0a0a") xysize (config.screen_width, config.screen_height)
 
     text "↩ 推翻你的答案":

@@ -81,6 +81,8 @@ init python:
 screen nohu_map_screen():
     modal True
     zorder 240
+    # QA109：ESC 等同「（合上手帐。）」，由脚本层做二次确认防误触。
+    key "K_ESCAPE" action Return("end")
     ## 悬停中那一处的所见（底部脚注行）——屏内变量，⛔ 不写进 store
     default _hov = ""
 

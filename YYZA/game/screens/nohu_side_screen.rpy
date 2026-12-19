@@ -17,6 +17,8 @@
 screen nohu_side_screen():
     modal True
     zorder 235
+    # QA109：ESC 等同「（就到这里，回去。）」。
+    key "K_ESCAPE" action Return("leave")
 
     $ _at = store.nohu_side_at
     $ _np = NOHU_SIDE_NODES.get(_at, {})
