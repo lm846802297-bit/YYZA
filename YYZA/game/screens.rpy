@@ -3776,6 +3776,8 @@ screen investigation_map(day):
 screen evidence_present_screen(scene_id, persons):
     modal True
     zorder 50
+    # QA105：ESC 等同「（收起来）」，避免 modal 屏把 ESC 交给系统游戏菜单。
+    key "K_ESCAPE" action Return(None)
     add "bg_hall"
     add Solid("#00000099")
 
@@ -3866,6 +3868,8 @@ screen evidence_reaction_screen(lines):
 screen evidence_pick_screen(scene_id, person_id):
     modal True
     zorder 55
+    # QA105：ESC 等同「（放回怀里）」，直接收起物证选择层。
+    key "K_ESCAPE" action Hide("evidence_pick_screen")
     add "bg_hall"
     add Solid("#000000e6")
 

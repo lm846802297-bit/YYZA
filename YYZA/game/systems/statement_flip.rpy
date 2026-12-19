@@ -82,6 +82,8 @@ init python:
 screen statement_flip(fid):
     modal True
     zorder 100
+    # QA105：补 ESC 出口，与「不翻 / 合上手帐」同语义（modal 屏原无键盘出口）。
+    key "K_ESCAPE" action Return()
 
     default _sf_data = sf_get(fid)
     default _sf_flipped = False
