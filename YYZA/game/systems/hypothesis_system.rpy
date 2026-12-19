@@ -2295,6 +2295,9 @@ init python:
         _hs_set_mode(None)
         store.hs_chain_link_toast = False
         store.hs_resonance_toast = ""
+        # 残响文本只清显示；hs_resonance_quotes 是已引用历史，不清以保持换卡顺序。
+        store.hs_resonance_text = ""
+        store.hs_resonance_show_timer = 0
         if store.hs_achievement_toast not in _EPILOGUE_ACH_TOKENS:
             store.hs_achievement_toast = ""
         return None
