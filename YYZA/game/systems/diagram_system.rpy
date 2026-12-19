@@ -207,14 +207,19 @@ init python:
             return "mansion_1f"
         return None
 
+    def diagram_reset_selection():
+        """清空图解查看器的临时标注选中态（standalone / 剧情 call 两条入口共用）。"""
+        store.current_diagram_annotation = ""
+        store.current_diagram_linked_clues = []
+        return None
+
     def show_diagram_overlay(diagram_id=None):
         """在对话/推理剧场上方打开图解叠加层。"""
         diagram_id = diagram_id or theater_context_diagram()
         if not diagram_id or not is_diagram_unlocked(diagram_id):
             return False
         store.current_diagram_id = diagram_id
-        store.current_diagram_annotation = ""
-        store.current_diagram_linked_clues = []
+        diagram_reset_selection()
         renpy.show_screen("diagram_viewer", diagram_id, _standalone=True, _tag="diagram_ovl")
         return True
 
@@ -240,6 +245,7 @@ init python:
             diagram_id: 图解ID（如 'mansion_1f', 'mansion_2f', 'dinner_d1'）
         """
         store.current_diagram_id = diagram_id
+        diagram_reset_selection()
         renpy.call_screen("diagram_viewer", diagram_id)
     
     def get_diagram_data(diagram_id):
@@ -344,6 +350,8 @@ screen diagram_viewer(diagram_id, _standalone=False):
     tag diagram_viewer
     zorder 250
     modal True
+    on "show" action Function(diagram_reset_selection)
+    $ _dg_close = [Function(diagram_reset_selection), (Hide("diagram_ovl") if _standalone else Return())]
     
     # 获取图解数据
     $ diagram = get_diagram_data(diagram_id)
@@ -386,7 +394,7 @@ screen diagram_viewer(diagram_id, _standalone=False):
                     text_size 24
                     text_color "#F8FAFC"
                     text_hover_color "#38BDF8"
-                    action (Hide("diagram_ovl") if _standalone else Return())
+                    action _dg_close
             
             # 主内容区（图解 + 图例）
             hbox:
@@ -563,12 +571,10 @@ screen diagram_viewer(diagram_id, _standalone=False):
                                                     text_color "#38BDF8"
                                                     text_hover_color "#F8FAFC"
                                                     action [Function(navigate_to_clue_from_diagram, _cid, _standalone),
+                                                            Function(diagram_reset_selection),
                                                             (Hide("diagram_ovl") if _standalone else Return())]
     
-    if _standalone:
-        key "K_ESCAPE" action Hide("diagram_ovl")
-    else:
-        key "K_ESCAPE" action Return()
+    key "K_ESCAPE" action _dg_close
 
 
 # ============================================================================
