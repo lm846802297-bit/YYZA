@@ -41,6 +41,11 @@ init python:
             return
         store.rc_result = rc_try_complete(store.rc_viewing, list(store.rc_sel))
 
+    def rc_close_panel():
+        """关闭推理链面板：清掉仅由屏内 timer 复位的引导 toast，避免提前关屏后重播。"""
+        store.ll_toast_pending = False
+        return None
+
     def rc_clue_title(cid):
         """线索显示名（注册表优先；⛔ 缺省不回退 cid，避免内部编号上屏）。"""
         info = CLUES.get(cid) or CLUES_H_NEW.get(cid) or {}
@@ -96,7 +101,7 @@ screen reasoning_chain_panel(_script_call=False):
     default _rc_cfg_cache_key = 0
 
     # 剧情入口是 call screen，退出须结束其交互；手帐入口只关自己的浮层。
-    $ _rc_close = Return(None) if _script_call else Hide("reasoning_chain_panel")
+    $ _rc_close = [Function(rc_close_panel), Return(None)] if _script_call else [Function(rc_close_panel), Hide("reasoning_chain_panel")]
     key "K_ESCAPE" action _rc_close
 
     # 🔴 2026-10-03 优化：配置缓存机制
