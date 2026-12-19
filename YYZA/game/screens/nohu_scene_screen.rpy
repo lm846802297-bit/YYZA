@@ -105,6 +105,8 @@ screen nohu_scene_screen(pid):
 screen nohu_closeup_overlay():
     if store.nohu_closeup:
         $ _ncu = store.nohu_closeup
+        # QA112：对齐主线 investigation_closeup_overlay 的 ESC/game_menu 出口，等同「点击任意处继续」。
+        key "K_ESCAPE" action [Function(nohu_close_closeup), Return(True)]
         button:
             xfill True
             yfill True
