@@ -56,6 +56,20 @@ init python:
 # ============================================================================
 # Screen：推理工具箱
 # ============================================================================
+init python:
+    def tb_ui_scale():
+        try:
+            return max(0.75, min(1.75, float(preferences.text_size_scale or 1.0)))
+        except Exception:
+            return 1.0
+
+    def tb_fs(base, minimum=12, maximum=None):
+        _v = int(round(base * tb_ui_scale()))
+        if maximum is not None:
+            _v = min(_v, maximum)
+        return max(minimum, _v)
+
+
 screen toolbox_menu():
     modal True
     # 🔴 2026-10-12 抬 zorder 100 → 250（主人裁定「抽屉关掉后回到手帐」）：
@@ -71,6 +85,17 @@ screen toolbox_menu():
     #   ✅ 与既有层级不冲突：quick_menu 100 ＜ 手帐 200 ＜ 本屏与子屏 250 ＝
     #      假设面板 `screens/hypothesis_ui.rpy` 250（同级，互不同屏出现）。
     zorder 250
+
+    $ _tb_sc = tb_ui_scale()
+    $ _tb_fs_title = tb_fs(28, 22, 44)
+    $ _tb_fs_group = tb_fs(16, 13, 22)
+    $ _tb_fs_icon = tb_fs(20, 16, 28)
+    $ _tb_fs_item = tb_fs(18, 14, 26)
+    $ _tb_fs_close = tb_fs(16, 13, 22)
+    $ _tb_frame_w = 640 if _tb_sc <= 1.0 else int(round(640 + 80 * min((_tb_sc - 1.0) / 0.75, 1.0)))
+    $ _tb_frame_h = 560
+    $ _tb_view_w = 552 if _tb_sc <= 1.0 else _tb_frame_w - 88
+    $ _tb_view_h = 380 if _tb_sc <= 1.0 else int(round(380 - 24 * min((_tb_sc - 1.0) / 0.75, 1.0)))
 
     # 🔴 2026-10-12 m01331 加（主人授权「逐项处理上面 2/4/5/7」之 ⑦）：
     #   本屏是 `modal True`，而它自己**没有任何 ESC 出口**——screen 级 `key`
@@ -110,8 +135,8 @@ screen toolbox_menu():
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 640
-        ysize 560
+        xsize _tb_frame_w
+        ysize _tb_frame_h
         background "#2a2520"
         padding (35, 35, 35, 35)
 
@@ -123,8 +148,8 @@ screen toolbox_menu():
                 spacing 10
                 xalign 0.5
 
-                text "✦" size 28 color "#b8924a"
-                text "手帐 · 抽屉" size 28 color "#cdbfa0" bold True
+                text "✦" size _tb_fs_title color "#b8924a"
+                text "手帐 · 抽屉" size _tb_fs_title color "#cdbfa0" bold True
 
             # 装饰线
             add "#b8924a" xalign 0.5 yalign 0.13 xsize 400 ysize 1
@@ -134,8 +159,8 @@ screen toolbox_menu():
             # 可滚动内容区（viewport，2026-10-11 修溢出：内容约 830px > 可用 490px）
             viewport:
                 id "tb_viewport"
-                xsize 552
-                ysize 380
+                xsize _tb_view_w
+                ysize _tb_view_h
                 mousewheel True
                 draggable True
                 # 2026-10-25：重排成 6 组后内容约 830px > 视口 380px，只有滚轮/拖拽没有「下面还有」的
@@ -148,7 +173,7 @@ screen toolbox_menu():
                     # 🔴 2026-10-25 重排：按钮按 6 组玩家语汇归类（推理工具 / 证据与卷宗 / 审讯与感知 /
                     #   追查真相 / 时间与记忆 / 周目与剧场）。只换位置，action 参数与撤下说明注释原样迁移。
 
-                    text "▎推理工具" size 16 color "#8b7355":
+                    text "▎推理工具" size _tb_fs_group color "#8b7355":
                         xalign 0
                         yoffset -5
 
@@ -169,8 +194,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "档案库 · 搜索线索" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "档案库 · 搜索线索" size _tb_fs_item color "#cdbfa0"
 
                         if tb_sys_ready("fill_blank_puzzle"):
                             button:
@@ -184,8 +209,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "填空推理拼图" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "填空推理拼图" size _tb_fs_item color "#cdbfa0"
 
                         if tb_sys_ready("contradiction_match"):
                             button:
@@ -199,8 +224,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "双证矛盾指认" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "双证矛盾指认" size _tb_fs_item color "#cdbfa0"
 
                         if stepwise_quiz_ready():
                             button:
@@ -214,8 +239,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "阶梯式推理提问" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "阶梯式推理提问" size _tb_fs_item color "#cdbfa0"
 
                         if week_count >= 3 and grad_review_available:
                             button:
@@ -229,8 +254,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
     
-                                    text "▸" size 20 color "#8b7355"
-                                    text "毕业考试 · 三条规则" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "毕业考试 · 三条规则" size _tb_fs_item color "#cdbfa0"
 
                         # 暂不接入叠图占位页：没有拖拽或剧情触发逻辑，示例文字也不是本作案情。
 
@@ -246,8 +271,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "搭档推理纠错" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "搭档推理纠错" size _tb_fs_item color "#cdbfa0"
 
                         button:
                             action ShowTransient("tips_archive_screen", _zorder=250)
@@ -260,8 +285,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "提示档案" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "提示档案" size _tb_fs_item color "#cdbfa0"
 
                         # [2026-10-02 隐藏] 棋盘推理——generic 样例（管家/女仆站位），本作不是棋盘推演玩法，
                         # 真推理由六层演说+Flag承载；对照圣经判定不接，从工具箱撤出，文件保留备查。
@@ -271,7 +296,7 @@ screen toolbox_menu():
 
                     null height 15
 
-                    text "▎证据与卷宗" size 16 color "#8b7355":
+                    text "▎证据与卷宗" size _tb_fs_group color "#8b7355":
                         xalign 0
                         yoffset -5
 
@@ -292,8 +317,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "线索组合台" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "线索组合台" size _tb_fs_item color "#cdbfa0"
 
                         button:
                             action ShowTransient("bookmark_system_screen", _zorder=250)
@@ -306,8 +331,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "三色书签标注" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "三色书签标注" size _tb_fs_item color "#cdbfa0"
 
                         if triple_verify_review_ready():
                             button:
@@ -322,8 +347,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "三人成组 · 摆三句铁证" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "三人成组 · 摆三句铁证" size _tb_fs_item color "#cdbfa0"
 
                         if letter_office_entries():
                             button:
@@ -337,8 +362,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "侦探信箱 · 已读来信" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "侦探信箱 · 已读来信" size _tb_fs_item color "#cdbfa0"
 
                         if false_clue_review_ready():
                             button:
@@ -353,8 +378,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "假线索标记 · 错误前提" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "假线索标记 · 错误前提" size _tb_fs_item color "#cdbfa0"
 
                         if evidence_chain_entries():
                             button:
@@ -368,8 +393,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "物证 · 前后对照" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "物证 · 前后对照" size _tb_fs_item color "#cdbfa0"
 
                         button:
                             action ShowTransient("color_coded_clues_screen", _zorder=250)
@@ -382,8 +407,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "分色线索 · 归类" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "分色线索 · 归类" size _tb_fs_item color "#cdbfa0"
 
                         # [2026-10-02 隐藏] 关键词×谜配对——generic 假说（丝线锁门/冰锥凶器），与本作"密室根本不存在、
                         # 备用钥匙+撒灰"的真相正面冲突；对照圣经判定不接，撤出，文件保留备查。
@@ -406,7 +431,7 @@ screen toolbox_menu():
 
                     null height 15
 
-                    text "▎审讯与感知" size 16 color "#8b7355":
+                    text "▎审讯与感知" size _tb_fs_group color "#8b7355":
                         xalign 0
                         yoffset -5
 
@@ -428,8 +453,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "微表情审讯" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "微表情审讯" size _tb_fs_item color "#cdbfa0"
 
                         if tb_sys_ready("audio_reasoning_screen"):
                             button:
@@ -443,8 +468,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "听觉推理片段" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "听觉推理片段" size _tb_fs_item color "#cdbfa0"
 
                         if tb_sys_ready("identity_deduction_screen"):
                             button:
@@ -458,8 +483,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "身份交叉推断" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "身份交叉推断" size _tb_fs_item color "#cdbfa0"
 
                         if testimony_review_entries():
                             button:
@@ -473,8 +498,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "证词回看" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "证词回看" size _tb_fs_item color "#cdbfa0"
 
                         if has("R09"):
                             button:
@@ -488,8 +513,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "他在撒谎 · 拍桌反驳" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "他在撒谎 · 拍桌反驳" size _tb_fs_item color "#cdbfa0"
 
                         button:
                             action Function(say_monologue, "new_clue")
@@ -502,8 +527,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "内心独白 · 软提示" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "内心独白 · 软提示" size _tb_fs_item color "#cdbfa0"
 
                         # [2026-10-25 移除] 证词交叉验证——原为 `NullAction()` + `sensitive False` 的灰字
                         #   「（暂未开放）」占位。它等于向玩家点明「这里本该有内容而缺」= 暴露缺口
@@ -550,7 +575,7 @@ screen toolbox_menu():
 
                     null height 15
 
-                    text "▎追查真相" size 16 color "#8b7355":
+                    text "▎追查真相" size _tb_fs_group color "#8b7355":
                         xalign 0
                         yoffset -5
 
@@ -571,8 +596,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "国名系列 · 十部" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "国名系列 · 十部" size _tb_fs_item color "#cdbfa0"
 
                         if cognitive_filter_hotspots(current_filter_scene):
                             button:
@@ -586,8 +611,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "换一种眼光 · 场景调查" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "换一种眼光 · 场景调查" size _tb_fs_item color "#cdbfa0"
 
                         button:
                             # 🔴 2026-10-10 激活：思维内阁由「暂未开放」改为**可用**。
@@ -604,13 +629,13 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
+                                text "▸" size _tb_fs_icon color "#8b7355"
                                 # ⛔ 四不：⛔ 不写「R钥匙」「内化」等机制词，改玩家能懂的文案
                                 # 2026-11-07 名词与底栏按钮、屏内标题统一为「伏笔日志」
                                 # 同日再收：砍掉「· 此刻最想知道什么」——那是 10-10 的旧命名，
                                 #   挂在「伏笔日志」后面读来偏长；屏内副标题已承担说明职责，
                                 #   入口再带一个问句，等条目读旧后会变成没人应答的邀请。
-                                text "伏笔日志" size 18 color "#cdbfa0"
+                                text "伏笔日志" size _tb_fs_item color "#cdbfa0"
 
                         button:
                             action ShowTransient("story_flowchart_screen", _zorder=251)
@@ -623,8 +648,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "读法轨迹 · 你走过的路" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "读法轨迹 · 你走过的路" size _tb_fs_item color "#cdbfa0"
 
                         if tr_available():
                             button:
@@ -638,8 +663,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "时间线排序 · 事件重建" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "时间线排序 · 事件重建" size _tb_fs_item color "#cdbfa0"
 
                         # 多视点演示未接入剧情，保留原型，不在抽屉暴露示例。
 
@@ -655,8 +680,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "死亡现场回溯" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "死亡现场回溯" size _tb_fs_item color "#cdbfa0"
 
                         # [2026-10-03 恢复] 海龟汤·对 U 谜团提问——题库已换本作真实 U（U11 时间轴空白/
                         # U14 黑色旅行包/U01 痛哭过度/U07 歪斜肖像画），是/否/无关/无法回答四态，
@@ -672,8 +697,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "海龟汤 · 对未解之物提问" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "海龟汤 · 对未解之物提问" size _tb_fs_item color "#cdbfa0"
 
                         # [2026-12-19 隐藏] 手机聊天·实时对话（chat_dialogue_screen）——旧原型留下的通用样例
                         #   （CHAT_MESSAGES 硬编六句、灵感来自《流言侦探》、设计报告标 L0 未接入），
@@ -710,8 +735,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "翻到未解之物" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "翻到未解之物" size _tb_fs_item color "#cdbfa0"
 
                         # [2026-10-02 隐藏] 客观日志——硬编 generic 时间线（22:15门房/23:00炉火熄灭），与本作死亡推定
                         # 深夜3:00-3:30 不符；本作没有门房登记/炉火记录玩法，对照圣经判定不接，撤出，文件保留备查。
@@ -753,7 +778,7 @@ screen toolbox_menu():
 
                     null height 15
 
-                    text "▎时间与记忆" size 16 color "#8b7355":
+                    text "▎时间与记忆" size _tb_fs_group color "#8b7355":
                         xalign 0
                         yoffset -5
 
@@ -791,8 +816,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "科学/灵异 视角切换" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "科学/灵异 视角切换" size _tb_fs_item color "#cdbfa0"
 
                         # [2026-10-02 隐藏] NPC日程表——只有管家一条 generic 排班（早8厨房/晚10偷打电话），
                         # 本作时间已由死亡推定深夜3:00-3:30/不在场证明时间线承载；对照圣经判定不接，撤出，文件保留备查。
@@ -821,7 +846,7 @@ screen toolbox_menu():
 
                     null height 15
 
-                    text "▎周目与剧场" size 16 color "#8b7355":
+                    text "▎周目与剧场" size _tb_fs_group color "#8b7355":
                         xalign 0
                         yoffset -5
 
@@ -843,8 +868,8 @@ screen toolbox_menu():
                                     spacing 12
                                     xalign 0
 
-                                    text "▸" size 20 color "#8b7355"
-                                    text "对话室 · 当面说破" size 18 color "#cdbfa0"
+                                    text "▸" size _tb_fs_icon color "#8b7355"
+                                    text "对话室 · 当面说破" size _tb_fs_item color "#cdbfa0"
 
                         button:
                             action ShowTransient("achievement_system_screen", _zorder=250)
@@ -857,8 +882,8 @@ screen toolbox_menu():
                                 spacing 12
                                 xalign 0
 
-                                text "▸" size 20 color "#8b7355"
-                                text "成就" size 18 color "#cdbfa0"
+                                text "▸" size _tb_fs_icon color "#8b7355"
+                                text "成就" size _tb_fs_item color "#cdbfa0"
 
                         # ⛔ 2026-10-06 反剧透门控：「推翻你的答案」(RETRO) 是二周目专属元推理系统。
                         #   原按钮无条件显示，玩家一周目开局就能点开——面板直接写着「你以为案子结束了？」、
@@ -987,4 +1012,4 @@ screen toolbox_menu():
                 action Hide("toolbox_menu")
                 xalign 0.5
                 text_color "#888"
-                text_size 16
+                text_size _tb_fs_close
