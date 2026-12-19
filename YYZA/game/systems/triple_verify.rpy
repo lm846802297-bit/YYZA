@@ -119,7 +119,8 @@ init python:
 screen triple_verify_screen(review=False):
     modal True
     zorder 100
-    $ _close = Function(close_triple_verify_review) if review else Return()
+    on "show" action Function(reset_verify_slots)
+    $ _close = Function(close_triple_verify_review) if review else [Function(reset_verify_slots), Return()]
     key "game_menu" action _close
     add Solid("#1a1a1a")
 
