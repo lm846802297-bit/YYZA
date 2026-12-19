@@ -28,7 +28,7 @@ screen quant_panel():
     default _qr_show_source = False
     modal True
     zorder 260
-    key "K_ESCAPE" action Hide("quant_panel")
+    key "K_ESCAPE" action Function(qr_close_panel)
 
     frame:
         xalign 0.5
@@ -107,4 +107,4 @@ screen quant_panel():
                             color "#8a8075"
 
             textbutton "关闭":
-                action Hide("quant_panel")
+                action Function(qr_close_panel)

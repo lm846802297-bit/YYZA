@@ -268,3 +268,10 @@ init python:
             store.qr_reply = ""
             return
         store.qr_reply = quant_attempt(store.qr_sel, getattr(store, "qr_input", ""))
+
+    def qr_close_panel():
+        """关闭填数面板：清空选中/输入/回执，避免下次打开残留上轮会话。"""
+        store.qr_sel = ""
+        store.qr_input = ""
+        store.qr_reply = ""
+        renpy.hide_screen("quant_panel")
