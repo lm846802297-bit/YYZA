@@ -3777,7 +3777,9 @@ screen evidence_present_screen(scene_id, persons):
     modal True
     zorder 50
     # QA105：ESC 等同「（收起来）」，避免 modal 屏把 ESC 交给系统游戏菜单。
-    key "K_ESCAPE" action Return(None)
+    # QA111：若正在读出示物证后的反应（evidence_reaction_pending），ESC 先等同「继续」清掉反应，
+    # 不直接关掉父屏——否则 pending 残留，下次打开本屏会闪回上一段口供。
+    key "K_ESCAPE" action (SetVariable("evidence_reaction_pending", None) if evidence_reaction_pending else Return(None))
     add "bg_hall"
     add Solid("#00000099")
 
