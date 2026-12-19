@@ -68,6 +68,8 @@ screen rt_entry():
     tag rt_entry
     zorder 250          # 与 memory_recon_panel / retrial_panel 同层（250）
     modal True
+    # QA108：ESC 等同「×」关闭列表。
+    key "K_ESCAPE" action Hide("rt_entry")
 
     $ _avail = rt_available_ids() or []
     $ _has_any = len(_avail) > 0

@@ -63,6 +63,8 @@ default persistent.found_dual_differences = []
 screen dual_version_compare_screen():
     modal True
     zorder 250
+    # QA108：ESC 等同「关闭」（Show 叠加层，用 Hide）。
+    key "K_ESCAPE" action Hide("dual_version_compare_screen")
 
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
 

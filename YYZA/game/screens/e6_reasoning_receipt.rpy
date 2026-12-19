@@ -183,6 +183,8 @@ screen elimination_trace_screen():
     # 明细叠在收据上方，不占用其 menu tag。
     zorder 10
     modal True
+    # QA108：ESC 等同「返回」（Hide 本明细层）。
+    key "K_ESCAPE" action Hide("elimination_trace_screen")
     
     add "gui/overlay/confirm.png"
     
@@ -296,6 +298,8 @@ screen godel_proof_screen():
     # 明细叠在收据上方，不占用其 menu tag。
     zorder 10
     modal True
+    # QA108：ESC 等同「返回」（Hide 本明细层）。
+    key "K_ESCAPE" action Hide("godel_proof_screen")
     
     add "gui/overlay/confirm.png"
     

@@ -142,6 +142,8 @@ init python:
 screen family_tree_screen():
     modal True
     zorder 250
+    # QA108：ESC 等同「合上」（Show 叠加层，用 Hide）。
+    key "K_ESCAPE" action Hide("family_tree_screen")
 
     # C-9 主动指认：玩家已主动指认的节点 id 集（持有 reveal_h 后点击揭名）。
     # ⛔ 唯一 persistent 写入；跨屏/跨存档持久（指认一次，此后家谱恒显名）。
