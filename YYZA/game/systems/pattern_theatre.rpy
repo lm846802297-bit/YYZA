@@ -899,6 +899,8 @@ screen pattern_theatre_act3_full_screen():
                         at pattern_stamp_drop
 
     if _done:
+        # QA113：完成全部逐条点开后，ESC 等同「合上这一页」；未完成时不提供跳过出口。
+        key "K_ESCAPE" action Return(True)
         textbutton "合上这一页":
             id "pattern_finish"
             xalign 0.5

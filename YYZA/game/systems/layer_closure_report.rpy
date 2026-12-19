@@ -150,6 +150,9 @@ screen closure_report_screen(layer_key):
     $ _cr_fields = report["fields"]
     $ _cr_post = report.get("post_text", "")
 
+    # QA113：ESC 等同「再想想」（Return("cancel")，不提交）。
+    key "K_ESCAPE" action Return("cancel")
+
     # 黑色半透明背景
     add Solid("#000000dd", xysize=(config.screen_width, config.screen_height))
 

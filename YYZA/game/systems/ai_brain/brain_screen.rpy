@@ -52,6 +52,9 @@ screen ai_chat_screen(char):
     tag menu
     zorder 500
 
+    # QA113：ESC 等同「离开」，正常关闭会话。
+    key "K_ESCAPE" action Return()
+
     default _ab_vadj = _AIRuntime.vadj
     default _ab_first = True
 

@@ -15,6 +15,9 @@ screen ai_character_select():
     tag menu
     zorder 500
 
+    # QA113：ESC 等同「取消，继续搜查」。
+    key "K_ESCAPE" action Return(None)
+
     # 半透明遮罩
     add Solid("#101018CC")
 
