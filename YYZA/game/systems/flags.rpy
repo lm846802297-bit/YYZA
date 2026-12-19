@@ -981,10 +981,17 @@ init python:
         #   ⇒ 短句仍走 notify（保留"点了就弹、不打断探索"的手感，⛔ 不改 70 条既有体感）；
         #     长句走 renpy.say 进对话流（玩家点击推进，无时长上限）。
         if narration and len(narration) > 60:
-            try:
-                renpy.say(None, narration)
-            except Exception:
-                renpy.notify(narration)   # 兜底：不可交互上下文退回原行为
+            # QA104：本函数由勘验屏按钮（screen action）调用，此时 context.interacting
+            #   已为 True，renpy.say 会触发「Cannot start an interaction in the middle
+            #   of an interaction」并被兜底吞成 notify（超长旁白仍只显示 3.25s）。
+            #   交互中改用轻量长文弹层（可点「收起」/ESC 读完）；脚本调用保持原对白流。
+            if renpy.game.context().interacting:
+                renpy.show_screen("monologue_overlay", msg=narration, heading="现场记录")
+            else:
+                try:
+                    renpy.say(None, narration)
+                except Exception:
+                    renpy.notify(narration)   # 兜底：不可交互上下文退回原行为
         else:
             renpy.notify(narration)
         # 可选：静默投放 U 类线索（玩家主动探索获取路径；add_clue 幂等）

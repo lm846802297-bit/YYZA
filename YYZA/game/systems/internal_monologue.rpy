@@ -91,8 +91,8 @@ init python:
 # ============================================================================
 # Screen：内心独白弹窗（轻量提示）
 # ============================================================================
-screen monologue_overlay(msg=""):
-    """内心独白弹层（QA103：在 screen action 交互中替代 renpy.say 防嵌套交互异常）。"""
+screen monologue_overlay(msg="", heading="✦ 内心独白"):
+    """内心独白/现场长文弹层（QA103/QA104：在 screen action 交互中替代 renpy.say 防嵌套交互异常）。"""
     modal True
     zorder 260
     key "K_ESCAPE" action Hide("monologue_overlay")
@@ -108,7 +108,7 @@ screen monologue_overlay(msg=""):
 
         vbox:
             spacing 16
-            text "✦ 内心独白" size 24 color "#cdbfa0" bold True
+            text heading size 24 color "#cdbfa0" bold True
             add Solid("#8b7355") xsize 608 ysize 1
             text msg:
                 substitute False
