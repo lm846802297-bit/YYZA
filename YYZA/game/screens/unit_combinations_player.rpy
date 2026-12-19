@@ -21,10 +21,30 @@ init -1 python:
         "bg_highlight": "#2a2620",
     }
 
+init python:
+    def uc_ui_scale():
+        try:
+            return max(0.75, min(1.75, float(preferences.text_size_scale or 1.0)))
+        except Exception:
+            return 1.0
+
+    def uc_fs(base, minimum=10, maximum=None):
+        _v = int(round(base * uc_ui_scale()))
+        if maximum is not None:
+            _v = min(_v, maximum)
+        return max(minimum, _v)
+
+
 screen unit_combinations_player(_as_overlay=False):
     tag combo
     modal True
     zorder 330
+
+    $ _uc_sc = uc_ui_scale()
+    $ _uc_g = max(0.0, min(1.0, (_uc_sc - 1.0) / 0.75))
+    $ _uc_vp_h = 500 if _uc_sc <= 1.0 else int(round(500 - 100 * _uc_g))
+    $ _uc_detail_w = 500 if _uc_sc <= 1.0 else int(round(500 + 160 * _uc_g))
+    $ _uc_gap = 6 if _uc_sc <= 1.0 else 8
 
     default _tab = getattr(store, "_uc_tab", "pair")  # pair / triple / quad
     default _sel = getattr(store, "_uc_sel", None)
@@ -38,30 +58,30 @@ screen unit_combinations_player(_as_overlay=False):
     vbox:
         xalign 0.5
         yalign 0.02
-        spacing 6
+        spacing _uc_gap
 
         # -- 标题 --
-        text "谁和谁能搭伙作案" size 24 color COMBO_COLORS["title"] xalign 0.5
-        text "把所有可能的搭伙组合列出来，看哪些能解释这全部七起命案。" size 13 color COMBO_COLORS["sub"] xalign 0.5
+        text "谁和谁能搭伙作案" size uc_fs(24, 18, 38) color COMBO_COLORS["title"] xalign 0.5
+        text "把所有可能的搭伙组合列出来，看哪些能解释这全部七起命案。" size uc_fs(13, 10, 18) color COMBO_COLORS["sub"] xalign 0.5
 
         # -- 标签页 --
         hbox:
             xalign 0.5
             spacing 8
             textbutton "二人组":
-                text_size 14
+                text_size uc_fs(14, 11, 21)
                 background Solid("#8f6f3b" if _tab == "pair" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "pair" else "#5c6470")
                 hover_background Solid("#3a342a")
                 action SetScreenVariable("_tab", "pair")
             textbutton "三人组":
-                text_size 14
+                text_size uc_fs(14, 11, 21)
                 background Solid("#8f6f3b" if _tab == "triple" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "triple" else "#5c6470")
                 hover_background Solid("#3a342a")
                 action SetScreenVariable("_tab", "triple")
             textbutton "四人组":
-                text_size 14
+                text_size uc_fs(14, 11, 21)
                 background Solid("#8f6f3b" if _tab == "quad" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "quad" else "#5c6470")
                 hover_background Solid("#3a342a")
@@ -70,14 +90,17 @@ screen unit_combinations_player(_as_overlay=False):
         # -- 内容区 --
         viewport:
             xalign 0.5
-            ymaximum 0.6
+            if _uc_sc <= 1.0:
+                ymaximum 0.6
+            else:
+                ysize _uc_vp_h
             mousewheel True
             scrollbars "vertical"
             vbox:
                 spacing 4
 
                 if _tab == "pair":
-                    text "能解释全部七起命案的二人组" size 14 color "#c9b98a" xalign 0.5
+                    text "能解释全部七起命案的二人组" size uc_fs(14, 11, 21) color "#c9b98a" xalign 0.5
                     for i, combo in enumerate(COMBO_PAIRS_7, 1):
                         $ name_a = COMBO_NAMES.get(combo[0], "某人")
                         $ name_b = COMBO_NAMES.get(combo[1], "某人")
@@ -90,20 +113,20 @@ screen unit_combinations_player(_as_overlay=False):
                             hbox:
                                 spacing 8
                                 text str(i):
-                                    size 13
+                                    size uc_fs(13, 10, 18)
                                     color "#5c6470"
                                     xminimum 24
                                 text (name_a + " × " + name_b):
-                                    size 15
+                                    size uc_fs(15, 11, 22)
                                     color COMBO_COLORS["pair"]
                                     xfill True
                                 text "全解释":
-                                    size 11
+                                    size uc_fs(11, 10, 17)
                                     color "#5c6470"
 
                 elif _tab == "triple":
-                    text "少了谁也照样成立的三人组" size 14 color "#c9b98a" xalign 0.5
-                    text "两个主力，再加一个宫古打配合" size 11 color "#9a8f78" xalign 0.5
+                    text "少了谁也照样成立的三人组" size uc_fs(14, 11, 21) color "#c9b98a" xalign 0.5
+                    text "两个主力，再加一个宫古打配合" size uc_fs(11, 10, 17) color "#9a8f78" xalign 0.5
                     for i, combo in enumerate(COMBO_TRIPLES_ROBUST, 1):
                         $ name_a = COMBO_NAMES.get(combo[0], "某人")
                         $ name_b = COMBO_NAMES.get(combo[1], "某人")
@@ -117,20 +140,20 @@ screen unit_combinations_player(_as_overlay=False):
                             hbox:
                                 spacing 8
                                 text str(i):
-                                    size 13
+                                    size uc_fs(13, 10, 18)
                                     color "#5c6470"
                                     xminimum 24
                                 text (name_a + " × " + name_b + " × " + name_c):
-                                    size 15
+                                    size uc_fs(15, 11, 22)
                                     color COMBO_COLORS["triple"]
                                     xfill True
                                 text "少一个也行":
-                                    size 11
+                                    size uc_fs(11, 10, 17)
                                     color "#5c6470"
 
                 elif _tab == "quad":
-                    text "能解释全部命案的四人组" size 14 color "#c9b98a" xalign 0.5
-                    text "日纱始终在场，其余三人配合" size 11 color "#9a8f78" xalign 0.5
+                    text "能解释全部命案的四人组" size uc_fs(14, 11, 21) color "#c9b98a" xalign 0.5
+                    text "日纱始终在场，其余三人配合" size uc_fs(11, 10, 17) color "#9a8f78" xalign 0.5
                     for i, combo in enumerate(COMBO_QUADS_ROBUST, 1):
                         $ name_a = COMBO_NAMES.get(combo[0], "某人")
                         $ name_b = COMBO_NAMES.get(combo[1], "某人")
@@ -145,62 +168,62 @@ screen unit_combinations_player(_as_overlay=False):
                             hbox:
                                 spacing 8
                                 text str(i):
-                                    size 13
+                                    size uc_fs(13, 10, 18)
                                     color "#5c6470"
                                     xminimum 24
                                 text (name_a + " × " + name_b + " × " + name_c + " × " + name_d):
-                                    size 14
+                                    size uc_fs(14, 11, 21)
                                     color COMBO_COLORS["quad"]
                                     xfill True
                                 text "稳当":
-                                    size 11
+                                    size uc_fs(11, 10, 17)
                                     color "#5c6470"
 
         # -- 选中详情 --
         if _sel:
             frame:
                 xalign 0.5
-                xminimum 500
+                xminimum _uc_detail_w
                 background Solid("#1d2129f2")
                 padding (16, 12)
                 vbox:
-                    spacing 6
+                    spacing _uc_gap
                     if _tab == "pair":
-                        text "二人组详情" size 14 color "#e8ddc8" xalign 0.5
+                        text "二人组详情" size uc_fs(14, 11, 21) color "#e8ddc8" xalign 0.5
                         $ text = COMBO_NAMES.get(_sel[0], "某人") + " × " + COMBO_NAMES.get(_sel[1], "某人")
                         text text:
-                            size 18
+                            size uc_fs(18, 13, 26)
                             color COMBO_COLORS["pair"]
                             xalign 0.5
-                        text "能解释这七起命案的全部" size 12 color "#9a8f78" xalign 0.5
-                        text "两人合伙，一人顶不上时另一人能补上" size 11 color "#9a8f78" xalign 0.5
+                        text "能解释这七起命案的全部" size uc_fs(12, 10, 18) color "#9a8f78" xalign 0.5
+                        text "两人合伙，一人顶不上时另一人能补上" size uc_fs(11, 10, 17) color "#9a8f78" xalign 0.5
 
                     elif _tab == "triple":
-                        text "三人组详情" size 14 color "#e8ddc8" xalign 0.5
+                        text "三人组详情" size uc_fs(14, 11, 21) color "#e8ddc8" xalign 0.5
                         $ text = COMBO_NAMES.get(_sel[0], "某人") + " × " + COMBO_NAMES.get(_sel[1], "某人") + " × " + COMBO_NAMES.get(_sel[2], "某人")
                         text text:
-                            size 18
+                            size uc_fs(18, 13, 26)
                             color COMBO_COLORS["triple"]
                             xalign 0.5
-                        text "少了他们当中任何一个人，剩下两个也照样能解释全部命案" size 12 color "#9a8f78" xalign 0.5
-                        text "两个主力，再加一个宫古打配合" size 11 color "#9a8f78" xalign 0.5
-                        text "两人合伙，另有一人被蒙在鼓里帮忙打掩护" size 11 color "#9a8f78" xalign 0.5
+                        text "少了他们当中任何一个人，剩下两个也照样能解释全部命案" size uc_fs(12, 10, 18) color "#9a8f78" xalign 0.5
+                        text "两个主力，再加一个宫古打配合" size uc_fs(11, 10, 17) color "#9a8f78" xalign 0.5
+                        text "两人合伙，另有一人被蒙在鼓里帮忙打掩护" size uc_fs(11, 10, 17) color "#9a8f78" xalign 0.5
 
                     elif _tab == "quad":
-                        text "四人组详情" size 14 color "#e8ddc8" xalign 0.5
+                        text "四人组详情" size uc_fs(14, 11, 21) color "#e8ddc8" xalign 0.5
                         $ text = COMBO_NAMES.get(_sel[0], "某人") + " × " + COMBO_NAMES.get(_sel[1], "某人") + " × " + COMBO_NAMES.get(_sel[2], "某人") + " × " + COMBO_NAMES.get(_sel[3], "某人")
                         text text:
-                            size 18
+                            size uc_fs(18, 13, 26)
                             color COMBO_COLORS["quad"]
                             xalign 0.5
-                        text "很稳当：动一两个人，整套说法也塌不了" size 12 color "#9a8f78" xalign 0.5
-                        text "日纱始终在场，其余三人配合" size 11 color "#9a8f78" xalign 0.5
-                        text "靠的是四次看见「日纱」时，她的样子都不一样" size 11 color "#9a8f78" xalign 0.5
+                        text "很稳当：动一两个人，整套说法也塌不了" size uc_fs(12, 10, 18) color "#9a8f78" xalign 0.5
+                        text "日纱始终在场，其余三人配合" size uc_fs(11, 10, 17) color "#9a8f78" xalign 0.5
+                        text "靠的是四次看见「日纱」时，她的样子都不一样" size uc_fs(11, 10, 17) color "#9a8f78" xalign 0.5
 
         # -- 关闭 --
         textbutton "关闭":
             xalign 0.5
-            text_size 15
+            text_size uc_fs(15, 11, 22)
             text_color "#e8ddc8"
             text_hover_color "#ffffff"
             action (Hide("combo") if _as_overlay else [Hide("combo"), Return(True)])

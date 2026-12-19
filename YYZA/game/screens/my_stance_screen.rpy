@@ -11,9 +11,29 @@
 # 纪律：纯只读、不写任何状态、不影响层门；无记录时对应区块整段不显示（零分母）。
 # ============================================================================
 
+init python:
+    def ms_ui_scale():
+        try:
+            return max(0.75, min(1.75, float(preferences.text_size_scale or 1.0)))
+        except Exception:
+            return 1.0
+
+    def ms_fs(base, minimum=10, maximum=None):
+        _v = int(round(base * ms_ui_scale()))
+        if maximum is not None:
+            _v = min(_v, maximum)
+        return max(minimum, _v)
+
+
 screen my_stance_screen():
     modal True
     zorder 250
+
+    $ _ms_sc = ms_ui_scale()
+    $ _ms_g = max(0.0, min(1.0, (_ms_sc - 1.0) / 0.75))
+    $ _ms_frame_w = 720 if _ms_sc <= 1.0 else int(round(720 + 260 * _ms_g))
+    $ _ms_frame_h = 600 if _ms_sc <= 1.0 else int(round(600 + 240 * _ms_g))
+    $ _ms_sep_w = 560 if _ms_sc <= 1.0 else int(round(560 + 220 * _ms_g))
     # QA106：ESC 等同「合上」。
     key "K_ESCAPE" action Hide("my_stance_screen")
     add Solid("#050303", xysize=(config.screen_width, config.screen_height))
@@ -21,8 +41,8 @@ screen my_stance_screen():
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 720
-        ysize 600
+        xsize _ms_frame_w
+        ysize _ms_frame_h
         background "#0d0b08"
         padding (36, 28, 36, 28)
 
@@ -35,18 +55,18 @@ screen my_stance_screen():
                 xalign 0.5
 
                 text "我的结案簿":
-                    size 28
+                    size ms_fs(28, 22, 42)
                     color "#f3e2bc"
                     bold True
                     xalign 0.5
 
                 text "（你一路上做过的判断。随时回看——它不评对错，结局也会再见到。）":
-                    size 12
+                    size ms_fs(12, 11, 18)
                     color "#6b5d48"
                     xalign 0.5
 
                 null height 8
-                add Solid("#b8924a", xsize=560, ysize=1):
+                add Solid("#b8924a", xsize=_ms_sep_w, ysize=1):
                     xalign 0.5
 
                 # 我写下的结案文书（persistent.closure_history，纯只读回看）
@@ -57,24 +77,24 @@ screen my_stance_screen():
                     $ _cs_latest = {}
                     $ _cs_latest.update({rec["layer"]: rec for rec in persistent.closure_history})
                     text "我写下的结案文书：":
-                        size 18
+                        size ms_fs(18, 14, 28)
                         color "#cdbfa0"
                         bold True
                         xalign 0.5
                     for rec in _cs_latest.values():
                         $ _r = CLOSURE_REPORT_DATA.get(rec["layer"], {})
                         text "[_r.get('title','')]":
-                            size 13
+                            size ms_fs(13, 11, 19)
                             color "#8b7355"
                             xalign 0.5
                         for f in _r.get("fields", []):
                             $ _v = rec.get("answers", {}).get(f["key"], "")
                             text "    · [f['label']]：[_v]":
-                                size 12
+                                size ms_fs(12, 11, 18)
                                 color "#aaa"
                         if rec.get("reserve"):
                             text "    （附保留意见）":
-                                size 11
+                                size ms_fs(11, 10, 17)
                                 color "#c08060"
                         null height 6
 
@@ -84,11 +104,11 @@ screen my_stance_screen():
                         xalign 0.5
                         spacing 18
                         text "[row[0]]":
-                            size 15
+                            size ms_fs(15, 12, 23)
                             color "#cdbfa0"
                             xalign 0.0
                         text "[row[1]]":
-                            size 16
+                            size ms_fs(16, 12, 24)
                             color "#f5e6c8"
                             bold True
                             xalign 1.0
@@ -97,16 +117,16 @@ screen my_stance_screen():
                 $ _pj = e6_receipt_prejudgment_details()
                 if _pj:
                     null height 6
-                    add Solid("#3a3530", xsize=560, ysize=1):
+                    add Solid("#3a3530", xsize=_ms_sep_w, ysize=1):
                         xalign 0.5
                     text "—— 你开演前先猜过什么 ——":
-                        size 13
+                        size ms_fs(13, 11, 19)
                         color "#8b7355"
                         xalign 0.5
                     for p in _pj:
                         $ _pj_line = "、".join(p["blocks"])
                         text "灯亮之前：[_pj_line]":
-                            size 13
+                            size ms_fs(13, 11, 19)
                             color "#cdbfa0"
                             xalign 0.0
 
@@ -114,15 +134,15 @@ screen my_stance_screen():
                 $ _st = e6_receipt_stance_details()
                 if _st:
                     null height 6
-                    add Solid("#3a3530", xsize=560, ysize=1):
+                    add Solid("#3a3530", xsize=_ms_sep_w, ysize=1):
                         xalign 0.5
                     text "—— 你在哪几处没买账 ——":
-                        size 13
+                        size ms_fs(13, 11, 19)
                         color "#8b7355"
                         xalign 0.5
                     for s in _st:
                         text "对[s['who']]，你心里[s['how']]":
-                            size 13
+                            size ms_fs(13, 11, 19)
                             color "#e0b8b8"
                             xalign 0.0
 
@@ -130,15 +150,15 @@ screen my_stance_screen():
                 $ _al = e6_receipt_aloud_details()
                 if _al:
                     null height 6
-                    add Solid("#3a3530", xsize=560, ysize=1):
+                    add Solid("#3a3530", xsize=_ms_sep_w, ysize=1):
                         xalign 0.5
                     text "—— 你嘴上说出口的 ——":
-                        size 13
+                        size ms_fs(13, 11, 19)
                         color "#8b7355"
                         xalign 0.5
                     for s in _al:
                         text "对[s['who']]，你[s['how']]":
-                            size 13
+                            size ms_fs(13, 11, 19)
                             color "#b8c8e0"
                             xalign 0.0
 
@@ -146,21 +166,21 @@ screen my_stance_screen():
                 $ _rl = e6_receipt_relay_details()
                 if _rl:
                     null height 6
-                    add Solid("#3a3530", xsize=560, ysize=1):
+                    add Solid("#3a3530", xsize=_ms_sep_w, ysize=1):
                         xalign 0.5
                     text "—— 你在对质里递过的证据 ——":
-                        size 13
+                        size ms_fs(13, 11, 19)
                         color "#8b7355"
                         xalign 0.5
                     for r in _rl:
                         $ _proof_line = "、".join(r["proofs"]) if r["proofs"] else "（你抢着说了话）"
                         $ _led_mark = " 〔你主导了这次反驳〕" if r["led"] else ""
                         text "[r['scene']][_led_mark]":
-                            size 13
+                            size ms_fs(13, 11, 19)
                             color "#c8b8d8"
                             xalign 0.0
                         text "    → [_proof_line]":
-                            size 12
+                            size ms_fs(12, 11, 18)
                             color "#b9a98c"
                             xalign 0.0
 
@@ -168,42 +188,42 @@ screen my_stance_screen():
                 $ _details = e6_receipt_judgment_details()
                 if _details:
                     null height 6
-                    add Solid("#3a3530", xsize=560, ysize=1):
+                    add Solid("#3a3530", xsize=_ms_sep_w, ysize=1):
                         xalign 0.5
                     text "—— 你当时是怎么想的 ——":
-                        size 13
+                        size ms_fs(13, 11, 19)
                         color "#8b7355"
                         xalign 0.5
                     for d in _details:
                         text "「[d['unit']]」":
-                            size 13
+                            size ms_fs(13, 11, 19)
                             color "#b8924a"
                             xalign 0.0
                         for k in d["kept"]:
                             hbox:
                                 spacing 8
                                 text "留":
-                                    size 12
+                                    size ms_fs(12, 11, 18)
                                     color "#8fae7a"
                                 text "[k]":
-                                    size 13
+                                    size ms_fs(13, 11, 19)
                                     color "#e8dcc8"
                         for e in d["eliminated"]:
                             hbox:
                                 spacing 8
                                 text "排":
-                                    size 12
+                                    size ms_fs(12, 11, 18)
                                     color "#8b2635"
                                 text "[e[0]]":
-                                    size 13
+                                    size ms_fs(13, 11, 19)
                                     color "#b9a98c"
                                 if e[1]:
                                     text "（据 [e[1]]）":
-                                        size 11
+                                        size ms_fs(11, 10, 17)
                                         color "#6b5d48"
 
                 null height 10
-                add Solid("#8b2635", xsize=560, ysize=1):
+                add Solid("#8b2635", xsize=_ms_sep_w, ysize=1):
                     xalign 0.5
 
                 null height 16
@@ -214,6 +234,6 @@ screen my_stance_screen():
                     padding (22, 9, 22, 9)
                     xalign 0.5
                     text "合上":
-                        size 15
+                        size ms_fs(15, 12, 23)
                         color "#f5e6c8"
                         bold True
