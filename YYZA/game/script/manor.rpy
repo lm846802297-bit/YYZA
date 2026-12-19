@@ -3660,6 +3660,8 @@ screen mephisto_map_button():
 screen mephisto_map_viewer():
     # 消费对话的全局前进事件，避免点击图面时推进。
     key "dismiss" action NullAction()
+    # QA115：ESC 等同「× 关闭（M）」，只看图不推进对话。
+    key "K_ESCAPE" action ToggleVariable("_mephisto_map_open")
     add Solid("#000000e6")
     text "墨菲斯托学院 · 四层平面图" xalign 0.5 yalign 0.03 size 30 color "#e8d9b0"
     add Transform("images/diagrams/mephisto_4f_legend.svg", zoom=0.58) xalign 0.5 yalign 0.50
