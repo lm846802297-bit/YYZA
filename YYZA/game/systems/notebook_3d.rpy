@@ -270,6 +270,7 @@ init python:
             bool(getattr(store, "completed_memory_scenarios", None)),
             bool(getattr(store, "completed_retrials", None)),
             bool(getattr(store, "completed_reasoning_chains", None)),
+            int(getattr(persistent, "logic_lesson_unlocked", 0) or 0),
             getattr(persistent, "week_ever_reached", 1),
             tuple((cid, _clue_meta.get(cid, {}).get("category"), _clue_meta.get(cid, {}).get("title"))
                   for cid in (getattr(store, "clue_order", []) or [])),
@@ -646,6 +647,20 @@ init python:
                 "title": "推理链",
                 "kicker": "CHAINS",
                 "content": [{"type": "rc_chain_list"}],
+            })
+
+        # 逻辑课堂（front · QA125 迁挂新账 · 条件页：persistent.logic_lesson_unlocked > 0）——
+        # 原入口只挂在旧账 notebook.rpy（旧账整体零可达）；推理链 L2/L3 的 ll_bootstrap()
+        # 解锁第0课并提示「手帐里，多了一本《逻辑学讲义》」，现役 3D 手帐却没有入口 ⇒ 讲义不可达。
+        # 零吸引：未解锁时整页不存在、书签隐藏；只列已解锁课程，不显示总数/分母。
+        _ll_unlocked = int(getattr(persistent, "logic_lesson_unlocked", 0) or 0)
+        if _ll_unlocked > 0:
+            pages.append({
+                "side": "front",
+                "type": "content",
+                "title": "逻辑课堂",
+                "kicker": "LESSONS",
+                "content": [{"type": "logic_lesson_list"}],
             })
 
         # 假设（front · 手帐新玩法 · 条件页：hs_has_any()）——
@@ -1101,6 +1116,7 @@ init python:
         ("共犯穷举", "共犯穷举", None, None),
         ("你的归因", "你的归因", None, None),
         ("词条", "词条", None, None),
+        ("逻辑课堂", "逻辑课堂", None, None),
     ]
 
     def _journal_filter_clue_rows(rows, page_data, day_filter, status_filter):
@@ -3440,6 +3456,43 @@ screen journal_page_content(page_data, side):
                                             size max(min(int(13 * preferences.text_size_scale), 18), 14)
                                             color jtext_dim
     
+                                elif item["type"] == "logic_lesson_list":
+                                    # ── 逻辑课堂（QA125 迁挂现役 3D 手帐）──
+                                    # 只列已解锁课程（零分母：不显 N/x、不列未解锁空壳）；
+                                    # 点条目 → ll_open 记录当前课并解锁，再开 logic_lesson_panel。
+                                    $ _s = preferences.text_size_scale
+                                    python:
+                                        _ll_keys = list(LOGIC_LESSONS.keys())
+                                        _ll_unlocked_n = max(0, int(getattr(persistent, "logic_lesson_unlocked", 0) or 0))
+                                        _ll_show = _ll_keys[:_ll_unlocked_n] if _ll_unlocked_n > 0 else _ll_keys[:1]
+                                    for _ll_id in _ll_show:
+                                        $ _ll_cfg = LOGIC_LESSONS.get(_ll_id, {})
+                                        frame:
+                                            xfill True
+                                            background Solid("#4a3d22")
+                                            padding (1, 1)
+                                            button:
+                                                xfill True
+                                                background Solid("#1a160e")
+                                                hover_background Solid("#241f14")
+                                                action [Function(ll_open, _ll_id),
+                                                        Function(renpy.show_screen, "logic_lesson_panel")]
+                                                padding (16, 10)
+                                                vbox:
+                                                    spacing 4
+                                                    text _ll_cfg.get("title", "逻辑课堂"):
+                                                        size max(int(18 * _s), 15)
+                                                        color jtext_hi
+                                                        bold True
+                                                        font serif_font("normal", _s)
+                                                    text _ll_cfg.get("concept", ""):
+                                                        size max(int(12 * _s), 14)
+                                                        color jtext_sub
+                                                        line_spacing 4
+                                                    text "翻开":
+                                                        size max(min(int(11 * preferences.text_size_scale), 16), 15)
+                                                        color jgold
+
                                 elif item["type"] == "attribution_graph_entry":
                                     # 文件25玩家关系图：完整矩阵由独立 modal screen 呈现。
                                     $ _s = preferences.text_size_scale
