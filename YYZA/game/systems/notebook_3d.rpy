@@ -3214,7 +3214,7 @@ screen journal_page_content(page_data, side):
                                         text_color jgold
                                         text_hover_color jtext_hi
                                         text_size max(min(int(14 * preferences.text_size_scale), 18), 14)
-                                        action Function(renpy.show_screen, "scene_replay_screen")
+                                        action Function(open_scene_replay_screen)
 
                                 elif item["type"] == "mr_recon_list":
                                     # ── 记忆重构（DLC 3 · M4 · 排序列表，书页内嵌）──

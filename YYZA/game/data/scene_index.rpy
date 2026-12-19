@@ -294,7 +294,7 @@ default scene_replay_cast = ""   # ""=未选；否则=cast id（单选·指认�
 screen scene_replay_screen():
     modal True
     zorder 260  # 高于 notebook_3d_screen(200) / family_tree(250)
-    key "K_ESCAPE" action Hide("scene_replay_screen")
+    key "K_ESCAPE" action [Function(scene_replay_reset_selection), Hide("scene_replay_screen")]
 
     # QA68：字号随大字档缩放（≤1.0 守原值，1.75 档封顶）；面板同步放宽。
     $ _s = preferences.text_size_scale
@@ -356,10 +356,21 @@ screen scene_replay_screen():
             # ⛔ 未命中静默：命中才触发（scene_index_match 返回 None 时不动作）
             action Function(_scene_replay_try)
         textbutton "合上":
-            action Hide("scene_replay_screen")
+            action [Function(scene_replay_reset_selection), Hide("scene_replay_screen")]
             text_color "#888"
             text_size max(min(int(16 * _s), 22), 16)
 init python:
+    def scene_replay_reset_selection():
+        """清空场景重看的三重编码选择，避免关闭后旧组合跨次残留。"""
+        store.scene_replay_day = 0
+        store.scene_replay_place = ""
+        store.scene_replay_cast = ""
+
+    def open_scene_replay_screen():
+        """手帐入口：每次打开都从空白选择开始。"""
+        scene_replay_reset_selection()
+        renpy.show_screen("scene_replay_screen")
+
     def _scene_replay_try():
         """回看按钮：命中 → 关 UI＋回放；未命中 → 静默（⛔ 不提示「无内容」）。
         ⛔ 未命中时完全不反馈（与 has() 缺钥匙不提示同纪律，C-4）。
@@ -375,11 +386,13 @@ init python:
         if entry is None:
             # ⛔ 静默：未命中不弹任何提示（C-4 纪律）。
             return None
-        # 命中：关本屏，回放
+        # 命中：关本屏，回放；关闭即清空选择，下次从空白开始
         try:
             renpy.hide_screen("scene_replay_screen", immediately=True)
         except Exception:
             pass
+        else:
+            scene_replay_reset_selection()
         scene_index_trigger(entry)
         return None
 
@@ -388,5 +401,6 @@ init python:
         ⛔ 只预选 place（玩家仍须选 day/cast——三重编码语义不变）。
         ⛔ 该 place 无 SCENE_INDEX 条目时不显示入口（由 scene_index_has_place 判定）。
         """
+        scene_replay_reset_selection()
         store.scene_replay_place = place or ""
         renpy.show_screen("scene_replay_screen")
