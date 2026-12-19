@@ -14,6 +14,8 @@
 screen e6_receipt():
     modal True
     zorder 250
+    # QA106：ESC 等同「把这份控诉清单，折起来」。
+    key "K_ESCAPE" action Return("finish")
     add Solid("#050303", xysize=(config.screen_width, config.screen_height))
 
     $ _xs = getattr(preferences, "text_size_scale", 1.0)  # F05：收据字号随大字档缩放；阅读区本身是 viewport，超长可滚

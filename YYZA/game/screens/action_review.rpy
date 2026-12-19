@@ -17,6 +17,8 @@
 screen action_review():
     modal True
     zorder 252
+    # QA106：ESC 等同「（抬起头。）」。
+    key "K_ESCAPE" action Return("finish")
     add Solid("#050505", xysize=(config.screen_width, config.screen_height))
 
     frame:

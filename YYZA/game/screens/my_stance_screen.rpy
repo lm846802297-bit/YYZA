@@ -14,6 +14,8 @@
 screen my_stance_screen():
     modal True
     zorder 250
+    # QA106：ESC 等同「合上」。
+    key "K_ESCAPE" action Hide("my_stance_screen")
     add Solid("#050303", xysize=(config.screen_width, config.screen_height))
 
     frame:

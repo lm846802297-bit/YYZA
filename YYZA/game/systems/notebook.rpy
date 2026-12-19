@@ -1249,6 +1249,8 @@ screen notebook_timeline(max_day=None):
 ## ---- 兼容名：ch01 直接 `call screen timeline_screen`（沿用脚手架时代的调用名）----
 screen timeline_screen():
     modal True
+    # QA106：ESC 等同「合上手帐」（call screen 调用，原 modal 屏无键盘出口）。
+    key "K_ESCAPE" action Return()
     add Solid("#060504cc")
     frame:
         xalign 0.5
@@ -1284,6 +1286,8 @@ screen timeline_screen():
 screen genealogy_screen():
 
     modal True
+    # QA106：ESC 等同「返回」（剧情内直接 call screen 调用）。
+    key "K_ESCAPE" action Return()
 
     add Solid("#060504cc")
     frame:

@@ -66,6 +66,8 @@ init python:
 screen manor_compare_screen(anom=None):
     modal True
     zorder 250
+    # QA106：ESC 等同「回到画面（自己判断）」。
+    key "K_ESCAPE" action Return(True)
 
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
 
