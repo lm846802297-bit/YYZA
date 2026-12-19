@@ -262,15 +262,18 @@ init python:
                     return
                 completed_quant_puzzles.add("RC_QUANT_WINDOW")
             # 全对 → 谜题完成
+            # QA107：先取出结算字段并清空全局，再关屏/发线索/进回调，避免新 context 期间残留旧题。
+            _done_id = current_puzzle.puzzle_id
+            _reward = current_puzzle.reward_flag
+            current_puzzle = None
             renpy.hide_screen("fill_blank_puzzle")
             # 写入奖励 Flag
-            if current_puzzle.reward_flag:
-                add_clue(current_puzzle.reward_flag)
+            if _reward:
+                add_clue(_reward)
             # 触发完成回调
             renpy.call_in_new_context("after_puzzle_complete",
-                                     puzzle_id=current_puzzle.puzzle_id,
-                                     reward_flag=current_puzzle.reward_flag)
-            current_puzzle = None
+                                     puzzle_id=_done_id,
+                                     reward_flag=_reward)
         else:
             # 有错误 → 记录重试次数
             current_puzzle.retry_count += 1

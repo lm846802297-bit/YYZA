@@ -207,6 +207,8 @@ init python:
         if not s or not s.marking or not s.sel_room or s.sel_time is None:
             return
         s.mark_cue(s.mark_cue_id, s.sel_room, s.sel_time)
+        # QA107：纯演出「不判对错」不等于零反馈——给玩家中性的「已记下」，避免点确认后毫无变化。
+        renpy.notify("（已经记下了。）")
         _audio_cancel_mark()
 
     def _audio_cancel_mark():
