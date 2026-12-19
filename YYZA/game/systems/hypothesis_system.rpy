@@ -2287,6 +2287,18 @@ init python:
             setattr(store, m, m == mode_name)
         return None
 
+    # 终局成就 key 由 ending_profile 写入、epilogue 消费，不能按面板提示清掉。
+    _EPILOGUE_ACH_TOKENS = ("awakened_reader", "sacrificer", "complicit_reader")
+
+    def hs_panel_close():
+        """关闭假设面板：退出工具模式并清掉一次性提示，避免提前关屏后重开重播。"""
+        _hs_set_mode(None)
+        store.hs_chain_link_toast = False
+        store.hs_resonance_toast = ""
+        if store.hs_achievement_toast not in _EPILOGUE_ACH_TOKENS:
+            store.hs_achievement_toast = ""
+        return None
+
     def hs_timeline_toggle():
         """切换时间线模式。互斥：打开时关闭其他模式。"""
         _hs_set_mode("hs_timeline_mode")

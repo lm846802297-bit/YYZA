@@ -125,7 +125,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
     $ _hs_vbox_gap = 10 if _hs_scale > 1.0 else 14
     $ _hs_frame_h = 1000 + int(round(10 * max(0.0, min((_hs_scale - 1.0) / 0.75, 1.0))))
 
-    $ _hs_close = [Function(_hs_set_mode, None), Hide("hypothesis_panel")]
+    $ _hs_close = [Function(hs_panel_close), Hide("hypothesis_panel")]
     key "K_ESCAPE" action _hs_close
 
     # Re-evaluate storefront visibility after rollback/load even if submitted IDs did not change.
