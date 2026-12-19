@@ -41,6 +41,8 @@ init python:
 screen estate_scene_screen():
     modal True
     zorder 240
+    # QA114：ESC 等同「（回身。）」。
+    key "K_ESCAPE" action Return("leave")
     ## 悬停中的人物（底行提示）——屏内变量，⛔ 不写进 store
     default _hov = ""
     default _hov_who = ""

@@ -248,6 +248,8 @@ init python:
 screen estate_map_screen():
     modal True
     zorder 240
+    # QA114：ESC 等同「（回屋里去。）」。
+    key "K_ESCAPE" action Return("end")
     ## 悬停中那一处的所见（底部脚注行）——屏内变量，⛔ 不写进 store
     default _hov = ""
 

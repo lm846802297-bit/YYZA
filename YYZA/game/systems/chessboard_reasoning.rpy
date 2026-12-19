@@ -82,6 +82,9 @@ screen chessboard_screen():
     zorder 100
     default board_target = None
 
+    # QA114：ESC 等同「离开」，不提交棋盘。
+    key "K_ESCAPE" action Return()
+
     add Solid("#1a1a1a")
 
     if current_board_level and current_board_level in CHESSBOARD_LEVELS:

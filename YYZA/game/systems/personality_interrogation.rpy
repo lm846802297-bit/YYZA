@@ -143,6 +143,8 @@ init python:
 screen personality_interrogation_screen():
     modal True
     zorder 100
+    # QA114：ESC 等同「不问了」。
+    key "K_ESCAPE" action Return(None)
     add Solid("#1a1a1a", xysize=(1280, 720))
 
     text "🔎 问询 · 日纱":
