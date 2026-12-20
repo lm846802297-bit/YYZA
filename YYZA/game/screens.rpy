@@ -3651,6 +3651,18 @@ screen evidence_bag():
 #   仍然是按日解锁的有限场景选择，不是自由探索地图。
 #   交互：点击场景卡片=Jump到对应label；未解锁场景灰化不可点。
 # ------------------------------------------------------------------
+init python:
+    def im_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def im_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * im_ui_scale()))))
+
+
 screen investigation_map(day):
     zorder 50
     # 背景：大厅BG（复用现有BG，不新做美术）
@@ -3658,107 +3670,131 @@ screen investigation_map(day):
     # 半透明遮罩
     add Solid("#00000099")
 
+    $ _im_s = im_ui_scale()
+    $ _im_w = int(round(900 + 160 * (_im_s - 1.0)))
+    $ _im_gap = int(round(15 * _im_s))
+    $ _im_title_fs = im_fs(24, 18, 38)
+    $ _im_name_fs = im_fs(20, 15, 34)
+    $ _im_desc_fs = im_fs(14, 11, 24)
+    $ _im_done_fs = im_fs(14, 11, 22)
+    $ _im_opt_fs = im_fs(33, 24, 50)
+    $ _im_card_h = int(round(90 + 52 * (_im_s - 1.0)))
+    $ _im_card_gap = int(round(10 * _im_s))
+    $ _im_card_px = int(round(10 * _im_s))
+    $ _im_hgap = int(round(15 * _im_s))
+    $ _im_vgap = int(round(4 * _im_s))
+    $ _im_thumb_w = int(round(120 * (0.8 + 0.2 * _im_s)))
+    $ _im_thumb_h = int(round(_im_thumb_w * 7.0 / 12.0))
+    $ _im_status_w = int(round(110 + 40 * (_im_s - 1.0)))
+    $ _im_text_w = _im_w - 2 * _im_card_px - _im_thumb_w - _im_status_w - 2 * _im_hgap
+    $ _im_opt_px = int(round(8 * _im_s))
+    $ _im_opt_py = int(round(4 * _im_s))
+    $ _im_opt_gap = int(round(20 * _im_s))
+    $ _im_null_h = int(round(10 * _im_s))
+
     vbox:
         xalign 0.5
         yalign 0.5
-        spacing 15
-        xsize 900
+        spacing _im_gap
+        xsize _im_w
 
         # 标题
         text "（接下来，从哪里看起？）":
-            size 24
+            size _im_title_fs
             color "#cccccc"
             xalign 0.5
 
         # 场景卡片列表
         $ _locations = get_investigation_locations(day)
-        vbox:
-            spacing 10
-            for _loc in _locations:
-                $ _unlocked = _loc.get("unlocked", True)
-                $ _completed = _loc.get("completed", False)
-                button:
-                    xfill True
-                    ysize 90
-                    if _unlocked:
-                        background Solid("#1a1a1acc")
-                        hover_background Solid("#2a2a2acc")
-                        action [Function(record_window_visit, day, _loc.get("id", "")), Jump(_loc["jump_label"])]
-                    else:
-                        background Solid("#0a0a0a88")
-                        sensitive False
-                    hbox:
-                        xfill True
-                        yalign 0.5
-                        spacing 15
-                        # 缩略图（左侧小图）
-                        if _loc.get("thumbnail"):
-                            add _loc["thumbnail"]:
-                                xsize 120
-                                ysize 70
-                                if not _unlocked:
-                                    alpha 0.3
-                        vbox:
+        $ _im_n = len(_locations)
+        $ _im_content_h = _im_n * _im_card_h + max(0, _im_n - 1) * _im_card_gap
+        $ _im_view_h = min(_im_content_h, int(round(800 - 40 * (_im_s - 1.0))))
+        if _im_n > 0:
+            viewport:
+                xsize _im_w
+                ysize _im_view_h
+                mousewheel True
+                draggable True
+                vbox:
+                    spacing _im_card_gap
+                    xsize _im_w
+                    for _loc in _locations:
+                        $ _unlocked = _loc.get("unlocked", True)
+                        $ _completed = _loc.get("completed", False)
+                        button:
                             xfill True
-                            yalign 0.5
-                            text _loc["name"]:
-                                size 20
-                                color ("#e0e0e0" if _unlocked else "#555555")
-                            text _loc.get("desc", ""):
-                                size 14
-                                color ("#888888" if _unlocked else "#444444")
-                        # 完成状态+收集进度（右侧）
-                        vbox:
-                            yalign 0.5
-                            xalign 1.0
-                            spacing 2
-                            if _completed:
-                                text "✓ 已调查":
-                                    size 14
-                                    color "#66aa66"
+                            ysize _im_card_h
+                            padding (_im_card_px, 0, _im_card_px, 0)
+                            if _unlocked:
+                                background Solid("#1a1a1acc")
+                                hover_background Solid("#2a2a2acc")
+                                action [Function(record_window_visit, day, _loc.get("id", "")), Jump(_loc["jump_label"])]
+                            else:
+                                background Solid("#0a0a0a88")
+                                sensitive False
+                            hbox:
+                                xfill True
+                                yalign 0.5
+                                spacing _im_hgap
+                                # 缩略图（左侧小图）
+                                if _loc.get("thumbnail"):
+                                    add _loc["thumbnail"]:
+                                        xsize _im_thumb_w
+                                        ysize _im_thumb_h
+                                        if not _unlocked:
+                                            alpha 0.3
+                                vbox:
+                                    xsize _im_text_w
+                                    yalign 0.5
+                                    spacing _im_vgap
+                                    text _loc["name"]:
+                                        size _im_name_fs
+                                        color ("#e0e0e0" if _unlocked else "#555555")
+                                    text _loc.get("desc", ""):
+                                        size _im_desc_fs
+                                        color ("#888888" if _unlocked else "#444444")
+                                # 完成状态（右侧）
+                                vbox:
+                                    yalign 0.5
                                     xalign 1.0
-                            elif not _unlocked:
-                                null
-                            # 🔴 2026-10-10 修（宪法 C3 零分母）：此处原有
-                            #   `text "{}/{}".format(_got, len(_req))`（x/N 计数 ＋
-                            #   完成度变色 `"#88aa88" if _got == len(_req)`）——
-                            #   命中 §一·补2 b3.3 第①类。
-                            #   ⚠️ 甄别：上方 `:3201` 已有 **「✓ 已调查」二元状态**，
-                            #      足以承担"这个地点查完没有"的操作信息 ⇒ 计数**冗余**。
-                            #   ⇒ 整段删除（含变色），⛔ 不另补文本。
+                                    xsize _im_status_w
+                                    spacing 2
+                                    if _completed:
+                                        text "✓ 已调查":
+                                            size _im_done_fs
+                                            color "#66aa66"
+                                            xalign 1.0
+                                    elif not _unlocked:
+                                        null
+                                # 🔴 2026-10-10 修（宪法 C3 零分母）：⛔ 不显示 x/N 计数或完成度进度。
 
         # 分隔线
-        null height 10
+        null height _im_null_h
 
         # 通用选项（从 INVESTIGATION_MAP_COMMON 动态渲染）
         hbox:
-            spacing 20
+            spacing _im_opt_gap
             xalign 0.5
             for _opt in INVESTIGATION_MAP_COMMON:
                 $ _act = _opt.get("action", "")
                 if _act == "notebook":
                     button:
-                        # 🔴 2026-10-03 修复（新旧账入口分裂）：原写
-                        #   Show("notebook_screen", initial_tab="H") —— 指向**旧账**！
-                        #   而 S 键／快捷栏「手帐」／主菜单「手账（3D）」三处均开**新账**
-                        #   notebook_3d_screen。后果：同一枚「翻开手帐」按钮，在调查阶段
-                        #   （本屏由 renpy.call_screen 打开）给出旧账、在对话中给出新账，
-                        #   两套 UI 混用 = 玩家可见的不一致。
-                        #   ✅ 统一为新账 overlay 模式（_standalone=True → ESC/合上走
-                        #   Hide("journal_ovl")，绝不 Return，不打断宿主 call_screen）。
+                        # 🔴 2026-10-03 修复（新旧账入口分裂）：统一为新账 overlay 模式。
                         action [SetVariable("journal_closed", True),
                                 SetVariable("journal_current", 0),
                                 Function(renpy.show_screen, "notebook_3d_screen",
                                          _standalone=True, _tag="journal_ovl")]
-                        padding (8, 4)
+                        padding (_im_opt_px, _im_opt_py, _im_opt_px, _im_opt_py)
                         text _opt["name"]:
+                            size _im_opt_fs
                             color "#888888"
                             hover_color "#cccccc"
                 elif _act == "leave":
                     button:
                         action Return(None)
-                        padding (8, 4)
+                        padding (_im_opt_px, _im_opt_py, _im_opt_px, _im_opt_py)
                         text _opt["name"]:
+                            size _im_opt_fs
                             color "#555555"
                             hover_color "#888888"
 
