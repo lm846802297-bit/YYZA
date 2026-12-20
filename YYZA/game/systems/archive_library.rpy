@@ -151,6 +151,18 @@ default archive_has_searched = False
 # ============================================================================
 # Screen：档案库主界面
 # ============================================================================
+init python:
+    def arl_ui_scale():
+        try:
+            scale = float(getattr(preferences, "text_size_scale", 1.0) or 1.0)
+        except Exception:
+            scale = 1.0
+        return max(0.75, min(1.75, scale))
+
+    def arl_fs(base, minimum, maximum):
+        return int(round(max(minimum, min(maximum, base * arl_ui_scale()))))
+
+
 screen archive_library():
     modal True
     zorder 100
@@ -158,38 +170,67 @@ screen archive_library():
     key "game_menu" action Function(archive_close_library)
     add Solid("#1a1a1a")
 
-    # 顶部栏
-    hbox:
-        xalign 0.5
-        yalign 0.05
-        spacing 20
+    $ _s = arl_ui_scale()
+    $ _g = max(0.0, min(1.0, (_s - 1.0) / 0.75))
+    $ _title_fs = arl_fs(32, 24, 42)
+    $ _input_fs = arl_fs(20, 15, 28)
+    $ _btn_fs = arl_fs(18, 15, 26)
+    $ _hist_fs = arl_fs(14, 11, 20)
+    $ _empty_fs = arl_fs(20, 15, 28)
+    $ _cat_fs = arl_fs(20, 15, 28)
+    $ _row_title_fs = arl_fs(20, 15, 28)
+    $ _row_text_fs = arl_fs(16, 12, 22)
+    $ _end_fs = arl_fs(16, 12, 22)
+    $ _footer_fs = arl_fs(33, 25, 42)
+    $ _title_y = int(round(60 + 4 * _g))
+    $ _search_y = int(round(120 + 26 * _g))
+    $ _hist_y = int(round(178 + 42 * _g))
+    $ _res_y = int(round(260 + 52 * _g))
+    $ _field_pad = int(round(8 + 6 * _g))
+    $ _input_w = int(round(580 + 240 * _g))
+    $ _search_gap = int(round(10 + 4 * _g))
+    $ _res_w = int(900 + 400 * _g)
+    $ _res_h = int(460 + 160 * _g)
+    $ _res_pad = int(round(20 + 10 * _g))
+    $ _view_w = _res_w - 2 * _res_pad - 20
+    $ _view_h = _res_h - 2 * _res_pad
+    $ _row_gap = int(round(10 + 4 * _g))
+    $ _row_inner_gap = int(round(2 + 2 * _g))
+    $ _row_px = int(round(12 + 4 * _g))
+    $ _row_py = int(round(6 + 4 * _g))
+    $ _row_text_w = _view_w - 24 - 2 * _row_px
+    $ _footer_gap = int(round(30 + 10 * _g))
 
-        text "苍鸦城档案库" size 32 color "#cdbfa0" font "fonts/SourceHanSansCN-Regular.otf"
+    # 顶部栏
+    text "苍鸦城档案库" size _title_fs color "#cdbfa0" font "fonts/SourceHanSansCN-Regular.otf":
+        xalign 0.5
+        ypos _title_y
 
     # 搜索框
     hbox:
         xalign 0.5
-        yalign 0.12
-        spacing 10
+        ypos _search_y
+        spacing _search_gap
 
         frame:
             background "#f5f0e6"
-            padding (8, 8, 8, 8)
+            xsize _input_w + 2 * _field_pad
+            padding (_field_pad, _field_pad)
 
             input:
                 id "archive_search_input"
                 value VariableInputValue("archive_search_input")
                 color "#333"
-                size 20
-                xsize 580
-                ysize 36
+                size _input_fs
+                pixel_width _input_w
+                xfill True
                 prefix ""
                 suffix ""
 
         textbutton "检索":
             action Function(archive_do_search)
             text_color "#cdbfa0"
-            text_size 18
+            text_size _btn_fs
 
     # 最近搜索记录（供 L6 收据系统展示）
     if len(store.archive_search_history) > 0:
@@ -197,47 +238,48 @@ screen archive_library():
         #   Python 表达式求值 → SyntaxError 崩屏。改纯文本（外层 color #888）。
         text "已翻检 %d 次" % len(store.archive_search_history):
             xalign 0.5
-            yalign 0.165
-            size 14
+            ypos _hist_y
+            size _hist_fs
             color "#888"
 
     # 结果区域
     frame:
         xalign 0.5
-        yalign 0.42
-        xsize 900
-        ysize 460
+        ypos _res_y
+        xsize _res_w
+        ysize _res_h
         background "#f5f0e6"
-        padding (20, 20, 20, 20)
+        padding (_res_pad, _res_pad)
 
         $ _search_visible_ids = set(notebook_visible_clue_ids())
         $ shown_results = [item for item in archive_search_results if item["cid"] in _search_visible_ids]
         if not shown_results:
             # 空状态：区分"还没搜"与"搜了没有"
             if getattr(store, "archive_has_searched", False):
-                text "没有这样的记录。" size 20 color "#888":
+                text "没有这样的记录。" size _empty_fs color "#888":
                     xalign 0.5
                     yalign 0.5
             else:
-                text "输入关键词，翻检洋馆里的记录。" size 20 color "#888":
+                text "输入关键词，翻检洋馆里的记录。" size _empty_fs color "#888":
                     xalign 0.5
                     yalign 0.5
         else:
             viewport:
                 id "archive_results_view"
-                xsize 840
-                ysize 420
+                xsize _view_w
+                ysize _view_h
                 mousewheel True
                 draggable True
                 scrollbars "vertical"
                 vbox:
-                    spacing 10
+                    xfill True
+                    spacing _row_gap
                     # 按类别分组显示
                     for cat in ["H", "R", "U"]:
                         $ cat_results = archive_filter_by_category(shown_results, cat)
                         if cat_results:
                             text "%s" % archive_category_label(cat):
-                                size 20
+                                size _cat_fs
                                 bold True
                                 color "#6b5335"
 
@@ -245,14 +287,17 @@ screen archive_library():
                                 button:
                                     action ShowTransient("archive_detail", cid=item["cid"], _zorder=251)
                                     xfill True
-                                    ypadding 6
+                                    xpadding _row_px
+                                    ypadding _row_py
+                                    background None
+                                    hover_background "#e8e0d0"
 
                                     vbox:
-                                        spacing 2
+                                        spacing _row_inner_gap
                                         text "%s" % item["title"]:
-                                            size 20 color "#2a2a2a"
+                                            size _row_title_fs color "#2a2a2a" xmaximum _row_text_w
                                         text "%s" % item["text"][:80]:
-                                            size 16 color "#666"
+                                            size _row_text_fs color "#666" xmaximum _row_text_w
 
                             if len(cat_results) > 10:
                                 # 🔴 2026-10-30 修（宪法 C3 零分母）：原文「……还有 %d 条结果」
@@ -260,28 +305,27 @@ screen archive_library():
                                 #   ⇒ 只说"列表到这儿为止"，⛔ 不给数字、⛔ 不给分母。
                                 #   ⚠️ 措辞须与条件一致：`len > 10` 表示**还有更多但没列出**，
                                 #      ⛔ 不能写成"再往下就没有了"（那是反义）。
-                                text "……（这一页到头了，换个词再找找）" size 16 color "#888"
+                                text "……（这一页到头了，换个词再找找）" size _end_fs color "#888"
 
     # 底部按钮
     hbox:
         xalign 0.5
         yalign 0.95
-        spacing 30
+        spacing _footer_gap
 
         textbutton "关闭":
             action Function(archive_close_library)
             text_color "#cdbfa0"
             text_hover_color "#f3e2bc"
+            text_size _footer_fs
 
         textbutton "返回手帐":
             action Function(archive_close_library)
             text_color "#cdbfa0"
             text_hover_color "#f3e2bc"
+            text_size _footer_fs
 
 
-# ============================================================================
-# Screen：档案详情（点击某条结果后弹出）
-# ============================================================================
 screen archive_detail(cid):
     modal True
     zorder 110
@@ -289,74 +333,97 @@ screen archive_detail(cid):
     key "game_menu" action Hide("archive_detail")
     add Solid("#000000cc")
 
+    $ _s = arl_ui_scale()
+    $ _g = max(0.0, min(1.0, (_s - 1.0) / 0.75))
+    $ _panel_w = int(700 + 320 * _g)
+    $ _panel_min_h = int(500 + 280 * _g)
+    $ _panel_pad = int(round(30 + 14 * _g))
+    $ _detail_h = int(round(376 + 220 * _g))
+    $ _detail_gap = int(round(12 + 4 * _g))
+    $ _detail_spacing = int(round(20 + 10 * _g))
+    $ _title_fs = arl_fs(28, 21, 40)
+    $ _cat_fs = arl_fs(18, 14, 26)
+    $ _body_fs = arl_fs(20, 15, 28)
+    $ _sub_fs = arl_fs(16, 12, 22)
+    $ _link_fs = arl_fs(16, 12, 22)
+    $ _note_head_fs = arl_fs(18, 14, 26)
+    $ _note_fs = arl_fs(16, 12, 22)
+    $ _close_fs = arl_fs(33, 25, 42)
+    $ _null_h = int(round(16 + 8 * _g))
+    $ _null_h2 = int(round(20 + 8 * _g))
+    $ _detail_text_w = _panel_w - 2 * _panel_pad - 30
+
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 700
-        ysize 500
+        xsize _panel_w
+        yminimum _panel_min_h
         background "#f5f0e6"
-        padding (30, 30, 30, 30)
+        padding (_panel_pad, _panel_pad)
 
         vbox:
-            spacing 12
+            spacing _detail_gap
 
             # 正文、旧书和追记可滚动；关闭按钮不随内容滚动。
             viewport:
                 id "archive_detail_body"
                 xfill True
-                ysize 376
+                ysize _detail_h
                 mousewheel True
                 draggable True
                 scrollbars "vertical"
 
                 vbox:
                     xfill True
-                    spacing 20
+                    spacing _detail_spacing
                     $ detail = store.clue_meta.get(cid, {}) if has(cid) else {}
                     # 标题
                     # 2026-10-07：原用内联 [color=#..]..[/color] 标签——本工程 substitute
                     #   对 [..] 求 Python 表达式，color=#.. 非法 → SyntaxError 崩屏。
                     #   改用 color 属性（与全工程一致）。
                     text "%s" % (detail.get("title", "没有这样的记录。")):
-                        size 28
+                        size _title_fs
                         bold True
                         color "#6b5335"
+                        xmaximum _detail_text_w
 
                     # 分类标签
                     text "%s" % archive_category_label(detail.get("category", "")):
-                        size 18
+                        size _cat_fs
                         italic True
                         color "#8b7355"
 
                     # 正文
                     text "%s" % (detail.get("text", "")):
-                        size 20
+                        size _body_fs
                         line_leading 1.5
                         color "#333"
+                        xmaximum _detail_text_w
 
                     # 相关旧书：正文提到哪部奎因作品，底部冒一个可点链接（链式互链）
                     $ _body_text = detail.get("text", "")
                     $ _quinn_layer = getattr(persistent, "max_layer_ever", 0)
                     $ _linked = [_w for _w in QUINN_WORKS if _quinn_layer >= _w["reveal_layer"] and _w["title"] in _body_text]
                     if _linked:
-                        null height 16
+                        null height _null_h
                         text "── 提到的旧书 ──":
-                            size 16 bold True color "#6b5335"
+                            size _sub_fs bold True color "#6b5335"
                         for _w in _linked:
                             textbutton "翻开《%s》" % _w["title"]:
-                                text_color "#b8924a" text_size 16
+                                text_color "#b8924a" text_size _link_fs
                                 action ShowTransient("quinn_works_screen", focus_id=_w["id"], _zorder=252)
 
                     # 批注（追记）
                     if detail and visible_annotations(cid):
-                        null height 20
+                        null height _null_h2
                         text "── 追记 ──":
-                            size 18 bold True color "#6b5335"
+                            size _note_head_fs bold True color "#6b5335"
                         for note in visible_annotations(cid):
                             text "· %s" % note:
-                                size 16
+                                size _note_fs
                                 line_leading 1.4
                                 color "#555"
+                                xmaximum _detail_text_w
 
             # 关闭按钮
             hbox:
@@ -364,6 +431,7 @@ screen archive_detail(cid):
                 textbutton "关闭":
                     action Hide("archive_detail")
                     text_color "#6b5335"
+                    text_size _close_fs
 
 
 # ============================================================================
