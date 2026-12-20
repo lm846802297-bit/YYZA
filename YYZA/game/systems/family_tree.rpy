@@ -139,6 +139,18 @@ init python:
 # ============================================================================
 # Screen：17 人关系网
 # ============================================================================
+init python:
+    def ft_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def ft_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * ft_ui_scale()))))
+
+
 screen family_tree_screen():
     modal True
     zorder 250
@@ -151,100 +163,160 @@ screen family_tree_screen():
     #    初始化改在下方 init python 块用 hasattr 范式（variables.rpy:169 同款）。
     default ft_selected = None
 
+    $ _ft_s = ft_ui_scale()
+    $ _title_sz = ft_fs(24, 18, 32)
+    $ _sub_sz = ft_fs(13, 10, 18)
+    $ _name_sz = ft_fs(14, 11, 20)
+    $ _role_sz = ft_fs(10, 8, 14)
+    $ _dead_sz = ft_fs(9, 8, 12)
+    $ _dtitle_sz = ft_fs(14, 11, 20)
+    $ _dline_sz = ft_fs(12, 10, 17)
+    $ _btn_sz = ft_fs(14, 11, 20)
+
+    $ _outer_gap = max(8, int(round(12 * _ft_s)))
+    $ _head_gap = max(4, int(round(6 * _ft_s)))
+    $ _row_gap = max(8, int(round(10 * _ft_s)))
+    $ _col_gap = max(12, int(round(18 * _ft_s)))
+    $ _graph_pad = max(12, int(round(14 * _ft_s)))
+    $ _node_pad_x = max(10, int(round(12 * _ft_s)))
+    $ _node_pad_y = max(10, int(round(12 * _ft_s)))
+    $ _node_sp = max(2, int(round(2 * _ft_s)))
+    $ _node_w = int(round(250 + 30 * _ft_s))
+    $ _node_h = max(60, int(round((_name_sz + _role_sz + _dead_sz) * 1.2 + 2 * _node_sp + 2 * _node_pad_y)))
+    $ _sil_h = max(40, min(84, int(round(54 * _ft_s))))
+    $ _graph_w = 5 * _node_w + 4 * _col_gap + 2 * _graph_pad
+    $ _divider_w = max(320, min(620, int(round(460 * _ft_s))))
+    $ _detail_w = int(round(1320 + 60 * (_ft_s - 1)))
+    $ _detail_pad = max(12, int(round(14 * _ft_s)))
+    $ _det_sp = max(3, int(round(4 * _ft_s)))
+    $ _rel_vh = int(round(6 * _dline_sz * 1.6 + 5 * _det_sp)) + 8
+    $ _detail_h = 2 * _detail_pad + int(round(_dtitle_sz * 1.2)) + _det_sp + _rel_vh
+    $ _rows = [FAMILY_TREE_NODES[_i:_i + 5] for _i in range(0, len(FAMILY_TREE_NODES), 5)]
+
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
 
-    text "今镜家 · 关系网":
-        xalign 0.5 yalign 0.03 size 24 color "#cdbfa0" bold True
+    vbox:
+        xalign 0.5
+        yalign 0.5
+        spacing _outer_gap
 
-    add "#b8924a" xalign 0.5 yalign 0.065 xsize 300 ysize 1
+        vbox:
+            xalign 0.5
+            spacing _head_gap
+            text "今镜家 · 关系网":
+                xalign 0.5 size _title_sz color "#cdbfa0" bold True
+            add "#b8924a" xalign 0.5 xsize _divider_w ysize 1
+            text "点开一个人名，看他与身边人的关系。灰像＝已故；「？？？」＝尚未揭名。":
+                xalign 0.5 size _sub_sz color "#888"
+                xmaximum 1700
+                text_align 0.5
 
-    text "点开一个人名，看他与身边人的关系。灰像＝已故；「？？？」＝尚未揭名。":
-        xalign 0.5 yalign 0.095 size 13 color "#888"
+        # 节点区：5 列流式排布，末排 2 人自动居中；不再使用固定 1280×720 手摆坐标。
+        frame:
+            xalign 0.5
+            xsize _graph_w
+            background "#1c1814"
+            padding (_graph_pad, _graph_pad, _graph_pad, _graph_pad)
+            vbox:
+                xalign 0.5
+                spacing _row_gap
+                for _row in _rows:
+                    hbox:
+                        xalign 0.5
+                        spacing _col_gap
+                        for _n in _row:
+                            button:
+                                xsize _node_w ysize _node_h
+                                action SetScreenVariable("ft_selected", _ft_try_identify(_n))
+                                background "#2a2520"
+                                hover_background "#3a3530"
 
-    # 节点区（fixed 坐标 1280×720 内）
-    frame:
-        xalign 0.5 yalign 0.42 xsize 1160 ysize 520 background "#1c1814"
-        fixed:
-            xysize (1140, 500)
-            for _n in FAMILY_TREE_NODES:
-                $ _revealed = ft_revealed(_n)
-                button:
-                    xpos _n["x"] ypos _n["y"]
-                    xsize 150 ysize 52
-                    # C-9 主动指认：已揭名 → 选中；未揭名 → _ft_try_identify（持有线索
-                    # 才揭名，未持有静默）。点击未揭名格也会选中（查看其已知关系）。
-                    action SetScreenVariable("ft_selected", _ft_try_identify(_n))
-                    background "#2a2520"
-                    hover_background "#3a3530"
-
-                    vbox:
-                        spacing 2
-                        xalign 0.5 yalign 0.5
-                        if _revealed:
-                            text _n["name"]:
-                                xalign 0.5 size 14 color "#f3e2bc" bold True
-                            text _n["role"]:
-                                xalign 0.5 size 10 color "#8b7355"
-                        else:
-                            # C-9 剪影格：有 outline PNG → 剪影（不占位、不提示）；
-                            #   无 outline（kinuyo）→ 维持「？？？」文字（仍不显示 id）。
-                            # ⛔ 不显示 id（不占位）、不显示「未揭名」提示。
-                            if _n["id"] in ("ito", "arima", "mitsue"):
-                                add char_fit_silhouette(
-                                    _n["id"], char_outline_path(_n["id"]), h=40
-                                ):
+                                $ _revealed = ft_revealed(_n)
+                                vbox:
+                                    spacing _node_sp
                                     xalign 0.5 yalign 0.5
-                            else:
-                                text "？？？":
-                                    xalign 0.5 yalign 0.5 size 14 color "#666" bold True
-                        # 死者标记
-                        if not _n["alive"] and _revealed:
-                            text "† " + _n.get("dead", ""):
-                                xalign 0.5 size 9 color "#b5466b"
+                                    if _revealed:
+                                        text _n["name"]:
+                                            xalign 0.5 size _name_sz color "#f3e2bc" bold True
+                                            xmaximum _node_w - 2 * _node_pad_x
+                                            text_align 0.5
+                                        text _n["role"]:
+                                            xalign 0.5 size _role_sz color "#8b7355"
+                                            xmaximum _node_w - 2 * _node_pad_x
+                                            text_align 0.5
+                                    else:
+                                        # C-9 剪影格：有 outline PNG → 剪影（不占位、不提示）；
+                                        #   无 outline（kinuyo）→ 维持「？？？」文字（仍不显示 id）。
+                                        # ⛔ 不显示 id（不占位）、不显示「未揭名」提示。
+                                        if _n["id"] in ("ito", "arima", "mitsue"):
+                                            add char_fit_silhouette(
+                                                _n["id"], char_outline_path(_n["id"]), h=_sil_h
+                                            ):
+                                                xalign 0.5 yalign 0.5
+                                        else:
+                                            text "？？？":
+                                                xalign 0.5 yalign 0.5 size _name_sz color "#666" bold True
+                                    # 死者标记
+                                    if not _n["alive"] and _revealed:
+                                        text "† " + _n.get("dead", ""):
+                                            xalign 0.5 size _dead_sz color "#b5466b"
 
-    # 关系详情区（选中节点）
-    frame:
-        xalign 0.5 yalign 0.82 xsize 900 ysize 110 background "#2a2520" padding (12, 12, 12, 12)
-        if ft_selected is not None:
-            $ _sel = None
-            for _nn in FAMILY_TREE_NODES:
-                if _nn["id"] == ft_selected:
-                    $ _sel = _nn
-            if _sel is not None:
-                $ _sel_revealed = ft_revealed(_sel)
-                if _sel_revealed:
-                    text "[_sel['name']] 的关系":
-                        size 14 color "#cdbfa0" bold True
+        # 关系详情区（选中节点）
+        frame:
+            xalign 0.5
+            xsize _detail_w
+            ysize _detail_h
+            background "#2a2520"
+            padding (_detail_pad, _detail_pad, _detail_pad, _detail_pad)
+            vbox:
+                yalign 0.5
+                spacing _det_sp
+                if ft_selected is not None:
+                    $ _sel = None
+                    for _nn in FAMILY_TREE_NODES:
+                        if _nn["id"] == ft_selected:
+                            $ _sel = _nn
+                    if _sel is not None:
+                        $ _sel_revealed = ft_revealed(_sel)
+                        if _sel_revealed:
+                            text "[_sel['name']] 的关系":
+                                size _dtitle_sz color "#cdbfa0" bold True
+                        else:
+                            # C-9 剪影认人：未指认（未持线索或未点击揭名）→ 详情区不显示真实名，
+                            # 只显示「？？？」（C1 不剧透；规格 C-9「剪影格不占位、不提示」）。
+                            text "？？？ 的关系":
+                                size _dtitle_sz color "#cdbfa0" bold True
+                        viewport:
+                            xsize _detail_w - 2 * _detail_pad
+                            ysize _rel_vh
+                            mousewheel True
+                            vbox:
+                                spacing _det_sp
+                                if _sel_revealed:
+                                    $ _rels = [r for r in FAMILY_TREE_RELATIONS if r["a"] == ft_selected or r["b"] == ft_selected]
+                                    if _rels:
+                                        for _r in _rels:
+                                            $ _other_id = _r["b"] if _r["a"] == ft_selected else _r["a"]
+                                            $ _other = None
+                                            for _nn2 in FAMILY_TREE_NODES:
+                                                if _nn2["id"] == _other_id:
+                                                    $ _other = _nn2
+                                            if _other is not None and ft_revealed(_other) and ft_rel_revealed(_r):
+                                                text "· [_other['name']] — [ft_rel_tag(_r)]":
+                                                    size _dline_sz color "#f3e2bc"
+                                                    xmaximum _detail_w - 2 * _detail_pad
+                                    else:
+                                        text "（暂无已揭名的关系）" size _dline_sz color "#888"
+                                else:
+                                    # C-9 剪影认人：未揭名 → 不显示任何关系（C1 不剧透——
+                                    # 关系连接会通过已揭名的另一端泄露本节点身份）。
+                                    text "（尚未揭名，无法查看关系）" size _dline_sz color "#888"
                 else:
-                    # C-9 剪影认人：未指认（未持线索或未点击揭名）→ 详情区不显示真实名，
-                    # 只显示「？？？」（C1 不剧透；规格 C-9「剪影格不占位、不提示」）。
-                    text "？？？ 的关系":
-                        size 14 color "#cdbfa0" bold True
-                null height 4
-                if _sel_revealed:
-                    $ _rels = [r for r in FAMILY_TREE_RELATIONS if r["a"] == ft_selected or r["b"] == ft_selected]
-                    if _rels:
-                        for _r in _rels:
-                            $ _other_id = _r["b"] if _r["a"] == ft_selected else _r["a"]
-                            $ _other = None
-                            for _nn in FAMILY_TREE_NODES:
-                                if _nn["id"] == _other_id:
-                                    $ _other = _nn
-                            if _other is not None and ft_revealed(_other) and ft_rel_revealed(_r):
-                                text "· [_other['name']] — [ft_rel_tag(_r)]":
-                                    size 12 color "#f3e2bc"
-                    else:
-                        text "（暂无已揭名的关系）" size 12 color "#888"
-                else:
-                    # C-9 剪影认人：未揭名 → 不显示任何关系（C1 不剧透——
-                    # 关系连接会通过已揭名的另一端泄露本节点身份）。
-                    text "（尚未揭名，无法查看关系）" size 12 color "#888"
-        else:
-            text "点选上面一个人名，查看他与其他人的关系。" size 12 color "#888"
+                    text "点选上面一个人名，查看他与其他人的关系。" size _dline_sz color "#888"
 
-    # 底部
-    # 🔴 2026-10-11 修：family_tree_screen 由 Show() 叠加层打开（screens.rpy:757），
-    #    Return() 不关屏。正解＝Hide()。
-    textbutton "合上":
-        action Hide("family_tree_screen")
-        xalign 0.5 yalign 0.95 text_color "#888" text_size 14
+        # 底部
+        # 🔴 2026-10-11 修：family_tree_screen 由 Show() 叠加层打开（screens.rpy:757），
+        #    Return() 不关屏。正解＝Hide()。
+        textbutton "合上":
+            action Hide("family_tree_screen")
+            xalign 0.5 text_color "#888" text_size _btn_sz
