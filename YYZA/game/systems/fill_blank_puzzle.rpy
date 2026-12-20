@@ -326,128 +326,254 @@ screen fill_blank_puzzle():
 
     add Solid("#1a1a1a")
 
+    # QA161：字号随设置档位缩放；<=1.0 档保持原布局，>1.0 档改纵向流式避免遮挡。
+    $ _fb_sc = pref_ui_scale()
+    $ _fb_fs_title = pref_fs(28, 22, 46)
+    $ _fb_fs_desc = pref_fs(16, 13, 24)
+    $ _fb_fs_narr = pref_fs(22, 17, 36)
+    $ _fb_fs_label = pref_fs(15, 12, 24)
+    $ _fb_fs_blank = pref_fs(15, 12, 24)
+    $ _fb_fs_wlabel = pref_fs(18, 14, 28)
+    $ _fb_fs_word = pref_fs(17, 13, 26)
+    $ _fb_fs_submit = pref_fs(22, 17, 34)
+    $ _fb_fs_btn = pref_fs(18, 14, 26)
+
     if current_puzzle:
-        # 标题
-        text "🧩 推理拼图":
-            xalign 0.5
-            yalign 0.05
-            size 28
-            color "#cdbfa0"
-            bold True
+        if _fb_sc <= 1.0:
+            # 标题
+            text "🧩 推理拼图":
+                xalign 0.5
+                yalign 0.05
+                size _fb_fs_title
+                color "#cdbfa0"
+                bold True
 
-        # 装饰线
-        add "#b8924a" xalign 0.5 yalign 0.09 xsize 300 ysize 1
+            # 装饰线
+            add "#b8924a" xalign 0.5 yalign 0.09 xsize 300 ysize 1
 
-        # 谜题说明
-        text current_puzzle.description:
-            xalign 0.5
-            yalign 0.11
-            size 16
-            color "#888"
+            # 谜题说明
+            text current_puzzle.description:
+                xalign 0.5
+                yalign 0.11
+                size _fb_fs_desc
+                color "#888"
 
-        # 叙述区域（带空格）
-        frame:
-            xalign 0.5
-            ypos 160
-            xsize 800
-            ysize 250
-            background "#f5f0e6"
-            padding (30, 30)
+            # 叙述区域（带空格）
+            frame:
+                xalign 0.5
+                ypos 160
+                xsize 800
+                ysize 250
+                background "#f5f0e6"
+                padding (30, 30)
 
-            text current_puzzle.get_narrative_display():
-                size 22
-                color "#2a2a2a"
-                line_leading 2.0
+                text current_puzzle.get_narrative_display():
+                    size _fb_fs_narr
+                    color "#2a2a2a"
+                    line_leading 2.0
 
-        # 空格栏：点选要填的空（🔴 2026-10-03 接线：原词库按钮 NullAction、交互从未接通）
-        frame:
-            xalign 0.5
-            yalign 0.52
-            xsize 800
-            ysize 76
-            background "#efe6d8"
-            padding (12, 12)
-            vbox:
-                text "✍ 空位（点一个，再选词）":
-                    size 15
-                    color "#6b5335"
-                null height 6
-                hbox:
-                    spacing 8
-                    for _blk in current_puzzle.blanks:
-                        $ _bid = _blk["id"]
-                        $ _filled = current_puzzle.user_answers.get(_bid, "")
-                        $ _is_sel = (current_puzzle.selected_blank == _bid)
-                        button:
-                            background Solid("#d4c8b0" if _is_sel else "#f5f0e6")
-                            hover_background Solid("#d4c8b0")
-                            padding (8, 4)
-                            action Function(current_puzzle.select_blank_ui, _bid)
-                            text "{}: {}".format(_bid.replace("blank_", "空"), _filled if _filled else "＿＿"):
-                                size 15
-                                color "#6b5335"
-
-        # 词库区域
-        frame:
-            xalign 0.5
-            ypos 630
-            xsize 800
-            ysize 210
-            background "#e8e0d0"
-            padding (15, 15)
-            vbox:
-                text "📚 线索词库（点词填入选中空位）":
-                    xalign 0.5
-                    size 18
-                    color "#6b5335"
-                    bold True
-                null height 8
-                # 行式词库（⛔ 原 grid 4×2 与 15+ 词项数不匹配，显示即崩——改手动分行走）
-                for _r in range(0, len(current_puzzle.word_bank), 4):
+            # 空格栏：点选要填的空（🔴 2026-10-03 接线：原词库按钮 NullAction、交互从未接通）
+            frame:
+                xalign 0.5
+                yalign 0.52
+                xsize 800
+                ysize 76
+                background "#efe6d8"
+                padding (12, 12)
+                vbox:
+                    text "✍ 空位（点一个，再选词）":
+                        size _fb_fs_label
+                        color "#6b5335"
+                    null height 6
                     hbox:
-                        xalign 0.5
-                        spacing 10
-                        for _w in current_puzzle.word_bank[_r:_r + 4]:
+                        spacing 8
+                        for _blk in current_puzzle.blanks:
+                            $ _bid = _blk["id"]
+                            $ _filled = current_puzzle.user_answers.get(_bid, "")
+                            $ _is_sel = (current_puzzle.selected_blank == _bid)
                             button:
-                                background Solid("#f5f0e6")
-                                hover_background Solid("#e0d8c8")
-                                padding (10, 5)
-                                action Function(fb_pick_word, _w)
-                                text _w:
-                                    size 17
-                                    color "#333"
+                                background Solid("#d4c8b0" if _is_sel else "#f5f0e6")
+                                hover_background Solid("#d4c8b0")
+                                padding (8, 4)
+                                action Function(current_puzzle.select_blank_ui, _bid)
+                                text "{}: {}".format(_bid.replace("blank_", "空"), _filled if _filled else "＿＿"):
+                                    size _fb_fs_blank
+                                    color "#6b5335"
 
-        # 底部按钮
-        hbox:
-            xalign 0.5
-            yalign 0.9
-            spacing 30
+            # 词库区域
+            frame:
+                xalign 0.5
+                ypos 630
+                xsize 800
+                ysize 210
+                background "#e8e0d0"
+                padding (15, 15)
+                vbox:
+                    text "📚 线索词库（点词填入选中空位）":
+                        xalign 0.5
+                        size _fb_fs_wlabel
+                        color "#6b5335"
+                        bold True
+                    null height 8
+                    # 行式词库（⛔ 原 grid 4×2 与 15+ 词项数不匹配，显示即崩——改手动分行走）
+                    for _r in range(0, len(current_puzzle.word_bank), 4):
+                        hbox:
+                            xalign 0.5
+                            spacing 10
+                            for _w in current_puzzle.word_bank[_r:_r + 4]:
+                                button:
+                                    background Solid("#f5f0e6")
+                                    hover_background Solid("#e0d8c8")
+                                    padding (10, 5)
+                                    action Function(fb_pick_word, _w)
+                                    text _w:
+                                        size _fb_fs_word
+                                        color "#333"
 
-            textbutton "提交答案":
-                action Function(submit_puzzle)
-                text_color "#cdbfa0"
-                text_size 22
+            # 底部按钮
+            hbox:
+                xalign 0.5
+                yalign 0.9
+                spacing 30
 
-            # 🔴 2026-10-11 修：本屏由 renpy.show_screen("fill_blank_puzzle") 打开
-            #    （L184 叠加层，提交成功路径已用 hide_screen 对称关闭）。
-            #    这两个 Return() 在叠加层无调用方接收，点了不关屏、modal 吞 ESC 卡死。
-            textbutton "清空重填":
-                action Function(fb_reset_answers)
-                text_color "#888"
-                text_size 18
+                textbutton "提交答案":
+                    action Function(submit_puzzle)
+                    text_color "#cdbfa0"
+                    text_size _fb_fs_submit
 
-            textbutton "放弃":
-                action Function(fb_close_puzzle)
-                text_color "#888"
-                text_size 18
+                # 🔴 2026-10-11 修：本屏由 renpy.show_screen("fill_blank_puzzle") 打开
+                #   （L184 叠加层，提交成功路径已用 hide_screen 对称关闭）。
+                #    这两个 Return() 在叠加层无调用方接收，点了不关屏、modal 吞 ESC 卡死。
+                textbutton "清空重填":
+                    action Function(fb_reset_answers)
+                    text_color "#888"
+                    text_size _fb_fs_btn
 
+                textbutton "放弃":
+                    action Function(fb_close_puzzle)
+                    text_color "#888"
+                    text_size _fb_fs_btn
+        else:
+            vbox:
+                xalign 0.5
+                yalign 0.5
+                spacing 10
+
+                text "🧩 推理拼图":
+                    xalign 0.5
+                    size _fb_fs_title
+                    color "#cdbfa0"
+                    bold True
+
+                add "#b8924a" xalign 0.5 xsize 460 ysize 1
+
+                text current_puzzle.description:
+                    xalign 0.5
+                    xmaximum 1500
+                    text_align 0.5
+                    size _fb_fs_desc
+                    color "#888"
+
+                frame:
+                    xalign 0.5
+                    xsize 1500
+                    ysize 316
+                    background "#f5f0e6"
+                    padding (36, 28, 36, 28)
+
+                    text current_puzzle.get_narrative_display():
+                        size _fb_fs_narr
+                        color "#2a2a2a"
+                        line_leading 10
+
+                frame:
+                    xalign 0.5
+                    xsize 1500
+                    background "#efe6d8"
+                    padding (28, 16, 28, 16)
+
+                    vbox:
+                        xalign 0.5
+                        spacing 8
+
+                        text "✍ 空位（点一个，再选词）":
+                            xalign 0.5
+                            size _fb_fs_label
+                            color "#6b5335"
+
+                        hbox:
+                            xalign 0.5
+                            spacing 12
+                            for _blk in current_puzzle.blanks:
+                                $ _bid = _blk["id"]
+                                $ _filled = current_puzzle.user_answers.get(_bid, "")
+                                $ _is_sel = (current_puzzle.selected_blank == _bid)
+                                button:
+                                    background Solid("#d4c8b0" if _is_sel else "#f5f0e6")
+                                    hover_background Solid("#d4c8b0")
+                                    padding (14, 8)
+                                    action Function(current_puzzle.select_blank_ui, _bid)
+                                    text "{}: {}".format(_bid.replace("blank_", "空"), _filled if _filled else "＿＿"):
+                                        size _fb_fs_blank
+                                        color "#6b5335"
+
+                frame:
+                    xalign 0.5
+                    xsize 1500
+                    background "#e8e0d0"
+                    padding (28, 18, 28, 18)
+
+                    vbox:
+                        xalign 0.5
+                        spacing 8
+
+                        text "📚 线索词库（点词填入选中空位）":
+                            xalign 0.5
+                            size _fb_fs_wlabel
+                            color "#6b5335"
+                            bold True
+
+                        null height 4
+
+                        for _r in range(0, len(current_puzzle.word_bank), 4):
+                            hbox:
+                                xalign 0.5
+                                spacing 10
+                                for _w in current_puzzle.word_bank[_r:_r + 4]:
+                                    button:
+                                        background Solid("#f5f0e6")
+                                        hover_background Solid("#e0d8c8")
+                                        padding (16, 8)
+                                        action Function(fb_pick_word, _w)
+                                        text _w:
+                                            size _fb_fs_word
+                                            color "#333"
+
+                hbox:
+                    xalign 0.5
+                    spacing 40
+
+                    textbutton "提交答案":
+                        action Function(submit_puzzle)
+                        text_color "#cdbfa0"
+                        text_size _fb_fs_submit
+
+                    textbutton "清空重填":
+                        action Function(fb_reset_answers)
+                        text_color "#888"
+                        text_size _fb_fs_btn
+
+                    textbutton "放弃":
+                        action Function(fb_close_puzzle)
+                        text_color "#888"
+                        text_size _fb_fs_btn
     else:
         textbutton "返回":
             xalign 0.5
             yalign 0.9
             action Function(fb_close_puzzle)
             text_color "#cdbfa0"
-            text_size 22
+            text_size _fb_fs_submit
 
 
 # ============================================================================

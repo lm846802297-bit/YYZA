@@ -142,124 +142,212 @@ screen interrogation_screen():
 
     add Solid("#1a1a1a")
 
+    # QA161：字号随设置档位缩放；<=1.0 档保持原布局，>1.0 档改纵向流式避免遮挡。
+    $ _ie_sc = pref_ui_scale()
+    $ _ie_fs_title = pref_fs(28, 22, 46)
+    $ _ie_fs_expr = pref_fs(18, 14, 30)
+    $ _ie_fs_emoji = pref_fs(80, 60, 120)
+    $ _ie_fs_face0 = pref_fs(20, 15, 32)
+    $ _ie_fs_face = pref_fs(18, 14, 30)
+    $ _ie_fs_answer = pref_fs(17, 14, 28)
+    $ _ie_fs_pick = pref_fs(18, 14, 30)
+    $ _ie_fs_q = pref_fs(18, 14, 30)
+    $ _ie_fs_btn = pref_fs(16, 13, 27)
+
     if current_interrogation:
-        # 标题
-        text "🔍 审讯 · [current_interrogation.suspect_name]":
-            xalign 0.5
-            yalign 0.05
-            size 28
-            color "#cdbfa0"
-            bold True
+        $ _ie_lvl = current_interrogation.expression_level
+        $ _ie_emoji = "😐" if _ie_lvl == 0 else ("😯" if _ie_lvl == 1 else ("😰" if _ie_lvl == 2 else "😱"))
+        $ _ie_face_label = "平静" if _ie_lvl == 0 else ("微怔 · 眼神闪躲" if _ie_lvl == 1 else ("动摇 · 额头出汗" if _ie_lvl == 2 else "崩溃 · 防线失守"))
+        $ _ie_face_color = "#888" if _ie_lvl == 0 else ("#aaa" if _ie_lvl == 1 else ("#bbb" if _ie_lvl == 2 else "#ccc"))
+        $ _ie_face_fs = _ie_fs_face0 if _ie_lvl == 0 else _ie_fs_face
+        $ _ie_line = (current_interrogation.suspect_name + "：「" + interrogation_last_answer + "」") if interrogation_last_answer else "选一个问题，听对方如何回答。"
+        $ _ie_has_ans = bool(interrogation_last_answer)
 
-        # 装饰线
-        add "#b8924a" xalign 0.5 yalign 0.09 xsize 300 ysize 1
+        if _ie_sc <= 1.0:
+            # 标题
+            text "🔍 审讯 · [current_interrogation.suspect_name]":
+                xalign 0.5
+                yalign 0.05
+                size _ie_fs_title
+                color "#cdbfa0"
+                bold True
 
-        # 表情状态指示
-        frame:
-            xalign 0.5
-            yalign 0.13
-            background "#2a2520"
-            padding (20, 10, 20, 10)
+            # 装饰线
+            add "#b8924a" xalign 0.5 yalign 0.09 xsize 300 ysize 1
 
-            text "📊 当前表情：[current_interrogation.get_expression_label()]":
-                size 18
-                color "#8b7355"
+            # 表情状态指示
+            frame:
+                xalign 0.5
+                yalign 0.13
+                background "#2a2520"
+                padding (20, 10, 20, 10)
 
-        # 嫌疑人立绘占位（后续替换为真实立绘差分）
-        frame:
-            xalign 0.5
-            yalign 0.28
-            xsize 320
-            ysize 320
-            background "#3a3530"
+                text "📊 当前表情：[current_interrogation.get_expression_label()]":
+                    size _ie_fs_expr
+                    color "#8b7355"
 
-            # 根据表情等级显示不同的占位文字
-            if current_interrogation.expression_level == 0:
-                text "😐" size 80:
+            # 嫌疑人立绘占位（后续替换为真实立绘差分）
+            frame:
+                xalign 0.5
+                yalign 0.28
+                xsize 320
+                ysize 320
+                background "#3a3530"
+
+                text _ie_emoji:
                     xalign 0.5
                     yalign 0.4
-                text "平静" size 20 color "#888":
+                    size _ie_fs_emoji
+                text _ie_face_label:
                     xalign 0.5
                     yalign 0.65
-            elif current_interrogation.expression_level == 1:
-                text "😯" size 80:
-                    xalign 0.5
-                    yalign 0.4
-                text "微怔 · 眼神闪躲" size 18 color "#aaa":
-                    xalign 0.5
-                    yalign 0.65
-            elif current_interrogation.expression_level == 2:
-                text "😰" size 80:
-                    xalign 0.5
-                    yalign 0.4
-                text "动摇 · 额头出汗" size 18 color "#bbb":
-                    xalign 0.5
-                    yalign 0.65
-            else:
-                text "😱" size 80:
-                    xalign 0.5
-                    yalign 0.4
-                text "崩溃 · 防线失守" size 18 color "#ccc":
-                    xalign 0.5
-                    yalign 0.65
+                    size _ie_face_fs
+                    color _ie_face_color
 
-        # 回答显示（QA95）：问完立刻显示对方刚才那句话，不再只沉默地换表情
-        frame:
-            xalign 0.5
-            yalign 0.56
-            xsize 900
-            ysize 110
-            background "#2a2520"
-            padding (18, 12, 18, 12)
+            # 回答显示（QA95）：问完立刻显示对方刚才那句话，不再只沉默地换表情
+            frame:
+                xalign 0.5
+                yalign 0.56
+                xsize 900
+                ysize 110
+                background "#2a2520"
+                padding (18, 12, 18, 12)
 
-            $ _ie_line = (current_interrogation.suspect_name + "：「" + interrogation_last_answer + "」") if interrogation_last_answer else "选一个问题，听对方如何回答。"
-            text _ie_line:
-                size 17
-                color ("#f3e2bc" if interrogation_last_answer else "#777")
+                text _ie_line:
+                    size _ie_fs_answer
+                    color ("#f3e2bc" if _ie_has_ans else "#777")
+                    xalign 0.5
+                    yalign 0.5
+                    xmaximum 860
+                    text_align 0.5
+
+            # 问题列表
+            frame:
+                xalign 0.5
+                yalign 0.75
+                xsize 800
+                ysize 180
+                background "#2a2520"
+                padding (15, 15, 15, 15)
+
+                has vbox
+                text "选择要问的问题：" size _ie_fs_pick color "#8b7355":
+                    xalign 0.5
+
+                null height 10
+
+                # 问题按钮
+                vbox:
+                    spacing 8
+                    xalign 0.5
+                    for q in current_interrogation.questions:
+                        textbutton q["text"]:
+                            action Function(ask_question_ui, q["id"])
+                            text_color "#cdbfa0"
+                            text_size _ie_fs_q
+
+            # 底部按钮
+            hbox:
+                xalign 0.5
+                yalign 0.95
+                spacing 30
+
+                textbutton "结束审讯":
+                    # 🔴 2026-10-11 修：本屏由 renpy.show_screen("interrogation_screen") 打开
+                    #    （micro_expression.rpy:99，叠加层）——叠加层里 Return() 无调用方接收，
+                    #    点了不关屏、modal True 吞 ESC 直接卡死。正解＝对称的 Hide()。
+                    # QA97：关闭时一并清掉会话，避免工具箱「微表情审讯」残留旧入口。
+                    action [Function(end_interrogation), Hide("interrogation_screen")]
+                    text_color "#888"
+                    text_size _ie_fs_btn
+        else:
+            vbox:
                 xalign 0.5
                 yalign 0.5
-                xmaximum 860
-                text_align 0.5
+                spacing 12
 
-        # 问题列表
-        frame:
-            xalign 0.5
-            yalign 0.75
-            xsize 800
-            ysize 180
-            background "#2a2520"
-            padding (15, 15, 15, 15)
+                text "🔍 审讯 · [current_interrogation.suspect_name]":
+                    xalign 0.5
+                    size _ie_fs_title
+                    color "#cdbfa0"
+                    bold True
 
-            has vbox
-            text "选择要问的问题：" size 18 color "#8b7355":
-                xalign 0.5
+                add "#b8924a" xalign 0.5 xsize 480 ysize 1
 
-            null height 10
+                frame:
+                    xalign 0.5
+                    background "#2a2520"
+                    padding (28, 10, 28, 10)
 
-            # 问题按钮
-            vbox:
-                spacing 8
-                xalign 0.5
-                for q in current_interrogation.questions:
-                    textbutton q["text"]:
-                        action Function(ask_question_ui, q["id"])
-                        text_color "#cdbfa0"
-                        text_size 18
+                    text "📊 当前表情：[current_interrogation.get_expression_label()]":
+                        size _ie_fs_expr
+                        color "#8b7355"
 
-        # 底部按钮
-        hbox:
-            xalign 0.5
-            yalign 0.95
-            spacing 30
+                frame:
+                    xalign 0.5
+                    xsize 340
+                    ysize 340
+                    background "#3a3530"
 
-            textbutton "结束审讯":
-                # 🔴 2026-10-11 修：本屏由 renpy.show_screen("interrogation_screen") 打开
-                #    （micro_expression.rpy:99，叠加层）——叠加层里 Return() 无调用方接收，
-                #    点了不关屏、modal True 吞 ESC 直接卡死。正解＝对称的 Hide()。
-                # QA97：关闭时一并清掉会话，避免工具箱「微表情审讯」残留旧入口。
-                action [Function(end_interrogation), Hide("interrogation_screen")]
-                text_color "#888"
-                text_size 16
+                    text _ie_emoji:
+                        xalign 0.5
+                        yalign 0.18
+                        size _ie_fs_emoji
+                    text _ie_face_label:
+                        xalign 0.5
+                        yalign 0.68
+                        size _ie_face_fs
+                        color _ie_face_color
+
+                frame:
+                    xalign 0.5
+                    xsize 1480
+                    ysize 116
+                    background "#2a2520"
+                    padding (28, 16, 28, 16)
+
+                    text _ie_line:
+                        size _ie_fs_answer
+                        color ("#f3e2bc" if _ie_has_ans else "#777")
+                        xalign 0.5
+                        yalign 0.5
+                        xmaximum 1400
+                        text_align 0.5
+
+                frame:
+                    xalign 0.5
+                    xsize 1480
+                    background "#2a2520"
+                    padding (24, 12, 24, 12)
+
+                    vbox:
+                        xalign 0.5
+                        spacing 8
+
+                        text "选择要问的问题：":
+                            xalign 0.5
+                            size _ie_fs_pick
+                            color "#8b7355"
+
+                        null height 4
+
+                        vbox:
+                            xalign 0.5
+                            spacing 8
+                            for q in current_interrogation.questions:
+                                textbutton q["text"]:
+                                    action Function(ask_question_ui, q["id"])
+                                    text_color "#cdbfa0"
+                                    text_size _ie_fs_q
+
+                hbox:
+                    xalign 0.5
+                    spacing 40
+
+                    textbutton "结束审讯":
+                        action [Function(end_interrogation), Hide("interrogation_screen")]
+                        text_color "#888"
+                        text_size _ie_fs_btn
 
 
 # ============================================================================

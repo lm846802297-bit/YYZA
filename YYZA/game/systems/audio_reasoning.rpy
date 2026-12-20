@@ -304,129 +304,275 @@ screen audio_reasoning_screen():
 
     add Solid("#1a1a1a")
 
+    # QA161：字号随设置档位缩放；<=1.0 档保持原布局，>1.0 档改纵向流式避免遮挡。
+    $ _ar_sc = pref_ui_scale()
+    $ _ar_fs_title = pref_fs(28, 22, 46)
+    $ _ar_fs_clock = pref_fs(18, 14, 30)
+    $ _ar_fs_tick = pref_fs(13, 11, 22)
+    $ _ar_fs_roomlabel = pref_fs(16, 13, 26)
+    $ _ar_fs_room = pref_fs(16, 13, 26)
+    $ _ar_fs_listen = pref_fs(18, 14, 30)
+    $ _ar_fs_listentext = pref_fs(16, 13, 26)
+    $ _ar_fs_btn = pref_fs(18, 14, 30)
+    $ _ar_fs_btn2 = pref_fs(16, 13, 27)
+    $ _ar_tl_w = 1500
+    $ _ar_tl_h = 110
+    $ _ar_map_w = 1100
+    $ _ar_map_h = 400
+    $ _ar_map_xs = float(_ar_map_w) / 600.0
+    $ _ar_map_ys = float(_ar_map_h) / 320.0
+
     if current_audio_scene:
-        # 标题
-        text "🔊 听觉推理 · [current_audio_scene.title]":
-            xalign 0.5
-            yalign 0.05
-            size 28
-            color "#cdbfa0"
-            bold True
+        $ _live = current_audio_scene.current_cue
 
-        # 装饰线
-        add "#b8924a" xalign 0.5 yalign 0.09 xsize 350 ysize 1
-
-        # 时间轴
-        frame:
-            xalign 0.5
-            yalign 0.13
-            xsize 900
-            ysize 60
-            background "#2a2520"
-
-            text "⏱️ [current_audio_scene.title] · [_audio_seconds_to_clock(current_audio_scene.current_time)]":
+        if _ar_sc <= 1.0:
+            # 标题
+            text "🔊 听觉推理 · [current_audio_scene.title]":
                 xalign 0.5
-                yalign 0.3
-                size 18
-                color "#8b7355"
+                yalign 0.05
+                size _ar_fs_title
+                color "#cdbfa0"
+                bold True
 
-            # #6 离散刻度时间条：标记模式下点选时间（刻度集含全部 correct_time）
+            # 装饰线
+            add "#b8924a" xalign 0.5 yalign 0.09 xsize 350 ysize 1
+
+            # 时间轴
+            frame:
+                xalign 0.5
+                yalign 0.13
+                xsize 900
+                ysize 60
+                background "#2a2520"
+
+                text "⏱️ [current_audio_scene.title] · [_audio_seconds_to_clock(current_audio_scene.current_time)]":
+                    xalign 0.5
+                    yalign 0.3
+                    size _ar_fs_clock
+                    color "#8b7355"
+
+                # #6 离散刻度时间条：标记模式下点选时间（刻度集含全部 correct_time）
+                hbox:
+                    xalign 0.5
+                    yalign 0.65
+                    spacing 4
+                    for _t in current_audio_scene.time_ticks:
+                        $ _tsel = (current_audio_scene.sel_time == _t)
+                        $ _tselc = "#e8d9b0" if _tsel else "#7a6a4a"
+                        textbutton "{0}".format(_audio_seconds_to_clock(_t)):
+                            action If(current_audio_scene.marking, Function(_audio_pick_time, _t), None)
+                            text_size _ar_fs_tick
+                            text_color _tselc
+
+            # 房间平面图（#6 房间＝可点热点；room_map 的 x/y 为 600×320 帧内绝对坐标）
+            frame:
+                xalign 0.5
+                yalign 0.26
+                xsize 600
+                ysize 320
+                background "#2a2520"
+
+                text "🏠 洋馆平面图" size _ar_fs_roomlabel color "#6a5a40":
+                    xalign 0.5
+                    yalign 0.04
+
+                # 标记模式下点选房间（非标记时热点静默不可点）
+                for room in current_audio_scene.room_map:
+                    $ _rsel = (current_audio_scene.sel_room == room["id"])
+                    $ _rselc = "#e8d9b0" if _rsel else "#8b7355"
+                    textbutton room["name"]:
+                        xpos (room["x"] - 60)
+                        ypos (room["y"] - 18)
+                        xsize 120
+                        action If(current_audio_scene.marking, Function(_audio_pick_room, room["id"]), None)
+                        text_size _ar_fs_room
+                        text_color _rselc
+
+            # 当前听到的声音
+            frame:
+                xalign 0.5
+                yalign 0.75
+                xsize 800
+                ysize 120
+                background "#2a2520"
+                padding (15, 15, 15, 15)
+
+                has vbox
+                text "👂 你听到了：" size _ar_fs_listen color "#8b7355":
+                    xalign 0.5
+
+                null ysize 8
+
+                # #6 读 current_cue（正在播的段），避免把宽限内已过 cue 当成「正在听」
+                if _live:
+                    text "· [_live.description]" size _ar_fs_listentext color "#cdbfa0":
+                        id "reasoning_cue_text"
+                        xalign 0.5
+                else:
+                    text "（周围很安静……）" size _ar_fs_listentext color "#666":
+                        xalign 0.5
+
+            # 底部按钮
             hbox:
                 xalign 0.5
-                yalign 0.65
-                spacing 4
-                for _t in current_audio_scene.time_ticks:
-                    $ _tsel = (current_audio_scene.sel_time == _t)
-                    $ _tselc = "#e8d9b0" if _tsel else "#7a6a4a"
-                    textbutton "{0}".format(_audio_seconds_to_clock(_t)):
-                        action If(current_audio_scene.marking, Function(_audio_pick_time, _t), None)
-                        text_size 13
-                        text_color _tselc
+                yalign 0.95
+                spacing 20
 
-        # 房间平面图（#6 房间＝可点热点；room_map 的 x/y 为 600×320 帧内绝对坐标）
-        frame:
-            xalign 0.5
-            yalign 0.26
-            xsize 600
-            ysize 320
-            background "#2a2520"
-
-            text "🏠 洋馆平面图" size 16 color "#6a5a40":
-                xalign 0.5
-                yalign 0.04
-
-            # 标记模式下点选房间（非标记时热点静默不可点）
-            for room in current_audio_scene.room_map:
-                $ _rsel = (current_audio_scene.sel_room == room["id"])
-                $ _rselc = "#e8d9b0" if _rsel else "#8b7355"
-                textbutton room["name"]:
-                    xpos (room["x"] - 60)
-                    ypos (room["y"] - 18)
-                    xsize 120
-                    action If(current_audio_scene.marking, Function(_audio_pick_room, room["id"]), None)
-                    text_size 16
-                    text_color _rselc
-
-        # 当前听到的声音
-        frame:
-            xalign 0.5
-            yalign 0.75
-            xsize 800
-            ysize 120
-            background "#2a2520"
-            padding (15, 15, 15, 15)
-
-            has vbox
-            text "👂 你听到了：" size 18 color "#8b7355":
-                xalign 0.5
-
-            null ysize 8
-
-            # #6 读 current_cue（正在播的段），避免把宽限内已过 cue 当成「正在听」
-            $ _live = current_audio_scene.current_cue
-            if _live:
-                text "· [_live.description]" size 16 color "#cdbfa0":
-                    id "reasoning_cue_text"
-                    xalign 0.5
-            else:
-                text "（周围很安静……）" size 16 color "#666":
-                    xalign 0.5
-
-        # 底部按钮
-        hbox:
-            xalign 0.5
-            yalign 0.95
-            spacing 20
-
-            # 🔧 #6 暂停＝「我要标记」：冻结当前时刻，进入标记模式（不再误关屏）
-            textbutton "⏸ 暂停（我要标记）":
-                action Function(_audio_begin_mark)
-                sensitive bool(current_audio_scene.current_cue and not current_audio_scene.marking)
-                text_color "#cdbfa0"
-                text_size 18
-
-            # 标记中：选房间 + 拖刻度后确认
-            if current_audio_scene.marking:
-                textbutton "✔ 确认标记":
-                    action Function(_audio_confirm_mark)
-                    sensitive bool(current_audio_scene.sel_room and current_audio_scene.sel_time is not None)
-                    text_color "#e8d9b0"
-                    text_size 18
-                textbutton "取消标记":
-                    action Function(_audio_cancel_mark)
+                # 🔧 #6 暂停＝「我要标记」：冻结当前时刻，进入标记模式（不再误关屏）
+                textbutton "⏸ 暂停（我要标记）":
+                    action Function(_audio_begin_mark)
+                    sensitive bool(current_audio_scene.current_cue and not current_audio_scene.marking)
                     text_color "#cdbfa0"
-                    text_size 18
-            else:
-                textbutton "从头回溯":
-                    action Function(_audio_restart)
-                    text_color "#cdbfa0"
-                    text_size 18
+                    text_size _ar_fs_btn
 
-            # 🔧 结束回溯＝安全回收（停音源+清场+关屏；保 2026-09-18 卡死修复）
-            textbutton "结束回溯":
-                action Function(hide_audio_reasoning)
-                text_color "#888"
-                text_size 16
+                # 标记中：选房间 + 拖刻度后确认
+                if current_audio_scene.marking:
+                    textbutton "✔ 确认标记":
+                        action Function(_audio_confirm_mark)
+                        sensitive bool(current_audio_scene.sel_room and current_audio_scene.sel_time is not None)
+                        text_color "#e8d9b0"
+                        text_size _ar_fs_btn
+                    textbutton "取消标记":
+                        action Function(_audio_cancel_mark)
+                        text_color "#cdbfa0"
+                        text_size _ar_fs_btn
+                else:
+                    textbutton "从头回溯":
+                        action Function(_audio_restart)
+                        text_color "#cdbfa0"
+                        text_size _ar_fs_btn
+
+                # 🔧 结束回溯＝安全回收（停音源+清场+关屏；保 2026-09-18 卡死修复）
+                textbutton "结束回溯":
+                    action Function(hide_audio_reasoning)
+                    text_color "#888"
+                    text_size _ar_fs_btn2
+        else:
+            vbox:
+                xalign 0.5
+                yalign 0.5
+                spacing 12
+
+                text "🔊 听觉推理 · [current_audio_scene.title]":
+                    xalign 0.5
+                    size _ar_fs_title
+                    color "#cdbfa0"
+                    bold True
+
+                add "#b8924a" xalign 0.5 xsize 520 ysize 1
+
+                frame:
+                    xalign 0.5
+                    xsize _ar_tl_w
+                    ysize _ar_tl_h
+                    background "#2a2520"
+
+                    vbox:
+                        xalign 0.5
+                        yalign 0.5
+                        spacing 8
+
+                        text "⏱️ [current_audio_scene.title] · [_audio_seconds_to_clock(current_audio_scene.current_time)]":
+                            xalign 0.5
+                            size _ar_fs_clock
+                            color "#8b7355"
+
+                        hbox:
+                            xalign 0.5
+                            spacing 6
+                            for _t in current_audio_scene.time_ticks:
+                                $ _tsel = (current_audio_scene.sel_time == _t)
+                                $ _tselc = "#e8d9b0" if _tsel else "#7a6a4a"
+                                textbutton "{0}".format(_audio_seconds_to_clock(_t)):
+                                    action If(current_audio_scene.marking, Function(_audio_pick_time, _t), None)
+                                    text_size _ar_fs_tick
+                                    text_color _tselc
+
+                frame:
+                    xalign 0.5
+                    xsize _ar_map_w
+                    ysize _ar_map_h
+                    background "#2a2520"
+
+                    text "🏠 洋馆平面图":
+                        xalign 0.5
+                        ypos 18
+                        size _ar_fs_roomlabel
+                        color "#6a5a40"
+
+                    for room in current_audio_scene.room_map:
+                        $ _rsel = (current_audio_scene.sel_room == room["id"])
+                        $ _rselc = "#e8d9b0" if _rsel else "#8b7355"
+                        $ _rx = int(room["x"] * _ar_map_xs - 80)
+                        $ _ry = int(room["y"] * _ar_map_ys - 26)
+                        textbutton room["name"]:
+                            xpos _rx
+                            ypos _ry
+                            xsize 160
+                            action If(current_audio_scene.marking, Function(_audio_pick_room, room["id"]), None)
+                            text_size _ar_fs_room
+                            text_color _rselc
+
+                frame:
+                    xalign 0.5
+                    xsize 1480
+                    ysize 126
+                    background "#2a2520"
+                    padding (28, 18, 28, 18)
+
+                    vbox:
+                        xalign 0.5
+                        spacing 8
+
+                        text "👂 你听到了：":
+                            xalign 0.5
+                            size _ar_fs_listen
+                            color "#8b7355"
+
+                        if _live:
+                            text "· [_live.description]":
+                                id "reasoning_cue_text"
+                                xalign 0.5
+                                size _ar_fs_listentext
+                                color "#cdbfa0"
+                                xmaximum 1400
+                                text_align 0.5
+                        else:
+                            text "（周围很安静……）":
+                                xalign 0.5
+                                size _ar_fs_listentext
+                                color "#666"
+
+                hbox:
+                    xalign 0.5
+                    spacing 36
+
+                    textbutton "⏸ 暂停（我要标记）":
+                        action Function(_audio_begin_mark)
+                        sensitive bool(current_audio_scene.current_cue and not current_audio_scene.marking)
+                        text_color "#cdbfa0"
+                        text_size _ar_fs_btn
+
+                    if current_audio_scene.marking:
+                        textbutton "✔ 确认标记":
+                            action Function(_audio_confirm_mark)
+                            sensitive bool(current_audio_scene.sel_room and current_audio_scene.sel_time is not None)
+                            text_color "#e8d9b0"
+                            text_size _ar_fs_btn
+                        textbutton "取消标记":
+                            action Function(_audio_cancel_mark)
+                            text_color "#cdbfa0"
+                            text_size _ar_fs_btn
+                    else:
+                        textbutton "从头回溯":
+                            action Function(_audio_restart)
+                            text_color "#cdbfa0"
+                            text_size _ar_fs_btn
+
+                    textbutton "结束回溯":
+                        action Function(hide_audio_reasoning)
+                        text_color "#888"
+                        text_size _ar_fs_btn2
 
 
 # ============================================================================
