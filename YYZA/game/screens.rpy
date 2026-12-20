@@ -1430,15 +1430,21 @@ screen skip_indicate():
 ##
 ## 该屏幕包含在标题菜单和游戏菜单中，并提供导航到其他菜单，以及启动游戏。
 
-screen navigation():
+screen navigation(in_menu=False):
+
+    $ _nav_s = pref_ui_scale() if in_menu else 1.0
+    $ _nav_fs = pref_fs(33, 25, 40) if in_menu else 33
+    $ _nav_sp = pref_fs(6, 5, 7) if in_menu else gui.navigation_spacing
+    $ _nav_t = min(1.0, max(0.0, (_nav_s - 1.0) / 0.75)) if in_menu else 0.0
+    $ _nav_y = (0.6 - 0.08 * _nav_t) if in_menu else 0.6
 
     vbox:
         style_prefix "navigation"
 
         xpos gui.navigation_xpos
-        yalign 0.6
+        yalign _nav_y
 
-        spacing gui.navigation_spacing
+        spacing _nav_sp
 
         ## 2026-09-16 UI 音效接线（v10 补漏）：
         ##   · 点击音 → action Compound 首项 [Function(play_ui_sfx, "click"), 原 action]
@@ -1450,34 +1456,34 @@ screen navigation():
             button:
                 action [Function(play_ui_sfx, "click"), Start()]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 开始游戏")
+                text _("◆ 开始游戏") size _nav_fs
 
         else:
 
             button:
                 action [Function(play_ui_sfx, "click"), ShowMenu("history")]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 前文")
+                text _("◆ 前文") size _nav_fs
 
             button:
                 action [Function(play_ui_sfx, "click"), ShowMenu("save")]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 留底")
+                text _("◆ 留底") size _nav_fs
 
         button:
             action [Function(play_ui_sfx, "click"), ShowMenu("load")]
             hovered Function(play_ui_sfx, "hover")
-            text _("◆ 读取游戏")
+            text _("◆ 读取游戏") size _nav_fs
 
         button:
             action [Function(play_ui_sfx, "click"), ShowMenu("preferences")]
             hovered Function(play_ui_sfx, "hover")
-            text _("◆ 设置")
+            text _("◆ 设置") size _nav_fs
 
         button:
             action [Function(play_ui_sfx, "click"), ShowMenu("cg_gallery")]
             hovered Function(play_ui_sfx, "hover")
-            text _("◆ 档案")
+            text _("◆ 档案") size _nav_fs
 
         ## 2026-09-18 修复：3D 翻页手账入口（原 Jump 会中断主菜单交互上下文，
         ##   手帐关闭后脚本流失控直落 start =「点一下就进游戏」；改非阻塞 overlay。
@@ -1508,7 +1514,7 @@ screen navigation():
                     Function(renpy.show_screen, "notebook_3d_screen", _standalone=True, _tag="journal_ovl"),
                 ]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 手账（3D）")
+                text _("◆ 手账（3D）") size _nav_fs
 
         ## 🔴 2026-10-12 撤：旧版手账对比入口（原 :1091-1101）——主人裁定撤下。
         ##   理由：① 本按钮是**旧账**（systems/notebook.rpy）的**唯一入口**
@@ -1532,21 +1538,21 @@ screen navigation():
                 action [Function(play_ui_sfx, "click"),
                         Function(renpy.show_screen, "nohu_echo_screen", _tag="nohu_echo_ovl")]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 回响")
+                text _("◆ 回响") size _nav_fs
 
         if _in_replay:
 
             button:
                 action [Function(play_ui_sfx, "click"), EndReplay(confirm=True)]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 结束回放")
+                text _("◆ 结束回放") size _nav_fs
 
         elif not main_menu:
 
             button:
                 action [Function(play_ui_sfx, "click"), MainMenu()]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 回到卷首")
+                text _("◆ 回到卷首") size _nav_fs
 
         ## 2026-12-10：片尾制作人员（仅标题界面；游戏内不显示）
         if main_menu:
@@ -1554,12 +1560,12 @@ screen navigation():
                 action [Function(play_ui_sfx, "click"),
                         Function(renpy.show_screen, "credits_roll", _tag="credits_ovl")]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 制作人员")
+                text _("◆ 制作人员") size _nav_fs
 
         button:
             action [Function(play_ui_sfx, "click"), ShowMenu("about")]
             hovered Function(play_ui_sfx, "hover")
-            text _("◆ 关于")
+            text _("◆ 关于") size _nav_fs
 
         if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
 
@@ -1567,7 +1573,7 @@ screen navigation():
             button:
                 action [Function(play_ui_sfx, "click"), ShowMenu("help")]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 帮助")
+                text _("◆ 帮助") size _nav_fs
 
         if renpy.variant("pc"):
 
@@ -1575,7 +1581,7 @@ screen navigation():
             button:
                 action [Function(play_ui_sfx, "click"), Quit(confirm=not main_menu)]
                 hovered Function(play_ui_sfx, "hover")
-                text _("◆ 退出")
+                text _("◆ 退出") size _nav_fs
 
 
 style navigation_button is gui_button
@@ -1742,6 +1748,9 @@ transform ui_menu_fade:
 
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
+    $ _gm_title_fs = pref_fs(75, 56, 105)
+    $ _gm_nav_fs = pref_fs(33, 25, 40)
+
     style_prefix "game_menu"
 
     fixed:
@@ -1806,14 +1815,16 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
                         transclude
 
-        use navigation
+        use navigation(in_menu=True)
 
         textbutton _("返回"):
             style "return_button"
+            text_size _gm_nav_fs
 
             action Return()
 
-        label title
+        label title:
+            text_size _gm_title_fs
 
         # 屏幕四角哥特角花（覆盖 存档/读档/设置/历史 三界面，公共领域纹样染金 #b8924a，2026-09-13）
         add "images/ui/ui_orn_corner_ul.png" xpos 0 ypos 0 size (80, 80)
@@ -2325,9 +2336,28 @@ style slot_button_text:
 ##
 ## https://doc.renpy.cn/zh-CN/screen_special.html#preferences
 
+init python:
+    def pref_ui_scale():
+        try:
+            return max(0.75, min(1.75, float(preferences.text_size_scale)))
+        except Exception:
+            return 1.0
+
+    def pref_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * pref_ui_scale()))))
+
+
 screen preferences():
 
     tag menu
+
+    $ _pf_s = pref_ui_scale()
+    $ _pf_t = min(1.0, max(0.0, (_pf_s - 1.0) / 0.75))
+    $ _pf_label_fs = pref_fs(36, 27, 63)
+    $ _pf_btn_fs = pref_fs(33, 25, 58)
+    $ _pf_col_w = 338 if _pf_s <= 1.0 else int(round(338 + 82 * _pf_t))
+    $ _pf_col_gap = 340 if _pf_s <= 1.0 else int(round(675 - _pf_col_w))
+    $ _pf_bar_w = 525 if _pf_s <= 1.0 else int(round(525 - 45 * _pf_t))
 
     use game_menu(_("设置"), scroll="viewport"):
 
@@ -2337,7 +2367,7 @@ screen preferences():
             ## 第五组「辅助功能」贴右边界(x≈1500)、左右高度悬殊（推理展示到 y≈830，
             ## 文字大小只到 y≈570）中间大片空洞。改两列：列内各组仍用原 style_prefix。
             hbox:
-                spacing 340
+                spacing _pf_col_gap
 
                 ## 左列：显示 / 快进 / 辅助功能
                 vbox:
@@ -2345,22 +2375,40 @@ screen preferences():
 
                     vbox:
                         style_prefix "radio"
-                        label _("显示")
-                        textbutton _("窗口") action Preference("display", "window")
-                        textbutton _("全屏") action Preference("display", "fullscreen")
+                        xsize _pf_col_w
+                        label _("显示"):
+                            text_size _pf_label_fs
+                        textbutton _("窗口"):
+                            action Preference("display", "window")
+                            text_size _pf_btn_fs
+                        textbutton _("全屏"):
+                            action Preference("display", "fullscreen")
+                            text_size _pf_btn_fs
 
                     vbox:
                         style_prefix "check"
-                        label _("快进")
-                        textbutton _("未读文本") action Preference("skip", "toggle")
-                        textbutton _("选项后继续") action Preference("after choices", "toggle")
-                        textbutton _("忽略转场") action InvertSelected(Preference("transitions", "toggle"))
+                        xsize _pf_col_w
+                        label _("快进"):
+                            text_size _pf_label_fs
+                        textbutton _("未读文本"):
+                            action Preference("skip", "toggle")
+                            text_size _pf_btn_fs
+                        textbutton _("选项后继续"):
+                            action Preference("after choices", "toggle")
+                            text_size _pf_btn_fs
+                        textbutton _("忽略转场"):
+                            action InvertSelected(Preference("transitions", "toggle"))
+                            text_size _pf_btn_fs
 
                     ## EP-02 · S02：色盲辅助开关（ADR-006 §3.2）。
                     vbox:
                         style_prefix "check"
-                        label _("辅助功能")
-                        textbutton _("色盲辅助") action ToggleField(preferences, "colorblind")
+                        xsize _pf_col_w
+                        label _("辅助功能"):
+                            text_size _pf_label_fs
+                        textbutton _("色盲辅助"):
+                            action ToggleField(preferences, "colorblind")
+                            text_size _pf_btn_fs
 
                 ## 右列：文字大小 / 推理展示
                 vbox:
@@ -2368,28 +2416,48 @@ screen preferences():
 
                     vbox:
                         style_prefix "radio"
-                        label _("文字大小")
+                        xsize _pf_col_w
+                        label _("文字大小"):
+                            text_size _pf_label_fs
                         # 2026-09-15 I-01：三档(0.5/1.0/1.5) → 五档(0.75~1.75)。0.5 档废弃：
                         # 名牌 36→18px 近不可读；正文自本轮起随 scale 缩放（apply_text_scale 注入
                         # {size} tag 到全部 Character），切档即时生效于下一条对话。
-                        textbutton _("小") action [SetField(preferences, "text_size_scale", 0.75), Function(apply_text_scale)]
-                        textbutton _("中") action [SetField(preferences, "text_size_scale", 1.0), Function(apply_text_scale)]
-                        textbutton _("大") action [SetField(preferences, "text_size_scale", 1.25), Function(apply_text_scale)]
-                        textbutton _("特大") action [SetField(preferences, "text_size_scale", 1.5), Function(apply_text_scale)]
-                        textbutton _("最大") action [SetField(preferences, "text_size_scale", 1.75), Function(apply_text_scale)]
+                        textbutton _("小"):
+                            action [SetField(preferences, "text_size_scale", 0.75), Function(apply_text_scale)]
+                            text_size _pf_btn_fs
+                        textbutton _("中"):
+                            action [SetField(preferences, "text_size_scale", 1.0), Function(apply_text_scale)]
+                            text_size _pf_btn_fs
+                        textbutton _("大"):
+                            action [SetField(preferences, "text_size_scale", 1.25), Function(apply_text_scale)]
+                            text_size _pf_btn_fs
+                        textbutton _("特大"):
+                            action [SetField(preferences, "text_size_scale", 1.5), Function(apply_text_scale)]
+                            text_size _pf_btn_fs
+                        textbutton _("最大"):
+                            action [SetField(preferences, "text_size_scale", 1.75), Function(apply_text_scale)]
+                            text_size _pf_btn_fs
 
                     ## 推理展示档位（2026-12-19 新增）
                     ## 用通俗术语（"结论"/"推导"/"证明"）替代 L1/L2/L3 代号，零门槛。
                     ## 持久化到 persistent.reasoning_mode，reasoning_chain_ui 读取作为默认档。
                     vbox:
                         style_prefix "radio"
-                        label _("推理展示")
-                        textbutton _("结论") action [SetVariable("persistent.reasoning_mode", "L1")]:
+                        xsize _pf_col_w
+                        label _("推理展示"):
+                            text_size _pf_label_fs
+                        textbutton _("结论"):
+                            action [SetVariable("persistent.reasoning_mode", "L1")]
                             selected persistent.reasoning_mode == "L1"
-                        textbutton _("推导") action [SetVariable("persistent.reasoning_mode", "L2")]:
+                            text_size _pf_btn_fs
+                        textbutton _("推导"):
+                            action [SetVariable("persistent.reasoning_mode", "L2")]
                             selected persistent.reasoning_mode == "L2"
-                        textbutton _("证明") action [SetVariable("persistent.reasoning_mode", "L3")]:
+                            text_size _pf_btn_fs
+                        textbutton _("证明"):
+                            action [SetVariable("persistent.reasoning_mode", "L3")]
                             selected persistent.reasoning_mode == "L3"
+                            text_size _pf_btn_fs
 
             ## 2026-11-19：4×→2×。原值把滑块组推到可视区外，首屏「自动前进时间」「音效音量」
             ## 只露半截标题；压下 2×pref_spacing（约省 80px）让首屏能看全两行滑块。
@@ -2401,50 +2469,60 @@ screen preferences():
 
                 vbox:
 
-                    label _("文字速度")
+                    label _("文字速度"):
+                        text_size _pf_label_fs
 
-                    bar value Preference("text speed")
+                    bar value Preference("text speed") xsize _pf_bar_w
 
-                    label _("自动前进时间")
+                    label _("自动前进时间"):
+                        text_size _pf_label_fs
 
-                    bar value Preference("auto-forward time")
+                    bar value Preference("auto-forward time") xsize _pf_bar_w
 
                 vbox:
 
                     if config.has_music:
-                        label _("音乐音量")
+                        label _("音乐音量"):
+                            text_size _pf_label_fs
 
                         hbox:
-                            bar value Preference("music volume")
+                            bar value Preference("music volume") xsize _pf_bar_w
 
                     if config.has_sound:
 
-                        label _("音效音量")
+                        label _("音效音量"):
+                            text_size _pf_label_fs
 
                         hbox:
-                            bar value Preference("sound volume")
+                            bar value Preference("sound volume") xsize _pf_bar_w
 
                             if config.sample_sound:
-                                textbutton _("测试") action Play("sound", config.sample_sound)
+                                textbutton _("测试"):
+                                    action Play("sound", config.sample_sound)
+                                    text_size _pf_btn_fs
 
 
                     ## 环境音独立滑块（2026-10-25）：ambience 已从 sfx mixer 拆出，
                     ## 用 Preference("mixer <mixer> volume") 形式绑定自定义 mixer。
                     if renpy.music.channel_defined("ambience"):
 
-                        label _("环境音音量")
+                        label _("环境音音量"):
+                            text_size _pf_label_fs
 
                         hbox:
-                            bar value Preference("mixer ambience volume")
+                            bar value Preference("mixer ambience volume") xsize _pf_bar_w
 
                     if config.has_voice:
-                        label _("语音音量")
+                        label _("语音音量"):
+                            text_size _pf_label_fs
 
                         hbox:
-                            bar value Preference("voice volume")
+                            bar value Preference("voice volume") xsize _pf_bar_w
 
                             if config.sample_voice:
-                                textbutton _("测试") action Play("voice", config.sample_voice)
+                                textbutton _("测试"):
+                                    action Play("voice", config.sample_voice)
+                                    text_size _pf_btn_fs
 
                     if config.has_music or config.has_sound or config.has_voice:
                         null height gui.pref_spacing
@@ -2452,6 +2530,7 @@ screen preferences():
                         textbutton _("全部静音"):
                             action Preference("all mute", "toggle")
                             style "mute_all_button"
+                            text_size _pf_btn_fs
 
 
 style pref_label is gui_label
