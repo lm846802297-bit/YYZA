@@ -934,7 +934,23 @@ style choice_button_text is default:
 ##   · 切图缺失 → 回退 textbutton 文字（当前无 icons 目录，线上即走此分支，0 崩溃风险）。
 ## 美术只需把对应 icon_*.png 放进 images/ui/icons/ 即自动切换，无需改代码。
 ## ===========================================================================
+init python:
+    def qm_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def qm_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * qm_ui_scale()))))
+
+
 screen quick_icon_btn(icon, txt, btn_action, btn_alternate=None):
+    $ _qmb_fs = qm_fs(int(gui.quick_button_text_size * 0.86), 13, 32)
+    $ _qmb_s = qm_ui_scale()
+    $ _qmb_px = max(10, int(round(15 * _qmb_s)))
+    $ _qmb_py = max(4, int(round(6 * _qmb_s)))
     $ _icon_path = "images/ui/icons/" + icon
     if renpy.loadable(_icon_path):
         imagebutton:
@@ -954,9 +970,13 @@ screen quick_icon_btn(icon, txt, btn_action, btn_alternate=None):
             tooltip txt
     else:
         if btn_alternate is not None:
-            textbutton txt action btn_action alternate btn_alternate
+            textbutton txt action btn_action alternate btn_alternate:
+                text_size _qmb_fs
+                padding (_qmb_px, _qmb_py, _qmb_px, 0)
         else:
-            textbutton txt action btn_action
+            textbutton txt action btn_action:
+                text_size _qmb_fs
+                padding (_qmb_px, _qmb_py, _qmb_px, 0)
 
 
 screen quick_menu():
@@ -966,67 +986,115 @@ screen quick_menu():
 
     ## 2026-09-14 改善6：隐藏UI走引擎原生 HideInterface（H键/鼠标中键亦可触发）
     if quick_menu:
+        $ _qm_s = qm_ui_scale()
+        $ _qm_fs = qm_fs(int(gui.quick_button_text_size * 0.86), 13, 32)
+        $ _qm_px = max(10, int(round(15 * _qm_s)))
+        $ _qm_py = max(4, int(round(6 * _qm_s)))
+        $ _qm_gap = max(4, int(round(6 * _qm_s)))
+        $ _qm_mx = max(12, int(round(18 * _qm_s)))
+        $ _qm_my = max(6, int(round(10 * _qm_s)))
+        if _qm_s > 1.3:
+            vbox:
+                xalign 1.0
+                yalign 1.0
+                xoffset -_qm_mx
+                yoffset -_qm_my
+                spacing _qm_gap
+                hbox:
+                    style_prefix "quick"
+                    xalign 1.0
+                    spacing _qm_gap
+                    use quick_icon_btn("icon_back.png", _("回退"), Rollback())
+                    use quick_icon_btn("icon_auto.png", _("自动"), Preference("auto-forward", "toggle"))
+                    use quick_icon_btn("icon_fastforward.png", _("快进"), Skip(), Skip(fast=True, confirm=True))
+                    use quick_icon_btn("icon_history.png", _("前文"), ShowMenu('history'))
+                    use quick_icon_btn("icon_notebook.png", _("手帐"), [SetVariable("journal_closed", True), Function(renpy.show_screen, "notebook_3d_screen", _standalone=True, _tag="journal_ovl")])
+                    use quick_icon_btn("icon_stance.png", _("结案簿"), Show("my_stance_screen"))
+                    use quick_icon_btn("icon_hint.png", _("提示"), Show("stuck_helper_screen"))
+                    use quick_icon_btn("icon_notebook.png", _("手札"), Show("private_notebook_screen"))
+                    use quick_icon_btn("icon_foreshadow.png", _("伏笔"), Show("thought_cabinet_screen"))
+                hbox:
+                    style_prefix "quick"
+                    xalign 1.0
+                    spacing _qm_gap
+                    if current_layer() >= 4:
+                        use quick_icon_btn("icon_dual.png", _("对照"), Show("dual_version_compare_screen"))
+                    if current_layer() >= 3:
+                        use quick_icon_btn("icon_mem.png", _("陈列"), Show("memory_chamber_screen"))
+                    if current_layer() >= 1:
+                        use quick_icon_btn("icon_family.png", _("关系"), Show("family_tree_screen"))
+                    use quick_icon_btn("icon_save.png", _("留底"), ShowMenu('save'))
+                    use quick_icon_btn("icon_load.png", _("回到选择点"), ShowMenu('load'))
+                    use quick_icon_btn("icon_settings.png", _("设置"), ShowMenu('preferences'))
+                    use quick_icon_btn("icon_close.png", _("隐藏"), HideInterface())
+                    textbutton _("全屏") action Preference("display", "toggle"):
+                        text_size _qm_fs
+                        padding (_qm_px, _qm_py, _qm_px, 0)
+                    use quick_icon_btn("icon_exit.png", _("回到卷首"), MainMenu())
+        else:
+            hbox:
+                style_prefix "quick"
+                style "quick_menu"
+                spacing _qm_gap
 
-        hbox:
-            style_prefix "quick"
-            style "quick_menu"
-
-            ## P2-8：统一走 quick_icon_btn（有图标用图标，缺图回退文字）
-            use quick_icon_btn("icon_back.png", _("回退"), Rollback())
-            ## 自动模式开关（Preference toggle 自带 selected 态，图标模式显示选中金）
-            use quick_icon_btn("icon_auto.png", _("自动"), Preference("auto-forward", "toggle"))
-            ## 快进：常态 Skip()，长按 alternate 为 fast 确认跳过
-            use quick_icon_btn("icon_fastforward.png", _("快进"), Skip(), Skip(fast=True, confirm=True))
-            use quick_icon_btn("icon_history.png", _("前文"), ShowMenu('history'))
-            ## 2026-09-15 G-01：手帐鼠标入口（原仅 S 键，鼠标玩家触达不到 H/R/U/时间轴）。
-            ## 与 say screen 的 S 键行为对齐；缺图标走文字回退。
-            ## 2026-09-18 修复：统一为 3D 翻页手帐 overlay（_standalone=True + 独立 tag）。
-            use quick_icon_btn("icon_notebook.png", _("手帐"), [SetVariable("journal_closed", True), Function(renpy.show_screen, "notebook_3d_screen", _standalone=True, _tag="journal_ovl")])
-            ## 2026-10-02：结案簿回看（2026-11-19 改名，原「我的态度」）——随时回看玩家自己的判断（复用 E6 收据取数，只读）。
-            ## 图标缺省回退成文字按钮（quick_icon_btn 内 renpy.loadable 判定）。
-            use quick_icon_btn("icon_stance.png", _("结案簿"), Show("my_stance_screen"))
-            ## 2026-10-02：统一卡关求助——聚合内心独白倾向 + 手帐元提示方向（只给方向不给答案）。
-            use quick_icon_btn("icon_hint.png", _("提示"), Show("stuck_helper_screen"))
-            ## 2026-10-02：私人手札——玩家自由写一句自己的猜想，纯记录零判定，E6 收据摊出。
-            use quick_icon_btn("icon_notebook.png", _("手札"), Show("private_notebook_screen"))
-            ## 2026-11-07：改指新屏（原指 foreshadowing_log_screen，2026-10-02 旧屏）。
-            ## 改因＝旧屏按「抵达层」门控，fs3/fs4 在 L5 一进门就写出「他才是主谋」「主谋即神」，
-            ## 抢在玩家走完 L5 之前给结论。判据＝真相圣经《约束 #9 详解》判定刀
-            ## 「系统做完这一步后，玩家还需要做那个判断吗」⇒ 不需要 ⇒ 属代劳（⛔）。
-            ## 新屏数据源 FORESHADOWING_POINTS（6 条、第一人称、按周目 reveal_week 门控、只给违和感）。
-            ## 旧屏文件保留备查，两处入口均已撤（另一处见 toolbox_menu）。
-            use quick_icon_btn("icon_foreshadow.png", _("伏笔"), Show("thought_cabinet_screen"))
-            ## 2026-10-03：双版本重现——同一幕"第一遍所见 vs 高层回看"并排 diff，
-            ## 翻出叙述层差异 → 授 R09/R10 读法钥匙（LP 两面为加码项只留痕不授钥匙）。
-            ## 只在当前层 ≥ 最低揭示层时开放（低于则不显示，避免提前剧透）。
-            if current_layer() >= 4:
-                use quick_icon_btn("icon_dual.png", _("对照"), Show("dual_version_compare_screen"))
-            ## 2026-10-03：理性边界陈列馆——死结局/被推翻读法/永久未解三区陈列。
-            ## 只读回看、不判对错；被推翻结论（RETRO）与永久未解产生后才显意义。
-            if current_layer() >= 3:
-                use quick_icon_btn("icon_mem.png", _("陈列"), Show("memory_chamber_screen"))
-            ## 2026-10-03：今镜家关系网——17 人节点剪影揭名（随 H 线索显影）。
-            ## 开局即可看骨架，人名/关系随线索收集逐步揭名；死者留图。
-            if current_layer() >= 1:
-                use quick_icon_btn("icon_family.png", _("关系"), Show("family_tree_screen"))
-            use quick_icon_btn("icon_save.png", _("留底"), ShowMenu('save'))
-            ## 2026-11-20：叙事化改名（规格：叙事内文案不用「读档」）。
-            ##   缺图标时该处回落为文字按钮，5 字仍在 1920 内（真机截图核过）。
-            use quick_icon_btn("icon_load.png", _("回到选择点"), ShowMenu('load'))
-            use quick_icon_btn("icon_settings.png", _("设置"), ShowMenu('preferences'))
-            ## 2026-09-14 改善6：隐藏UI（引擎原生：隐藏全部窗口，按H/点击恢复）
-            use quick_icon_btn("icon_close.png", _("隐藏"), HideInterface())
-            ## ⚠️ 8.5.3 无 ToggleFullScreen 这个 action —— 真机运行即报
-            ##    NameError: name 'ToggleFullScreen' is not defined（lint 全绿，
-            ##    只有真机截图才暴露，2026-09-13 实测）。官方写法见
-            ##    common/00preferences.rpy docstring：Preference("display","toggle")
-            ##    内部映射到 ToggleField(_preferences, "fullscreen")（:311）。
-            ## 全屏无对应线性图标（v3.6 §3.1.3 清单未列），保留文字按钮
-            textbutton _("全屏") action Preference("display", "toggle")
-            ## 2026-09-16 修复：原写 Return() —— 只在 game_menu 弹层（存档/读档/设置…）
-            ## 内部才有效；quick_menu 是游戏覆盖层，其下无"菜单"可退，Return() 静默 no-op。
-            ## 改 MainMenu()（同 :1466 「◆ 回到卷首」写法），直接跳 main_menu 屏幕。
-            use quick_icon_btn("icon_exit.png", _("回到卷首"), MainMenu())
+                ## P2-8：统一走 quick_icon_btn（有图标用图标，缺图回退文字）
+                use quick_icon_btn("icon_back.png", _("回退"), Rollback())
+                ## 自动模式开关（Preference toggle 自带 selected 态，图标模式显示选中金）
+                use quick_icon_btn("icon_auto.png", _("自动"), Preference("auto-forward", "toggle"))
+                ## 快进：常态 Skip()，长按 alternate 为 fast 确认跳过
+                use quick_icon_btn("icon_fastforward.png", _("快进"), Skip(), Skip(fast=True, confirm=True))
+                use quick_icon_btn("icon_history.png", _("前文"), ShowMenu('history'))
+                ## 2026-09-15 G-01：手帐鼠标入口（原仅 S 键，鼠标玩家触达不到 H/R/U/时间轴）。
+                ## 与 say screen 的 S 键行为对齐；缺图标走文字回退。
+                ## 2026-09-18 修复：统一为 3D 翻页手帐 overlay（_standalone=True + 独立 tag）。
+                use quick_icon_btn("icon_notebook.png", _("手帐"), [SetVariable("journal_closed", True), Function(renpy.show_screen, "notebook_3d_screen", _standalone=True, _tag="journal_ovl")])
+                ## 2026-10-02：结案簿回看（2026-11-19 改名，原「我的态度」）——随时回看玩家自己的判断（复用 E6 收据取数，只读）。
+                ## 图标缺省回退成文字按钮（quick_icon_btn 内 renpy.loadable 判定）。
+                use quick_icon_btn("icon_stance.png", _("结案簿"), Show("my_stance_screen"))
+                ## 2026-10-02：统一卡关求助——聚合内心独白倾向 + 手帐元提示方向（只给方向不给答案）。
+                use quick_icon_btn("icon_hint.png", _("提示"), Show("stuck_helper_screen"))
+                ## 2026-10-02：私人手札——玩家自由写一句自己的猜想，纯记录零判定，E6 收据摊出。
+                use quick_icon_btn("icon_notebook.png", _("手札"), Show("private_notebook_screen"))
+                ## 2026-11-07：改指新屏（原指 foreshadowing_log_screen，2026-10-02 旧屏）。
+                ## 改因＝旧屏按「抵达层」门控，fs3/fs4 在 L5 一进门就写出「他才是主谋」「主谋即神」，
+                ## 抢在玩家走完 L5 之前给结论。判据＝真相圣经《约束 #9 详解》判定刀
+                ## 「系统做完这一步后，玩家还需要做那个判断吗」⇒ 不需要 ⇒ 属代劳（⛔）。
+                ## 新屏数据源 FORESHADOWING_POINTS（6 条、第一人称、按周目 reveal_week 门控、只给违和感）。
+                ## 旧屏文件保留备查，两处入口均已撤（另一处见 toolbox_menu）。
+                use quick_icon_btn("icon_foreshadow.png", _("伏笔"), Show("thought_cabinet_screen"))
+                ## 2026-10-03：双版本重现——同一幕"第一遍所见 vs 高层回看"并排 diff，
+                ## 翻出叙述层差异 → 授 R09/R10 读法钥匙（LP 两面为加码项只留痕不授钥匙）。
+                ## 只在当前层 ≥ 最低揭示层时开放（低于则不显示，避免提前剧透）。
+                if current_layer() >= 4:
+                    use quick_icon_btn("icon_dual.png", _("对照"), Show("dual_version_compare_screen"))
+                ## 2026-10-03：理性边界陈列馆——死结局/被推翻读法/永久未解三区陈列。
+                ## 只读回看、不判对错；被推翻结论（RETRO）与永久未解产生后才显意义。
+                if current_layer() >= 3:
+                    use quick_icon_btn("icon_mem.png", _("陈列"), Show("memory_chamber_screen"))
+                ## 2026-10-03：今镜家关系网——17 人节点剪影揭名（随 H 线索显影）。
+                ## 开局即可看骨架，人名/关系随线索收集逐步揭名；死者留图。
+                if current_layer() >= 1:
+                    use quick_icon_btn("icon_family.png", _("关系"), Show("family_tree_screen"))
+                use quick_icon_btn("icon_save.png", _("留底"), ShowMenu('save'))
+                ## 2026-11-20：叙事化改名（规格：叙事内文案不用「读档」）。
+                ##   缺图标时该处回落为文字按钮，5 字仍在 1920 内（真机截图核过）。
+                use quick_icon_btn("icon_load.png", _("回到选择点"), ShowMenu('load'))
+                use quick_icon_btn("icon_settings.png", _("设置"), ShowMenu('preferences'))
+                ## 2026-09-14 改善6：隐藏UI（引擎原生：隐藏全部窗口，按H/点击恢复）
+                use quick_icon_btn("icon_close.png", _("隐藏"), HideInterface())
+                ## ⚠️ 8.5.3 无 ToggleFullScreen 这个 action —— 真机运行即报
+                ##    NameError: name 'ToggleFullScreen' is not defined（lint 全绿，
+                ##    只有真机截图才暴露，2026-09-13 实测）。官方写法见
+                ##    common/00preferences.rpy docstring：Preference("display","toggle")
+                ##    内部映射到 ToggleField(_preferences, "fullscreen")（:311）。
+                ## 全屏无对应线性图标（v3.6 §3.1.3 清单未列），保留文字按钮
+                textbutton _("全屏") action Preference("display", "toggle"):
+                    text_size _qm_fs
+                    padding (_qm_px, _qm_py, _qm_px, 0)
+                ## 2026-09-16 修复：原写 Return() —— 只在 game_menu 弹层（存档/读档/设置…）
+                ## 内部才有效；quick_menu 是游戏覆盖层，其下无"菜单"可退，Return() 静默 no-op。
+                ## 改 MainMenu()（同 :1466 「◆ 回到卷首」写法），直接跳 main_menu 屏幕。
+                use quick_icon_btn("icon_exit.png", _("回到卷首"), MainMenu())
 
 
 ## 此代码确保只要用户没有主动隐藏界面，就会在游戏中显示 quick_menu 屏幕。
