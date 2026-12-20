@@ -115,6 +115,16 @@ init python:
             # 不惩罚、不清零重输，只提示停在这一层（圣经 A.3）
             renpy.restart_interaction()
 
+    def tv_ui_scale():
+        try:
+            scale = float(getattr(preferences, "text_size_scale", 1.0) or 1.0)
+        except Exception:
+            scale = 1.0
+        return max(0.75, min(1.75, scale))
+
+    def tv_fs(base, minimum, maximum):
+        return int(round(max(minimum, min(maximum, base * tv_ui_scale()))))
+
 
 screen triple_verify_screen(review=False):
     modal True
@@ -124,55 +134,126 @@ screen triple_verify_screen(review=False):
     key "game_menu" action _close
     add Solid("#1a1a1a")
 
-    text "三句铁证":
-        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
-    add "#b8924a" xalign 0.5 yalign 0.085 xsize 300 ysize 1
-    text "要立住这一层，靠的是写下这些话的人，自己写下的三句——齐了，你才看得到真相":
-        xalign 0.5 yalign 0.115 size 14 color "#888"
+    $ _ui_s = tv_ui_scale()
+    $ _ui_g = max(0.0, min(1.0, (_ui_s - 1.0) / 0.75))
+    $ _list_w = int(round(760 + 480 * _ui_g))
+    $ _top_margin = int(round(34 + 10 * _ui_g))
+    $ _head_gap = int(round(8 + 4 * _ui_g))
+    $ _gap = int(round(12 + 8 * _ui_g))
+    $ _divider_w = int(round(300 + 120 * _ui_g))
+    $ _slots_gap = int(round(24 + 16 * _ui_g))
+    $ _slot_w = int(220 + 110 * _ui_g)
+    $ _slot_h = int(round(104 + 36 * _ui_g))
+    $ _slot_pad = int(round(10 + 4 * _ui_g))
+    $ _slot_text_w = _slot_w - 2 * _slot_pad
+    $ _slot_label_gap = int(round(4 + 2 * _ui_g))
+    $ _list_pad = int(round(20 + 8 * _ui_g))
+    $ _list_head_gap = int(round(10 + 8 * _ui_g))
+    $ _key_gap = int(round(10 + 6 * _ui_g))
+    $ _key_pad = int(round(8 + 4 * _ui_g))
+    $ _key_max_w = _list_w - 2 * _list_pad - 2 * _key_pad
+    $ _footer_gap = int(round(30 + 16 * _ui_g))
 
-    # 验真槽
+    $ _fs_title = tv_fs(26, 20, 34)
+    $ _fs_sub = tv_fs(14, 11, 20)
+    $ _fs_slot_tag = tv_fs(12, 10, 18)
+    $ _fs_slot_label = tv_fs(14, 12, 19)
+    $ _fs_list_head = tv_fs(16, 13, 22)
+    $ _fs_list_empty = tv_fs(14, 12, 19)
+    $ _fs_key = tv_fs(14, 12, 20)
+    $ _fs_primary = tv_fs(16, 13, 22)
+    $ _fs_secondary = tv_fs(14, 12, 20)
+
+    vbox:
+        xalign 0.5
+        ypos _top_margin
+        xsize _list_w
+        spacing _gap
+
+        vbox:
+            xsize _list_w
+            spacing _head_gap
+            text "三句铁证":
+                xalign 0.5
+                size _fs_title
+                color "#cdbfa0"
+                bold True
+            add "#b8924a" xalign 0.5 xsize _divider_w ysize 1
+            text "要立住这一层，靠的是写下这些话的人，自己写下的三句——齐了，你才看得到真相":
+                xalign 0.5
+                text_align 0.5
+                size _fs_sub
+                color "#888"
+                xmaximum _list_w
+
+        # 验真槽
+        hbox:
+            xalign 0.5
+            spacing _slots_gap
+            for i in range(3):
+                frame:
+                    xsize _slot_w
+                    ysize _slot_h
+                    background "#3a3530"
+                    padding (_slot_pad, _slot_pad)
+                    vbox:
+                        xfill True
+                        yalign 0.5
+                        spacing _slot_label_gap
+                        # ⛔ 宪法 C3 零分母：⛔ 不写 "槽位 1/2/3" 这类计数
+                        text "空位":
+                            xalign 0.5
+                            size _fs_slot_tag
+                            color "#888"
+                        if verify_slots[i] and has(verify_slots[i].split(" · ", 1)[0]) and (not review or triple_verify_review_ready()):
+                            text _tv_label(verify_slots[i]):
+                                xalign 0.5
+                                text_align 0.5
+                                size _fs_slot_label
+                                color "#f3e2bc"
+                                bold True
+                                xmaximum _slot_text_w
+                        else:
+                            text "（空）":
+                                xalign 0.5
+                                text_align 0.5
+                                size _fs_slot_label
+                                color "#f3e2bc"
+                                bold True
+
+        # R钥匙列表（最多 6 条；高度随字号与行数自然增长）
+        frame:
+            xfill True
+            background "#2a2520"
+            padding (_list_pad, _list_pad)
+            has vbox
+            text "已收集的读法（点一条填进去）：":
+                size _fs_list_head
+                color "#8b7355"
+                bold True
+            null height _list_head_gap
+
+            vbox:
+                spacing _key_gap
+                $ _collected_keys = [k for k in AVAILABLE_R_KEYS if has(k["id"]) and (not review or triple_verify_review_ready())]
+                if not _collected_keys:
+                    text "（有些话，要再往下看才听得到。）" size _fs_list_empty color "#888"
+                for key in _collected_keys:
+                    button:
+                        action Function(fill_verify_slot, key["id"], key["name"])
+                        xfill True background "#3a3530" hover_background "#cdbfa0" padding (_key_pad, _key_pad)
+                        text key["name"]:
+                            size _fs_key
+                            color "#f3e2bc"
+                            xmaximum _key_max_w
+
     hbox:
-        xalign 0.5 yalign 0.27 spacing 30
-
-        for i in range(3):
-            frame:
-                xsize 150 ysize 80 background "#3a3530" padding (10, 10, 10, 10)
-                # ⛔ 宪法 C3 零分母：⛔ 不写 "槽位 1/2/3" 这类计数（原为 "槽位 [i+1]"）
-                text "空位":
-                    xalign 0.5 yalign 0.3 size 12 color "#888"
-                if verify_slots[i] and has(verify_slots[i].split(" · ", 1)[0]) and (not review or triple_verify_review_ready()):
-                    text _tv_label(verify_slots[i]):
-                        xalign 0.5 yalign 0.7 size 14 color "#f3e2bc" bold True
-                else:
-                    text "（空）":
-                        xalign 0.5 yalign 0.7 size 14 color "#f3e2bc" bold True
-
-    # R钥匙列表（6条，ysize 须容下 padding+标题+6行按钮，否则溢出压住底部按钮）
-    frame:
-        xalign 0.5 yalign 0.43 xsize 700 ysize 330 background "#2a2520" padding (20, 20, 20, 20)
-        has vbox
-        text "已收集的读法（点一条填进去）：":
-            size 16 color "#8b7355" bold True
-        null height 15
-
-        vbox spacing 10:
-            $ _collected_keys = [k for k in AVAILABLE_R_KEYS if has(k["id"]) and (not review or triple_verify_review_ready())]
-            if not _collected_keys:
-                text "（有些话，要再往下看才听得到。）" size 14 color "#888"
-            for key in _collected_keys:
-                button:
-                    action Function(fill_verify_slot, key["id"], key["name"])
-                    xfill True background "#3a3530" hover_background "#cdbfa0" padding (8, 8, 8, 8)
-                    text key["name"]:
-                        size 14 color "#f3e2bc"
-
-    hbox:
-        xalign 0.5 yalign 0.93 spacing 30
+        xalign 0.5 yalign 0.93 spacing _footer_gap
         textbutton "摆齐了，立住它":
             action Function(check_triple_verify, review)
-            text_color "#cdbfa0" text_size 16
+            text_color "#cdbfa0" text_size _fs_primary
         textbutton "重置":
             action Function(reset_verify_slots)
-            text_color "#888" text_size 14
+            text_color "#888" text_size _fs_secondary
         textbutton "关闭":
-            action _close text_color "#888" text_size 14
+            action _close text_color "#888" text_size _fs_secondary
