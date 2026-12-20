@@ -16,11 +16,35 @@
 # ============================================================================
 
 
+init python:
+    # QA149：地点勘验屏与特写 lightbox 字号随 preferences.text_size_scale 适配
+    def nsc_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def nsc_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * nsc_ui_scale()))))
+
+
 screen nohu_scene_screen(pid):
     modal True
     zorder 230
     # QA109：ESC 等同「（离开）」。
     key "K_ESCAPE" action Return("leave")
+
+    $ _nsc_s = nsc_ui_scale()
+    $ _nsc_title = nsc_fs(24, 18, 42)
+    $ _nsc_hint = nsc_fs(16, 12, 28)
+    $ _nsc_btn = nsc_fs(19, 15, 32)
+    $ _nsc_hot = nsc_fs(16, 12, 28)
+    $ _nsc_seen = nsc_fs(22, 16, 38)
+    $ _nsc_padx = max(10, int(round(14 * _nsc_s)))
+    $ _nsc_pady = max(6, int(round(8 * _nsc_s)))
+    $ _nsc_adot = max(8, int(round(10 * _nsc_s)))
+    $ _nsc_ndot = max(9, int(round(12 * _nsc_s)))
 
     $ _site = nohu_site(pid) or {}
     $ _bg = nohu_site_bg(pid)
@@ -30,16 +54,16 @@ screen nohu_scene_screen(pid):
     ## 地点名（现象层地名，⛔ 不带「现场／案发地」这类判定词）
     $ _pname = nohu_locate_name(pid)
     text _pname:
-        xpos 40 ypos 26 size 24 color "#e8dcc0"
+        xpos 40 ypos 26 size _nsc_title color "#e8dcc0"
 
     ## 底部提示（⛔ 无计数）
     $ _hint = "（看过的，会留在这里。）"
     text _hint:
-        xalign 0.5 ypos 660 size 16 color "#8a8075"
+        xalign 0.5 ypos 660 size _nsc_hint color "#8a8075"
 
     textbutton "（离开）":
         xalign 1.0 xoffset -40 ypos 26
-        text_size 19 text_color "#cfc3a8"
+        text_size _nsc_btn text_color "#cfc3a8"
         action Return("leave")
 
     ## ---- 热点（ambient 在下层，N/act 在上层）----
@@ -62,19 +86,19 @@ screen nohu_scene_screen(pid):
                 if not _seen:
                     add Solid("#b8924a99"):
                         xalign 0.5 yalign 0.5
-                        xysize (10, 10)
+                        xysize (_nsc_adot, _nsc_adot)
 
         elif _t == "act":
             button:
                 xpos _hx ypos _hy
                 xanchor 0.5 yanchor 0.5
-                xpadding 14 ypadding 8
+                xpadding _nsc_padx ypadding _nsc_pady
                 background Solid("#2a2a2aaa")
                 hover_background Solid("#3f3728cc")
                 action Return("act:%s" % _hs["label"])
 
                 text "（走近些）":
-                    size 16 color "#e0d3b4"
+                    size _nsc_hot color "#e0d3b4"
 
         else:
             ## N 类：已收集 ⇒ 暗淡「✓」；未收集 ⇒ 可点
@@ -82,7 +106,7 @@ screen nohu_scene_screen(pid):
                 text "✓":
                     xpos _hx ypos _hy
                     xanchor 0.5 yanchor 0.5
-                    size 22 color "#6a6258"
+                    size _nsc_seen color "#6a6258"
             else:
                 button:
                     xpos _hx ypos _hy
@@ -94,7 +118,7 @@ screen nohu_scene_screen(pid):
 
                     add Solid("#d8cbb8cc"):
                         xalign 0.5 yalign 0.5
-                        xysize (12, 12)
+                        xysize (_nsc_ndot, _nsc_ndot)
 
 # ------------------------------------------------------------------
 # screen nohu_closeup_overlay —— 鸦勘验特写 lightbox
@@ -105,6 +129,8 @@ screen nohu_scene_screen(pid):
 screen nohu_closeup_overlay():
     if store.nohu_closeup:
         $ _ncu = store.nohu_closeup
+        $ _nsc_cap = nsc_fs(22, 17, 38)
+        $ _nsc_cap_hint = nsc_fs(14, 11, 24)
         # QA112：对齐主线 investigation_closeup_overlay 的 ESC/game_menu 出口，等同「点击任意处继续」。
         key "K_ESCAPE" action [Function(nohu_close_closeup), Return(True)]
         button:
@@ -123,11 +149,11 @@ screen nohu_closeup_overlay():
             yalign 0.86
             xsize 1500
             text_align 0.5
-            size 22
+            size _nsc_cap
             color "#cfcfcf"
         text "（点击任意处继续）":
             xalign 0.5
             yalign 0.95
-            size 14
+            size _nsc_cap_hint
             color "#666666"
 
