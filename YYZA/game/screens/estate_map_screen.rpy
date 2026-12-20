@@ -55,6 +55,17 @@ init python:
             return Transform(_d, matrixcolor=BrightnessMatrix(-dim))
         return _d
 
+    # QA152：馆内地图屏字号／当前地点卡片与节点文字随 preferences.text_size_scale 适配
+    def estate_map_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def estate_map_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * estate_map_ui_scale()))))
+
     ## 🔴 房间框（屏上画，⛔ 底图画）——2026-10-23 真机截图反腐：
     #   底图曾把 14 个房间框全画出来，而屏上只画**可见**地点的图标
     #   （earliest_day 门控：portrait_hall=2／storage_room=3／ossuary=4／lakeboat=5／
@@ -253,6 +264,36 @@ screen estate_map_screen():
     ## 悬停中那一处的所见（底部脚注行）——屏内变量，⛔ 不写进 store
     default _hov = ""
 
+    ## QA152：字号与间距按当前档位计算（0.75 仅缩字；1.0 保持原几何；
+    ##   >1.0 当前地点改横向卡片、图标略收，防止上下相邻节点互相遮字）。
+    $ _em_s = estate_map_ui_scale()
+    $ _em_t = max(0.0, (_em_s - 1.0) / 0.75)
+    $ _em_fs_top = estate_map_fs(22, 16, 32)
+    $ _em_fs_here = estate_map_fs(38, 28, 52)
+    $ _em_fs_time = estate_map_fs(21, 15, 30)
+    $ _em_fs_floor = estate_map_fs(26, 19, 40)
+    $ _em_fs_cur = estate_map_fs(24, 17, 36)
+    $ _em_fs_curbtn = estate_map_fs(16, 12, 26)
+    $ _em_fs_reach = estate_map_fs(21, 15, 34)
+    $ _em_fs_visit = estate_map_fs(19, 14, 30)
+    $ _em_fs_hov = estate_map_fs(23, 16, 36)
+    $ _em_fs_foot = estate_map_fs(22, 16, 34)
+    $ _em_fs_btn = estate_map_fs(24, 17, 38)
+    $ _em_y_top1 = 16 if _em_s <= 1.0 else int(round(16 - 12 * _em_t))
+    $ _em_y_top2 = 48 if _em_s <= 1.0 else int(round(48 + 2 * _em_t))
+    $ _em_y_top3 = 98 if _em_s <= 1.0 else int(round(98 + 25 * _em_t))
+    $ _em_icon_cur = 92 if _em_s <= 1.0 else int(round(92 - 8 * _em_t))
+    $ _em_icon_reach = 74 if _em_s <= 1.0 else int(round(74 - 8 * _em_t))
+    $ _em_icon_visit = 64 if _em_s <= 1.0 else int(round(64 - 6 * _em_t))
+    $ _em_cur_gap = 8 if _em_s <= 1.0 else int(round(8 - 2 * _em_t))
+    $ _em_cur_padx = 14 if _em_s <= 1.0 else int(round(14 - 8 * _em_t))
+    $ _em_cur_pady = 10 if _em_s <= 1.0 else 8
+    $ _em_node_gap = 3 if _em_s <= 1.0 else int(round(3 + 1 * _em_t))
+    $ _em_reach_padx = 12 if _em_s <= 1.0 else int(round(12 * _em_s))
+    $ _em_reach_pady = 8
+    $ _em_foot_y = 972 if _em_s <= 1.0 else int(round(972 - 18 * _em_t))
+    $ _em_btny = 1022 if _em_s <= 1.0 else int(round(1022 - 14 * _em_t))
+
     add "bg_estate_plan"
     ## 上下的暗色压条：让地名与脚注不压在节点上（宽度取画布实宽，⛔ 写死 1280）
     ## ⚠️ 2026-10-23 底线图后：压条透明度从 #00000099 收到 #00000066 —— 底图本身够暗，
@@ -280,13 +321,13 @@ screen estate_map_screen():
 
     ## ---- 顶部：当前所在地（⛔ 无分母、⛔ 无「已探索」）----
     text "（这栋房子，屋里屋外。）":
-        xalign 0.5 ypos 16 size 22 color "#8d8474"
+        xalign 0.5 ypos _em_y_top1 size _em_fs_top color "#8d8474"
 
     text _here_name:
-        xalign 0.5 ypos 48 size 38 color "#f0e0b0" bold True
+        xalign 0.5 ypos _em_y_top2 size _em_fs_here color "#f0e0b0" bold True
 
     text "（眼下：%s。）" % _now:
-        xalign 0.5 ypos 98 size 21 color "#b8ab90"
+        xalign 0.5 ypos _em_y_top3 size _em_fs_time color "#b8ab90"
 
     ## ---- 层的标签：与底图楼板线同源（y 由 estate_floor_bands 算出，⛔ 写死）----
     ## 🔴🔴 position 属性的 float／int 语义陷阱（2026-10-23 真机实测，判据 35qh）：
@@ -299,26 +340,27 @@ screen estate_map_screen():
     $ _lx = int(config.screen_width * 0.045)
     $ _rx = int(config.screen_width * 0.635)
     ## ⚠️ _band 的值已是**绝对像素**（见 estate_floor_bands 头注），⛔ 别再套 estate_map_y
-    $ _ly2 = int(_band.get("2F", 300)) - 12
-    $ _ly1 = int(_band.get("1F", 650)) - 12
-    $ _lyb = int(_band.get("B1", 850)) - 12
-    $ _lyo = int(_band.get("室外", 640)) - 12
+    $ _em_fy = 12 if _em_s <= 1.0 else int(round(12 * _em_s))
+    $ _ly2 = int(_band.get("2F", 300)) - _em_fy
+    $ _ly1 = int(_band.get("1F", 650)) - _em_fy
+    $ _lyb = int(_band.get("B1", 850)) - _em_fy
+    $ _lyo = int(_band.get("室外", 640)) - _em_fy
     text "二 层":
         xpos _lx
         ypos _ly2
-        size 26 color "#6f6757" bold True
+        size _em_fs_floor color "#6f6757" bold True
     text "一 层":
         xpos _lx
         ypos _ly1
-        size 26 color "#6f6757" bold True
+        size _em_fs_floor color "#6f6757" bold True
     text "地 下":
         xpos _lx
         ypos _lyb
-        size 26 color "#6f6757" bold True
+        size _em_fs_floor color "#6f6757" bold True
     text "屋 外":
         xpos _rx
         ypos _lyo
-        size 26 color "#6f6757" bold True
+        size _em_fs_floor color "#6f6757" bold True
 
     ## ---- 地图区：房间框按**当前可见集**在屏上画（⛔ 底图不画，防提前揭示 C1）----
     ##   ⚠️ 必须先画框、再画图标（同一循环内先 add 框）——框在图标下层。
@@ -335,33 +377,39 @@ screen estate_map_screen():
         $ _px = estate_map_x(_p.get("x", 0.5))
         $ _py = estate_map_y(_p.get("y", 0.5))
         if _pid == _here:
-            ## 当前所在地：大图标 ＋ 金框 ＋ 名字
+            ## 当前所在地：金框横向卡片（图标＋地名／重看按钮）
+            ## QA152：原纵向堆叠（图标＋地名＋按钮）在 1.0 档即已遮到上下相邻节点
+            ## （hall 遮走廊、arima 遮走廊、corridor 遮有马房间）；改横向卡片后
+            ## 高度压到约一个图标高，且 >1.0 档图标略收，保证相邻节点文字不互遮。
             frame:
                 xpos _px
                 ypos _py
                 xanchor 0.5
                 yanchor 0.5
-                padding (14, 10)
+                padding (_em_cur_padx, _em_cur_pady)
                 background Solid("#b8924a26")
-                vbox:
-                    xalign 0.5
-                    spacing 3
-                    add estate_map_icon(_pid, 92)
-                    text _p.get("name", ""):
-                        xalign 0.5
-                        size 24
-                        color "#f5e6bb"
-                        bold True
-                    ## ── 地图入口：场景重看（推理逆向 · 三重编码 · P1）──
-                    ##   当前地点有可重看场景才显示（⛔ 不显示「已解锁 N 处」——C3 零分母）。
-                    ##   点「重看此处」→ 预选该 place → 打开三重编码屏（玩家再选 day/cast）。
-                    if scene_index_has_place(_pid):
-                        textbutton "重看此处":
+                hbox:
+                    spacing _em_cur_gap
+                    yalign 0.5
+                    add estate_map_icon(_pid, _em_icon_cur)
+                    vbox:
+                        yalign 0.5
+                        spacing _em_node_gap
+                        text _p.get("name", ""):
                             xalign 0.5
-                            text_size 16
-                            text_color "#cdbfa0"
-                            text_hover_color "#f3e2bc"
-                            action Function(_scene_replay_from_map, _pid)
+                            size _em_fs_cur
+                            color "#f5e6bb"
+                            bold True
+                        ## ── 地图入口：场景重看（推理逆向 · 三重编码 · P1）──
+                        ##   当前地点有可重看场景才显示（⛔ 不显示「已解锁 N 处」——C3 零分母）。
+                        ##   点「重看此处」→ 预选该 place → 打开三重编码屏（玩家再选 day/cast）。
+                        if scene_index_has_place(_pid):
+                            textbutton "重看此处":
+                                xalign 0.5
+                                text_size _em_fs_curbtn
+                                text_color "#cdbfa0"
+                                text_hover_color "#f3e2bc"
+                                action Function(_scene_replay_from_map, _pid)
         elif _pid in _can:
             ## 可去的地方：图标可点（desc 走底部脚注，⛔ 不压在地图上）
             button:
@@ -369,7 +417,7 @@ screen estate_map_screen():
                 ypos _py
                 xanchor 0.5
                 yanchor 0.5
-                padding (12, 8)
+                padding (_em_reach_padx, _em_reach_pady)
                 background None
                 hover_background Solid("#b8924a2e")
                 action Return("move:%s" % _pid)
@@ -377,11 +425,11 @@ screen estate_map_screen():
                 unhovered SetScreenVariable("_hov", "")
                 vbox:
                     xalign 0.5
-                    spacing 3
-                    add estate_map_icon(_pid, 74)
+                    spacing _em_node_gap
+                    add estate_map_icon(_pid, _em_icon_reach)
                     text _p.get("name", ""):
                         xalign 0.5
-                        size 21
+                        size _em_fs_reach
                         color "#d9c79c"
         else:
             ## 来过、但此刻走不过去：压暗的图标 ＋ 名字（⛔ 不可点、⛔ 不显示次数）
@@ -390,25 +438,25 @@ screen estate_map_screen():
                 ypos _py
                 xanchor 0.5
                 yanchor 0.5
-                spacing 3
-                add estate_map_icon(_pid, 64, dim=0.42)
+                spacing _em_node_gap
+                add estate_map_icon(_pid, _em_icon_visit, dim=0.42)
                 text _p.get("name", ""):
                     xalign 0.5
-                    size 19
+                    size _em_fs_visit
                     color "#5c564c"
 
     ## ---- 底部脚注：默认提示；悬停某一处时换成那一处的所见（⛔ 不显示计数）----
     if _hov:
         text _hov:
-            xalign 0.5 ypos 972 size 23 color "#cbbf9f"
+            xalign 0.5 ypos _em_foot_y size _em_fs_hov color "#cbbf9f"
     else:
         text _foot:
-            xalign 0.5 ypos 972 size 22 color "#8d8474"
+            xalign 0.5 ypos _em_foot_y size _em_fs_foot color "#8d8474"
 
     ## ---- 底部操作 ----
     hbox:
-        xalign 0.5 ypos 1022 spacing 40
+        xalign 0.5 ypos _em_btny spacing 40
 
         textbutton "（回屋里去。）":
-            text_size 24 text_color "#807a70"
+            text_size _em_fs_btn text_color "#807a70"
             action Return("end")
