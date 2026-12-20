@@ -734,32 +734,49 @@ screen retro_falsify_screen():
     key "K_ESCAPE" action Return("proceed")
     add Solid("#0a0a0a") xysize (config.screen_width, config.screen_height)
 
+    # QA159：字号随设置档位缩放；1.0 档几何与基线一致，1.75 档放宽行宽与间距。
+    $ _rf_sc = pref_ui_scale()
+    $ _rf_fs_title = pref_fs(28, 22, 46)
+    $ _rf_fs_sub = pref_fs(15, 12, 25)
+    $ _rf_fs_note = pref_fs(14, 12, 23)
+    $ _rf_fs_row = pref_fs(15, 12, 25)
+    $ _rf_fs_btn = pref_fs(16, 13, 27)
+    $ _rf_title_y = 0.05 if _rf_sc <= 1.0 else 0.03
+    $ _rf_sub_y = 0.11 if _rf_sc <= 1.0 else 0.10
+    $ _rf_note_y = 0.16 if _rf_sc <= 1.0 else 0.155
+    $ _rf_list_y = 0.24 if _rf_sc <= 1.0 else 0.26
+    $ _rf_list_w = 900 if _rf_sc <= 1.0 else 1480
+    $ _rf_row_w = 880 if _rf_sc <= 1.0 else 1440
+    $ _rf_done_w = 760 if _rf_sc <= 1.0 else 1230
+    $ _rf_btn_w = 620 if _rf_sc <= 1.0 else 1080
+    $ _rf_gap = 14 if _rf_sc <= 1.0 else 22
+
     text "↩ 推翻你的答案":
         xalign 0.5
-        yalign 0.05
-        size 28
+        yalign _rf_title_y
+        size _rf_fs_title
         color "#cdbfa0"
         bold True
 
     text "一周目你接受了这些结论——现在，指出哪条前提被污染了。":
         xalign 0.5
-        yalign 0.11
-        size 15
+        yalign _rf_sub_y
+        size _rf_fs_sub
         color "#888"
 
     # ⛔ J-11（2026-10-25）：原句「推翻得越多，那个圆满答案就越站不住脚」含进度语（C3）。
     #   改为不含数量的氛围句。
     text "有些结论，你现在回头再看，会不太一样":
         xalign 0.5
-        yalign 0.16
-        size 14
+        yalign _rf_note_y
+        size _rf_fs_note
         color "#8b7355"
 
     vbox:
         xalign 0.5
-        yalign 0.24
-        spacing 14
-        xsize 900
+        yalign _rf_list_y
+        spacing _rf_gap
+        xsize _rf_list_w
 
         # ⛔ J-11（2026-10-25）三处修正：
         #   ① 未就绪的条目**整条不渲染**（原显示 "?" 占位＝C3「未达成不占位」违宪）
@@ -771,7 +788,7 @@ screen retro_falsify_screen():
             text "（今晚还没什么值得回头看的。）":
                 xalign 0.5
                 yalign 0.40
-                size 15
+                size _rf_fs_row
                 color "#8b7355"
         for case in _cases:
             $ _id = case["id"]
@@ -779,16 +796,16 @@ screen retro_falsify_screen():
             $ _prem = "、".join(retro_case_text(p) for p in case["premise_flags"])
             $ _ne = retro_case_text(case["new_evidence"])
             hbox:
-                xsize 880
+                xsize _rf_row_w
                 spacing 16
                 if _done:
                     text "「[_prem]」已被「[_ne]」推翻 ——原来的说法，塌了":
-                        size 15 color "#8b5a5a" xsize 760
+                        size _rf_fs_row color "#8b5a5a" xsize _rf_done_w
                         strikethrough True
                 else:
                     textbutton "回头看看：「[_prem]」" action Return(_id):
-                        xsize 620
-                        text_size 15
+                        xsize _rf_btn_w
+                        text_size _rf_fs_row
                         text_color "#cdbfa0"
 
     # ⛔ J-11：「继续前进（全部推翻后可走）」＝告知总数＋门的存在（C3＋C13）。
@@ -796,7 +813,7 @@ screen retro_falsify_screen():
     textbutton "离开这里" action Return("proceed"):
         xalign 0.5
         yalign 0.92
-        text_size 16
+        text_size _rf_fs_btn
         text_color "#cdbfa0"
 
 

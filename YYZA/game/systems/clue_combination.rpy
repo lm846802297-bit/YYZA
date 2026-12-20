@@ -32,106 +32,132 @@ screen clue_combination_screen():
     key "K_ESCAPE" action [Function(clear_combo_selection), Hide("clue_combination_screen")]
     add Solid("#1a1a1a")
 
+    # QA159：字号随设置档位缩放；1.0 档几何与基线一致，1.75 档放宽卡片/列表与间距。
+    $ _cc_sc = pref_ui_scale()
+    $ _cc_fs_title = pref_fs(28, 22, 46)
+    $ _cc_fs_sub = pref_fs(16, 13, 26)
+    $ _cc_fs_sel = pref_fs(18, 14, 30)
+    $ _cc_fs_ph = pref_fs(16, 13, 26)
+    $ _cc_fs_plus = pref_fs(32, 24, 50)
+    $ _cc_fs_head = pref_fs(18, 14, 30)
+    $ _cc_fs_item = pref_fs(16, 13, 26)
+    $ _cc_fs_btn = pref_fs(18, 14, 30)
+    $ _cc_fs_btn2 = pref_fs(16, 13, 26)
+    $ _cc_title_y = 0.05 if _cc_sc <= 1.0 else 0.03
+    $ _cc_line_y = 0.09 if _cc_sc <= 1.0 else 0.095
+    $ _cc_sub_y = 0.12 if _cc_sc <= 1.0 else 0.13
+    $ _cc_sel_y = 0.18 if _cc_sc <= 1.0 else 0.19
+    $ _cc_box_w = 200 if _cc_sc <= 1.0 else 300
+    $ _cc_box_h = 80 if _cc_sc <= 1.0 else 112
+    $ _cc_sel_gap = 60 if _cc_sc <= 1.0 else 44
+    $ _cc_res_w = 180 if _cc_sc <= 1.0 else 270
+    $ _cc_list_y = 0.50 if _cc_sc <= 1.0 else 0.655
+    $ _cc_list_w = 800 if _cc_sc <= 1.0 else 1220
+    $ _cc_list_h = 420 if _cc_sc <= 1.0 else 590
+    $ _cc_vp_w = 740 if _cc_sc <= 1.0 else 1140
+    $ _cc_vp_h = 315 if _cc_sc <= 1.0 else 430
+    $ _cc_btn_gap = 40 if _cc_sc <= 1.0 else 56
+
     # 标题
     text "🧪 线索组合台":
         xalign 0.5
-        yalign 0.05
-        size 28
+        yalign _cc_title_y
+        size _cc_fs_title
         color "#cdbfa0"
         bold True
 
     # 装饰线
-    add "#b8924a" xalign 0.5 yalign 0.09 xsize 300 ysize 1
+    add "#b8924a" xalign 0.5 yalign _cc_line_y xsize 300 ysize 1
 
     # 说明
     text "选择两个线索，看看它们能组合出什么":
         xalign 0.5
-        yalign 0.12
-        size 16
+        yalign _cc_sub_y
+        size _cc_fs_sub
         color "#888"
 
     # 已选线索区
     hbox:
         xalign 0.5
-        yalign 0.18
-        spacing 60
+        yalign _cc_sel_y
+        spacing _cc_sel_gap
 
         # 线索A
         frame:
-            xsize 200
-            ysize 80
+            xsize _cc_box_w
+            ysize _cc_box_h
             background "#2a2520"
 
             if combo_selected_a:
                 text combo_clue_title(combo_selected_a):
                     xalign 0.5
                     yalign 0.5
-                    size 18
+                    size _cc_fs_sel
                     color "#f3e2bc"
             else:
                 text "线索 A":
                     xalign 0.5
                     yalign 0.5
-                    size 16
+                    size _cc_fs_ph
                     color "#666"
 
-        text "+" size 32 color "#8b7355"
+        text "+" size _cc_fs_plus color "#8b7355"
 
         # 线索B
         frame:
-            xsize 200
-            ysize 80
+            xsize _cc_box_w
+            ysize _cc_box_h
             background "#2a2520"
 
             if combo_selected_b:
                 text combo_clue_title(combo_selected_b):
                     xalign 0.5
                     yalign 0.5
-                    size 18
+                    size _cc_fs_sel
                     color "#f3e2bc"
             else:
                 text "线索 B":
                     xalign 0.5
                     yalign 0.5
-                    size 16
+                    size _cc_fs_ph
                     color "#666"
 
-        text "=" size 32 color "#8b7355"
+        text "=" size _cc_fs_plus color "#8b7355"
 
         # 结果区
         frame:
-            xsize 200
-            ysize 80
+            xsize _cc_box_w
+            ysize _cc_box_h
             background "#3a3530"
 
             if combo_result_title:
                 text combo_result_title:
                     xalign 0.5
                     yalign 0.5
-                    xmaximum 180
+                    xmaximum _cc_res_w
                     text_align 0.5
-                    size 16
+                    size _cc_fs_ph
                     color "#cdbfa0"
             else:
                 text "？？？":
                     xalign 0.5
                     yalign 0.5
-                    size 16
+                    size _cc_fs_ph
                     color "#888"
 
     # 线索列表（玩家已收集的）
     frame:
         xalign 0.5
-        yalign 0.50
-        xsize 800
-        ysize 420
+        yalign _cc_list_y
+        xsize _cc_list_w
+        ysize _cc_list_h
         background "#2a2520"
         padding (20, 20, 20, 20)
 
         has vbox
         text "📚 已收集的线索（点击选择）":
             xalign 0.5
-            size 18
+            size _cc_fs_head
             color "#8b7355"
             bold True
 
@@ -139,11 +165,11 @@ screen clue_combination_screen():
 
         $ _owned_h = [c for c in clues_by_cat("H") if has(c)]
         if not _owned_h:
-            text "（暂无可用于组合的线索）" size 16 color "#aaa" id "combo_empty"
+            text "（暂无可用于组合的线索）" size _cc_fs_item color "#aaa" id "combo_empty"
         else:
             viewport:
-                xsize 740
-                ysize 315
+                xsize _cc_vp_w
+                ysize _cc_vp_h
                 mousewheel True
                 draggable True
                 scrollbars "vertical"
@@ -153,7 +179,7 @@ screen clue_combination_screen():
                         $ _picked = _cid in (combo_selected_a, combo_selected_b)
                         textbutton combo_clue_title(_cid):
                             xfill True
-                            text_size 16
+                            text_size _cc_fs_item
                             text_color "#f3e2bc"
                             background Solid("#655136" if _picked else "#3a3530")
                             hover_background Solid("#786347")
@@ -163,22 +189,22 @@ screen clue_combination_screen():
     hbox:
         xalign 0.5
         yalign 0.92
-        spacing 40
+        spacing _cc_btn_gap
 
         textbutton "组合":
             action Function(try_combine_clues)
             text_color "#cdbfa0"
-            text_size 18
+            text_size _cc_fs_btn
 
         textbutton "清空":
             action Function(clear_combo_selection)
             text_color "#888"
-            text_size 16
+            text_size _cc_fs_btn2
 
         textbutton "离开":
             action [Function(clear_combo_selection), Hide("clue_combination_screen")]
             text_color "#888"
-            text_size 16
+            text_size _cc_fs_btn2
 
 
 # ============================================================================

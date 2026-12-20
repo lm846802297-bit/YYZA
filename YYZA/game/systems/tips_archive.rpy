@@ -95,34 +95,67 @@ screen tips_archive_screen():
     # 每次打开都按最新进度补齐（幂等；⛔ 不弹"解锁新词条"提示）
     on "show" action Function(refresh_tips)
 
-    text "推理手记":
-        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
-    add "#b8924a" xalign 0.5 yalign 0.085 xsize 200 ysize 1
-    # 🔴 2026-10-10 修（宪法 C3）：原写「已读到 [len]/[len(TIPS_LIST)] 则」＝x/N
-    # 🔴 2026-10-30 再修：未解锁项**不占位**（原 else 分支每条渲染一个"？？？"，
-    #   等于把缺口画给玩家数）。现在列表只出现已解锁的那几条。
-    text "一路走来的推理手记":
-        xalign 0.5 yalign 0.115 size 14 color "#888"
+    # QA159：字号随设置档位缩放；同时修正旧版列表压住副标题的遮挡，
+    # 标题区与列表改为纵向流式排列（1.75 档加宽并增高可视列表）。
+    $ _ta_sc = pref_ui_scale()
+    $ _ta_fs_title = pref_fs(26, 20, 46)
+    $ _ta_fs_sub = pref_fs(14, 12, 24)
+    $ _ta_fs_head = pref_fs(18, 14, 31)
+    $ _ta_fs_body = pref_fs(14, 12, 24)
+    $ _ta_fs_btn = pref_fs(14, 12, 24)
+    $ _ta_top = 40 if _ta_sc <= 1.0 else 36
+    $ _ta_vp_w = 900 if _ta_sc <= 1.0 else 1220
+    $ _ta_vp_h = 650 if _ta_sc <= 1.0 else 780
+    $ _ta_head_gap = 8 if _ta_sc <= 1.0 else 10
+    $ _ta_vp_gap = 12 if _ta_sc <= 1.0 else 16
+    $ _ta_vp_pad = 25 if _ta_sc <= 1.0 else 30
+    $ _ta_item_gap = 15 if _ta_sc <= 1.0 else 20
+    $ _ta_card_pad = 15 if _ta_sc <= 1.0 else 18
+    $ _ta_card_gap = 8 if _ta_sc <= 1.0 else 12
 
-    # TIPS列表 —— ⛔ 只渲染已解锁项，未解锁不占位、不留锁定态
-    viewport:
-        xalign 0.5 yalign 0.2 xsize 900 ysize 650
-        scrollbars "vertical"
-        mousewheel True
-        frame:
-            xfill True
-            background "#2a2520"
-            padding (25, 25, 25, 25)
-            vbox spacing 15:
-                for tip in TIPS_LIST:
-                    if tip["id"] in unlocked_tips:
-                        frame:
-                            xfill True background "#3a3530" padding (15, 15, 15, 15)
-                            vbox spacing 8:
-                                text tip["title"]:
-                                    size 18 color "#cdbfa0" bold True
-                                text tip["text"]:
-                                    size 14 color "#f3e2bc"
+    vbox:
+        xalign 0.5
+        ypos _ta_top
+        spacing _ta_vp_gap
+
+        vbox:
+            xalign 0.5
+            spacing _ta_head_gap
+            text "推理手记":
+                xalign 0.5
+                size _ta_fs_title
+                color "#cdbfa0"
+                bold True
+            add "#b8924a" xalign 0.5 xsize 200 ysize 1
+            # 🔴 2026-10-10 修（宪法 C3）：原写「已读到 [len]/[len(TIPS_LIST)] 则」＝x/N
+            # 🔴 2026-10-30 再修：未解锁项**不占位**（原 else 分支每条渲染一个"？？？"，
+            #   等于把缺口画给玩家数）。现在列表只出现已解锁的那几条。
+            text "一路走来的推理手记":
+                xalign 0.5
+                size _ta_fs_sub
+                color "#888"
+
+        # TIPS列表 —— ⛔ 只渲染已解锁项，未解锁不占位、不留锁定态
+        viewport:
+            xalign 0.5
+            xsize _ta_vp_w
+            ysize _ta_vp_h
+            scrollbars "vertical"
+            mousewheel True
+            frame:
+                xfill True
+                background "#2a2520"
+                padding (_ta_vp_pad, _ta_vp_pad, _ta_vp_pad, _ta_vp_pad)
+                vbox spacing _ta_item_gap:
+                    for tip in TIPS_LIST:
+                        if tip["id"] in unlocked_tips:
+                            frame:
+                                xfill True background "#3a3530" padding (_ta_card_pad, _ta_card_pad, _ta_card_pad, _ta_card_pad)
+                                vbox spacing _ta_card_gap:
+                                    text tip["title"]:
+                                        size _ta_fs_head color "#cdbfa0" bold True
+                                    text tip["text"]:
+                                        size _ta_fs_body color "#f3e2bc"
 
     textbutton "关闭":
-        action Hide("tips_archive_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+        action Hide("tips_archive_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size _ta_fs_btn
