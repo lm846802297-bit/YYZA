@@ -35,17 +35,30 @@ screen choose_h_for_eliminated(opt_text, available_H):
     modal True
     zorder 260
     key "K_ESCAPE" action Return(("none", None))
+    # QA168：字号、弹窗宽与内边距随系统字号档缩放；≤1.0 档保持 1.0 基线。
+    $ _ch_sc = pref_ui_scale()
+    $ _ch_t = min(1.0, max(0.0, (_ch_sc - 1.0) / 0.75))
+    $ _ch_fs_head = pref_fs(15, 12, 26)
+    $ _ch_fs_btn = pref_fs(13, 10, 23)
+    $ _ch_fs_note = pref_fs(12, 10, 21)
+    $ _ch_fw = 560 if _ch_sc <= 1.0 else int(round(560 + 420 * _ch_t))
+    $ _ch_pad = 24 if _ch_sc <= 1.0 else int(round(24 + 22 * _ch_t))
+    $ _ch_padding = (_ch_pad, _ch_pad, _ch_pad, _ch_pad)
+    $ _ch_sp = 10 if _ch_sc <= 1.0 else int(round(10 + 10 * _ch_t))
+    $ _ch_bh = 10 if _ch_sc <= 1.0 else int(round(10 + 6 * _ch_t))
+    $ _ch_bv = 5 if _ch_sc <= 1.0 else int(round(5 + 5 * _ch_t))
+    $ _ch_bpad = (_ch_bh, _ch_bv, _ch_bh, _ch_bv)
     add Solid("#000000ee", xysize=(config.screen_width, config.screen_height))
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 560
+        xsize _ch_fw
         background "#1a1a1add"
-        padding (24, 24, 24, 24)
+        padding _ch_padding
         vbox:
-            spacing 10
+            spacing _ch_sp
             text "排除「[opt_text]」——拿哪条现场作依据？":
-                size 15
+                size _ch_fs_head
                 color "#e0b8b8"
             if available_H:
                 for h in available_H:
@@ -53,22 +66,22 @@ screen choose_h_for_eliminated(opt_text, available_H):
                         action Return(("h", h))
                         background "#2a2520"
                         hover_background "#3a3530"
-                        padding (10, 5, 10, 5)
+                        padding _ch_bpad
                         $ _htitle = (CLUES.get(h) or CLUES_H_NEW.get(h) or {}).get("title") or "一条线索"
                         text _htitle:
-                            size 13
+                            size _ch_fs_btn
                             color "#cdbfa0"
             else:
                 text "（你手上还没有可用的现场，先凭直觉排除）":
-                    size 12
+                    size _ch_fs_note
                     color "#8b7355"
             button:
                 action Return(("none", None))
                 background "#3a3530"
                 hover_background "#4a443c"
-                padding (10, 5, 10, 5)
+                padding _ch_bpad
                 text "不挑了，就排除":
-                    size 13
+                    size _ch_fs_btn
                     color "#888"
 
 
@@ -78,111 +91,118 @@ screen locked_room_tree(unit_key, step, kept):
     zorder 250
     add Solid("#0b0e14f2", xysize=(config.screen_width, config.screen_height))
 
+    # QA168：字号、框宽、按钮内边距与间距随系统字号档缩放；≤1.0 档保持 1.0 基线。
+    $ _lr_sc = pref_ui_scale()
+    $ _lr_t = min(1.0, max(0.0, (_lr_sc - 1.0) / 0.75))
+    $ _lr_fs_tag = pref_fs(12, 10, 21)
+    $ _lr_fs_q = pref_fs(18, 14, 32)
+    $ _lr_fs_btn = pref_fs(13, 10, 23)
+    $ _lr_fs_opt = pref_fs(14, 11, 25)
+    $ _lr_fs_note = pref_fs(11, 9, 19)
+    $ _lr_fs_skip = pref_fs(12, 10, 21)
+    $ _lr_fs_final = pref_fs(20, 15, 35)
+    $ _lr_fs_keep = pref_fs(15, 12, 26)
+    $ _lr_fs_empty = pref_fs(14, 11, 25)
+    $ _lr_fs_done = pref_fs(14, 11, 25)
+    $ _lr_fw = 720 if _lr_sc <= 1.0 else int(round(720 + 460 * _lr_t))
+    $ _lr_pad = 30 if _lr_sc <= 1.0 else int(round(30 + 26 * _lr_t))
+    $ _lr_padding = (_lr_pad, _lr_pad, _lr_pad, _lr_pad)
+    $ _lr_sp = 14 if _lr_sc <= 1.0 else int(round(14 + 10 * _lr_t))
+    $ _lr_hsp = 10 if _lr_sc <= 1.0 else int(round(10 + 8 * _lr_t))
+    $ _lr_bh = 10 if _lr_sc <= 1.0 else int(round(10 + 6 * _lr_t))
+    $ _lr_bv = 5 if _lr_sc <= 1.0 else int(round(5 + 5 * _lr_t))
+    $ _lr_bpad = (_lr_bh, _lr_bv, _lr_bh, _lr_bv)
+    $ _lr_null = 4 if _lr_sc <= 1.0 else int(round(4 + 4 * _lr_t))
+    $ _lr_done_h = 18 if _lr_sc <= 1.0 else int(round(18 + 12 * _lr_t))
+    $ _lr_done_v = 8 if _lr_sc <= 1.0 else int(round(8 + 12 * _lr_t))
+    $ _lr_done_pad = (_lr_done_h, _lr_done_v, _lr_done_h, _lr_done_v)
+    $ _lr_final_gap = 10 if _lr_sc <= 1.0 else int(round(10 + 8 * _lr_t))
+
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 720
-        padding (30, 30, 30, 30)
+        xsize _lr_fw
+        padding _lr_padding
         background "#1a1a1add"
 
         vbox:
-            spacing 14
+            spacing _lr_sp
 
             if step < len(LOCKED_ROOM_TREE):
                 key "K_ESCAPE" action Return(("skip", ""))
                 $ node = LOCKED_ROOM_TREE[step]
-                # 🔴 2026-09-18 修（第六起渲染级崩溃 · 由 _d7_church_flow_probe 抓出）：
-                #   原写法 text "密室排查 · 第[node.step] 道…"
-                #   —— LOCKED_ROOM_TREE 是 define 表，Ren'Py 包装成 **RevertableDict**，
-                #      只支持字典访问，故 node.step / node.ask 全部抛
-                #      AttributeError: 'RevertableDict' object has no attribute 'step'。
-                #   ⛔ 影响：礼拜堂段 d7_church.rpy:151 call open_locked_room_tree("U-1")
-                #      一进本屏即崩 ⇒ **L2 麦卡托密室讲义玩家永远看不到**。
-                #      此前未被任何探针覆盖，因该屏只有走礼拜堂段才会渲染。
-                # ⛔ 探针/自动化兼容：本屏需真人点击才能推进，auto_mode 与 skip 都推不动
-                #   （call screen 阻塞）。YYZA_D7_FLOW 探针据此注入 _lrt_autopick，
-                #   在每题自动选一个候选并推进，使全链可自动走查；生产环境该变量不存在。
                 $ _lrt_auto = globals().get("_lrt_autopick", None)
-                # 🔴 2026-10-10 修（宪法 C3 零分母）：原写
-                #   `text "密室排查 · 第[node['step']] 道（共 [len(LOCKED_ROOM_TREE)] 道）"`
-                #   —— 「第 N 道（共 M 道）」＝**x/N 计数上玩家面**，违「不暴露计数与缺口」。
-                #   ⛔ 且它本就冗余：题干（`node['ask']`）自带「第一道／第二道…」的
-                #   **叙事序数**（麦卡托讲义的原始口吻），玩家照样知道走到哪儿，
-                #   却看不到「一共几道／还剩几道」。⇒ 改为纯标题，不显任何计数。
                 text "密室排查":
-                    size 12
+                    size _lr_fs_tag
                     color "#8b7355"
                 text "[node['ask']]":
-                    size 18
+                    size _lr_fs_q
                     color "#f3e2bc"
                     bold True
-                null height 4
+                null height _lr_null
 
                 if _lrt_auto:
-                    # 自动化分支（仅探针）：按预置序列自动推进七层，
-                    # 覆盖 keep / eliminate / skip 三条真实分支。
-                    # ⛔ 生产环境 _lrt_auto 恒为 None（globals().get 找不到），走下面的真人 UI。
                     timer 0.05 action Return(_lrt_auto(step, node)[0])
                 else:
                     for opt in node["options"]:
                         hbox:
-                            spacing 10
+                            spacing _lr_hsp
                             button:
                                 action Return(("keep", opt))
                                 background "#3a4a3a"
                                 hover_background "#4a5a4a"
-                                padding (10, 5, 10, 5)
+                                padding _lr_bpad
                                 text "保留它":
-                                    size 13
+                                    size _lr_fs_btn
                                     color "#b8e0b8"
                             button:
                                 action Return(("eliminate", opt))
                                 background "#4a2a2a"
                                 hover_background "#5a3a3a"
-                                padding (10, 5, 10, 5)
+                                padding _lr_bpad
                                 text "排除它":
-                                    size 13
+                                    size _lr_fs_btn
                                     color "#e0b8b8"
                             text "[opt]":
-                                size 14
+                                size _lr_fs_opt
                                 color "#cdbfa0"
 
                     text "（排除要挑一条现场作依据；保留不花。拿不准可先跳过这道）":
-                        size 11
+                        size _lr_fs_note
                         color "#6b5d48"
                     button:
                         action Return(("skip", ""))
                         background "#2a2520"
                         hover_background "#3a3530"
-                        padding (10, 5, 10, 5)
+                        padding _lr_bpad
                         text "这道我还拿不准，跳过":
-                            size 12
+                            size _lr_fs_skip
                             color "#888"
             else:
                 text "—— 你的密室判断 ——":
-                    size 20
+                    size _lr_fs_final
                     color "#f3e2bc"
                     bold True
                     xalign 0.5
                 if kept:
                     for k in kept:
                         text "· [k]":
-                            size 15
+                            size _lr_fs_keep
                             color "#cdbfa0"
                 else:
                     text "你暂时没有保留任何解释。这也是一种诚实。":
-                        size 14
+                        size _lr_fs_empty
                         color "#8b7355"
                         xalign 0.5
-                null height 10
+                null height _lr_final_gap
                 button:
                     action Return(("done", list(kept)))
                     background "#8b7355"
                     hover_background "#a08565"
-                    padding (18, 8, 18, 8)
+                    padding _lr_done_pad
                     xalign 0.5
                     text "把这个判断写进手帐":
-                        size 14
+                        size _lr_fs_done
                         color "#1a1a1a"
                         bold True
 
