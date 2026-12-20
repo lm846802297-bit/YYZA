@@ -1430,13 +1430,15 @@ screen skip_indicate():
 ##
 ## 该屏幕包含在标题菜单和游戏菜单中，并提供导航到其他菜单，以及启动游戏。
 
-screen navigation(in_menu=False):
+screen navigation(in_menu=False, standalone=False):
 
     $ _nav_s = pref_ui_scale() if in_menu else 1.0
     $ _nav_fs = pref_fs(33, 25, 40) if in_menu else 33
     $ _nav_sp = pref_fs(6, 5, 7) if in_menu else gui.navigation_spacing
     $ _nav_t = min(1.0, max(0.0, (_nav_s - 1.0) / 0.75)) if in_menu else 0.0
-    $ _nav_y = (0.6 - 0.08 * _nav_t) if in_menu else 0.6
+    $ _nav_py = 2 if (standalone and _nav_s > 1.0) else 6
+    $ _nav_pad = (6, _nav_py, 6, _nav_py)
+    $ _nav_y = 0.6 if (not in_menu or _nav_s <= 1.0) else (0.78 if standalone else (0.6 - 0.08 * _nav_t))
 
     vbox:
         style_prefix "navigation"
@@ -1454,6 +1456,7 @@ screen navigation(in_menu=False):
         if main_menu:
 
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"), Start()]
                 hovered Function(play_ui_sfx, "hover")
                 text _("◆ 开始游戏") size _nav_fs
@@ -1461,26 +1464,31 @@ screen navigation(in_menu=False):
         else:
 
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"), ShowMenu("history")]
                 hovered Function(play_ui_sfx, "hover")
                 text _("◆ 前文") size _nav_fs
 
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"), ShowMenu("save")]
                 hovered Function(play_ui_sfx, "hover")
                 text _("◆ 留底") size _nav_fs
 
         button:
+            padding _nav_pad
             action [Function(play_ui_sfx, "click"), ShowMenu("load")]
             hovered Function(play_ui_sfx, "hover")
             text _("◆ 读取游戏") size _nav_fs
 
         button:
+            padding _nav_pad
             action [Function(play_ui_sfx, "click"), ShowMenu("preferences")]
             hovered Function(play_ui_sfx, "hover")
             text _("◆ 设置") size _nav_fs
 
         button:
+            padding _nav_pad
             action [Function(play_ui_sfx, "click"), ShowMenu("cg_gallery")]
             hovered Function(play_ui_sfx, "hover")
             text _("◆ 档案") size _nav_fs
@@ -1492,6 +1500,7 @@ screen navigation(in_menu=False):
         ##   副本：systems/notebook_3d.rpy screen notebook_3d_screen(_standalone=True)）
         if main_menu:
             button:
+                padding _nav_pad
                 # 🔴 2026-10-15 修 Bug：仅标题界面入口归零 journal_current 与筛选
                 #   残留态，从主菜单进入 = 全新浏览态；游戏内入口（S 键 / 快捷栏）
                 #   **保留**上次浏览页与线索详情视图，符合"重开继续看"直觉。
@@ -1535,6 +1544,7 @@ screen navigation(in_menu=False):
         ##   tag 互斥（承 :1240 journal_ovl 教训）。
         if main_menu:
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"),
                         Function(renpy.show_screen, "nohu_echo_screen", _tag="nohu_echo_ovl")]
                 hovered Function(play_ui_sfx, "hover")
@@ -1543,6 +1553,7 @@ screen navigation(in_menu=False):
         if _in_replay:
 
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"), EndReplay(confirm=True)]
                 hovered Function(play_ui_sfx, "hover")
                 text _("◆ 结束回放") size _nav_fs
@@ -1550,6 +1561,7 @@ screen navigation(in_menu=False):
         elif not main_menu:
 
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"), MainMenu()]
                 hovered Function(play_ui_sfx, "hover")
                 text _("◆ 回到卷首") size _nav_fs
@@ -1557,12 +1569,14 @@ screen navigation(in_menu=False):
         ## 2026-12-10：片尾制作人员（仅标题界面；游戏内不显示）
         if main_menu:
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"),
                         Function(renpy.show_screen, "credits_roll", _tag="credits_ovl")]
                 hovered Function(play_ui_sfx, "hover")
                 text _("◆ 制作人员") size _nav_fs
 
         button:
+            padding _nav_pad
             action [Function(play_ui_sfx, "click"), ShowMenu("about")]
             hovered Function(play_ui_sfx, "hover")
             text _("◆ 关于") size _nav_fs
@@ -1571,6 +1585,7 @@ screen navigation(in_menu=False):
 
             ## “帮助”对移动设备来说并非必需或相关。
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"), ShowMenu("help")]
                 hovered Function(play_ui_sfx, "hover")
                 text _("◆ 帮助") size _nav_fs
@@ -1579,6 +1594,7 @@ screen navigation(in_menu=False):
 
             ## 退出按钮在 iOS 上是被禁止使用的，在安卓和网页上也不是必要的。
             button:
+                padding _nav_pad
                 action [Function(play_ui_sfx, "click"), Quit(confirm=not main_menu)]
                 hovered Function(play_ui_sfx, "hover")
                 text _("◆ 退出") size _nav_fs
@@ -1667,7 +1683,7 @@ screen main_menu():
             font gui.nameplate_font
 
     ## use 语句将其他的屏幕包含进此屏幕。标题屏幕的实际内容在导航屏幕中。
-    use navigation
+    use navigation(in_menu=True, standalone=True)
 
     if gui.show_name:
 
@@ -2672,6 +2688,10 @@ screen history():
     ## 避免预缓存此屏幕，因为它可能非常大。
     predict False
 
+    $ _hist_name_fs = pref_fs(36, 27, 63)
+    $ _hist_empty_fs = pref_fs(33, 25, 58)
+    $ _hist_gap = pref_fs(8, 6, 12)
+
     use game_menu(_("前文"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
 
         style_prefix "history"
@@ -2692,13 +2712,14 @@ screen history():
                 ##   （accent 色 #b8924a @52 透明度，暗金哥特语言；旁白条目无
                 ##   name 不加线），spacing 8 统一三段间距。
                 has vbox:
-                    spacing 8
+                    spacing _hist_gap
 
                 if h.who:
 
                     label h.who:
                         style "history_name"
                         substitute False
+                        text_size _hist_name_fs
 
                         ## 从 Character 对象中获取叙述角色的文字颜色，如果设置了
                         ## 的话。
@@ -2713,7 +2734,8 @@ screen history():
                     size int(gui.text_size * preferences.text_size_scale)   # 2026-09-15 I-01: 历史正文随字号缩放（重构后全宽自适应，钳制撤销）
 
         if not _history_list:
-            label _("尚无对话历史记录。")
+            label _("尚无对话历史记录。"):
+                text_size _hist_empty_fs
 
 
 ## 此代码决定了允许在历史记录屏幕上显示哪些标签。
@@ -3128,8 +3150,15 @@ screen notify(message):
     zorder 100
     style_prefix "notify"
 
+    $ _nt_fs = pref_fs(24, 18, 42)
+    $ _nt_l = pref_fs(24, 18, 36)
+    $ _nt_t = pref_fs(8, 6, 12)
+    $ _nt_r = pref_fs(60, 45, 72)
+    $ _nt_b = pref_fs(8, 6, 12)
+
     frame at notify_appear:
-        text "[message!tq]"
+        padding (_nt_l, _nt_t, _nt_r, _nt_b)
+        text "[message!tq]" size _nt_fs
 
     timer 3.25 action Hide('notify')
 
