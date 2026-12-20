@@ -3866,6 +3866,18 @@ screen investigation_map(day):
                             hover_color "#888888"
 
 
+init python:
+    def ep_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def ep_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * ep_ui_scale()))))
+
+
 # ------------------------------------------------------------------
 # screen evidence_present_screen —— 出示物证问询（轻井泽借鉴 #1/#2/#3 · 2026-10-10）
 #   玩家在自由窗交互点调用（call screen evidence_present_screen, scene_id, persons）：
@@ -3879,6 +3891,20 @@ screen investigation_map(day):
 screen evidence_present_screen(scene_id, persons):
     modal True
     zorder 50
+    $ _evp_s = ep_ui_scale()
+    $ _evp_title_fs = ep_fs(24, 18, 38)
+    $ _evp_name_fs = ep_fs(20, 15, 32)
+    $ _evp_tag_fs = ep_fs(14, 11, 22)
+    $ _evp_empty_fs = ep_fs(18, 14, 28)
+    $ _evp_btn_fs = ep_fs(22, 16, 34)
+    $ _evp_w = int(round(900 + 220 * (_evp_s - 1.0)))
+    $ _evp_row_h = int(round(80 + 50 * (_evp_s - 1.0)))
+    $ _evp_gap = int(round(15 * _evp_s))
+    $ _evp_row_pad = int(round(20 * _evp_s))
+    $ _evp_row_gap = int(round(15 * _evp_s))
+    $ _evp_btn_px = int(round(10 * _evp_s))
+    $ _evp_btn_py = int(round(10 * _evp_s))
+    $ _evp_null_h = int(round(10 * _evp_s))
     # QA105：ESC 等同「（收起来）」，避免 modal 屏把 ESC 交给系统游戏菜单。
     # QA111：若正在读出示物证后的反应（evidence_reaction_pending），ESC 先等同「继续」清掉反应，
     # 不直接关掉父屏——否则 pending 残留，下次打开本屏会闪回上一段口供。
@@ -3894,10 +3920,10 @@ screen evidence_present_screen(scene_id, persons):
         vbox:
             xalign 0.5
             yalign 0.5
-            spacing 15
-            xsize 900
+            spacing _evp_gap
+            xsize _evp_w
             text "（向在场之人出示物证……）":
-                size 24
+                size _evp_title_fs
                 color "#cccccc"
                 xalign 0.5
             if _available_persons:
@@ -3906,73 +3932,99 @@ screen evidence_present_screen(scene_id, persons):
                     $ _revisit_lines = _should_show_person_revisit(scene_id, _pid)
                     button:
                         xfill True
-                        ysize 80
+                        ysize _evp_row_h
                         background Solid("#1a1a1acc")
                         hover_background Solid("#2a2a2acc")
                         action [SetVariable("ep_person", _pid),
                                 Show("evidence_pick_screen", scene_id=scene_id, person_id=_pid)]
                         hbox:
                             xalign 0.0
-                            xoffset 20
+                            xoffset _evp_row_pad
                             yalign 0.5
-                            spacing 15
+                            spacing _evp_row_gap
                             text (_person.get("display") or "对面的人"):
-                                size 20
+                                size _evp_name_fs
                                 color "#e0e0e0"
                             if _revisit_lines:
                                 text "（有欲言又止的模样……）":
-                                    size 14
+                                    size _evp_tag_fs
                                     color "#b8924a"
                             else:
                                 text "（出示物证）":
-                                    size 14
+                                    size _evp_tag_fs
                                     color "#888888"
             else:
                 text "（暂时没有可出示的物证。）":
-                    size 18
+                    size _evp_empty_fs
                     color "#888888"
                     xalign 0.5
-            null height 10
+            null height _evp_null_h
             textbutton "（收起来）" action Return(None):
                 xalign 0.5
                 style "ai_style_button"
+                text_size _evp_btn_fs
+                padding (_evp_btn_px, _evp_btn_py)
 
 
 # 证人口供需要玩家读完再关闭；长内容可滚动。
 screen evidence_reaction_screen(lines):
+    $ _evr_s = ep_ui_scale()
+    $ _evr_line_fs = ep_fs(26, 19, 40)
+    $ _evr_btn_fs = ep_fs(22, 16, 34)
+    $ _evr_w = int(round(1100 + 380 * (_evr_s - 1.0)))
+    $ _evr_vp_h = int(round(495 + 180 * (_evr_s - 1.0)))
+    $ _evr_pad_x = int(round(45 * _evr_s))
+    $ _evr_pad_y = int(round(35 * _evr_s))
+    $ _evr_gap = int(round(20 * _evr_s))
+    $ _evr_line_gap = int(round(18 * _evr_s))
+    $ _evr_btn_px = int(round(10 * _evr_s))
+    $ _evr_btn_py = int(round(10 * _evr_s))
     add Solid("#000000bb")
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 1100
-        ysize 650
-        padding (45, 35)
+        xsize _evr_w
+        padding (_evr_pad_x, _evr_pad_y)
         background Solid("#171719f2")
         vbox:
-            spacing 20
+            spacing _evr_gap
             xfill True
             viewport:
                 xfill True
-                ysize 495
+                ysize _evr_vp_h
                 mousewheel True
                 draggable True
                 scrollbars "vertical"
                 vbox:
-                    spacing 18
+                    spacing _evr_line_gap
                     xfill True
                     for line in lines:
                         text line:
-                            size 26
+                            size _evr_line_fs
                             color "#e0e0e0"
             textbutton "继续" action SetVariable("evidence_reaction_pending", None):
                 xalign 0.5
                 style "ai_style_button"
+                text_size _evr_btn_fs
+                padding (_evr_btn_px, _evr_btn_py)
 
 
 # 第 2 步：选物证（已持有的 H 类，过滤 evidence_present 表里该 person 有反应的）
 screen evidence_pick_screen(scene_id, person_id):
     modal True
     zorder 55
+    $ _evk_s = ep_ui_scale()
+    $ _evk_header_fs = ep_fs(22, 16, 36)
+    $ _evk_item_fs = ep_fs(18, 13, 28)
+    $ _evk_empty_fs = ep_fs(16, 12, 24)
+    $ _evk_btn_fs = ep_fs(22, 16, 34)
+    $ _evk_w = int(round(900 + 220 * (_evk_s - 1.0)))
+    $ _evk_row_h = int(round(64 + 64 * (_evk_s - 1.0)))
+    $ _evk_gap = int(round(12 * _evk_s))
+    $ _evk_row_pad = int(round(20 * _evk_s))
+    $ _evk_btn_px = int(round(10 * _evk_s))
+    $ _evk_btn_py = int(round(10 * _evk_s))
+    $ _evk_null_h = int(round(10 * _evk_s))
     # QA105：ESC 等同「（放回怀里）」，直接收起物证选择层。
     key "K_ESCAPE" action Hide("evidence_pick_screen")
     add "bg_hall"
@@ -3981,11 +4033,11 @@ screen evidence_pick_screen(scene_id, person_id):
     vbox:
         xalign 0.5
         yalign 0.5
-        spacing 12
-        xsize 900
+        spacing _evk_gap
+        xsize _evk_w
         $ _who = AI_CHARACTERS.get(person_id, {"display": EVIDENCE_PRESENT_NAMES.get(person_id) or "对面的人"})
         text "（你打算出示什么？——%s）" % (_who.get("display") or "对面的人"):
-            size 22
+            size _evk_header_fs
             color "#cccccc"
             xalign 0.5
         $ _rows = evidence_present_available_rows(scene_id, person_id)
@@ -3997,24 +4049,26 @@ screen evidence_pick_screen(scene_id, person_id):
                 $ _title = hs_player_title(CLUES.get(_ev, {}).get("title") or "一件物证")
                 button:
                     xfill True
-                    ysize 64
+                    ysize _evk_row_h
                     background Solid("#1a1a1acc")
                     hover_background Solid("#2a2a2acc")
                     action [Function(use_evidence_on_person, scene_id, person_id, _ev),
                             Hide("evidence_pick_screen")]
                     hbox:
                         xalign 0.0
-                        xoffset 20
+                        xoffset _evk_row_pad
                         yalign 0.5
                         text _title:
-                            size 18
+                            size _evk_item_fs
                             color "#e0e0e0"
         if _shown == 0:
             text "（你身上没有能让对方多看几眼的东西。）":
-                size 16
+                size _evk_empty_fs
                 color "#777777"
                 xalign 0.5
-        null height 10
+        null height _evk_null_h
         textbutton "（放回怀里）" action Hide("evidence_pick_screen"):
             xalign 0.5
             style "ai_style_button"
+            text_size _evk_btn_fs
+            padding (_evk_btn_px, _evk_btn_py)
