@@ -3270,10 +3270,27 @@ screen inv_ripple_layer(site_id, site):
         timer 0.3 action Function(clear_hotspot_ripple, _event[2])
 
 
+init python:
+    def inv_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def inv_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * inv_ui_scale()))))
+
+
 screen investigation(site_id):
     zorder 50
     $ site = INVESTIGATION_SITES.get(site_id, {})
     $ cg_name = site.get('cg', 'cg_gate')
+    $ _inv_s = inv_ui_scale()
+    $ _inv_leave_fs = inv_fs(13, 11, 22)
+    $ _inv_hint_fs = inv_fs(13, 11, 22)
+    $ _inv_check_fs = inv_fs(16, 12, 24)
+    $ _inv_finish_fs = inv_fs(26, 19, 40)
 
     # 全屏现场 CG
     # no_bg 现场（二周目异变场景）不 add 背景：透明叠加在 label 已 scene 的
@@ -3287,7 +3304,7 @@ screen investigation(site_id):
         yalign 0.0
         xoffset -20
         yoffset 15
-        text_size 13
+        text_size _inv_leave_fs
         text_color "#555555"
         background None
         action Return(None)
@@ -3304,13 +3321,13 @@ screen investigation(site_id):
         text "（看过的，会留在这里）":
             xalign 0.5
             yalign 0.03
-            size 13
+            size _inv_hint_fs
             color "#666666"
     elif site.get("free_mode"):
         text "（可自由查看，点「离开」继续）":
             xalign 0.5
             yalign 0.03
-            size 13
+            size _inv_hint_fs
             color "#666666"
 
     # 热点层（透明热区，悬停光标变化，点击走统一入口）
@@ -3352,7 +3369,7 @@ screen investigation(site_id):
                 text "✓":
                     xpos _hx2 - 10
                     ypos _hy2 - 10
-                    size 16
+                    size _inv_check_fs
                     color "#44554488"
         elif _hs_type == 'R':
             # 🔴 2026-10-10 修（彻底修复 R 类热点）：39c5c7c 加 mk_jpbook（type="R"，
@@ -3369,7 +3386,7 @@ screen investigation(site_id):
                 text "✓":
                     xpos _hx2 - 10
                     ypos _hy2 - 10
-                    size 16
+                    size _inv_check_fs
                     color "#44554488"
         elif _hs_type == 'hidden_contradiction':
             # 🔴 2026-10-26 接线（判据 29ey·补4 查出的死数据：数据层有、代码层无消费者）：
@@ -3395,7 +3412,7 @@ screen investigation(site_id):
                     text "✓":
                         xpos _hx2 - 10
                         ypos _hy2 - 10
-                        size 16
+                        size _inv_check_fs
                         color "#44554488"
         elif _hs_type == 'ambient':
             # 🆕 B-★1 道具作钥匙（2026-10-03·纸嫁衣借鉴）
@@ -3443,7 +3460,7 @@ screen investigation(site_id):
             at inv_text_in
             xalign 0.5
             yalign 0.5
-            size 26
+            size _inv_finish_fs
             color "#9a9a9a"
         timer 2.2 action Return(None)
     elif not store.investigation_closeup:
@@ -3468,6 +3485,10 @@ screen investigation_closeup_overlay():
     if store.investigation_closeup:
         $ _cu = store.investigation_closeup
         $ _cu_is_video = bool(_cu.get("video"))
+        $ _cu_s = inv_ui_scale()
+        $ _cu_cap_fs = inv_fs(22, 16, 38)
+        $ _cu_hint_fs = inv_fs(14, 11, 24)
+        $ _cu_cap_w = int(round(1500 + 300 * (_cu_s - 1.0)))
         key "game_menu" action Function(close_investigation_closeup)
         $ _cu_hint = "（点击任意处关闭）" if _cu_is_video else "（点击任意处继续）"
         button:
@@ -3489,14 +3510,14 @@ screen investigation_closeup_overlay():
         text _cu["caption"]:
             xalign 0.5
             yalign 0.86
-            xsize 1500
+            xsize _cu_cap_w
             text_align 0.5
-            size 22
+            size _cu_cap_fs
             color "#cfcfcf"
         text _cu_hint:
             xalign 0.5
             yalign 0.95
-            size 14
+            size _cu_hint_fs
             color "#666666"
 
 
@@ -3520,37 +3541,78 @@ screen evidence_bag():
     $ _flash_use = getattr(store, "evidence_use_flash", False)
     $ store.combine_flash = False
     $ store.evidence_use_flash = False
+    $ _bag_s = inv_ui_scale()
+    $ _bag_pad_x = int(round(10 * _bag_s))
+    $ _bag_pad_y = int(round(8 * _bag_s))
+    $ _bag_hspacing = int(round(8 * _bag_s))
+    $ _bag_fs_label = inv_fs(18, 14, 28)
+    $ _bag_fs_filter = inv_fs(10, 9, 18)
+    $ _bag_fs_empty = inv_fs(16, 12, 24)
+    $ _bag_fs_name = inv_fs(14, 11, 22)
+    $ _bag_fs_usable = inv_fs(11, 9, 18)
+    $ _bag_fs_det_name = inv_fs(16, 12, 26)
+    $ _bag_fs_det = inv_fs(12, 10, 20)
+    $ _bag_fs_gated = inv_fs(11, 9, 18)
+    $ _bag_fs_note = inv_fs(11, 9, 17)
+    $ _bag_fs_btn = inv_fs(13, 10, 22)
+    $ _bag_fs_hint = inv_fs(10, 9, 18)
+    $ _bag_filter_w = inv_fs(36, 32, 56)
+    $ _bag_filter_h = inv_fs(18, 16, 36)
+    $ _bag_filter_gap = int(round(3 * _bag_s))
+    $ _bag_left_w = max(_bag_filter_w * 4 + _bag_filter_gap * 3, inv_fs(88, 76, 140))
+    $ _bag_detail_w = int(round(280 + 280 * (_bag_s - 1.0) + 18 * (_bag_s - 1.0) * (_bag_s - 1.0)))
+    $ _bag_outer_w = 1880
+    $ _bag_inner_w = _bag_outer_w - 2 * _bag_pad_x
+    $ _selected_id = get_selected_evidence()
+    $ _bag_has_detail = _selected_id is not None
+    $ _bag_detail_gap = _bag_hspacing if _bag_has_detail else 0
+    $ _bag_vp_w = _bag_inner_w - _bag_left_w - _bag_hspacing - _bag_detail_gap - (_bag_detail_w if _bag_has_detail else 0)
+    $ _bag_card_w = int(round(130 + 55 * (_bag_s - 1.0)))
+    $ _bag_card_h = int(round(84 + 36 * (_bag_s - 1.0)))
+    $ _bag_icon_sz = int(round(36 * (0.85 + 0.15 * _bag_s)))
+    $ _bag_card_gap = int(round(6 * _bag_s))
+    $ _bag_card_vgap = int(round(2 * _bag_s))
+    $ _bag_vp_h = _bag_card_h + int(round(18 * _bag_s))
+    $ _bag_null4 = int(round(4 * _bag_s))
+    $ _bag_null6 = int(round(6 * _bag_s))
+    $ _bag_note_lead = inv_fs(16, 12, 24)
+    $ _bag_btn_px = int(round(10 * _bag_s))
+    $ _bag_btn_py = int(round(4 * _bag_s))
+
     # 底部半透明栏背景
     frame:
         xalign 0.5
         yalign 1.0
         yoffset -10
+        xsize _bag_outer_w
         if _flash_combine or _flash_use:
             background Solid("#2a2510cc")
         else:
             background Solid("#0a0a0a88")
-        padding (10, 8)
+        padding (_bag_pad_x, _bag_pad_y)
         hbox:
-            spacing 8
+            spacing _bag_hspacing
             # 左侧标签+筛选按钮
             vbox:
                 yalign 0.5
-                spacing 4
+                xsize _bag_left_w
+                spacing _bag_card_vgap
                 $ _bag_count = len(get_evidence_bag_items())
                 text "物证 ({})".format(_bag_count):
-                    size 18
+                    size _bag_fs_label
                     color "#888888"
                     xalign 0.5
                 hbox:
-                    spacing 3
+                    spacing _bag_filter_gap
                     xalign 0.5
                     $ _filters = [("全部", "all"), ("身体", "body"), ("物品", "object"), ("文档", "document")]
                     for _fname, _fval in _filters:
                         $ _f_active = (getattr(store, "evidence_filter", "all") == _fval)
                         textbutton _fname:
-                            xsize 36
-                            ysize 18
-                            text_size 10
+                            xsize _bag_filter_w
+                            ysize _bag_filter_h
+                            padding (0, 0)
+                            text_size _bag_fs_filter
                             if _f_active:
                                 background Solid("#4a4020")
                                 text_color "#e0d0a0"
@@ -3560,15 +3622,15 @@ screen evidence_bag():
                             action SetField(store, "evidence_filter", _fval)
             # 物证卡片横向滚动区
             viewport:
-                xsize 1400
-                ysize 80
+                xsize _bag_vp_w
+                ysize _bag_vp_h
                 scrollbars "horizontal"
                 hbox:
-                    spacing 6
+                    spacing _bag_card_gap
                     $ _bag_items = get_evidence_bag_items()
                     if len(_bag_items) == 0:
                         text "（暂无可用物证）":
-                            size 16
+                            size _bag_fs_empty
                             color "#555555"
                             yalign 0.5
                     for _cid in _bag_items:
@@ -3576,8 +3638,8 @@ screen evidence_bag():
                         if _card:
                             $ _is_selected = (get_selected_evidence() == _cid)
                             button:
-                                xsize 130
-                                ysize 64
+                                xsize _bag_card_w
+                                ysize _bag_card_h
                                 if _is_selected:
                                     background Solid("#4a4020")
                                 else:
@@ -3586,63 +3648,68 @@ screen evidence_bag():
                                 vbox:
                                     xfill True
                                     yalign 0.5
-                                    spacing 2
+                                    spacing _bag_card_vgap
                                     if _card.get("icon"):
                                         add "images/evidence_icons/" + _card["icon"]:
-                                            xsize 36
-                                            ysize 36
+                                            xsize _bag_icon_sz
+                                            ysize _bag_icon_sz
                                             xalign 0.5
                                     text hs_player_title(_card.get("name") or "一件物证"):
-                                        size 14
+                                        size _bag_fs_name
                                         color "#e0e0e0"
                                         xalign 0.5
                                     if _card.get("usable", False):
                                         text "●可用":
-                                            size 11
+                                            size _bag_fs_usable
                                             color "#88aa88"
                                             xalign 0.5
             # 右侧详情（选中物证时显示：名称+基础描述+门控追加描述）
-            $ _selected_id = get_selected_evidence()
             if _selected_id is not None:
                 $ _sel_card = get_evidence_card(_selected_id)
                 vbox:
                     yalign 0.5
-                    xsize 280
+                    xsize _bag_detail_w
+                    spacing 0
                     text hs_player_title(_sel_card.get("name") or "一件物证"):
-                        size 16
+                        size _bag_fs_det_name
                         color "#ffd700"
+                        xmaximum _bag_detail_w
                     text _sel_card.get("front_text", ""):
-                        size 12
+                        size _bag_fs_det
                         color "#cccccc"
+                        xmaximum _bag_detail_w
                     # P0-A 门控追加描述（持有特定R钥匙后显示，灰色小字）
                     for _gt in _sel_card.get("gated_texts", []):
                         if has(_gt["requires"]):
                             text _gt["text"]:
-                                size 11
+                                size _bag_fs_gated
                                 color "#888888"
+                                xmaximum _bag_detail_w
                     # 🆕 B-★3 可读物即 UI（2026-10-03·纸嫁衣借鉴）
                     #   物主笔记：把"物证怎么被发现的"写成角色手记，使物证本身承载叙事。
                     #   ⛔ 零分母：纯叙事文本，不含线索、不影响判定；样式刻意区别于 front_text。
                     if _sel_card.get("owner_note"):
-                        null height 4
+                        null height _bag_null4
                         text _sel_card["owner_note"]:
-                            size 11
+                            size _bag_fs_note
                             color "#7a6a58"
-                            line_leading 16
+                            xmaximum _bag_detail_w
+                            line_leading _bag_note_lead
                     # 🆕 A08 · 2026-10-13：3D 旋转观察（玩家主动——点按钮全屏播放 360° 旋转视频）
                     if get_evidence_rotate_video(_selected_id):
-                        null height 6
+                        null height _bag_null6
                         textbutton "◆ 旋转观察":
-                            text_size 13
+                            text_size _bag_fs_btn
                             text_color "#e0d0a0"
                             background Solid("#3a3520")
                             hover_background Solid("#5a5030")
-                            padding (10, 4)
+                            padding (_bag_btn_px, _bag_btn_py)
                             action Function(open_evidence_rotate, _selected_id)
-                    null height 4
+                    null height _bag_null4
                     text "（选中后点现场使用；或选另一物证对照）":
-                        size 10
+                        size _bag_fs_hint
                         color "#555555"
+                        xmaximum _bag_detail_w
 
 
 # ------------------------------------------------------------------
