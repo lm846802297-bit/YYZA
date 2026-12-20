@@ -85,59 +85,89 @@ screen rules_graduation_screen(review=False):
     zorder 200
     default review_slots = ((), (), ())
     default review_cursor = 0
+    # QA165：字号与框距随系统字号档缩放；≤1.0 档保持 1.0 基线几何与字号。
+    $ _gr_sc = pref_ui_scale()
+    $ _gr_t = min(1.0, max(0.0, (_gr_sc - 1.0) / 0.75))
+    $ _gr_fs_title = pref_fs(26, 20, 46)
+    $ _gr_fs_sub = pref_fs(14, 12, 24)
+    $ _gr_fs_head = pref_fs(15, 12, 27)
+    $ _gr_fs_item = pref_fs(13, 11, 23)
+    $ _gr_fs_slot = pref_fs(15, 12, 27)
+    $ _gr_fs_desc = pref_fs(12, 10, 21)
+    $ _gr_fs_slot_btn = pref_fs(12, 10, 21)
+    $ _gr_fs_submit = pref_fs(16, 13, 28)
+    $ _gr_fs_leave = pref_fs(14, 11, 24)
+    $ _gr_title_y = 0.03
+    $ _gr_sub_y = 0.085
+    $ _gr_lw = 480 if _gr_sc <= 1.0 else int(round(480 + 160 * _gr_t))
+    $ _gr_rw = 520 if _gr_sc <= 1.0 else int(round(520 + 200 * _gr_t))
+    $ _gr_fh = 500 if _gr_sc <= 1.0 else int(round(500 + 240 * _gr_t))
+    $ _gr_pad = 18 if _gr_sc <= 1.0 else int(round(18 + 8 * _gr_t))
+    $ _gr_pad_t = (_gr_pad, _gr_pad, _gr_pad, _gr_pad)
+    $ _gr_gap = 0 if _gr_sc <= 1.0 else int(round(60 * _gr_t))
+    $ _gr_btn_w = 440 if _gr_sc <= 1.0 else (_gr_lw - 2 * _gr_pad)
+    $ _gr_slot_w = 480 if _gr_sc <= 1.0 else (_gr_rw - 2 * _gr_pad)
+    $ _gr_list_sp = 8 if _gr_sc <= 1.0 else int(round(8 + 6 * _gr_t))
+    $ _gr_slot_sp = 14 if _gr_sc <= 1.0 else int(round(14 + 10 * _gr_t))
+    $ _gr_bottom_sp = 30 if _gr_sc <= 1.0 else int(round(30 + 20 * _gr_t))
+    $ _gr_null_h = 10 if _gr_sc <= 1.0 else int(round(10 + 6 * _gr_t))
+    $ _gr_frame_y = 0.21 if _gr_sc <= 1.0 else (150.0 / (1080 - _gr_fh))
+    $ _gr_total_w = _gr_lw + _gr_rw + _gr_gap
+    $ _gr_left_x = 0.08 if _gr_sc <= 1.0 else ((1920 - _gr_total_w) / 2.0) / (1920 - _gr_lw)
+    $ _gr_right_x = 0.62 if _gr_sc <= 1.0 else (((1920 - _gr_total_w) / 2.0) + _gr_lw + _gr_gap) / (1920 - _gr_rw)
     $ shown_slots = review_slots if review else grad_slots
     $ shown_cursor = review_cursor if review else grad_cursor
     key "game_menu" action (Hide("rules_graduation_screen") if review else Return("leave"))
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
 
     text "—— 毕业考试 · 归纳这座馆的三条底层规则 ——":
-        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
+        xalign 0.5 yalign _gr_title_y size _gr_fs_title color "#cdbfa0" bold True
     text "答案不是「凶手是谁」。把碎片点进槽里——什么从不改变？你的眼睛被谁借走？谁给的答案？":
-        xalign 0.5 yalign 0.105 size 14 color "#888"
+        xalign 0.5 yalign _gr_sub_y size _gr_fs_sub color "#888"
 
     # 左：碎片池
     frame:
-        xalign 0.08 yalign 0.18 xsize 480 ysize 500 background "#15120e" padding (18, 18, 18, 18)
+        xalign _gr_left_x yalign _gr_frame_y xsize _gr_lw ysize _gr_fh background "#15120e" padding _gr_pad_t
         has vbox
         text "碎片池（点选放入，再点取回）：":
-            size 15 color "#8b7355" bold True
-        null height 10
-        vbox spacing 8:
+            size _gr_fs_head color "#8b7355" bold True
+        null height _gr_null_h
+        vbox spacing _gr_list_sp:
             for f in GRAD_FRAGMENTS:
                 $ _in = any(f["id"] in shown_slots[i] for i in range(3))
                 $ _fc = "#6b5d48" if _in else "#cdbfa0"
                 textbutton "[f['text']]":
-                    xsize 440
+                    xsize _gr_btn_w
                     action (SetScreenVariable("review_slots", grad_review_toggle(review_slots, review_cursor, f["id"])) if review else Function(grad_put, f["id"]))
-                    text_size 13
+                    text_size _gr_fs_item
                     text_color _fc
 
     # 右：三槽
     frame:
-        xalign 0.62 yalign 0.18 xsize 520 ysize 500 background "#15120e" padding (18, 18, 18, 18)
-        vbox spacing 14:
+        xalign _gr_right_x yalign _gr_frame_y xsize _gr_rw ysize _gr_fh background "#15120e" padding _gr_pad_t
+        vbox spacing _gr_slot_sp:
             for i in range(3):
                 $ _ok = set(shown_slots[i]) == GRAD_RULE_SLOTS[i]["must"]
                 $ _okc = "#9ab89a" if _ok else "#b8924a"
                 vbox:
-                    xsize 480
+                    xsize _gr_slot_w
                     text "[GRAD_RULE_SLOTS[i]['name']]":
-                        size 15 color _okc bold True
+                        size _gr_fs_slot color _okc bold True
                     for fid in shown_slots[i]:
                         $ _ft = next((f["text"] for f in GRAD_FRAGMENTS if f["id"] == fid), fid)
                         text "· [_ft]":
-                            size 12 color "#888"
+                            size _gr_fs_desc color "#888"
                     textbutton ("← 当前规则" if shown_cursor == i else ("选择规则一", "选择规则二", "选择规则三")[i]):
                         id ("grad_select_%d" % i)
                         action (SetScreenVariable("review_cursor", i) if review else SetVariable("grad_cursor", i))
-                        text_size 12
+                        text_size _gr_fs_slot_btn
                         text_color "#cdbfa0"
 
     hbox:
-        xalign 0.5 yalign 0.92 spacing 30
+        xalign 0.5 yalign 0.92 spacing _gr_bottom_sp
         textbutton "提交我归纳的三条规则":
             action (Function(grad_review_submit, review_slots) if review else Return("submit"))
-            text_size 16 text_color "#cdbfa0"
+            text_size _gr_fs_submit text_color "#cdbfa0"
         textbutton "先不答，离开":
             action (Hide("rules_graduation_screen") if review else Return("leave"))
-            text_size 14 text_color "#888"
+            text_size _gr_fs_leave text_color "#888"

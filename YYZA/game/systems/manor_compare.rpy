@@ -68,6 +68,15 @@ screen manor_compare_screen(anom=None):
     zorder 250
     # QA106：ESC 等同「回到画面（自己判断）」。
     key "K_ESCAPE" action Return(True)
+    # QA165：字号与位置随系统字号档缩放；≤1.0 档保持 1.0 基线几何与字号。
+    $ _mc_sc = pref_ui_scale()
+    $ _mc_fs_title = pref_fs(22, 17, 38)
+    $ _mc_fs_sub = pref_fs(14, 11, 24)
+    $ _mc_fs_label = pref_fs(14, 11, 24)
+    $ _mc_fs_hint = pref_fs(16, 13, 28)
+    $ _mc_title_y = 0.03 if _mc_sc <= 1.0 else 0.025
+    $ _mc_sub_y = 0.075
+    $ _mc_frames_y = 0.19 if _mc_sc <= 1.0 else 0.20
 
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
 
@@ -78,31 +87,31 @@ screen manor_compare_screen(anom=None):
 
         # 标题（现象层 · ⛔ 不揭示因果/推理）
         text "——同一间客厅，两帧画面——":
-            xalign 0.5 yalign 0.03 size 22 color "#cdbfa0" bold True
+            xalign 0.5 yalign _mc_title_y size _mc_fs_title color "#cdbfa0" bold True
 
         text "看仔细。变了的那一处，只有你自己知道。" :
-            xalign 0.5 yalign 0.075 size 14 color "#888"
+            xalign 0.5 yalign _mc_sub_y size _mc_fs_sub color "#888"
 
         # 左帧（A · 基线）
         frame:
-            xpos 40 yalign 0.16 xsize 880 ysize 500
+            xpos 40 yalign _mc_frames_y xsize 880 ysize 500
             background "#2a2520" padding (10, 10, 10, 10)
             add _cmp_base:
                 xysize (860, 480)
                 xalign 0.5 yalign 0.5
-            text "A" xalign 0.5 yalign 0.02 size 14 color "#cdbfa0" bold True
+            text "A" xalign 0.5 yalign 0.02 size _mc_fs_label color "#cdbfa0" bold True
 
         # 右帧（B · 变了一处）
         frame:
-            xpos 1000 yalign 0.16 xsize 880 ysize 500
+            xpos 1000 yalign _mc_frames_y xsize 880 ysize 500
             background "#2a2520" padding (10, 10, 10, 10)
             add _cmp_altered:
                 xysize (860, 480)
                 xalign 0.5 yalign 0.5
-            text "B" xalign 0.5 yalign 0.02 size 14 color "#cdbfa0" bold True
+            text "B" xalign 0.5 yalign 0.02 size _mc_fs_label color "#cdbfa0" bold True
 
         # 现象提示（⛔ 现象层，不揭示因果）
-        text "两幅画面里，有哪一处不一样？" xalign 0.5 yalign 0.87 size 16 color "#f3e2bc"
+        text "两幅画面里，有哪一处不一样？" xalign 0.5 yalign 0.87 size _mc_fs_hint color "#f3e2bc"
 
         # 底部：继续（返回剧本 menu，⛔ 本屏不判对错）
         textbutton "回到画面（自己判断）":
