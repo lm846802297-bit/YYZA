@@ -83,6 +83,17 @@ init python:
     def nohu_ending_line(eid):
         return NOHU_ENDING_LINE.get(eid, "")
 
+    # QA150：收束屏与「回响」总览字号随 preferences.text_size_scale 适配
+    def nsce_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def nsce_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * nsce_ui_scale()))))
+
 
 screen nohu_ending_screen(ending_id=""):
     modal True
@@ -93,25 +104,31 @@ screen nohu_ending_screen(ending_id=""):
     add Solid("#000000")
 
     $ _line = nohu_ending_line(ending_id)
+    $ _nsce_s = nsce_ui_scale()
+    $ _nsce_line = nsce_fs(24, 18, 42)
+    $ _nsce_line_w = 900 if _nsce_s <= 1.0 else int(round(900 + 360 * (_nsce_s - 1.0)))
+    $ _nsce_line_gap = 34 if _nsce_s <= 1.0 else int(round(34 * _nsce_s))
+    $ _nsce_end_gap = 34 if _nsce_s <= 1.0 else int(round(34 * _nsce_s))
+    $ _nsce_end_btn = nsce_fs(18, 14, 32)
 
     vbox:
         xalign 0.5
         yalign 0.5
-        spacing 34
+        spacing _nsce_end_gap
 
         ## 2026-11-14 主人「文本框太大、字太大」反馈：正文从 size 30 降到 24，
         ##   并限定最大宽度 + 自动换行（xmaximum/line_spacing），长句不再顶满屏。
         text _line:
             xalign 0.5
-            size 24
+            size _nsce_line
             color "#e8d9b0"
             text_align 0.5
-            xmaximum 900
-            line_spacing 34
+            xmaximum _nsce_line_w
+            line_spacing _nsce_line_gap
 
         textbutton "（到此为止。）":
             xalign 0.5
-            text_size 18
+            text_size _nsce_end_btn
             text_color "#8a8075"
             action Return("close")
 
@@ -134,14 +151,26 @@ screen nohu_echo_screen():
 
     add Solid("#000000c8")
 
+    $ _nsce_s = nsce_ui_scale()
+    $ _nsce_title = nsce_fs(30, 22, 52)
+    $ _nsce_empty = nsce_fs(20, 15, 36)
+    $ _nsce_item = nsce_fs(20, 15, 36)
+    $ _nsce_btn = nsce_fs(18, 14, 32)
+    $ _nsce_gap = 22 if _nsce_s <= 1.0 else int(round(22 * _nsce_s))
+    $ _nsce_item_gap = 14 if _nsce_s <= 1.0 else int(round(14 * _nsce_s))
+    $ _nsce_padx = 16 if _nsce_s <= 1.0 else int(round(16 * _nsce_s))
+    $ _nsce_pady = 12 if _nsce_s <= 1.0 else int(round(12 * _nsce_s))
+    $ _nsce_vw = 980 if _nsce_s <= 1.0 else int(round(980 + 400 * (_nsce_s - 1.0)))
+    $ _nsce_vh = 560 if _nsce_s <= 1.0 else int(round(560 + 100 * (_nsce_s - 1.0)))
+
     vbox:
         xalign 0.5
         yalign 0.5
-        spacing 22
+        spacing _nsce_gap
 
         text "回响":
             xalign 0.5
-            size 30
+            size _nsce_title
             color "#e8d9b0"
             text_align 0.5
 
@@ -149,32 +178,32 @@ screen nohu_echo_screen():
         if not _echo_seen:
             text "（你还没有走到过任何一处岔口。）":
                 xalign 0.5
-                size 20
+                size _nsce_empty
                 color "#8a8078"
                 text_align 0.5
         else:
             viewport:
-                xsize 980
-                ysize 560
+                xsize _nsce_vw
+                ysize _nsce_vh
                 mousewheel True
                 draggable True
                 scrollbars "vertical"
                 vbox:
-                    spacing 14
+                    spacing _nsce_item_gap
                     for _eid in _echo_seen:
                         $ _el = nohu_ending_line(_eid)
                         if _el:
                             frame:
                                 xfill True
                                 background Solid("#1c1810")
-                                padding (16, 12)
+                                padding (_nsce_padx, _nsce_pady)
                                 text _el:
-                                    size 20
+                                    size _nsce_item
                                     color "#d4c5a9"
 
         textbutton "（收回。）":
             xalign 0.5
-            text_size 18
+            text_size _nsce_btn
             text_color "#8a8075"
             ## QA110：原 Return("close") 在 show_screen 叠加层下会结束标题主菜单交互而非摘屏，
             ## 改为 Hide 对称关闭（与 quick_menu 手帐/工具箱等 overlay 一致）。
