@@ -83,15 +83,24 @@ screen pressure_choice(key, seconds, auto=None):
     # ⛔ 不显示 _pw_left 数字——只用于驱动选项可用性
     timer 1.0 repeat True action SetScreenVariable("_pw_left", max(0, _pw_left - 1))
 
+    # QA162：字号随设置档位缩放（按钮默认 33 号，1.0 档显式等于 33）；timer／敏感逻辑不变。
+    $ _pwq_sc = pref_ui_scale()
+    $ _pwq_fs_dots = pref_fs(18, 14, 32)
+    $ _pwq_fs_btn = pref_fs(33, 24, 52)
+    $ _pwq_pad_x = 30 if _pwq_sc <= 1.0 else 42
+    $ _pwq_pad_y = 20 if _pwq_sc <= 1.0 else 28
+    $ _pwq_gap = 12 if _pwq_sc <= 1.0 else 18
+
     frame:
         xalign 0.5 yalign 0.80
         background Solid("#1a1815dd")
-        padding (30, 20)
+        padding (_pwq_pad_x, _pwq_pad_y)
 
         vbox:
-            spacing 12
-            text "……" size 18 color "#cdbfa0"
+            spacing _pwq_gap
+            text "……" size _pwq_fs_dots color "#cdbfa0"
             for opt in PRESSURE_WINDOWS[key].get("options", []):
                 textbutton opt["label"]:
                     action Return(opt["id"])
                     sensitive (_pw_left > 2)
+                    text_size _pwq_fs_btn

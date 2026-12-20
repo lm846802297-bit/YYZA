@@ -87,37 +87,53 @@ init python:
 screen describe_panel(prompt="请描述："):
     modal True
 
+    # QA162：字号随设置档位缩放；1.0 及以下保留原 900 宽面板与字号，>1.0 放宽面板与输入行。
+    $ _dp_sc = pref_ui_scale()
+    $ _dp_fs_prompt = pref_fs(22, 17, 36)
+    $ _dp_fs_input = pref_fs(20, 16, 34)
+    $ _dp_frame_w = 900 if _dp_sc <= 1.0 else 1500
+    $ _dp_prompt_w = 820 if _dp_sc <= 1.0 else 1380
+    $ _dp_input_w = 820 if _dp_sc <= 1.0 else 1380
+    $ _dp_pad_x = 40 if _dp_sc <= 1.0 else 56
+    $ _dp_pad_y = 32 if _dp_sc <= 1.0 else 44
+    $ _dp_gap = 20 if _dp_sc <= 1.0 else 28
+    $ _dp_line_w = 320 if _dp_sc <= 1.0 else 460
+    $ _dp_vbox_fill = _dp_sc > 1.0
+
     # ---- 底：半透明遮罩（覆盖画面，聚焦输入）----
     add Solid("#060504cc")
 
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 900
-        padding (40, 32)
+        xsize _dp_frame_w
+        padding (_dp_pad_x, _dp_pad_y)
         background "#121009e8"
 
         vbox:
-            spacing 20
+            xfill _dp_vbox_fill
+            spacing _dp_gap
 
             # ── 问题（Serif 正体，克制不喧闹）──
             text prompt:
-                size 22
+                size _dp_fs_prompt
                 font "fonts/SourceHanSerifSC-Regular.otf"
                 color "#f3e2bc"
                 xalign 0.5
+                xmaximum _dp_prompt_w
+                text_align 0.5
 
             # ── 分隔线（accent 金色淡出）──
             add Solid("#b8924a55"):
-                xsize 320
+                xsize _dp_line_w
                 ysize 1
                 xalign 0.5
 
             # ── 输入控件（renpy.input 需要 id="input" 才能路由键盘事件）──
             input id "input":
                 xfill True
-                xmaximum 820
+                xmaximum _dp_input_w
                 xalign 0.5
                 color "#ece7dd"
-                size 20
+                size _dp_fs_input
                 font "fonts/SourceHanSansCN-Regular.otf"
