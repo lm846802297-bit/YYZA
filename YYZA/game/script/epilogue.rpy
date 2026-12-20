@@ -211,6 +211,9 @@ screen yyza_f7_choice(items):
 # ============================================================================
 screen vote_choice(items):
     style_prefix "choice"
+    # QA167：主选项与辅助钮字号随系统字号档缩放；≤1.0 档保持 1.0 基线。
+    $ _vc_fs_item = pref_fs(33, 25, 58)
+    $ _vc_fs_aux = pref_fs(16, 12, 28)
 
     vbox:
         for _vote_cap, _vote_ret in items:
@@ -218,29 +221,31 @@ screen vote_choice(items):
                 # 可用项：亮字、金 hover（与默认 choice 一致）
                 textbutton (cb_label("primary", _vote_cap) if cb_on() else _vote_cap):
                     action Return(_vote_ret)
+                    text_size _vc_fs_item
                     text_idle_color "#ece7dd"
                     text_hover_color "#e8cf9a"
             else:
                 # 禁用项（二周目「不接受」）：灰字、hover 同色（移过去不亮）、NullAction（点了无反应）
                 textbutton (cb_label("primary", _vote_cap) if cb_on() else _vote_cap):
                     action NullAction()
+                    text_size _vc_fs_item
                     text_idle_color "#6b6b72"
                     text_hover_color "#6b6b72"
 
         if gate_review_available():
             textbutton "回看地狱之门":
-                text_size 16
+                text_size _vc_fs_aux
                 action Show("gate_review")
 
         if can_recompare_read_letters():
             textbutton "重读两封信":
-                text_size 16
+                text_size _vc_fs_aux
                 action Show("recompare_read_letters")
 
         if d3_questionnaire_review_pending():
             textbutton "补看第三日问讯":
+                text_size _vc_fs_aux
                 action Show("d3_questionnaire_review")
-
 
 
 ##############################################################################

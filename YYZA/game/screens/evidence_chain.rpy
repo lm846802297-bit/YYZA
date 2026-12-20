@@ -35,6 +35,35 @@ screen evidence_chain_screen():
     default selected_id = None
     $ entries = evidence_chain_entries()
     $ entry = next((item for item in entries if item["id"] == selected_id), entries[0] if entries else None)
+    # QA167：字号、栏宽与内边距随系统字号档缩放；≤1.0 档保持 1.0 基线。
+    $ _ec_sc = pref_ui_scale()
+    $ _ec_t = min(1.0, max(0.0, (_ec_sc - 1.0) / 0.75))
+    $ _ec_fs_title = pref_fs(24, 18, 42)
+    $ _ec_fs_item = pref_fs(16, 12, 28)
+    $ _ec_fs_state = pref_fs(17, 13, 30)
+    $ _ec_fs_btn = pref_fs(14, 11, 25)
+    $ _ec_fw = 940 if _ec_sc <= 1.0 else int(round(940 + 560 * _ec_t))
+    $ _ec_pad_h = 26 if _ec_sc <= 1.0 else int(round(26 + 14 * _ec_t))
+    $ _ec_pad_v = 20 if _ec_sc <= 1.0 else int(round(20 + 12 * _ec_t))
+    $ _ec_pad = (_ec_pad_h, _ec_pad_v, _ec_pad_h, _ec_pad_v)
+    $ _ec_sp = 14 if _ec_sc <= 1.0 else int(round(14 + 8 * _ec_t))
+    $ _ec_hsp = 18 if _ec_sc <= 1.0 else int(round(18 + 8 * _ec_t))
+    $ _ec_lsp = 8 if _ec_sc <= 1.0 else int(round(8 + 5 * _ec_t))
+    $ _ec_rsp = 12 if _ec_sc <= 1.0 else int(round(12 + 6 * _ec_t))
+    $ _ec_aud_sp = 16 if _ec_sc <= 1.0 else int(round(16 + 10 * _ec_t))
+    $ _ec_lw = 240 if _ec_sc <= 1.0 else int(round(240 + 140 * _ec_t))
+    $ _ec_rw = 600 if _ec_sc <= 1.0 else int(round(600 + 360 * _ec_t))
+    $ _ec_h = 420 if _ec_sc <= 1.0 else int(round(420 + 220 * _ec_t))
+    $ _ec_lp = 12 if _ec_sc <= 1.0 else int(round(12 + 8 * _ec_t))
+    $ _ec_lpad = (_ec_lp, _ec_lp, _ec_lp, _ec_lp)
+    $ _ec_rpad_h = 16 if _ec_sc <= 1.0 else int(round(16 + 8 * _ec_t))
+    $ _ec_rpad_v = 14 if _ec_sc <= 1.0 else int(round(14 + 6 * _ec_t))
+    $ _ec_rpad = (_ec_rpad_h, _ec_rpad_v, _ec_rpad_h, _ec_rpad_v)
+    $ _ec_item_pad_h = 10 if _ec_sc <= 1.0 else int(round(10 + 4 * _ec_t))
+    $ _ec_item_pad_v = 8 if _ec_sc <= 1.0 else int(round(8 + 3 * _ec_t))
+    $ _ec_item_pad = (_ec_item_pad_h, _ec_item_pad_v, _ec_item_pad_h, _ec_item_pad_v)
+    $ _ec_view_h = 330 if _ec_sc <= 1.0 else int(round(330 + 200 * _ec_t))
+    $ _ec_line_w = 280 if _ec_sc <= 1.0 else int(round(280 + 100 * _ec_t))
 
     key "game_menu" action [Function(evidence_chain_stop), Hide("evidence_chain_screen")]
     on "hide" action Function(evidence_chain_stop, _update_screens=False)
@@ -43,77 +72,77 @@ screen evidence_chain_screen():
 
     frame:
         align (0.5, 0.5)
-        xsize 940
+        xsize _ec_fw
         background "#1a1712"
-        padding (26, 20, 26, 20)
+        padding _ec_pad
 
         vbox:
-            spacing 14
+            spacing _ec_sp
             xalign 0.5
             text "物证 · 它们后来怎么样了":
-                size 24 color "#cdbfa0" bold True xalign 0.5
-            add "#8b7355" xalign 0.5 xsize 280 ysize 1
+                size _ec_fs_title color "#cdbfa0" bold True xalign 0.5
+            add "#8b7355" xalign 0.5 xsize _ec_line_w ysize 1
 
             if entry:
                 hbox:
-                    spacing 18
+                    spacing _ec_hsp
 
                     frame:
-                        xsize 240
-                        ysize 420
+                        xsize _ec_lw
+                        ysize _ec_h
                         background "#241f18"
-                        padding (12, 12, 12, 12)
+                        padding _ec_lpad
                         viewport:
                             mousewheel True
                             draggable True
                             scrollbars "vertical"
                             vbox:
-                                spacing 8
+                                spacing _ec_lsp
                                 for item in entries:
                                     textbutton item["name"]:
                                         action [Function(evidence_chain_stop), SetScreenVariable("selected_id", item["id"])]
                                         selected item["id"] == entry["id"]
                                         xfill True
-                                        padding (10, 8, 10, 8)
+                                        padding _ec_item_pad
                                         background "#332d24"
                                         hover_background "#4a3f2c"
                                         selected_background "#4a3f2c"
-                                        text_size 16 text_color "#cdbfa0"
+                                        text_size _ec_fs_item text_color "#cdbfa0"
 
                     frame:
-                        xsize 600
-                        ysize 420
+                        xsize _ec_rw
+                        ysize _ec_h
                         background "#241f18"
-                        padding (16, 14, 16, 14)
+                        padding _ec_rpad
 
                         vbox:
-                            spacing 12
+                            spacing _ec_rsp
                             viewport:
-                                ysize 330
+                                ysize _ec_view_h
                                 mousewheel True
                                 draggable True
                                 scrollbars "vertical"
                                 vbox:
-                                    spacing 12
+                                    spacing _ec_rsp
                                     for state in evidence_chain_states(entry):
-                                        text ("· " + state["text"]) size 17 color "#c9bfa8"
+                                        text ("· " + state["text"]) size _ec_fs_state color "#c9bfa8"
 
                             if entry["id"] == "lp_record":
                                 hbox:
-                                    spacing 16
+                                    spacing _ec_aud_sp
                                     xalign 0.5
                                     if renpy.loadable("audio/bgm/bgm_schubert_tod.ogg"):
                                         textbutton "放 A 面 · 死神与少女":
                                             action Function(evidence_chain_play, "audio/bgm/bgm_schubert_tod.ogg")
-                                            text_color "#b8924a" text_size 14
+                                            text_color "#b8924a" text_size _ec_fs_btn
                                     if renpy.loadable("audio/bgm/bgm_dvorak_american.flac"):
                                         textbutton "放 B 面 · 美国":
                                             action Function(evidence_chain_play, "audio/bgm/bgm_dvorak_american.flac")
-                                            text_color "#b8924a" text_size 14
+                                            text_color "#b8924a" text_size _ec_fs_btn
                                     textbutton "停下":
                                         action Function(evidence_chain_stop)
-                                        text_color "#888" text_size 14
+                                        text_color "#888" text_size _ec_fs_btn
 
             textbutton "合上":
                 action [Function(evidence_chain_stop), Hide("evidence_chain_screen")]
-                text_color "#8b7355" text_size 14 xalign 0.5
+                text_color "#8b7355" text_size _ec_fs_btn xalign 0.5
