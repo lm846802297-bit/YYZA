@@ -71,15 +71,23 @@ screen overlay_annotation_note(annotation=None):
     default _lvl = _ann.get("level", "") if isinstance(_ann.get("level"), str) else ""
     default _src_label = _tlb_source_label(_lvl)
 
+    # QA163：字号与框距随系统字号档缩放；≤1.0 档保持 1.0 基线几何与字号。
+    $ _sc = pref_ui_scale()
+    $ _fs_txt = pref_fs(16, 13, 28)
+    $ _fs_src = pref_fs(12, 10, 21)
+    $ _inner_pad = (10, 8) if _sc <= 1.0 else (14, 11)
+    $ _inner_sp = 3 if _sc <= 1.0 else 5
+    $ _txt_max = 10000 if _sc <= 1.0 else 880
+
     frame:
         padding (1, 1)                    # ⛔ 必须元组（D2 踩坑：单值 int 渲染期崩）
         background Solid("#8B2635")       # 朱红细描边
         frame:
-            padding (10, 8)
+            padding _inner_pad
             background Solid("#1c1410")   # 内层行底色（比外框深，凸显描边）
             vbox:
-                spacing 3
+                spacing _inner_sp
                 if _txt:
-                    text _txt size 16 color "#fff2f4"
+                    text _txt size _fs_txt color "#fff2f4" xmaximum _txt_max
                 if _src_label:
-                    text _src_label size 12 color "#8f7a55"
+                    text _src_label size _fs_src color "#8f7a55"

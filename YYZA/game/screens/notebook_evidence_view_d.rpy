@@ -26,16 +26,31 @@ screen notebook_evidence_view_d():
     # 用 default：screen 构建时求值一次，避免每次 redraw 重复求值。
     default _rows = notebook_mastered_clues()
 
+    # QA163：字号与框距随系统字号档缩放；≤1.0 档保持 1.0 基线几何与字号。
+    $ _sc = pref_ui_scale()
+    $ _fs_head = pref_fs(15, 12, 26)
+    $ _fs_title = pref_fs(18, 14, 32)
+    $ _fs_text = pref_fs(14, 11, 25)
+    $ _fs_cat = pref_fs(12, 10, 21)
+    $ _fs_empty = pref_fs(14, 12, 24)
+    $ _list_sp = 8 if _sc <= 1.0 else 12
+    $ _head_gap = 6 if _sc <= 1.0 else 8
+    $ _row_pad = (10, 6) if _sc <= 1.0 else (14, 9)
+    $ _row_sp = 2 if _sc <= 1.0 else 4
+    $ _row_gap = 3 if _sc <= 1.0 else 5
+    $ _txt_max = 10000 if _sc <= 1.0 else 900
+    $ _empty_pad = (10, 14) if _sc <= 1.0 else (14, 20)
+
     vbox:
-        spacing 8
+        spacing _list_sp
 
         # ── 页头：只写视图名，⛔ 不带任何计数 ─────────────────────────
         hbox:
             spacing 10
             xalign 0.0
-            text "·　已记下的线索" size 15 color "#8f7a55"
+            text "·　已记下的线索" size _fs_head color "#8f7a55"
 
-        null height 6
+        null height _head_gap
 
         # ── 已掌握线索列表（按披露序；彻底无序号）─────────────────────
         if _rows:
@@ -44,26 +59,26 @@ screen notebook_evidence_view_d():
                 $ _text = _ev.get("text", "")
                 $ _cat = _ev.get("cat", "")
                 frame:
-                    padding (10, 6)
+                    padding _row_pad
                     background Solid("#1c1410")
                     vbox:
-                        spacing 2
-                        text _title size 18 color "#f3e7cf"
+                        spacing _row_sp
+                        text _title size _fs_title color "#f3e7cf" xmaximum _txt_max
                         if _text:
-                            text _text size 14 color "#a5865e"
+                            text _text size _fs_text color "#a5865e" xmaximum _txt_max
                         # 分类用中性符号前缀，⛔ 不显示 cid、不计数
                         if _cat == "R":
-                            text "推理钥匙" size 12 color "#6b5f4e"
+                            text "推理钥匙" size _fs_cat color "#6b5f4e"
                         elif _cat == "U":
-                            text "未解之物" size 12 color "#6b5f4e"
-                null height 3
+                            text "未解之物" size _fs_cat color "#6b5f4e"
+                null height _row_gap
         else:
             # 空态（无可显示内容时不说话）。只画中性分隔，不向玩家说
             # "这里本该有东西"，不暗示还有未掌握线索。
             frame:
-                padding (10, 14)
+                padding _empty_pad
                 background Solid("#17120c")
                 hbox:
                     xalign 0.5
                     yalign 0.5
-                    text "　" size 14 color "#3a2f22"
+                    text "　" size _fs_empty color "#3a2f22"

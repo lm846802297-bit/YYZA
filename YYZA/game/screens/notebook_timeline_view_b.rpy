@@ -62,19 +62,42 @@ screen notebook_timeline_view_b(day=None, initial_expansion=None, max_day=None):
     # ⛔ 不引用 store（SetScreenVariable 只在本 screen 作用域生效，零污染）。
     default _expansion = (_day, initial_expansion)
 
+    # QA163：字号与框距随系统字号档缩放；≤1.0 档保持 1.0 基线几何与字号。
+    $ _sc = pref_ui_scale()
+    $ _fs_day = pref_fs(24, 18, 42)
+    $ _fs_sub = pref_fs(15, 12, 26)
+    $ _fs_time = pref_fs(17, 13, 30)
+    $ _fs_text = pref_fs(18, 14, 31)
+    $ _fs_meta = pref_fs(13, 11, 23)
+    $ _fs_clue = pref_fs(12, 10, 21)
+    $ _fs_mark = pref_fs(18, 14, 22)
+    $ _fs_empty = pref_fs(14, 12, 24)
+    $ _vtop_sp = 8 if _sc <= 1.0 else 12
+    $ _head_gap = 6 if _sc <= 1.0 else 8
+    $ _head_w = 8 if _sc <= 1.0 else 12
+    $ _row_pad = (10, 6) if _sc <= 1.0 else (14, 9)
+    $ _row_sp = 6 if _sc <= 1.0 else 8
+    $ _row_inner_sp = 2 if _sc <= 1.0 else 4
+    $ _row_hsp = 14 if _sc <= 1.0 else 18
+    $ _meta_hsp = 14 if _sc <= 1.0 else 18
+    $ _row_gap = 3 if _sc <= 1.0 else 5
+    $ _note_gap = 4 if _sc <= 1.0 else 6
+    $ _txt_max = 10000 if _sc <= 1.0 else 720
+    $ _empty_pad = (10, 14) if _sc <= 1.0 else (14, 20)
+
 
     vbox:
-        spacing 8
+        spacing _vtop_sp
 
         # ── 页头：只显示天号与视图名（不带计数，见文件头纪律）──────────
         hbox:
             spacing 10
             xalign 0.0
-            text cb_label("neutral", "第 %d 天" % _day) size 24 color "#f3e7cf"
-            null width 8
-            text "·　当日行动参照" size 15 color "#8f7a55"
+            text cb_label("neutral", "第 %d 天" % _day) size _fs_day color "#f3e7cf"
+            null width _head_w
+            text "·　当日行动参照" size _fs_sub color "#8f7a55"
 
-        null height 6
+        null height _head_gap
 
         # ── 事件列表 ─────────────────────────────────────────────────
         if _rows:
@@ -102,28 +125,28 @@ screen notebook_timeline_view_b(day=None, initial_expansion=None, max_day=None):
                     padding (1, 1)
                     background (Solid("#8B2635") if _hit else Solid("#1c1410"))
                     frame:
-                        padding (10, 6)
+                        padding _row_pad
                         background (Solid("#2a1518") if _hit else Solid("#1c1410"))
                         vbox:
-                            spacing 6
+                            spacing _row_sp
                             hbox:
-                                spacing 14
+                                spacing _row_hsp
                                 xalign 0.0
                                 # 时刻列
-                                text (_ev.get("time_label") or _t) size 17 color ("#e8a3ac" if _hit else "#a5865e")
+                                text (_ev.get("time_label") or _t) size _fs_time color ("#e8a3ac" if _hit else "#a5865e")
                                 # 内容列
                                 vbox:
-                                    spacing 2
-                                    text _txt size 18 color ("#fff2f4" if _hit else "#f3e7cf")
+                                    spacing _row_inner_sp
+                                    text _txt size _fs_text color ("#fff2f4" if _hit else "#f3e7cf") xmaximum _txt_max
                                     hbox:
-                                        spacing 14
+                                        spacing _meta_hsp
                                         if _loc:
-                                            text _loc size 13 color "#8f7a55"
+                                            text _loc size _fs_meta color "#8f7a55"
                                         if _tag == "U":
                                             # 现象层可观察的「未解」标记
-                                            text "未解" size 13 color "#8f7a55"
+                                            text "未解" size _fs_meta color "#8f7a55"
                                         if _cr_title:
-                                            text _cr_title size 12 color "#6b5f4e"
+                                            text _cr_title size _fs_clue color "#6b5f4e"
                                 # ␟ 标记（P0-2 §4.1 尾部）——D3 改为 textbutton：
                                 # 点击切换展开/折叠。SetScreenVariable 的 value 表达
                                 # 式在**渲染期**求值，因此切换逻辑靠「每次重绘重建 action」
@@ -133,23 +156,23 @@ screen notebook_timeline_view_b(day=None, initial_expansion=None, max_day=None):
                                         "_expansion",
                                         None if _expansion == (_day, _i) else (_day, _i)
                                     ):
-                                        text_size 18
+                                        text_size _fs_mark
                                         text_color "#8B2635"
                                         xalign 1.0
                             # 展开区：仅当该行被选中展开时渲染其所有匹配注记
                             if _hit and _expansion == (_day, _i):
-                                null height 4
+                                null height _note_gap
                                 for _n in _row_notes:
                                     use overlay_annotation_note(_n)
-                                    null height 4
-                null height 3
+                                    null height _note_gap
+                null height _row_gap
         else:
             # 空态（6.0-pre 空表骨架期；6.0 主阶段填充后不会出现）。
             # 只画一条中性分隔，不向玩家说出「这里本该有东西」。
             frame:
-                padding (10, 14)
+                padding _empty_pad
                 background Solid("#17120c")
                 hbox:
                     xalign 0.5
                     yalign 0.5
-                    text "　" size 14 color "#3a2f22"
+                    text "　" size _fs_empty color "#3a2f22"
