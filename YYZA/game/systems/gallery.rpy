@@ -1945,6 +1945,10 @@ screen chapter_title_display():
     $ _ct_title = getattr(store, "ct_title", "")
     $ _ct_date = getattr(store, "ct_date", "")
     $ _ct_place = getattr(store, "ct_place", "")
+    $ _ct_num_fs = pref_fs(72, 46, 96)
+    $ _ct_title_fs = pref_fs(56, 36, 76)
+    $ _ct_meta_fs = pref_fs(32, 22, 44)
+    $ _ct_gap = pref_fs(16, 10, 24)
     ## 全屏纸底（2026-11-17）：切图可用则铺纸底，缺图回退纯色
     if renpy.loadable("images/ui/ui_chapter_bg.png"):
         add "images/ui/ui_chapter_bg.png"
@@ -2004,11 +2008,11 @@ screen chapter_title_display():
         xalign 0.5
         yalign 0.5
         xfill True
-        spacing 16
+        spacing _ct_gap
 
         if _ct_num:
             text _ct_num:
-                size 72
+                size _ct_num_fs
                 color "#b8924a"
                 font "fonts/SourceHanSerifSC-Regular.otf"
                 yalign 0.5
@@ -2016,7 +2020,7 @@ screen chapter_title_display():
 
         if _ct_title:
             text _ct_title:
-                size 56
+                size _ct_title_fs
                 color "#ece7dd"
                 font "fonts/SourceHanSerifSC-Regular.otf"
                 yalign 0.5
@@ -2025,7 +2029,7 @@ screen chapter_title_display():
         $ _ct_meta = "  ・  ".join(x for x in (_ct_date, _ct_place) if x)
         if _ct_meta:
             text _ct_meta:
-                size 32
+                size _ct_meta_fs
                 color "#9a8f7a"
                 font "fonts/SourceHanSansCN-Regular.otf"
                 yalign 0.5

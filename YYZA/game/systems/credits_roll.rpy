@@ -51,6 +51,12 @@ screen credits_roll(story=False):
 
     default page = 0
 
+    $ _cr_fs_title = pref_fs(40, 30, 66)
+    $ _cr_fs_role = pref_fs(16, 13, 26)
+    $ _cr_fs_name = pref_fs(22, 17, 38)
+    $ _cr_fs_foot = pref_fs(13, 12, 20)
+    $ _cr_gap = pref_fs(14, 10, 24)
+
     add Solid("#000000")
 
     ## 整屏点击推进；末页再点一次 → 剧情内 Return／标题界面 Hide
@@ -69,30 +75,30 @@ screen credits_roll(story=False):
     vbox:
         xalign 0.5
         yalign 0.44
-        spacing 14
+        spacing _cr_gap
 
         for _cr_kind, _cr_line in _cr_page:
             if _cr_kind == "title":
                 text _(_cr_line):
                     xalign 0.5
-                    size 40
+                    size _cr_fs_title
                     color "#e8dcc4"
             elif _cr_kind == "role":
                 text _(_cr_line):
                     xalign 0.5
-                    size 16
+                    size _cr_fs_role
                     color "#8a8071"
             else:
                 text _(_cr_line):
                     xalign 0.5
-                    size 22
+                    size _cr_fs_name
                     color "#ded3bf"
 
     ## 页脚提示（非按钮文字，避免遮挡点击热区）
     text _("点击继续　·　ESC 跳过"):
         xalign 0.5
         yalign 0.93
-        size 13
+        size _cr_fs_foot
         color "#5f5a52"
 
     key "K_ESCAPE" action If(story, Return(), Hide("credits_roll"))

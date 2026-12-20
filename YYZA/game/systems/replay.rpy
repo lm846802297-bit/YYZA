@@ -94,6 +94,21 @@ screen replay_screen(initial_idx=0, ending_layer=None):
     $ _rl_idx = min(max(idx, 0), max(0, _rl_total - 1))
     $ _rl_label = replay_filter(_rl_layer).get("label", "未知结局")
 
+    $ _rl_s = pref_ui_scale()
+    $ _rl_sp_xs = pref_fs(6, 4, 10)
+    $ _rl_sp_sm = pref_fs(8, 6, 12)
+    $ _rl_sp_md = pref_fs(12, 8, 18)
+    $ _rl_sp_lg = pref_fs(20, 12, 28)
+    $ _rl_head_gap = pref_fs(16, 12, 24)
+    $ _rl_fs_head = pref_fs(32, 26, 50)
+    $ _rl_fs_sub = pref_fs(26, 20, 40)
+    $ _rl_fs_empty = pref_fs(24, 18, 36)
+    $ _rl_fs_title = pref_fs(28, 22, 42)
+    $ _rl_fs_body = pref_fs(22, 17, 34)
+    $ _rl_fs_ann = pref_fs(24, 18, 36)
+    $ _rl_fs_btn = pref_fs(33, 24, 42)
+    $ _rl_btn_gap = pref_fs(40, 28, 56)
+
     add Solid("#060504cc")
 
     frame:
@@ -104,7 +119,7 @@ screen replay_screen(initial_idx=0, ending_layer=None):
         background "images/ui/ui_notebook_panel.png"
 
         vbox:
-            spacing 12
+            spacing _rl_sp_md
             xoffset 36
             yoffset 28
             xsize 1028
@@ -112,10 +127,10 @@ screen replay_screen(initial_idx=0, ending_layer=None):
 
             # ── 标题栏 ──
             hbox:
-                spacing 16
-                text "证据回放" size 32:
+                spacing _rl_head_gap
+                text "证据回放" size _rl_fs_head:
                     color "#f3e2bc"
-                text "·  [_rl_label]" size 26:
+                text "·  [_rl_label]" size _rl_fs_sub:
                     color "#8a8075"
                 # 🔴 2026-10-10 修（宪法 C3 零分母）：原写
                 #   `text "[idx + 1] / [_rl_total]"` —— x/N 计数 ＋ 序数暴露
@@ -130,11 +145,11 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                 xsize 1028
                 ysize 2
 
-            null height 12
+            null height _rl_sp_md
 
             # ── 当前线索区 ──
             if _rl_total == 0:
-                text "——还没有线索可回放。" size 24:
+                text "——还没有线索可回放。" size _rl_fs_empty:
                     xalign 0.5
                     color "#6a6055"
             else:
@@ -143,15 +158,15 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                 $ _ann = replay_annotation(_cid, _rl_layer)
 
                 # 标题（零分母/去编号：⛔ 不显示 H/R/U 类目码与线索编号）
-                text "[_title]" size 28:
+                text "[_title]" size _rl_fs_title:
                     color "#f3e2bc"
 
                 # 原文（现象层）
                 if _text:
-                    text "[_text]" size 22:
+                    text "[_text]" size _rl_fs_body:
                         color "#c8b898"
     
-                null height 8
+                null height _rl_sp_sm
 
                 # 结局视角批注（如有）
                 if _ann:
@@ -159,17 +174,17 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                     add Solid("#2a1a08"):
                         xsize 960
                         ysize 1
-                    null height 6
-                    text "[_ann]" size 24:
+                    null height _rl_sp_xs
+                    text "[_ann]" size _rl_fs_ann:
                         color "#d4b86a"
                         italic True
     
             # ── 底部导航 ──
-            null height 20
+            null height _rl_sp_lg
 
             hbox:
                 xalign 0.5
-                spacing 40
+                spacing _rl_btn_gap
                 # ⛔ 2026-09-16 14:2x 真机抓 bug（P4 探针 q2 首次走通 replay_screen 底部导航）：
                 #   ① Pass 在 8.5.3 未定义（NameError）→ 改 Null()
                 #   ② 〈（U+3008 IDEOGRAPHIC LESS-THAN）被 lexer 当语法字符
@@ -190,11 +205,13 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                     action If(_rl_idx > 0,
                               SetScreenVariable("idx", _rl_idx - 1),
                               None)
+                    text_size _rl_fs_btn
                     text_color "#a89878"
                 textbutton "下一条 →":
                     action If(_rl_idx < _rl_total - 1,
                               SetScreenVariable("idx", _rl_idx + 1),
                               None)
+                    text_size _rl_fs_btn
                     text_color "#a89878"
                 # ⛔ 2026-09-16 14:4x 第四坑：
                 #   "[合上]" 里的 [合上] 被 text 解析器当变量引用（Ren'Py text 语法 [var]）
@@ -202,9 +219,11 @@ screen replay_screen(initial_idx=0, ending_layer=None):
                 #   修法：去掉方括号，直接用纯文本（与"← 上一条" / "下一条 →" 同风格）
                 textbutton "线索图":
                     action Function(open_replay_clue_graph)
+                    text_size _rl_fs_btn
                     text_color "#a89878"
                 textbutton "合上":
                     action Return()
+                    text_size _rl_fs_btn
                     text_color "#a89878"
 
 
