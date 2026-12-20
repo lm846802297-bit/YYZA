@@ -37,6 +37,17 @@ init python:
             return Transform(_t, matrixcolor=BrightnessMatrix(0.05))
         return _t
 
+    # QA153：地点场景屏字号／顶底条／立绘高度随 preferences.text_size_scale 适配（0.75–1.75）
+    def estate_scene_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def estate_scene_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * estate_scene_ui_scale()))))
+
 
 screen estate_scene_screen():
     modal True
@@ -59,40 +70,80 @@ screen estate_scene_screen():
     $ _nn = len(_peo)
     $ _slots = estate_scene_slots(_nn)
 
+    ## ---- QA153 响应式几何：1.0 档与原布局逐像素一致；0.75–1.75 档随字号伸缩 ----
+    $ _us = estate_scene_ui_scale()
+    $ _ut = max(0.0, min(1.0, (_us - 1.0) / 0.75))
+    $ _W = int(config.screen_width)
+    $ _H = int(config.screen_height)
+    $ _fs_title = estate_scene_fs(36, 27, 63)
+    $ _fs_time = estate_scene_fs(22, 17, 39)
+    $ _fs_name = estate_scene_fs(22, 17, 39)
+    $ _fs_hov = estate_scene_fs(23, 17, 40)
+    $ _fs_desc = estate_scene_fs(21, 16, 37)
+    $ _fs_btn = estate_scene_fs(25, 19, 44)
+    $ _top_pad = int(round(12 * _us))
+    $ _title_lh = int(round(_fs_title * 1.22))
+    $ _time_gap = int(round(8 * _us))
+    $ _title_y = _top_pad
+    $ _time_y = _title_y + _title_lh + _time_gap
+    $ _time_lh = int(round(_fs_time * 1.22))
+    $ _top_bottom = int(round(21 * _us))
+    $ _top_h = _time_y + _time_lh + _top_bottom
+    $ _name_y = int(round(4 * _us))
+    $ _name_lh = int(round(_fs_name * 1.25))
+    $ _desc_y = _name_y + _name_lh + int(round(2 * _ut))
+    $ _hov_y = _desc_y - int(round(2 * (1.0 - _ut)))
+    $ _second_fs = max(_fs_desc, _fs_hov)
+    $ _second_lh = int(round(_second_fs * 1.25))
+    $ _btn_y = _desc_y + _second_lh + int(round(11 * _us))
+    $ _btn_lh = int(round(_fs_btn * 1.25))
+    if _us <= 1.0:
+        $ _bottom_pad = int(round(49 * (0.8 + 0.2 * _us)))
+    else:
+        $ _bottom_pad = int(round(49 + 12 * _ut))
+    $ _bottom_h = _btn_y + _btn_lh + _bottom_pad
+    $ _stage_h = _H - _top_h - _bottom_h
+    $ _portrait_h = min(800, max(240, _stage_h - int(round(8 * _us))))
+    $ _btn_gap = int(round(44 * _us))
+    $ _text_w = _W - 160
+
     ## ---- 底图：到这儿了 ----
     add _bg
     add Solid("#00000022")
 
     ## ---- 顶部：这是哪儿、眼下什么时候（⛔ 无分母、⛔ 无探索度）----
     ## 宽度取画布实宽：`gui.init(1920, 1080)`，⛔ 写死 1280（只盖 2/3 宽，实测踩过）
-    add Solid("#000000aa") xysize (config.screen_width, 112) ypos 0
+    fixed:
+        xpos 0
+        ypos 0
+        xysize (_W, _top_h)
+        add Solid("#000000aa") xysize (_W, _top_h)
 
-    text _nm:
-        xalign 0.5 ypos 12 size 36 color "#efe2bd" bold True
+        text _nm:
+            xalign 0.5 ypos _title_y size _fs_title color "#efe2bd" bold True
 
-    text "（眼下：%s。）" % _now:
-        xalign 0.5 ypos 64 size 22 color "#b3a68c"
+        text "（眼下：%s。）" % _now:
+            xalign 0.5 ypos _time_y size _fs_time color "#b3a68c"
 
     ## ---- 在场人物立绘：直接站在那儿，点一下说话 ----
-    ## ⚠️ 2026-10-23 真机截图实证：底条（152px）会盖住立绘下半身 ⇒ 整体上提 152px，
-    ##    让靴子/裙摆正好落在底条上沿；名字**另起一行**压在底条内侧（⛔ 不塞进按钮 vbox，
-    ##    否则名字会跟底条里的「所在所见」那行字叠在一起——实测叠过）。
+    ## ⚠️ 2026-10-23 真机截图实证：底条会盖住立绘下半身 ⇒ 立绘底边落在底条上沿
+    ##    （QA153：yoffset 随底条高度 _bottom_h 自适应，立绘高度随舞台剩余高度伸缩）。
     for _i in range(_nn):
         $ _c = _peo[_i]
         $ _who = _c["who"]
         $ _cnm = _c["nm"]
         $ _hint = "（点一下%s。）" % _cnm
         if _hov_who == _who:
-            $ _simg = estate_scene_spr(_c["spr"], 800, True)
+            $ _simg = estate_scene_spr(_c["spr"], _portrait_h, True)
         else:
-            $ _simg = estate_scene_spr(_c["spr"], 800, False)
+            $ _simg = estate_scene_spr(_c["spr"], _portrait_h, False)
         button:
             ## 语义 id：供真机点击探针（`tools/probe_estate_click.py`）按 `click id` 定位。
             ## ⛔ 不影响渲染、⛔ 不参与玩法判定——纯测试锚点（判据 35qf）。
             id "estate_cast_%s" % _who
             xalign _slots[_i]
             yalign 1.0
-            yoffset -152
+            yoffset int(-_bottom_h)
             padding (0, 0)
             background None
             hover_background None
@@ -102,43 +153,50 @@ screen estate_scene_screen():
 
             add _simg
 
-    add Solid("#000000aa") xysize (config.screen_width, 152) ypos (config.screen_height - 152)
+    ## ---- 底部：名字／所见／悬停提示 ＋ 操作（整条高度随字号伸缩）----
+    fixed:
+        xpos 0
+        ypos (_H - _bottom_h)
+        xysize (_W, _bottom_h)
+        add Solid("#000000aa") xysize (_W, _bottom_h)
 
-    ## ---- 立绘脚边的名字：跟立绘同一列，压在底条上沿内侧（⛔ 零分母：只写名字）----
-    for _i in range(_nn):
-        $ _n2 = _peo[_i]["nm"]
-        if _n2:
-            text _n2:
-                xalign _slots[_i]
-                ypos 932
-                size 22
-                color "#eedcb0"
-                outlines [(1, "#000000cc", 0, 0)]
+        ## 立绘脚边的名字：跟立绘同一列，压在底条上沿内侧（⛔ 零分母：只写名字）
+        for _i in range(_nn):
+            $ _n2 = _peo[_i]["nm"]
+            if _n2:
+                text _n2:
+                    xalign _slots[_i]
+                    ypos _name_y
+                    size _fs_name
+                    color "#eedcb0"
+                    outlines [(1, "#000000cc", 0, 0)]
 
-    ## ---- 底部：所见／悬停提示 ＋ 操作 ----
-    if _hov:
-        text _hov:
-            xalign 0.5 ypos 958 size 23 color "#d8c9a4"
-    else:
-        if _ds:
-            text _ds:
-                xalign 0.5 ypos 960 size 21 color "#a89c86"
+        if _hov:
+            text _hov:
+                xalign 0.5 ypos _hov_y size _fs_hov color "#d8c9a4"
+                xmaximum _text_w text_align 0.5
         else:
-            text "（四下里静着。）":
-                xalign 0.5 ypos 960 size 21 color "#a89c86"
+            if _ds:
+                text _ds:
+                    xalign 0.5 ypos _desc_y size _fs_desc color "#a89c86"
+                    xmaximum _text_w text_align 0.5
+            else:
+                text "（四下里静着。）":
+                    xalign 0.5 ypos _desc_y size _fs_desc color "#a89c86"
+                    xmaximum _text_w text_align 0.5
 
-    hbox:
-        xalign 0.5 ypos 1000 spacing 44
+        hbox:
+            xalign 0.5 ypos _btn_y spacing _btn_gap
 
-        if _fk == "label":
-            textbutton "（往里头走。）":
-                text_size 25 text_color "#e2d3ad"
-                action Return("in")
-        elif _fk == "site":
-            textbutton "（在这里仔细看看。）":
-                text_size 25 text_color "#e2d3ad"
-                action Return("in")
+            if _fk == "label":
+                textbutton "（往里头走。）":
+                    text_size _fs_btn text_color "#e2d3ad"
+                    action Return("in")
+            elif _fk == "site":
+                textbutton "（在这里仔细看看。）":
+                    text_size _fs_btn text_color "#e2d3ad"
+                    action Return("in")
 
-        textbutton "（回身。）":
-            text_size 25 text_color "#8f8a7e"
-            action Return("leave")
+            textbutton "（回身。）":
+                text_size _fs_btn text_color "#8f8a7e"
+                action Return("leave")
