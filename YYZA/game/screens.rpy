@@ -1899,6 +1899,11 @@ screen about():
 
     tag menu
 
+    $ _ab_s = pref_ui_scale()
+    $ _ab_fs = pref_fs(33, 25, 58)
+    $ _ab_btn_fs = pref_fs(18, 14, 32)
+    $ _ab_gap = 0 if _ab_s <= 1.0 else int(round(16 * (_ab_s - 1.0) / 0.75))
+
     ## 此 use 语句将 game_menu 屏幕包含到了这个屏幕内。子级 vbox 将包含在
     ## game_menu 屏幕的 viewport 内。
     use game_menu(_("关于"), scroll="viewport"):
@@ -1906,24 +1911,29 @@ screen about():
         style_prefix "about"
 
         vbox:
+            spacing _ab_gap
 
             ## 2026-09-13: 顶部 logo（原孤儿资源接入复用；4:1 比例随字号缩放）
+            ## 2026-12-20 QA156：正文与按钮接入字号档位，随 preferences.text_size_scale 缩放。
             add "images/ui/ui_logo_small.png":
                 xalign 0.5
-                size (int(400 * preferences.text_size_scale), int(100 * preferences.text_size_scale))
+                size (int(400 * _ab_s), int(100 * _ab_s))
 
-            text _("版本 [config.version!t]\n")
+            text _("版本 [config.version!t]\n"):
+                size _ab_fs
 
             ## gui.about 通常在 options.rpy 中设置。
             if gui.about:
-                text "[gui.about!t]\n"
+                text "[gui.about!t]\n":
+                    size _ab_fs
 
-            text _("引擎：{a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only]\n\n[renpy.license!t]")
+            text _("引擎：{a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only]\n\n[renpy.license!t]"):
+                size _ab_fs
 
             ## 2026-12-10：内容警示随时可重看（首发弹窗的一次性口径不变）
             textbutton _("内容警示"):
                 action Function(renpy.show_screen, "content_warning_notice", _tag="cw_ovl")
-                text_size 18
+                text_size _ab_btn_fs
                 text_color "#cdbfa0"
                 text_hover_color "#f3e2bc"
 
@@ -2768,20 +2778,33 @@ screen help():
 
     default device = "keyboard"
 
+    $ _hlp_btn_fs = pref_fs(33, 25, 58)
+    $ _hlp_btn_margin = pref_fs(12, 8, 20)
+    $ _hlp_vgap = pref_fs(23, 16, 34)
+
     use game_menu(_("帮助"), scroll="viewport"):
 
         style_prefix "help"
 
         vbox:
-            spacing 23
+            spacing _hlp_vgap
 
             hbox:
 
-                textbutton _("键盘") action SetScreenVariable("device", "keyboard")
-                textbutton _("鼠标") action SetScreenVariable("device", "mouse")
+                textbutton _("键盘"):
+                    action SetScreenVariable("device", "keyboard")
+                    text_size _hlp_btn_fs
+                    xmargin _hlp_btn_margin
+                textbutton _("鼠标"):
+                    action SetScreenVariable("device", "mouse")
+                    text_size _hlp_btn_fs
+                    xmargin _hlp_btn_margin
 
                 if GamepadExists():
-                    textbutton _("手柄") action SetScreenVariable("device", "gamepad")
+                    textbutton _("手柄"):
+                        action SetScreenVariable("device", "gamepad")
+                        text_size _hlp_btn_fs
+                        xmargin _hlp_btn_margin
 
             if device == "keyboard":
                 use keyboard_help
@@ -2791,124 +2814,97 @@ screen help():
                 use gamepad_help
 
 
+screen help_row(_hr_key, _hr_desc):
+
+    style_prefix "help"
+
+    $ _hr_s = pref_ui_scale()
+    $ _hr_fs = pref_fs(33, 25, 58)
+    $ _hr_label_w = pref_fs(375, 300, 670)
+    $ _hr_gap = 0 if _hr_s <= 1.0 else int(round(18 * (_hr_s - 1.0) / 0.75))
+    $ _hr_rpad = pref_fs(30, 20, 44)
+    $ _hr_desc_w = max(300, int(round(1330 - _hr_label_w - _hr_gap)))
+
+    hbox:
+        spacing _hr_gap
+
+        label _hr_key:
+            xsize _hr_label_w
+            right_padding _hr_rpad
+            text_size _hr_fs
+
+        text _hr_desc:
+            size _hr_fs
+            xmaximum _hr_desc_w
+
+
 screen keyboard_help():
 
-    hbox:
-        label _("回车")
-        text _("推进对话并激活界面。")
+    use help_row(_("回车"), _("推进对话并激活界面。"))
 
-    hbox:
-        label _("空格")
-        text _("在没有选择的情况下推进对话。")
+    use help_row(_("空格"), _("在没有选择的情况下推进对话。"))
 
-    hbox:
-        label _("方向键")
-        text _("导航界面。")
+    use help_row(_("方向键"), _("导航界面。"))
 
-    hbox:
-        label _("Esc")
-        text _("访问游戏菜单。")
+    use help_row(_("Esc"), _("访问游戏菜单。"))
 
-    hbox:
-        label _("Ctrl")
-        text _("按住时快进已读对话。")
+    use help_row(_("Ctrl"), _("按住时快进已读对话。"))
 
-    hbox:
-        label _("Tab")
-        text _("打开对话历史。")
+    use help_row(_("Tab"), _("打开对话历史。"))
 
-    hbox:
-        label "F / F11"
-        text _("切换全屏 / 窗口；Alt+Enter 也可切换。")
+    use help_row("F / F11", _("切换全屏 / 窗口；Alt+Enter 也可切换。"))
 
-    hbox:
-        label "PageUp"
-        text _("回退至先前的对话。")
+    use help_row("PageUp", _("回退至先前的对话。"))
 
-    hbox:
-        label "PageDown"
-        text _("向前至后来的对话。")
+    use help_row("PageDown", _("向前至后来的对话。"))
 
-    hbox:
-        label "H"
-        text _("隐藏用户界面。")
+    use help_row("H", _("隐藏用户界面。"))
 
-    hbox:
-        label "S"
-        text _("打开手帐（线索 / 时间轴 / 图鉴 / 成就 / 档案）。")
+    use help_row("S", _("打开手帐（线索 / 时间轴 / 图鉴 / 成就 / 档案）。"))
 
-    hbox:
-        label "M"
-        text _("尾声密室庄段：打开 / 关闭平面图。")
+    use help_row("M", _("尾声密室庄段：打开 / 关闭平面图。"))
 
-    hbox:
-        label _("鼠标")
-        text _("搜索场景中点击立绘，可与角色对话。")
+    use help_row(_("鼠标"), _("搜索场景中点击立绘，可与角色对话。"))
 
-    hbox:
-        label "F12"
-        text _("截图。")
+    use help_row("F12", _("截图。"))
 
-    hbox:
-        label "V"
-        text _("切换辅助{a=https://doc.renpy.cn/zh-CN/self_voicing.html}机器朗读{/a}。")
+    use help_row("V", _("切换辅助{a=https://doc.renpy.cn/zh-CN/self_voicing.html}机器朗读{/a}。"))
 
-    hbox:
-        label "Shift+A"
-        text _("打开无障碍菜单。")
-
+    use help_row("Shift+A", _("打开无障碍菜单。"))
 
 screen mouse_help():
 
-    hbox:
-        label _("左键点击")
-        text _("推进对话并激活界面。")
+    use help_row(_("左键点击"), _("推进对话并激活界面。"))
 
-    hbox:
-        label _("中键点击")
-        text _("隐藏用户界面。")
+    use help_row(_("中键点击"), _("隐藏用户界面。"))
 
-    hbox:
-        label _("右键点击")
-        text _("访问游戏菜单。")
+    use help_row(_("右键点击"), _("访问游戏菜单。"))
 
-    hbox:
-        label _("鼠标滚轮上")
-        text _("回退至先前的对话。")
+    use help_row(_("鼠标滚轮上"), _("回退至先前的对话。"))
 
-    hbox:
-        label _("鼠标滚轮下")
-        text _("向前至后来的对话。")
-
+    use help_row(_("鼠标滚轮下"), _("向前至后来的对话。"))
 
 screen gamepad_help():
 
-    hbox:
-        label _("右扳机键\nA/底键")
-        text _("推进对话并激活界面。")
+    $ _gp_btn_fs = pref_fs(33, 25, 58)
+    $ _gp_btn_margin = pref_fs(12, 8, 20)
 
-    hbox:
-        label _("左扳机键\n左肩键")
-        text _("回退至先前的对话。")
+    use help_row(_("右扳机键\nA/底键"), _("推进对话并激活界面。"))
 
-    hbox:
-        label _("右肩键")
-        text _("向前至后来的对话。")
+    use help_row(_("左扳机键\n左肩键"), _("回退至先前的对话。"))
 
-    hbox:
-        label _("十字键，摇杆")
-        text _("导航界面。")
+    use help_row(_("右肩键"), _("向前至后来的对话。"))
 
-    hbox:
-        label _("开始，向导，B/右键")
-        text _("访问游戏菜单。")
+    use help_row(_("十字键，摇杆"), _("导航界面。"))
 
-    hbox:
-        label _("Y/顶键")
-        text _("隐藏用户界面。")
+    use help_row(_("开始，向导，B/右键"), _("访问游戏菜单。"))
 
-    textbutton _("校准") action GamepadCalibrate()
+    use help_row(_("Y/顶键"), _("隐藏用户界面。"))
 
+    textbutton _("校准"):
+        action GamepadCalibrate()
+        text_size _gp_btn_fs
+        xmargin _gp_btn_margin
 
 style help_button is gui_button
 style help_button_text is gui_button_text
