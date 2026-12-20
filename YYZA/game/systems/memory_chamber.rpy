@@ -183,6 +183,18 @@ init python:
         return items
 
 
+init python:
+    def mc_ui_scale():
+        try:
+            scale = float(getattr(preferences, "text_size_scale", 1.0) or 1.0)
+        except Exception:
+            scale = 1.0
+        return max(0.75, min(1.75, scale))
+
+    def mc_fs(base, minimum, maximum):
+        return int(round(max(minimum, min(maximum, base * mc_ui_scale()))))
+
+
 # ========================================================================
 # Screen：理性边界陈列馆
 # ========================================================================
@@ -194,78 +206,109 @@ screen memory_chamber_screen(initial_section="endings"):
 
     add Solid("#0a0a0a", xysize=(config.screen_width, config.screen_height))
 
-    text "理性边界 · 陈列馆":
-        xalign 0.5 yalign 0.04 size 26 color "#cdbfa0" bold True
+    $ _mc_s = mc_ui_scale()
+    $ _mc_g = max(0.0, min(1.0, (_mc_s - 1.0) / 0.75))
+    $ _title_fs = mc_fs(26, 20, 36)
+    $ _sub_fs = mc_fs(14, 11, 20)
+    $ _tab_fs = mc_fs(16, 12, 24)
+    $ _card_title_fs = mc_fs(16, 12, 24)
+    $ _card_desc_fs = mc_fs(13, 11, 20)
+    $ _card_detail_fs = mc_fs(12, 10, 18)
+    $ _empty_fs = mc_fs(14, 11, 20)
+    $ _bottom_fs = mc_fs(14, 11, 20)
+    $ _title_y = int(round(40 + 12 * _mc_g))
+    $ _div_y = int(round(84 + 18 * _mc_g))
+    $ _div_w = int(round(380 + 100 * _mc_g))
+    $ _sub_y = int(round(122 + 24 * _mc_g))
+    $ _tabs_y = int(round(166 + 34 * _mc_g))
+    $ _tab_gap = int(round(20 + 8 * _mc_g))
+    $ _panel_y = int(round(221 + 54 * _mc_g))
+    $ _panel_w = int(round(900 + 380 * _mc_g))
+    $ _panel_pad = int(round(20 + 10 * _mc_g))
+    $ _view_gap = int(round(10 + 6 * _mc_g))
+    $ _card_px = int(round(14 + 6 * _mc_g))
+    $ _card_py = int(round(10 + 6 * _mc_g))
+    $ _card_gap = int(round(4 + 2 * _mc_g))
 
-    add "#b8924a" xalign 0.5 yalign 0.08 xsize 380 ysize 1
+    text "理性边界 · 陈列馆":
+        xalign 0.5 ypos _title_y size _title_fs color "#cdbfa0" bold True
+
+    add "#b8924a" xalign 0.5 ypos _div_y xsize _div_w ysize 1
 
     text "有些答案你没找到，有些结论你亲手推翻——它们都陈列在这里，不解释，只陈列。":
-        xalign 0.5 yalign 0.115 size 14 color "#888"
+        xalign 0.5 ypos _sub_y size _sub_fs color "#888"
 
     $ _mem_items = _mem_collect()
     $ _has_overturned = any(i.section == "overturned" for i in _mem_items)
 
     # 五区页签（2026-10-11：+【绕远的路】）
     hbox:
-        xalign 0.5 yalign 0.16 spacing 20
+        xalign 0.5 ypos _tabs_y spacing _tab_gap
         textbutton "死结局":
             action SetScreenVariable("mem_section", "endings")
             text_color _mem_tab_color(mem_section, "endings")
-            text_hover_color "#f6e7c1" text_size 16
+            text_hover_color "#f6e7c1" text_size _tab_fs
             text_underline mem_section == "endings"
         if _has_overturned:
             textbutton "被推翻的读法":
                 action SetScreenVariable("mem_section", "overturned")
                 text_color _mem_tab_color(mem_section, "overturned")
-                text_hover_color "#f6e7c1" text_size 16
+                text_hover_color "#f6e7c1" text_size _tab_fs
                 text_underline mem_section == "overturned"
         if _mem_unresolved_available():
             textbutton "永久未解":
                 action [SetScreenVariable("mem_section", "unresolved"), Function(_mem_open_unresolved)]
                 text_color _mem_tab_color(mem_section, "unresolved")
-                text_hover_color "#f6e7c1" text_size 16
+                text_hover_color "#f6e7c1" text_size _tab_fs
                 text_underline mem_section == "unresolved"
         textbutton "走岔的路":
             action SetScreenVariable("mem_section", "badends")
             text_color _mem_tab_color(mem_section, "badends")
-            text_hover_color "#f6e7c1" text_size 16
+            text_hover_color "#f6e7c1" text_size _tab_fs
             text_underline mem_section == "badends"
         textbutton "绕远的路":
             action SetScreenVariable("mem_section", "rejoin")
             text_color _mem_tab_color(mem_section, "rejoin")
-            text_hover_color "#f6e7c1" text_size 16
+            text_hover_color "#f6e7c1" text_size _tab_fs
             text_underline mem_section == "rejoin"
 
     # 陈列区（2026-12-11：条目少时收短面板，条目多时保留 480 并给滚动条）
     $ _active_section = "endings" if mem_section == "overturned" and not _has_overturned else mem_section
     $ _shown = [i for i in _mem_items if i.section == _active_section]
-    $ _mem_h = 480 if len(_shown) >= 4 else (380 if len(_shown) == 3 else 300)
+    $ _mem_h = (480 + 180 * _mc_g) if len(_shown) >= 4 else ((380 + 140 * _mc_g) if len(_shown) == 3 else (300 + 120 * _mc_g))
+    $ _panel_h = int(round(_mem_h))
+    $ _view_w = _panel_w - 2 * _panel_pad - 16
+    $ _view_h = _panel_h - 2 * _panel_pad
+    $ _card_text_w = _view_w - 24 - 2 * _card_px
     frame:
-        xalign 0.5 ypos 0.205 xsize 900 ysize _mem_h background "#2a2520" padding (20, 20, 20, 20)
+        xalign 0.5 ypos _panel_y xsize _panel_w ysize _panel_h background "#2a2520" padding (_panel_pad, _panel_pad)
 
         if _shown:
             viewport:
                 mousewheel True
                 draggable True
                 scrollbars "vertical"
-                xalign 0.5 xsize 844 ysize (_mem_h - 40)
-                vbox spacing 10:
+                xalign 0.5 xsize _view_w ysize _view_h
+                vbox:
+                    xfill True
+                    spacing _view_gap
                     for _it in _shown:
                         frame:
-                            xfill True background "#1c1814" padding (14, 10, 14, 10)
-                            vbox spacing 4:
+                            xfill True background "#1c1814" padding (_card_px, _card_py)
+                            vbox:
+                                spacing _card_gap
                                 text _it.name:
-                                    size 16 color "#cdbfa0" bold True
+                                    size _card_title_fs color "#cdbfa0" bold True xmaximum _card_text_w
                                 text _it.description:
-                                    size 13 color "#f3e2bc"
+                                    size _card_desc_fs color "#f3e2bc" xmaximum _card_text_w
                                 text _it.detail:
-                                    size 12 color "#8b7355"
+                                    size _card_detail_fs color "#8b7355" xmaximum _card_text_w
         else:
-            text "这个区域还没有陈列。" xalign 0.5 yalign 0.5 size 14 color "#888"
+            text "这个区域还没有陈列。" xalign 0.5 yalign 0.5 size _empty_fs color "#888"
 
     # 底部
     # 🔴 2026-10-11 修：memory_chamber_screen 由 Show() 叠加层打开（screens.rpy:753），
     #    Return() 不关屏、modal True 吞 ESC 卡死。正解＝Hide()。
     textbutton "合上":
         action Hide("memory_chamber_screen")
-        xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+        xalign 0.5 yalign 0.94 text_color "#888" text_size _bottom_fs
