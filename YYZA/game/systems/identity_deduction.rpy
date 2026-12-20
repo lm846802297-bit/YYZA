@@ -170,40 +170,68 @@ screen identity_deduction_screen():
 
     add Solid("#1a1a1a")
 
+    # QA164：字号与框距随系统字号档缩放；≤1.0 档保持 1.0 基线几何与字号。
+    $ _id_sc = pref_ui_scale()
+    $ _id_t = min(1.0, max(0.0, (_id_sc - 1.0) / 0.75))
+    $ _id_fs_title = pref_fs(28, 21, 42)
+    $ _id_fs_head_l = pref_fs(18, 14, 30)
+    $ _id_fs_head_c = pref_fs(20, 15, 34)
+    $ _id_fs_trait = pref_fs(16, 12, 28)
+    $ _id_fs_status = pref_fs(16, 12, 28)
+    $ _id_fs_sel = pref_fs(16, 12, 26)
+    $ _id_fs_hint = pref_fs(14, 11, 24)
+    $ _id_fs_ident = pref_fs(18, 14, 32)
+    $ _id_fs_btn1 = pref_fs(18, 14, 32)
+    $ _id_fs_btn = pref_fs(16, 12, 28)
+    $ _id_col_w = 280 if _id_sc <= 1.0 else int(round(280 + 260 * _id_t))
+    $ _id_hsp = 30 if _id_sc <= 1.0 else int(round(30 + 12 * _id_t))
+    $ _id_top = 160 if _id_sc <= 1.0 else int(round(160 + 20 * _id_t))
+    $ _id_left_h = 520 if _id_sc <= 1.0 else int(round(520 + 180 * _id_t))
+    $ _id_mid_h = 500 if _id_sc <= 1.0 else int(round(500 + 180 * _id_t))
+    $ _id_pad = 15 if _id_sc <= 1.0 else int(round(15 + 10 * _id_t))
+    $ _id_pad_t = (_id_pad, _id_pad, _id_pad, _id_pad)
+    $ _id_gap_15 = 15 if _id_sc <= 1.0 else int(round(15 + 9 * _id_t))
+    $ _id_gap_20 = 20 if _id_sc <= 1.0 else int(round(20 + 12 * _id_t))
+    $ _id_list_sp = 8 if _id_sc <= 1.0 else int(round(8 + 8 * _id_t))
+    $ _id_btn_ypad = 6 if _id_sc <= 1.0 else int(round(6 + 6 * _id_t))
+    $ _id_bottom_sp = 30 if _id_sc <= 1.0 else int(round(30 + 12 * _id_t))
+    $ _id_rule_w = 350 if _id_sc <= 1.0 else int(round(350 + 170 * _id_t))
+    $ _id_rule_y = 0.09 if _id_sc <= 1.0 else 0.125
+
     if current_identity:
         # 标题
         text "身份推断 · [current_identity.display_name]":
             xalign 0.5
             yalign 0.05
-            size 28
+            size _id_fs_title
             color "#cdbfa0"
             bold True
 
         # 装饰线
-        add "#b8924a" xalign 0.5 yalign 0.09 xsize 350 ysize 1
+        add "#b8924a" xalign 0.5 yalign _id_rule_y xsize _id_rule_w ysize 1
 
         # 三栏布局
         hbox:
             xalign 0.5
-            ypos 160
-            spacing 30
+            ypos _id_top
+            spacing _id_hsp
 
             # 左栏：人物特征
             frame:
-                xsize 280
-                ysize 520
+                xsize _id_col_w
+                ysize _id_left_h
                 background "#2a2520"
-                padding (15, 15, 15, 15)
+                padding _id_pad_t
 
                 has vbox
-                text "人物特征" size 18 color "#8b7355" bold True:
+                text "人物特征" size _id_fs_head_l color "#8b7355" bold True:
                     xalign 0.5
 
-                null height 15
+                null height _id_gap_15
 
                 # 特征列表
                 vbox:
-                    spacing 8
+                    spacing _id_list_sp
                     for trait in current_identity.collected_traits:
                         # 🔴 2026-10-12 修（主人裁定 · 可读性）：原写法为 `button:` 内嵌
                         #   `text … color "#2a2a2a"` 压在底色 "#3a3530" 上 ⇒ 对比度 ≈1.2:1，
@@ -214,8 +242,8 @@ screen identity_deduction_screen():
                         textbutton trait:
                             action Function(current_identity.select_trait, trait)
                             xfill True
-                            ypadding 6
-                            text_size 16
+                            ypadding _id_btn_ypad
+                            text_size _id_fs_trait
                             text_xalign 0.5
                             text_color ("#2a2520" if trait in current_identity.selected_traits else "#cdbfa0")
                             text_hover_color "#2a2520"
@@ -224,16 +252,16 @@ screen identity_deduction_screen():
 
             # 中栏：线索交叉
             frame:
-                xsize 280
-                ysize 500
+                xsize _id_col_w
+                ysize _id_mid_h
                 background "#2a2520"
-                padding (15, 15, 15, 15)
+                padding _id_pad_t
 
                 has vbox
-                text "线索交叉" size 20 color "#8b7355":
+                text "线索交叉" size _id_fs_head_c color "#8b7355":
                     xalign 0.5
 
-                null height 20
+                null height _id_gap_20
 
                 # 当前选中的特征
                 # 🔴 2026-10-10 修（宪法 C3 零分母）：原写
@@ -243,54 +271,54 @@ screen identity_deduction_screen():
                 #   不能简单删掉。⇒ 改为**不计数的状态提示**：够/不够各一句。
                 if len(current_identity.selected_traits) >= 2:
                     text "特征齐了——可以按下了。":
-                        size 16
+                        size _id_fs_status
                         color "#cdbfa0"
                         xalign 0.5
                 else:
                     text "再挑一个特征。":
-                        size 16
+                        size _id_fs_status
                         color "#cdbfa0"
                         xalign 0.5
 
-                null height 15
+                null height _id_gap_15
 
                 for trait in current_identity.selected_traits:
                     # 🔴 2026-10-12 修（同上）：原 color "#2a2a2a" 与中栏底色 "#2a2520"
                     #   几乎同色（≈1.0:1）⇒ 已选特征在玩家面等于空白行。
-                    text "· [trait]" size 16 color "#cdbfa0":
+                    text "· [trait]" size _id_fs_sel color "#cdbfa0":
                         xalign 0.5
 
-                null height 20
+                null height _id_gap_20
 
                 # 提示
                 if len(current_identity.selected_traits) == 2:
-                    text "这两个特征指向谁？" size 14 color "#888":
+                    text "这两个特征指向谁？" size _id_fs_hint color "#888":
                         xalign 0.5
 
             # 右栏：真实身份
             frame:
-                xsize 280
-                ysize 500
+                xsize _id_col_w
+                ysize _id_mid_h
                 background "#2a2520"
-                padding (15, 15, 15, 15)
+                padding _id_pad_t
 
                 has vbox
-                text "真实身份" size 20 color "#8b7355":
+                text "真实身份" size _id_fs_head_c color "#8b7355":
                     xalign 0.5
 
-                null height 15
+                null height _id_gap_15
 
                 # 候选身份列表
                 vbox:
-                    spacing 8
+                    spacing _id_list_sp
                     for identity in current_identity.candidate_identities:
                         # 🔴 2026-10-12 修（同上，本屏最严重处）：原按钮**没有任何 hover 样式**、
                         #   文字 "#2a2a2a" 压在 "#3a3530" 上 ⇒ **任何状态下都读不出候选身份**。
                         textbutton identity:
                             action Function(id_pick_identity, identity)
                             xfill True
-                            ypadding 6
-                            text_size 18
+                            ypadding _id_btn_ypad
+                            text_size _id_fs_ident
                             text_xalign 0.5
                             text_color ("#2a2520" if identity == current_identity.selected_identity else "#cdbfa0")
                             text_hover_color "#2a2520"
@@ -301,29 +329,29 @@ screen identity_deduction_screen():
         hbox:
             xalign 0.5
             yalign 0.92
-            spacing 30
+            spacing _id_bottom_sp
 
             textbutton "提交推断":
                 action Function(id_submit_ui)
                 sensitive (current_identity.can_submit() and not current_identity.solved)
                 text_color "#cdbfa0"
-                text_size 18
+                text_size _id_fs_btn1
 
             # 🔴 2026-10-11 修：本屏由 renpy.show_screen("identity_deduction_screen") 打开
             #    （叠加层）——Return() 不关屏，modal True 吞 ESC 卡死。正解＝Hide()。
             textbutton "清空重选":
                 action Function(id_reset_selection)
                 text_color "#888"
-                text_size 16
+                text_size _id_fs_btn
 
             textbutton "关闭":
                 action [Function(close_identity_deduction), Hide("identity_deduction_screen")]
                 text_color "#888"
-                text_size 16
+                text_size _id_fs_btn
     else:
         textbutton "关闭":
             action [Function(close_identity_deduction), Hide("identity_deduction_screen")]
-            xalign 0.5 yalign 0.92 text_color "#888" text_size 16
+            xalign 0.5 yalign 0.92 text_color "#888" text_size _id_fs_btn
 
 
 # ============================================================================

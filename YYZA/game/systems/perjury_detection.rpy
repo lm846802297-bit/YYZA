@@ -57,42 +57,70 @@ screen perjury_detection_screen(review=False):
     key "K_ESCAPE" action _perjury_close
     add Solid("#1a1a1a")
 
+    # QA164：字号、框距与证据格随系统字号档缩放；≤1.0 档保持 1.0 基线几何与字号。
+    $ _pj_sc = pref_ui_scale()
+    $ _pj_t = min(1.0, max(0.0, (_pj_sc - 1.0) / 0.75))
+    $ _pj_fs_title = pref_fs(26, 20, 40)
+    $ _pj_fs_sub = pref_fs(14, 11, 24)
+    $ _pj_fs_head = pref_fs(18, 14, 31)
+    $ _pj_fs_quote = pref_fs(18, 14, 31)
+    $ _pj_fs_hint = pref_fs(14, 11, 24)
+    $ _pj_fs_ev = pref_fs(15, 12, 26)
+    $ _pj_fs_close = pref_fs(14, 11, 24)
+    $ _pj_rule_w = 300 if _pj_sc <= 1.0 else int(round(300 + 140 * _pj_t))
+    $ _pj_rule_y = 0.085 if _pj_sc <= 1.0 else 0.12
+    $ _pj_sub_y = 0.115 if _pj_sc <= 1.0 else 0.15
+    $ _pj_w = 900 if _pj_sc <= 1.0 else int(round(900 + 620 * _pj_t))
+    $ _pj_pad_x = 25 if _pj_sc <= 1.0 else int(round(25 + 15 * _pj_t))
+    $ _pj_pad_y = 25 if _pj_sc <= 1.0 else int(round(25 + 11 * _pj_t))
+    $ _pj_pad = (_pj_pad_x, _pj_pad_y, _pj_pad_x, _pj_pad_y)
+    $ _pj_gap = 15 if _pj_sc <= 1.0 else int(round(15 + 7 * _pj_t))
+    $ _pj_h1 = 210 if _pj_sc <= 1.0 else int(round(210 + 70 * _pj_t))
+    $ _pj_h2 = 260 if _pj_sc <= 1.0 else int(round(260 + 160 * _pj_t))
+    $ _pj_y1 = 0.17 if _pj_sc <= 1.0 else 208
+    $ _pj_a1 = 0.17 if _pj_sc <= 1.0 else 0
+    $ _pj_y2 = 0.46 if _pj_sc <= 1.0 else (_pj_y1 + _pj_h1 + 22)
+    $ _pj_a2 = 0.46 if _pj_sc <= 1.0 else 0
+    $ _pj_grid_sp = 15 if _pj_sc <= 1.0 else int(round(15 + 9 * _pj_t))
+    $ _pj_btn_w = 380 if _pj_sc <= 1.0 else int(round(380 + 320 * _pj_t))
+    $ _pj_btn_h = 45 if _pj_sc <= 1.0 else int(round(45 + 23 * _pj_t))
+
     text "⚡ 这句证词里有假":
-        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
-    add "#b8924a" xalign 0.5 yalign 0.085 xsize 300 ysize 1
+        xalign 0.5 yalign 0.05 size _pj_fs_title color "#cdbfa0" bold True
+    add "#b8924a" xalign 0.5 yalign _pj_rule_y xsize _pj_rule_w ysize 1
     text "走到这一步，要先把'密室成立'这句假话戳穿":
-        xalign 0.5 yalign 0.115 size 14 color "#888"
+        xalign 0.5 yalign _pj_sub_y size _pj_fs_sub color "#888"
 
     # 伪证（低层陈词里"密室成立"的说法）
     frame:
-        xalign 0.5 yalign 0.17 xsize 900 ysize 210 background "#2a2520" padding (25, 25, 25, 25)
+        xalign 0.5 ypos _pj_y1 yanchor _pj_a1 xsize _pj_w ysize _pj_h1 background "#2a2520" padding _pj_pad
         has vbox
         text "👤 上一层的陈词这么说：":
-            size 18 color "#cdbfa0" bold True
-        null height 15
+            size _pj_fs_head color "#cdbfa0" bold True
+        null height _pj_gap
         text "\"保险柜覆灰均匀，没人动过——这是一间完美密室，外人不可能进出。\"":
-            size 18 color "#f3e2bc" xalign 0.5
-        null height 15
+            size _pj_fs_quote color "#f3e2bc" xalign 0.5
+        null height _pj_gap
         text "（覆灰真的是'没人动过'吗？哪一条能掀了这句假？）":
-            size 14 color "#888" xalign 0.5
+            size _pj_fs_hint color "#888" xalign 0.5
 
     # 证据列表
     frame:
-        xalign 0.5 yalign 0.46 xsize 900 ysize 260 background "#2a2520" padding (25, 25, 25, 25)
+        xalign 0.5 ypos _pj_y2 yanchor _pj_a2 xsize _pj_w ysize _pj_h2 background "#2a2520" padding _pj_pad
         has vbox
         text "💼 你持有的证据：":
-            size 18 color "#cdbfa0" bold True
-        null height 15
+            size _pj_fs_head color "#cdbfa0" bold True
+        null height _pj_gap
         grid 2 3:
             allow_underfull True
-            spacing 15
+            spacing _pj_grid_sp
             for evidence in [e for e in EVIDENCE_LIST if has(e.split()[0])]:
                 button:
                     id "perjury_evidence_" + evidence.split()[0]
                     action Function(perjury_present_evidence, evidence, review=review)
-                    xsize 380 ysize 45 background "#3a3530" hover_background "#ff6b6b"
+                    xsize _pj_btn_w ysize _pj_btn_h background "#3a3530" hover_background "#ff6b6b"
                     text evidence_label(evidence):
-                        xalign 0.5 yalign 0.5 size 15 color "#f3e2bc"
+                        xalign 0.5 yalign 0.5 size _pj_fs_ev color "#f3e2bc"
 
     textbutton "关闭":
-        action _perjury_close xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+        action _perjury_close xalign 0.5 yalign 0.94 text_color "#888" text_size _pj_fs_close

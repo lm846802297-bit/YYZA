@@ -173,83 +173,117 @@ screen thought_cabinet_screen():
     $ _tc_items = tc_recall_items()
     $ _tc_n_lit = len([_x for _x in _tc_items if _x["later"]])
     $ _tc_n_now = len(_tc_items) - _tc_n_lit
-    $ _tc_vp_raw = 42 * _tc_n_now + 72 * _tc_n_lit + 10 * max(0, len(_tc_items) - 1)
-    $ _tc_vp_h = (min(560, _tc_vp_raw) if _tc_items else 24)
-    $ _tc_frame_h = ((_tc_vp_h + 140) if _tc_items else 132)
+    # QA164：字号、行高与框距随系统字号档缩放；≤1.0 档保持 1.0 基线几何与字号。
+    $ _tc_sc = pref_ui_scale()
+    $ _tc_t = min(1.0, max(0.0, (_tc_sc - 1.0) / 0.75))
+    $ _tc_fs_title = pref_fs(26, 20, 40)
+    $ _tc_fs_sub = pref_fs(14, 11, 24)
+    $ _tc_fs_now = pref_fs(17, 13, 29)
+    $ _tc_fs_later = pref_fs(15, 12, 26)
+    $ _tc_fs_note = pref_fs(12, 10, 21)
+    $ _tc_fs_empty = pref_fs(16, 12, 27)
+    $ _tc_fs_btn = pref_fs(14, 11, 24)
+    $ _tc_fs_close = pref_fs(14, 11, 24)
+    $ _tc_title_y = 0.055
+    $ _tc_rule_y = 0.09 if _tc_sc <= 1.0 else 0.125
+    $ _tc_sub_y = 0.10 if _tc_sc <= 1.0 else 0.155
+    $ _tc_rule_w = 250 if _tc_sc <= 1.0 else 360
+    $ _tc_frame_y = 152 if _tc_sc <= 1.0 else 212
+    $ _tc_frame_w = 900 if _tc_sc <= 1.0 else int(round(900 + 620 * _tc_t))
+    $ _tc_pad_x = 28 if _tc_sc <= 1.0 else int(round(28 + 14 * _tc_t))
+    $ _tc_pad_y = 24 if _tc_sc <= 1.0 else int(round(24 + 12 * _tc_t))
+    $ _tc_pad = (_tc_pad_x, _tc_pad_y, _tc_pad_x, _tc_pad_y)
+    $ _tc_vp_w = 844 if _tc_sc <= 1.0 else int(round(844 + 600 * _tc_t))
+    $ _tc_vbox_sp = 12 if _tc_sc <= 1.0 else int(round(12 + 6 * _tc_t))
+    $ _tc_list_sp = 10 if _tc_sc <= 1.0 else int(round(10 + 6 * _tc_t))
+    $ _tc_row_sp = 6 if _tc_sc <= 1.0 else int(round(6 + 4 * _tc_t))
+    $ _tc_row_pad_x = 16 if _tc_sc <= 1.0 else int(round(16 + 8 * _tc_t))
+    $ _tc_row_pad_y = 9 if _tc_sc <= 1.0 else int(round(9 + 6 * _tc_t))
+    $ _tc_row_pad = (_tc_row_pad_x, _tc_row_pad_y, _tc_row_pad_x, _tc_row_pad_y)
+    $ _tc_row_now_h = 42 if _tc_sc <= 1.0 else int(round(_tc_fs_now * 1.4 + 2 * _tc_row_pad_y))
+    $ _tc_row_lit_h = 72 if _tc_sc <= 1.0 else int(round(_tc_fs_now * 1.4 + _tc_fs_later * 1.4 + _tc_row_sp + 2 * _tc_row_pad_y))
+    $ _tc_vp_cap = 560
+    $ _tc_vp_raw = _tc_row_now_h * _tc_n_now + _tc_row_lit_h * _tc_n_lit + _tc_list_sp * max(0, len(_tc_items) - 1)
+    $ _tc_vp_h = (min(_tc_vp_cap, _tc_vp_raw) if _tc_items else 24)
+    $ _tc_frame_over = 140 if _tc_sc <= 1.0 else 220
+    $ _tc_frame_h = ((_tc_vp_h + _tc_frame_over) if _tc_items else (132 if _tc_sc <= 1.0 else 190))
+    $ _tc_btn_pad = (14, 6, 14, 6) if _tc_sc <= 1.0 else (18, 10, 18, 10)
+    $ _tc_note_gap = 4 if _tc_sc <= 1.0 else 8
+    $ _tc_close_gap = 40 if _tc_sc <= 1.0 else 28
+    $ _tc_close_y = (152 + _tc_frame_h + 40) if _tc_sc <= 1.0 else (_tc_frame_y + _tc_frame_h + _tc_close_gap)
 
     # 2026-11-07 与底栏按钮「伏笔」统一命名（原「思维内阁」是机制感名词，
     # 三处入口各叫一名会让玩家以为是两个功能）。
     text "伏笔日志":
         xalign 0.5
-        yalign 0.055
-        size 26
+        yalign _tc_title_y
+        size _tc_fs_title
         color "#cdbfa0"
         bold True
 
-    add "#b8924a" xalign 0.5 yalign 0.09 xsize 250 ysize 1
+    add "#b8924a" xalign 0.5 yalign _tc_rule_y xsize _tc_rule_w ysize 1
 
     # ⛔ 四不：无「共 N 条」「还剩几条」；⛔ 无内部字段名
     text "同一条线索，换个时候重读，会读出别的什么":
         xalign 0.5
-        yalign 0.10
-        size 14
+        yalign _tc_sub_y
+        size _tc_fs_sub
         color "#888"
 
     frame:
         xalign 0.5
         # 2026-11-07 二轮：顶边锁 152（副标题底 122，间距 30），高度按条目现算。
         # 一轮是 yalign 0.40 + 固定 700 ⇒ 框底 852、关闭 972 空 120，但周目 1 框内空 260。
-        ypos 152
+        ypos _tc_frame_y
         yanchor 0
-        xsize 900
+        xsize _tc_frame_w
         ysize _tc_frame_h
         background "#2a2520"
-        padding (28, 24, 28, 24)
+        padding _tc_pad
 
         vbox:
-            spacing 12
+            spacing _tc_vbox_sp
             xalign 0
 
             if _tc_items:
                 viewport:
-                    xsize 844
+                    xsize _tc_vp_w
                     # 2026-11-07 二轮：条目区高改为按条目现算（见本屏顶部 $ 块），
                     # 周目 1 = 272、周目 2 = 446，两态都不留框内空白、也都不滚动。
                     ysize _tc_vp_h
-                    # 2026-11-07 二轮：去掉 scrollbars "vertical" —— 条目区高已按内容算，
-                    #   两态都不溢出，但滚动条仍会画一条满轨金线贴在列表右边，
-                    #   看着像"下面还有东西没显示"。保留 mousewheel，将来条目增多仍可滚。
+                    # QA164：≤1.0 档保持原无滚动条外观；>1.0 档条目变高后出现卡片内滚动条。
+                    scrollbars ("vertical" if (_tc_sc > 1.0 and _tc_vp_raw > _tc_vp_h) else None)
                     mousewheel True
                     vbox:
-                        spacing 10
+                        spacing _tc_list_sp
                         for _it in _tc_items:
                             frame:
                                 xfill True
                                 background "#3a3530"
-                                padding (16, 9, 16, 9)
+                                padding _tc_row_pad
                                 vbox:
-                                    spacing 6
+                                    spacing _tc_row_sp
                                     # 「当时就注意到了」——现象层，无解释
                                     text "[_it['now']]":
-                                        size 17
+                                        size _tc_fs_now
                                         color "#f3e2bc"
                                     # 「回看才懂」——仅当抵达该条自己声明的周目
                                     #   ⛔ 不是剧透：reveal_week 是数据自带的门
                                     if _it["later"]:
                                         text "[_it['later']]":
-                                            size 15
+                                            size _tc_fs_later
                                             color "#b8924a"
             else:
                 # ⛔ 零分母：承认想不起来，⛔ 不写"尚未解锁/还差 N 天"
                 text "……此刻，什么都想不起来。":
-                    size 16
+                    size _tc_fs_empty
                     color "#888"
                     xalign 0.5
 
-            null height 4
+            null height _tc_note_gap
             # ⛔ C17 不代劳推理：本屏只把"你注意到的"摆回来，⛔ 不给结论
             text "（这些你当时就注意到了。它们意味着什么，现在还不必回答。）":
-                size 12
+                size _tc_fs_note
                 color "#6b5d48"
                 xalign 0.5
 
@@ -259,9 +293,9 @@ screen thought_cabinet_screen():
                     xalign 0.5
                     background "#cdbfa0"
                     hover_background "#e0cba8"
-                    padding (14, 6, 14, 6)
+                    padding _tc_btn_pad
                     text "把此刻的这几句留下":
-                        size 14
+                        size _tc_fs_btn
                         color "#2a2a2a"
                         bold True
 
@@ -277,7 +311,7 @@ screen thought_cabinet_screen():
     textbutton "关闭":
         action Hide("thought_cabinet_screen")
         xalign 0.5
-        ypos (152 + _tc_frame_h + 40)
+        ypos _tc_close_y
         yanchor 0
         text_color "#888"
-        text_size 14
+        text_size _tc_fs_close
