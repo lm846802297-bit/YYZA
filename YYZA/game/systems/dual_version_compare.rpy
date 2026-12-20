@@ -60,6 +60,18 @@ default persistent.found_dual_differences = []
 # ============================================================================
 # Screen：对比界面
 # ============================================================================
+init python:
+    def dv_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def dv_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * dv_ui_scale()))))
+
+
 screen dual_version_compare_screen():
     modal True
     zorder 250
@@ -78,65 +90,121 @@ screen dual_version_compare_screen():
         $ _dv_right = scene["right_version"]
         $ _dv_desc_right = scene["desc_right"]
 
-        text "双版本重现・[_dv_title]":
-            xalign 0.5 yalign 0.04 size 24 color "#cdbfa0" bold True
+        $ _dv_s = dv_ui_scale()
+        $ _dv_main_w = int(round(1180 + 160 * (_dv_s - 1.0)))
+        $ _dv_gap = int(round(14 * _dv_s))
+        $ _dv_title_fs = dv_fs(24, 18, 36)
+        $ _dv_sub_fs = dv_fs(14, 11, 20)
+        $ _dv_head_fs = dv_fs(18, 14, 28)
+        $ _dv_desc_fs = dv_fs(15, 12, 24)
+        $ _dv_found_head_fs = dv_fs(16, 12, 24)
+        $ _dv_found_line_fs = dv_fs(14, 11, 22)
+        $ _dv_btn_fs = dv_fs(16, 12, 24)
+        $ _dv_close_fs = dv_fs(14, 11, 20)
+        $ _dv_div_w = min(_dv_main_w, int(round(350 * _dv_s)))
+        $ _dv_card_w = int(round(540 + 140 * (_dv_s - 1.0)))
+        $ _dv_card_gap = int(round(40 + 20 * (_dv_s - 1.0)))
+        $ _dv_card_px = int(round(15 * _dv_s))
+        $ _dv_card_py = int(round(15 * _dv_s))
+        $ _dv_inner_px = int(round(18 * _dv_s))
+        $ _dv_inner_py = int(round(18 * _dv_s))
+        $ _dv_inner_w = _dv_card_w - 2 * _dv_card_px
+        $ _dv_desc_w = _dv_inner_w - 2 * _dv_inner_px
+        $ _dv_inner_h = int(round(310 + 80 * (_dv_s - 1.0)))
+        $ _dv_card_sp = int(round(12 * _dv_s))
+        $ _dv_head_line = int(round(_dv_head_fs * 1.45))
+        $ _dv_card_h = _dv_inner_h + 2 * _dv_card_py + _dv_head_line + _dv_card_sp
+        $ _dv_found_w = int(round(800 + 80 * (_dv_s - 1.0)))
+        $ _dv_found_px = int(round(15 * _dv_s))
+        $ _dv_found_py = int(round(15 * _dv_s))
+        $ _dv_found_w_in = _dv_found_w - 2 * _dv_found_px
+        $ _dv_found_sp = int(round(6 * _dv_s))
+        $ _dv_btn_gap = int(round(30 * _dv_s))
 
-        add "#b8924a" xalign 0.5 yalign 0.075 xsize 350 ysize 1
+        vbox:
+            xalign 0.5
+            yalign 0.5
+            spacing _dv_gap
 
-        text "同一幕，读两遍。把不一样的地方找出来——那往往就是钥匙。":
-            xalign 0.5 yalign 0.1 size 14 color "#888"
+            text "双版本重现・[_dv_title]":
+                xalign 0.5
+                size _dv_title_fs
+                color "#cdbfa0"
+                bold True
 
-        # 左版（第一遍所见）
-        frame:
-            xalign 0.25 yalign 0.16 xsize 450 ysize 420 background "#2a2520" padding (15, 15, 15, 15)
-            has vbox
-            text "[_dv_left]":
-                xalign 0.5 size 18 color "#cdbfa0" bold True
-            null height 12
+            add "#b8924a" xalign 0.5 xsize _dv_div_w ysize 1
+
+            text "同一幕，读两遍。把不一样的地方找出来——那往往就是钥匙。":
+                xalign 0.5
+                size _dv_sub_fs
+                color "#888"
+                xmaximum _dv_main_w
+
+            hbox:
+                xalign 0.5
+                spacing _dv_card_gap
+
+                # 左版（第一遍所见）
+                frame:
+                    xsize _dv_card_w
+                    ysize _dv_card_h
+                    background "#2a2520"
+                    padding (_dv_card_px, _dv_card_py, _dv_card_px, _dv_card_py)
+                    vbox:
+                        spacing _dv_card_sp
+                        xfill True
+                        text "[_dv_left]":
+                            xalign 0.5 size _dv_head_fs color "#cdbfa0" bold True
+                        frame:
+                            xalign 0.5 xsize _dv_inner_w ysize _dv_inner_h background "#1c1814" padding (_dv_inner_px, _dv_inner_py, _dv_inner_px, _dv_inner_py)
+                            text "[_dv_desc_left]":
+                                xalign 0.5 yalign 0.5 size _dv_desc_fs color "#f3e2bc" xmaximum _dv_desc_w
+
+                # 右版（高层回看）
+                frame:
+                    xsize _dv_card_w
+                    ysize _dv_card_h
+                    background "#2a2520"
+                    padding (_dv_card_px, _dv_card_py, _dv_card_px, _dv_card_py)
+                    vbox:
+                        spacing _dv_card_sp
+                        xfill True
+                        text "[_dv_right]":
+                            xalign 0.5 size _dv_head_fs color "#cdbfa0" bold True
+                        frame:
+                            xalign 0.5 xsize _dv_inner_w ysize _dv_inner_h background "#1c1814" padding (_dv_inner_px, _dv_inner_py, _dv_inner_px, _dv_inner_py)
+                            text "[_dv_desc_right]":
+                                xalign 0.5 yalign 0.5 size _dv_desc_fs color "#f3e2bc" xmaximum _dv_desc_w
+
+            # 已找到的差异
             frame:
-                xalign 0.5 xsize 390 ysize 330 background "#1c1814" padding (18, 18, 18, 18)
-                text "[_dv_desc_left]":
-                    xalign 0.5 yalign 0.5 size 15 color "#f3e2bc"
+                xalign 0.5 xsize _dv_found_w background "#3a3530" padding (_dv_found_px, _dv_found_py, _dv_found_px, _dv_found_py)
+                vbox:
+                    spacing _dv_found_sp
+                    xfill True
+                    text "已找到的差异：":
+                        size _dv_found_head_fs color "#8b7355" bold True
+                    if len(persistent.found_dual_differences) == 0:
+                        text "（还没有找到——再看一遍？）":
+                            size _dv_found_line_fs color "#888"
+                    else:
+                        for cid in persistent.found_dual_differences:
+                            $ _dtitle = (CLUES.get(cid) or CLUES_H_NEW.get(cid) or {}).get("title") or "一处不同"
+                            text "· 已翻出：[_dtitle]":
+                                size _dv_found_line_fs color "#f3e2bc" xmaximum _dv_found_w_in
 
-        # 右版（高层回看）
-        frame:
-            xalign 0.75 yalign 0.16 xsize 450 ysize 420 background "#2a2520" padding (15, 15, 15, 15)
-            has vbox
-            text "[_dv_right]":
-                xalign 0.5 size 18 color "#cdbfa0" bold True
-            null height 12
-            frame:
-                xalign 0.5 xsize 390 ysize 330 background "#1c1814" padding (18, 18, 18, 18)
-                text "[_dv_desc_right]":
-                    xalign 0.5 yalign 0.5 size 15 color "#f3e2bc"
-
-        # 已找到的差异
-        frame:
-            xalign 0.5 yalign 0.72 xsize 800 ysize 100 background "#3a3530" padding (15, 15, 15, 15)
-            has vbox
-            text "已找到的差异：":
-                size 16 color "#8b7355" bold True
-            null height 6
-            if len(persistent.found_dual_differences) == 0:
-                text "（还没有找到——再看一遍？）":
-                    size 14 color "#888"
-            else:
-                for cid in persistent.found_dual_differences:
-                    $ _dtitle = (CLUES.get(cid) or CLUES_H_NEW.get(cid) or {}).get("title") or "一处不同"
-                    text "· 已翻出：[_dtitle]":
-                        size 14 color "#f3e2bc"
-
-        # 底部按钮
-        hbox:
-            xalign 0.5 yalign 0.92 spacing 30
-            textbutton "翻出这一处不同":
-                action Function(find_one_difference)
-                text_color "#cdbfa0" text_size 16
-            # 🔴 2026-10-11 修：dual_version_compare_screen（modal True, zorder 250）
-            #    由 Show() 叠加层打开（screens.rpy:749），Return() 不关屏会卡死。正解 Hide()。
-            textbutton "关闭":
-                action Hide("dual_version_compare_screen")
-                text_color "#888" text_size 14
+            # 底部按钮
+            hbox:
+                xalign 0.5
+                spacing _dv_btn_gap
+                textbutton "翻出这一处不同":
+                    action Function(find_one_difference)
+                    text_color "#cdbfa0" text_size _dv_btn_fs
+                # 🔴 2026-10-11 修：dual_version_compare_screen（modal True, zorder 250）
+                #    由 Show() 叠加层打开（screens.rpy:749），Return() 不关屏会卡死。正解 Hide()。
+                textbutton "关闭":
+                    action Hide("dual_version_compare_screen")
+                    text_color "#888" text_size _dv_close_fs
 
 
 # ============================================================================
