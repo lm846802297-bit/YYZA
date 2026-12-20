@@ -77,6 +77,21 @@ init python:
         # 昼：无色罩
         return "bg_nohu_village", "#ffffff00"
 
+    # QA148：地图屏与离开确认屏字号／节点几何随 preferences.text_size_scale 适配
+    def nms_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def nms_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * nms_ui_scale()))))
+
+    def nms_icon(base):
+        # 图标随字号温和缩放：0.75≈0.975×，1.0=1.0×，1.75≈1.15×
+        return max(1, int(round(base * (0.90 + 0.10 * nms_ui_scale()))))
+
 
 screen nohu_map_screen():
     modal True
@@ -85,6 +100,27 @@ screen nohu_map_screen():
     key "K_ESCAPE" action Return("end")
     ## 悬停中那一处的所见（底部脚注行）——屏内变量，⛔ 不写进 store
     default _hov = ""
+
+    # QA148：字号与几何随档计算（1.0 档保持原坐标/间距；>1.0 档给大字拓出脚下空间）
+    $ _s = nms_ui_scale()
+    $ _big = _s > 1.0
+    $ _t = min(1.0, max(0.0, (_s - 1.0) / 0.75))
+    $ _ymap = 0.10 + (0.02 * _t if _big else 0.0)
+    $ _yspan = 0.78 - (0.045 * _t if _big else 0.0)
+    $ _cur_icon = nms_icon(96)
+    $ _nb_icon = nms_icon(72)
+    $ _ih96 = (_cur_icon * 0.5) / 1080.0
+    $ _ih72 = (_nb_icon * 0.5) / 1080.0
+    $ _node_gap = 3 if not _big else int(round(3 * _s))
+    $ _node_px = 8 if not _big else int(round(8 * _s))
+    $ _node_py = 4 if not _big else int(round(4 * _s))
+    $ _when_y = 18 if not _big else 14
+    $ _here_y = 52 if not _big else _when_y + int(round(nms_fs(24, 18, 40) * 1.15)) + 6
+    $ _foot_y = 884 if not _big else int(round(884 + 50 * _t))
+    $ _ops_off = 0 if not _big else int(round(40 * _t))
+    $ _ops_gap = 40 if not _big else int(round(40 * _s))
+    $ _btn_px = 6 if not _big else int(round(6 * _s))
+    $ _btn_py = 6 if not _big else int(round(6 * _s))
 
     ## 进屏 Ken Burns 整图缓推（2026-11-09 探索氛围差分方案 · A1）
     ##   底图＋色罩＋全部节点层进同一个 zoom 容器（整图动 ⇒ 节点与地物不错位）；
@@ -113,19 +149,15 @@ screen nohu_map_screen():
         add _map_bg
         add Solid(_map_tint)
 
-        ## ---- 地图区：节点坐标相对整屏（0–1），纵向可用区 0.10–0.88 ----
-        $ _ymap = 0.10
-        $ _yspan = 0.78
-        ## 图标半高（px ÷ 1080）：让**图标中心**落在坐标上
-        $ _ih96 = 0.0445
-        $ _ih72 = 0.0333
+        ## ---- 地图区：节点坐标相对整屏（0–1），纵向可用区按档计算 ----
+        ## 图标半高 _ih96 / _ih72 与 _ymap / _yspan 已在屏顶按档算好
 
         ## 去过的地方：一枚压暗的节点图标（⛔ 不显示名字/次数/总数）
         ##   ⚠️ 同时又是「可去」的地方由下面的 button 画 ⇒ 这里跳过，免得同一处画两遍
         for _pid in (getattr(store, "nohu_visited", None) or []):
             if _pid != _here and _pid not in _can:
                 $ _vp = nohu_place(_pid) or {}
-                add nohu_map_icon(_pid, 72, dim=0.30):
+                add nohu_map_icon(_pid, nms_icon(72), dim=0.30):
                     xpos nohu_map_x(_vp.get("x", 0.5))
                     ypos (_ymap + _vp.get("y", 0.5) * _yspan)
                     xanchor 0.5
@@ -138,76 +170,82 @@ screen nohu_map_screen():
                 ypos (_ymap + _here_p.get("y", 0.5) * _yspan - _ih96)
                 xanchor 0.5
                 yanchor 0.0
-                spacing 3
+                spacing _node_gap
 
-                add nohu_map_icon(_here, 96):
+                add nohu_map_icon(_here, nms_icon(96)):
                     xalign 0.5
 
                 text _here_p.get("name", ""):
                     xalign 0.5
-                    size 20
+                    size nms_fs(20, 15, 36)
                     color "#f0e0b0"
                     bold True
 
         ## 可去的地方：图标 ＋ 名字（desc 走底部脚注行，⛔ 不压在地图上）
+        ## QA148：原 vbox 漏了 xpos/ypos ⇒ 所有可达地名与图标叠在屏顶；现与按钮同坐标并包进按钮
         for _pid in _can:
             $ _p = nohu_place(_pid) or {}
             $ _px = nohu_map_x(_p.get("x", 0.5))
             $ _py = _ymap + _p.get("y", 0.5) * _yspan
+            $ _btn_y = _py - _ih72 - (_node_py / 1080.0)
             button:
                 xpos _px
-                ypos (_py - _ih72)
+                ypos _btn_y
                 xanchor 0.5
                 yanchor 0.0
-                xpadding 8
-                ypadding 4
+                xpadding _node_px
+                ypadding _node_py
                 background None
                 hover_background Solid("#b8924a2e")
                 action Return("move:%s" % _pid)
                 hovered SetScreenVariable("_hov", _p.get("desc", ""))
                 unhovered SetScreenVariable("_hov", "")
 
-            vbox:
-                spacing 3
-                xalign 0.5
-
-                add nohu_map_icon(_pid, 72):
+                vbox:
+                    spacing _node_gap
                     xalign 0.5
 
-                text _p.get("name", ""):
-                    xalign 0.5
-                    size 18
-                    color "#e6d5ab"
+                    add nohu_map_icon(_pid, nms_icon(72)):
+                        xalign 0.5
+
+                    text _p.get("name", ""):
+                        xalign 0.5
+                        size nms_fs(18, 14, 32)
+                        color "#e6d5ab"
 
     ## ---- 顶部：日与时段（UI 覆盖层，留容器外）----
     text _when_line:
-        xalign 0.5 ypos 18 size 24 color "#e8dcc0"
+        xalign 0.5 ypos _when_y size nms_fs(24, 18, 40) color "#e8dcc0"
 
     text _here_line:
-        xalign 0.5 ypos 52 size 18 color "#b8ab90"
+        xalign 0.5 ypos _here_y size nms_fs(18, 14, 30) color "#b8ab90"
 
     ## ---- 底部脚注：默认提示；悬停某一处时换成那一处的所见（⛔ 不显示计数）----
     if _hov:
         text _hov:
-            xalign 0.5 ypos 884 size 17 color "#cbbf9f"
+            xalign 0.5 ypos _foot_y size nms_fs(17, 13, 29) color "#cbbf9f"
     else:
         text "（点一处地方，就往那边走。）":
-            xalign 0.5 ypos 884 size 16 color "#8d8474"
+            xalign 0.5 ypos _foot_y size nms_fs(16, 12, 28) color "#8d8474"
 
     ## ---- 底部操作（位置 950：最高节点图标下沿 ≈ y856、名字下沿 ≈ y884）----
     hbox:
-        xalign 0.5 ypos 950 spacing 40
+        xalign 0.5 ypos 950 spacing _ops_gap
+        yoffset _ops_off
 
         textbutton "（在这里看看。）":
-            text_size 19 text_color "#cfc3a8"
+            text_size nms_fs(19, 15, 32) text_color "#cfc3a8"
+            xpadding _btn_px ypadding _btn_py
             action Return(_look_val)
 
         textbutton "（在这里等一会儿。）":
-            text_size 19 text_color "#cfc3a8"
+            text_size nms_fs(19, 15, 32) text_color "#cfc3a8"
+            xpadding _btn_px ypadding _btn_py
             action Return("rest")
 
         textbutton "（合上手帐。）":
-            text_size 19 text_color "#807a70"
+            text_size nms_fs(19, 15, 32) text_color "#807a70"
+            xpadding _btn_px ypadding _btn_py
             ## 🆕 2026-11-15 二次确认下移到脚本层（nohu_loop 收到 "end" 后先 call screen confirm）。
             ##   ⛔ 不在屏内用 Confirm(..., Return("end"), None)：Confirm 在 yes action 恒 selected
             ##   （Return 恒 selected）时会跳过确认直接执行 ⇒ 确认屏永不弹、误触保护失效（§14 静默失败）。
@@ -215,7 +253,8 @@ screen nohu_map_screen():
             action Return("end")
 
         textbutton "（鸦手账。）":
-            text_size 19 text_color "#cfc3a8"
+            text_size nms_fs(19, 15, 32) text_color "#cfc3a8"
+            xpadding _btn_px ypadding _btn_py
             action Show("nohu_bird_notebook_screen")
 
 ## ============================================================================
@@ -235,26 +274,37 @@ screen nohu_map_leave_confirm():
     zorder 240
     style_prefix "confirm"
 
+    $ _s = nms_ui_scale()
+    $ _big = _s > 1.0
+    $ _cf_sp = 45 if not _big else int(round(45 * _s))
+    $ _cf_gap = 150 if not _big else int(round(150 * _s))
+    $ _cf_pad = 6 if not _big else int(round(6 * _s))
+
     add "gui/overlay/confirm.png"
 
     frame:
         vbox:
             xalign 0.5
             yalign 0.5
-            spacing 45
+            spacing _cf_sp
 
             label _("（要合上手帐了吗？）"):
                 style "confirm_prompt"
                 xalign 0.5
+                text_size nms_fs(33, 24, 52)
 
             hbox:
                 xalign 0.5
-                spacing 150
+                spacing _cf_gap
 
                 textbutton _("确定"):
                     action Return(True)
+                    text_size nms_fs(33, 24, 52)
+                    xpadding _cf_pad ypadding _cf_pad
                 textbutton _("取消"):
                     action Return(False)
+                    text_size nms_fs(33, 24, 52)
+                    xpadding _cf_pad ypadding _cf_pad
 
     ## 右键＝取消（回地图，不离开）
     key "game_menu" action Return(False)
