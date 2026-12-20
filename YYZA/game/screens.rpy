@@ -2008,6 +2008,17 @@ init python:
             renpy.run(_yyza_confirm_slot_delete(page, slot))
 
 
+init python:
+    def slot_ui_scale():
+        try:
+            return max(0.75, min(1.75, float(preferences.text_size_scale)))
+        except Exception:
+            return 1.0
+
+    def slot_fs(base, lo, hi):
+        return max(lo, min(hi, int(round(base * slot_ui_scale()))))
+
+
 screen file_slots(title, is_save=False):
 
     default page_name_value = FilePageNameInputValue(pattern=_("第 {} 页"), auto=_("自动存档"), quick=_("快速存档"))
@@ -2081,15 +2092,28 @@ screen file_slots(title, is_save=False):
             except Exception as _e:
                 renpy.log("[screens] 章首槽探测失败: %r" % (_e,))
 
-    use game_menu(title):
+    $ _slot_s = slot_ui_scale()
+    $ _slot_t = min(1.0, max(0.0, (_slot_s - 1.0) / 0.75))
+    $ _slot_meta_fs = slot_fs(21, 16, 28)
+    $ _slot_label_fs = slot_fs(36, 27, 54)
+    $ _slot_page_fs = slot_fs(33, 25, 44)
+    $ _slot_thumb_zoom = 1.0 if _slot_s <= 1.0 else ((1.0 - 0.60 * (_slot_s - 1.0)) if _slot_s <= 1.25 else ((0.85 - 0.36 * (_slot_s - 1.25)) if _slot_s <= 1.5 else max(0.72, 0.76 - 0.04 * (_slot_s - 1.5))))
+    $ _slot_thumb_w = int(round(384 * _slot_thumb_zoom))
+    $ _slot_thumb_h = int(round(216 * _slot_thumb_zoom))
+    $ _slot_pad_y = slot_fs(6, 5, 6)
+    $ _slot_line_h = int(round(_slot_meta_fs * 1.32))
+    $ _slot_h = _slot_thumb_h + 3 * _slot_line_h + 2 * _slot_pad_y + 4
+    $ _slot_gap = slot_fs(15, 12, 15)
+    $ _slot_sec_gap = slot_fs(6, 4, 8)
 
-        fixed:
+    use game_menu(title, scroll="viewport"):
 
-            ## 2026-10-02：回档=改稿主题皮（§6.6）——不重做 UI，只加一行元文案
-            ##   把"存档/读档"包装成一行元文案（原「写稿」包装已于 2026-10-10 主人裁定删除：香月不写作——早期遗留、出戏）。
-            ## 2026-10-03：二周目起读档文案叙事化为"划掉这一页，重写？"。
-            ##   纪律：本作点槽即读、不弹确认框（不增操作成本、不牺牲可用性），
-            ##   这句只是旁白式提示，不是 Confirm。
+        vbox:
+            xfill True
+            spacing _slot_sec_gap
+            order_reverse True
+
+            ## 2026-10-02 / 2026-10-03：回档=改稿主题皮（§6.6）——原样保留元文案。
             python:
                 if is_save:
                     _slot_meta_line = "记下这一刻。"
@@ -2097,14 +2121,6 @@ screen file_slots(title, is_save=False):
                     _slot_meta_line = "抹掉这一段，重来？"
                 else:
                     _slot_meta_line = "回到那一刻。"
-            text _slot_meta_line:
-                style "slot_time_text"
-                italic True
-                xalign 0.5
-                ypos 70
-
-            ## 此代码确保输入控件在任意按钮执行前可以获取 enter 事件。
-            order_reverse True
 
             ## 页面名称，可以通过单击按钮进行编辑。
             button:
@@ -2117,15 +2133,21 @@ screen file_slots(title, is_save=False):
                 input:
                     style "page_label_text"
                     value page_name_value
+                    size _slot_label_fs
 
-            ## 存档位网格。
+            text _slot_meta_line:
+                style "slot_time_text"
+                italic True
+                xalign 0.5
+                size _slot_meta_fs
+
+            ## 存档位网格：槽高／缩略图随档位联动，文字不被下一排缩略图覆盖。
             grid gui.file_slot_cols gui.file_slot_rows:
                 style_prefix "slot"
 
                 xalign 0.5
-                yalign 0.5
 
-                spacing gui.slot_spacing
+                spacing _slot_gap
 
                 for i in range(gui.file_slot_cols * gui.file_slot_rows):
 
@@ -2144,53 +2166,71 @@ screen file_slots(title, is_save=False):
                         tooltip ("yyza_file_slot", FileCurrentPage(), slot)
 
                         ## 2026-10-03 手稿皮（§6.6）：槽底铺手帐纸纹，FileScreenshot 不透明盖住中部，
-                        ## 纸纹只露四周边框＝"存档是一页稿纸"。不压缩略图、不改其尺寸。
+                        ## 纸纹只露四周边框＝"存档是一页稿纸"。
                         background "images/ui/journal_paper_l.png"
+
+                        ysize _slot_h
+                        ypadding _slot_pad_y
 
                         has vbox
 
-                        add FileScreenshot(slot) xalign 0.5
+                        add FileScreenshot(slot) xalign 0.5 size (_slot_thumb_w, _slot_thumb_h)
 
                         text FileTime(slot, format=_("{#file_time}%Y-%m-%d %H:%M"), empty=_("空存档位")):
                             style "slot_time_text"
+                            size _slot_meta_fs
 
                         if _slot_unreadable:
                             text _("无法读取"):
                                 style "slot_name_text"
+                                size _slot_meta_fs
                             text "":
                                 style "slot_name_text"
+                                size _slot_meta_fs
                         else:
                             text (FileJson(slot, "yyza_week", empty="", missing="") or FileSaveName(slot)):
                                 style "slot_name_text"
+                                size _slot_meta_fs
                             text FileJson(slot, "chapter", empty="", missing=""):
                                 style "slot_name_text"
+                                size _slot_meta_fs
 
             ## 用于访问其他页面的按钮。
             vbox:
                 style_prefix "page"
 
                 xalign 0.5
-                yalign 1.0
+                spacing _slot_sec_gap
 
                 hbox:
                     xalign 0.5
 
                     spacing gui.page_spacing
 
-                    textbutton _("<") action FilePagePrevious()
+                    textbutton _("<"):
+                        action FilePagePrevious()
+                        text_size _slot_page_fs
                     key "save_page_prev" action FilePagePrevious()
 
                     if config.has_autosave:
-                        textbutton _("自动") action FilePage("auto")
+                        textbutton _("自动"):
+                            action FilePage("auto")
+                            text_size _slot_page_fs
 
                     if config.has_quicksave:
-                        textbutton _("快速") action FilePage("quick")
+                        textbutton _("快速"):
+                            action FilePage("quick")
+                            text_size _slot_page_fs
 
                     ## range(1, 10) 给出 1 到 9 之间的数字。
                     for page in range(1, 10):
-                        textbutton "[page]" action FilePage(page)
+                        textbutton "[page]":
+                            action FilePage(page)
+                            text_size _slot_page_fs
 
-                    textbutton _(">") action FilePageNext()
+                    textbutton _(">"):
+                        action FilePageNext()
+                        text_size _slot_page_fs
                     key "save_page_next" action FilePageNext()
 
                 ## ── 2026-09-15 选择点独立槽位读取条（真相圣经 L770）─────────
@@ -2200,8 +2240,6 @@ screen file_slots(title, is_save=False):
                 ## 避免初见剧透（显示 N1~N4 = 告诉玩家有 4 个关键节点）。
                 ## 按钮文案避免内置字体缺字的「·」符号（项目字形清单）。
                 if CurrentScreenName() == "load" and _checkpoint_week >= 2:
-                    null height gui.page_spacing
-
                     hbox:
                         xalign 0.5
 
@@ -2209,29 +2247,31 @@ screen file_slots(title, is_save=False):
 
                         text _("选择点："):
                             style "page_button_text"
+                            size _slot_page_fs
 
                         ## 2026-10-07 四不准则：不显示 N1~N4 编号，只显示"回到上次选择点"。
                         textbutton _("回到上次选择点"):
                             id "yyza_recent_checkpoint"
                             action (YYZASafeFileLoad(_cp_recent_slot, confirm=False, slot=True) if _cp_recent_slot is not None else NullAction())
                             sensitive _cp_recent_slot is not None and renpy.can_load(_cp_recent_slot)
+                            text_size _slot_page_fs
 
                 ## ── 章首存档行（2026-10-25 甲10）──
                 ## chapter_autosave() 一直在写 chapter-<id> 槽，但此前**没有任何读取端**＝死代码。
                 ## 这里只放一个按钮：文案不点章名（C1 不剧透）、不提数量（C3 零分母）。
                 if not is_save and _chapter_recent_slot is not None:
-                    null height gui.page_spacing
-
                     hbox:
                         xalign 0.5
                         spacing gui.page_spacing
 
                         text _("章节："):
                             style "page_button_text"
+                            size _slot_page_fs
 
                         textbutton _("回到这一章的开头"):
                             action YYZASafeFileLoad(_chapter_recent_slot, confirm=False, slot=True)
                             sensitive renpy.can_load(_chapter_recent_slot)
+                            text_size _slot_page_fs
 
                 ## ── 结局存档行（C-5 · 2026-09-18）──
                 ## record_ending 自动写入 ending-E{layer} 命名槽
@@ -2241,47 +2281,51 @@ screen file_slots(title, is_save=False):
                 ##   ② 分支标记只属于按钮实际指向的那一层——旧版只要历史上达成过 E4，
                 ##   哪怕按钮进的是 E7 也挂着 ✓悬灭；③ 补上 unspoken（未说出口）标记。
                 if CurrentScreenName() == "load" and _end_recent_slot is not None:
-                    null height gui.page_spacing
-
                     hbox:
                         xalign 0.5
                         spacing gui.page_spacing
 
                         text _("结局："):
                             style "page_button_text"
+                            size _slot_page_fs
 
                         textbutton _("回到结局"):
                             id "yyza_replay_ending"
                             action YYZASafeFileLoad(_end_recent_slot, confirm=False, slot=True)
+                            text_size _slot_page_fs
 
                         if _end_title:
                             text _end_title:
                                 style "page_button_text"
                                 color "#8d7a5a"
                                 yalign 0.5
+                                size _slot_page_fs
 
-                            null width 12
+                            null width slot_fs(12, 9, 18)
 
                         ## 变体单字标记：✓ 真 / 未言 沉默 / 悬 悬案 / 灭 灭口。
                         ## 仅当按钮目标就是 E4 槽、且标题未表达同一分支时出现。
                         if _end_marks:
                             hbox:
-                                spacing 8
+                                spacing slot_fs(8, 6, 12)
                                 yalign 0.5
                                 for _glyph in _end_marks:
                                     text _glyph:
                                         style "page_button_text"
                                         yalign 0.5
+                                        size _slot_page_fs
 
                 if config.has_sync:
                     if CurrentScreenName() == "save":
                         textbutton _("上传同步"):
                             action UploadSync()
                             xalign 0.5
+                            text_size _slot_page_fs
                     else:
                         textbutton _("下载同步"):
                             action DownloadSync()
                             xalign 0.5
+                            text_size _slot_page_fs
 
 
     key "save_delete" action Function(_yyza_delete_focused_save) capture False
@@ -2910,25 +2954,41 @@ screen confirm(message, yes_action, no_action):
 
     style_prefix "confirm"
 
+    $ _cf_s = slot_ui_scale()
+    $ _cf_fs = slot_fs(33, 25, 48)
+    $ _cf_pad = slot_fs(60, 60, 90)
+    $ _cf_gap = slot_fs(45, 32, 64)
+    $ _cf_btn_gap = slot_fs(150, 100, 200)
+    $ _cf_text_w = int(round(1000 * min(1.0, _cf_s)))
+
     add "gui/overlay/confirm.png"
 
     frame:
 
+        padding (_cf_pad, _cf_pad)
+
         vbox:
             xalign .5
             yalign .5
-            spacing 45
+            spacing _cf_gap
 
             label _(message):
                 style "confirm_prompt"
                 xalign 0.5
+                text_size _cf_fs
+                text_xmaximum _cf_text_w
 
             hbox:
                 xalign 0.5
-                spacing 150
+                spacing _cf_btn_gap
 
-                textbutton _("确定") action yes_action
-                textbutton _("取消") action no_action
+                textbutton _("确定"):
+                    action yes_action
+                    text_size _cf_fs
+
+                textbutton _("取消"):
+                    action no_action
+                    text_size _cf_fs
 
     ## 右键点击退出并答复 no（取消）。
     key "game_menu" action no_action
@@ -2941,21 +3001,34 @@ screen slot_context_menu(slot, page):
 
     style_prefix "slot_context"
 
+    $ _ctx_btn_fs = slot_fs(33, 25, 44)
+    $ _ctx_btn_w = slot_fs(160, 120, 240)
+    $ _ctx_btn_h = int(round(_ctx_btn_fs * 1.45))
+    $ _ctx_pad_x = slot_fs(12, 9, 18)
+    $ _ctx_pad_y = slot_fs(8, 6, 12)
+    $ _ctx_gap = slot_fs(4, 3, 6)
+
     frame:
         xalign 0.5
         yalign 0.5
         background "#1a1a1aee"
-        padding (12, 8)
-        
+        padding (_ctx_pad_x, _ctx_pad_y)
+
         vbox:
-            spacing 4
+            spacing _ctx_gap
 
             textbutton _("删除存档"):
                 style "slot_context_btn"
+                xsize _ctx_btn_w
+                ysize _ctx_btn_h
+                text_size _ctx_btn_fs
                 action [Hide("slot_context_menu"), _yyza_confirm_slot_delete(page, slot)]
 
             textbutton _("关闭"):
                 style "slot_context_btn"
+                xsize _ctx_btn_w
+                ysize _ctx_btn_h
+                text_size _ctx_btn_fs
                 action Hide("slot_context_menu")
 
     key "game_menu" action Hide("slot_context_menu")
