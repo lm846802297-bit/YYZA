@@ -499,6 +499,18 @@ define STEP_MONOLOGUES = {
 # ============================================================================
 # Screen：内心独白选择
 # ============================================================================
+init python:
+    def smq_ui_scale():
+        try:
+            _s = float(preferences.text_size_scale)
+        except Exception:
+            _s = 1.0
+        return max(0.75, min(1.75, _s))
+
+    def smq_fs(base, minimum, maximum):
+        return max(minimum, min(maximum, int(round(base * smq_ui_scale()))))
+
+
 screen step_monologue_screen(layer_key, question_index):
     # 🔴 2026-09-18 修（渲染级崩溃 · 见 _step_screen_bug_probe）：
     #   原写法 $ question = monologue.questions[question_index]
@@ -510,6 +522,16 @@ screen step_monologue_screen(layer_key, question_index):
     #   ✅ 修法：全部改字典访问（等价、不改数据、不改交互语义）。
     $ monologue = STEP_MONOLOGUES[layer_key]
     $ question = monologue["questions"][question_index]
+    $ _s = smq_ui_scale()
+    $ _g = max(0.0, min(1.0, (_s - 1.0) / 0.75))
+    $ _panel_w = int(round(720 + 320 * _g))
+    $ _pad_x = int(round(30 + 16 * _g))
+    $ _pad_y = int(round(30 + 14 * _g))
+    $ _gap = int(round(15 + 10 * _g))
+    $ _opt_gap = int(round(8 + 6 * _g))
+    $ _opt_pad_x = int(round(15 + 10 * _g))
+    $ _opt_pad_y = int(round(8 + 6 * _g))
+    $ _content_w = _panel_w - 2 * _pad_x
 
     # 黑色半透明背景（像内心世界）
     add Solid("#000000ee", xysize=(config.screen_width, config.screen_height))
@@ -517,59 +539,68 @@ screen step_monologue_screen(layer_key, question_index):
     frame:
         xalign 0.5
         yalign 0.65
-        xsize 720
-        ysize 420
+        xsize _panel_w
+        yminimum 420
         background "#1a1a1a"
-        padding (30, 30, 30, 30)
+        padding (_pad_x, _pad_y)
 
         vbox:
-            spacing 15
-            xalign 0.5
+            xfill True
+            yalign 0.5
+            spacing _gap
 
             # 小提示——你在思考
             text "……你有自己的想法……":
-                size 11
+                size smq_fs(11, 9, 16)
                 color "#666"
                 italic True
                 xalign 0.5
+                xmaximum _content_w
+                text_align 0.5
 
             # 内心独白（斜体，灰调）
             text "[question['thought']]":
-                size 16
+                size smq_fs(16, 12, 24)
                 color "#999"
                 italic True
                 xalign 0.5
+                xmaximum _content_w
+                text_align 0.5
 
             # 小提示——给你一点线索想想
             text "[question['hint']]":
-                size 11
+                size smq_fs(11, 9, 16)
                 color "#777"
                 italic True
                 xalign 0.5
+                xmaximum _content_w
+                text_align 0.5
 
             # 分隔线
             text "────────":
-                size 10
+                size smq_fs(10, 9, 14)
                 color "#555"
                 xalign 0.5
 
             # 你的想法选项
             vbox:
-                spacing 8
-                xalign 0.5
+                xfill True
+                spacing _opt_gap
 
                 for option in question["options"]:
                     button:
                         action Return(option)
                         background "#2a2520"
                         hover_background "#3a3530"
-                        padding (15, 8, 15, 8)
-                        xsize 600
+                        padding (_opt_pad_x, _opt_pad_y)
+                        xfill True
 
                         text "[option['text']]":
-                            size 14
+                            size smq_fs(14, 11, 21)
                             color "#cdbfa0"
                             xalign 0.5
+                            xmaximum _content_w - 2 * _opt_pad_x
+                            text_align 0.5
 
 
 # ============================================================================
