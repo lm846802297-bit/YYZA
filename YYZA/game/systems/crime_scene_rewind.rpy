@@ -94,184 +94,369 @@ screen rewind_screen():
 
     add Solid("#1a1a1a")
 
-    if current_rewind_scene and current_rewind_scene in REWIND_SCENES:
-        $ scene_data = REWIND_SCENES[current_rewind_scene]
-        # 🔴 2026-10-06 dict 点访问修复（B1 同源·Bug#57/#58 同款）：scene_data 是 dict，
-        #   [scene_data.xxx]/scene_data.xxx 渲染即 AttributeError（lint 查不出）；改 $ 预取 + 键访问
-        $ _sd_title = scene_data["title"]
-        $ _sd_desc = scene_data["description"]
-        $ _sd_tl = scene_data["timeline"]
-        $ _sd_hc_text = scene_data["hidden_clue_text"]
+    # QA160：字号随设置档位缩放；1.0 档保持原布局（仅修正「双路线＋末步」提示框
+    # 压住视角按钮的既有重叠），>1.0 档改用纵向流式布局避免相互遮挡。
+    $ _rw_sc = pref_ui_scale()
+    $ _rw_fs_title = pref_fs(28, 22, 46)
+    $ _rw_fs_desc = pref_fs(16, 13, 26)
+    $ _rw_fs_time_cur = pref_fs(16, 13, 26)
+    $ _rw_fs_time = pref_fs(14, 12, 24)
+    $ _rw_fs_body = pref_fs(22, 17, 38)
+    $ _rw_fs_dual_label = pref_fs(14, 12, 24)
+    $ _rw_fs_dual_text = pref_fs(16, 13, 26)
+    $ _rw_fs_mode = pref_fs(15, 12, 27)
+    $ _rw_fs_hc = pref_fs(16, 13, 26)
+    $ _rw_fs_btn = pref_fs(16, 13, 27)
+    $ _rw_tl_w = 1400
+    $ _rw_tl_h = 60 if _rw_sc <= 1.0 else 88
+    $ _rw_body_w = 1320
+    $ _rw_body_h = 250 if _rw_sc <= 1.0 else 310
+    $ _rw_body_pad = (30, 30, 30, 30) if _rw_sc <= 1.0 else (36, 36, 36, 36)
+    $ _rw_dual_w = 1400
+    $ _rw_dualbox_h = 76 if _rw_sc <= 1.0 else 116
+    $ _rw_dual_tw = 1340
+    $ _rw_hc_w = 1300
+    $ _rw_hc_h = 60 if _rw_sc <= 1.0 else 84
+    $ _rw_hc_tw = 1240
+    $ _rw_hc_baseline_y = 0.685 if (DUAL_SCENE_TO_H.get(current_rewind_scene) and get_h_description(DUAL_SCENE_TO_H[current_rewind_scene])) else 0.72
 
-        # 标题
-        text "⏪ 死亡现场回溯 · [_sd_title]":
-            xalign 0.5
-            yalign 0.05
-            size 28
-            color "#cdbfa0"
-            bold True
+    if _rw_sc <= 1.0:
+        if current_rewind_scene and current_rewind_scene in REWIND_SCENES:
+            $ scene_data = REWIND_SCENES[current_rewind_scene]
+            # 🔴 2026-10-06 dict 点访问修复（B1 同源·Bug#57/#58 同款）：scene_data 是 dict，
+            #   [scene_data.xxx]/scene_data.xxx 渲染即 AttributeError（lint 查不出）；改 $ 预取 + 键访问
+            $ _sd_title = scene_data["title"]
+            $ _sd_desc = scene_data["description"]
+            $ _sd_tl = scene_data["timeline"]
+            $ _sd_hc_text = scene_data["hidden_clue_text"]
 
-        # 装饰线
-        add "#b8924a" xalign 0.5 yalign 0.09 xsize 400 ysize 1
+            # 标题
+            text "⏪ 死亡现场回溯 · [_sd_title]":
+                xalign 0.5
+                yalign 0.05
+                size 28
+                color "#cdbfa0"
+                bold True
 
-        # 说明
-        text _sd_desc:
-            xalign 0.5
-            yalign 0.12
-            size 16
-            color "#888"
+            # 装饰线
+            add "#b8924a" xalign 0.5 yalign 0.09 xsize 400 ysize 1
 
-        # 时间轴
-        frame:
-            xalign 0.5
-            yalign 0.2
-            xsize 900
-            ysize 60
-            background "#2a2520"
-            padding (0, 0, 0, 0)
-            has hbox
+            # 说明
+            text _sd_desc:
+                xalign 0.5
+                yalign 0.12
+                size 16
+                color "#888"
 
-            # 时间进度条
-            for i in range(len(_sd_tl)):
-                $ step = _sd_tl[i]
-                $ is_current = (i == current_rewind_step)
-
-                if is_current:
-                    frame:
-                        xsize int(900 / len(_sd_tl))
-                        ysize 60
-                        background "#cdbfa0"
-
-                        text step["time"]:
-                            xalign 0.5
-                            yalign 0.5
-                            size 16
-                            color "#2a2a2a"
-                            bold True
-                else:
-                    frame:
-                        xsize int(900 / len(_sd_tl))
-                        ysize 60
-                        background "#3a3530"
-
-                        text step["time"]:
-                            xalign 0.5
-                            yalign 0.5
-                            size 14
-                            color "#888"
-
-        # 当前步骤的描述
-        frame:
-            xalign 0.5
-            yalign 0.35
-            xsize 800
-            ysize 250
-            background "#2a2520"
-            padding (30, 30, 30, 30)
-
-            $ current_step_data = _sd_tl[max(0, min(current_rewind_step, len(_sd_tl) - 1))]
-
-            text current_step_data["text"]:
-                size 22
-                color "#f3e2bc"
-                line_leading 1.8
-
-        # 「换个眼光」——同一现场的另一套解释（2026-10-30 接入 sci_occult_dual）
-        #   ⛔ 只在本现场有双路线文案时出现（DUAL_SCENE_TO_H 未登记 ⇒ 整块不渲染）
-        if DUAL_SCENE_TO_H.get(current_rewind_scene):
-            $ _dual_h = DUAL_SCENE_TO_H[current_rewind_scene]
-            $ _dual_txt = get_h_description(_dual_h)
-            if _dual_txt:
-                frame:
-                    xalign 0.5
-                    yalign 0.60
-                    xsize 900
-                    ysize 76
-                    background "#241f1a"
-
-                    vbox:
-                        xalign 0.5
-                        yalign 0.5
-                        spacing 6
-
-                        text "「再看一眼——[_dual_h_view_name(_dual_h)]」":
-                            xalign 0.5
-                            size 14
-                            color "#8b7355"
-
-                        text _dual_txt:
-                            xalign 0.5
-                            size 16
-                            color "#e8d5b0"
-                            text_align 0.5
-
-                hbox:
-                    xalign 0.5
-                    yalign 0.745
-                    spacing 24
-
-                    textbutton "表现":
-                        action [Function(set_view_mode, "scientific"), Function(renpy.restart_interaction)]
-                        text_color ("#f3e2bc" if get_view_mode(_dual_h) == "scientific" else "#6a6258")
-                        text_size 15
-
-                    if _dual_active_week() >= 2:
-                        textbutton "换一种解释":
-                            action [Function(set_view_mode, "occult"), Function(renpy.restart_interaction)]
-                            text_color ("#f3e2bc" if get_view_mode(_dual_h) == "occult" else "#6a6258")
-                            text_size 15
-
-                    if dual_complete_available(_dual_h):
-                        textbutton "看穿":
-                            action [Function(set_view_mode, "complete"), Function(renpy.restart_interaction)]
-                            text_color ("#f3e2bc" if get_view_mode(_dual_h) == "complete" else "#6a6258")
-                            text_size 15
-
-        # 隐藏线索提示（走到最后一步才显示）
-        if current_rewind_step == len(_sd_tl) - 1:
+            # 时间轴
             frame:
                 xalign 0.5
-                yalign 0.72
-                xsize 700
+                yalign 0.2
+                xsize 900
                 ysize 60
-                background "#3a3530"
+                background "#2a2520"
+                padding (0, 0, 0, 0)
+                has hbox
 
-                text _sd_hc_text:
+                # 时间进度条
+                for i in range(len(_sd_tl)):
+                    $ step = _sd_tl[i]
+                    $ is_current = (i == current_rewind_step)
+
+                    if is_current:
+                        frame:
+                            xsize int(900 / len(_sd_tl))
+                            ysize 60
+                            background "#cdbfa0"
+
+                            text step["time"]:
+                                xalign 0.5
+                                yalign 0.5
+                                size 16
+                                color "#2a2a2a"
+                                bold True
+                    else:
+                        frame:
+                            xsize int(900 / len(_sd_tl))
+                            ysize 60
+                            background "#3a3530"
+
+                            text step["time"]:
+                                xalign 0.5
+                                yalign 0.5
+                                size 14
+                                color "#888"
+
+            # 当前步骤的描述
+            frame:
+                xalign 0.5
+                yalign 0.35
+                xsize 800
+                ysize 250
+                background "#2a2520"
+                padding (30, 30, 30, 30)
+
+                $ current_step_data = _sd_tl[max(0, min(current_rewind_step, len(_sd_tl) - 1))]
+
+                text current_step_data["text"]:
+                    size 22
+                    color "#f3e2bc"
+                    line_leading 1.8
+
+            # 「换个眼光」——同一现场的另一套解释（2026-10-30 接入 sci_occult_dual）
+            #   ⛔ 只在本现场有双路线文案时出现（DUAL_SCENE_TO_H 未登记 ⇒ 整块不渲染）
+            if DUAL_SCENE_TO_H.get(current_rewind_scene):
+                $ _dual_h = DUAL_SCENE_TO_H[current_rewind_scene]
+                $ _dual_txt = get_h_description(_dual_h)
+                if _dual_txt:
+                    frame:
+                        xalign 0.5
+                        yalign 0.60
+                        xsize 900
+                        ysize 76
+                        background "#241f1a"
+
+                        vbox:
+                            xalign 0.5
+                            yalign 0.5
+                            spacing 6
+
+                            text "「再看一眼——[_dual_h_view_name(_dual_h)]」":
+                                xalign 0.5
+                                size 14
+                                color "#8b7355"
+
+                            text _dual_txt:
+                                xalign 0.5
+                                size 16
+                                color "#e8d5b0"
+                                text_align 0.5
+
+                    hbox:
+                        xalign 0.5
+                        yalign 0.745
+                        spacing 24
+
+                        textbutton "表现":
+                            action [Function(set_view_mode, "scientific"), Function(renpy.restart_interaction)]
+                            text_color ("#f3e2bc" if get_view_mode(_dual_h) == "scientific" else "#6a6258")
+                            text_size 15
+
+                        if _dual_active_week() >= 2:
+                            textbutton "换一种解释":
+                                action [Function(set_view_mode, "occult"), Function(renpy.restart_interaction)]
+                                text_color ("#f3e2bc" if get_view_mode(_dual_h) == "occult" else "#6a6258")
+                                text_size 15
+
+                        if dual_complete_available(_dual_h):
+                            textbutton "看穿":
+                                action [Function(set_view_mode, "complete"), Function(renpy.restart_interaction)]
+                                text_color ("#f3e2bc" if get_view_mode(_dual_h) == "complete" else "#6a6258")
+                                text_size 15
+
+            # 隐藏线索提示（走到最后一步才显示）
+            if current_rewind_step == len(_sd_tl) - 1:
+                frame:
                     xalign 0.5
-                    yalign 0.5
-                    size 16
-                    color "#cdbfa0"
+                    yalign _rw_hc_baseline_y
+                    xsize 700
+                    ysize 60
+                    background "#3a3530"
 
-        # 底部控制按钮
-        hbox:
-            xalign 0.5
-            yalign 0.9
-            spacing 30
+                    text _sd_hc_text:
+                        xalign 0.5
+                        yalign 0.5
+                        size 16
+                        color "#cdbfa0"
 
-            textbutton "⏪ 倒回":
-                action Function(rewind_step_back)
-                text_color "#cdbfa0"
-                text_size 16
+            # 底部控制按钮
+            hbox:
+                xalign 0.5
+                yalign 0.9
+                spacing 30
 
-            textbutton "⏩ 前进":
-                action Function(rewind_step_forward)
-                text_color "#cdbfa0"
-                text_size 16
+                textbutton "⏪ 倒回":
+                    action Function(rewind_step_back)
+                    text_color "#cdbfa0"
+                    text_size 16
 
+                textbutton "⏩ 前进":
+                    action Function(rewind_step_forward)
+                    text_color "#cdbfa0"
+                    text_size 16
+
+                textbutton "离开":
+                    # 🔴 2026-11-07 复原 Return()（P0 死锁）：本屏由 `call screen rewind_screen()` 打开。
+                    #   `call screen` 实现 = show_screen(_transient=True) + ui.interact()
+                    #   （SDK renpy/exports/statementexports.py:327-341），只有 Return/Jump/Call 才结束交互；
+                    #   `renpy.hide_screen` 只是把屏移出场景列表（SDK display/screen.py:1464-1485），
+                    #   **不会**让 ui.interact 返回 ⇒ 10-13 那次「移除 Return()」会让玩家点「离开」后
+                    #   屏消失但交互悬挂（黑屏卡死，只能靠 Esc/主菜单逃出）。
+                    action [Function(finish_rewind), Return()]
+                    text_color "#888"
+                    text_size 16
+        else:
             textbutton "离开":
-                # 🔴 2026-11-07 复原 Return()（P0 死锁）：本屏由 `call screen rewind_screen()` 打开。
-                #   `call screen` 实现 = show_screen(_transient=True) + ui.interact()
-                #   （SDK renpy/exports/statementexports.py:327-341），只有 Return/Jump/Call 才结束交互；
-                #   `renpy.hide_screen` 只是把屏移出场景列表（SDK display/screen.py:1464-1485），
-                #   **不会**让 ui.interact 返回 ⇒ 10-13 那次「移除 Return()」会让玩家点「离开」后
-                #   屏消失但交互悬挂（黑屏卡死，只能靠 Esc/主菜单逃出）。
                 action [Function(finish_rewind), Return()]
-                text_color "#888"
-                text_size 16
+                xalign 0.5 yalign 0.9 text_color "#888" text_size 16
+
+
+
     else:
-        textbutton "离开":
-            action [Function(finish_rewind), Return()]
-            xalign 0.5 yalign 0.9 text_color "#888" text_size 16
+        if current_rewind_scene and current_rewind_scene in REWIND_SCENES:
+            $ scene_data = REWIND_SCENES[current_rewind_scene]
+            $ _sd_title = scene_data["title"]
+            $ _sd_desc = scene_data["description"]
+            $ _sd_tl = scene_data["timeline"]
+            $ _sd_hc_text = scene_data["hidden_clue_text"]
+            $ _rw_dual_h = DUAL_SCENE_TO_H.get(current_rewind_scene)
+            $ _rw_dual_txt = get_h_description(_rw_dual_h) if _rw_dual_h else ""
+            $ _rw_is_last = (current_rewind_step == len(_sd_tl) - 1)
+            $ current_step_data = _sd_tl[max(0, min(current_rewind_step, len(_sd_tl) - 1))]
+
+            vbox:
+                xalign 0.5
+                ypos 32
+                spacing 16
+
+                vbox:
+                    xalign 0.5
+                    spacing 8
+                    text "⏪ 死亡现场回溯 · [_sd_title]":
+                        xalign 0.5
+                        xmaximum 1760
+                        text_align 0.5
+                        size _rw_fs_title
+                        color "#cdbfa0"
+                        bold True
+                    add "#b8924a" xalign 0.5 xsize 520 ysize 1
+                    text _sd_desc:
+                        xalign 0.5
+                        xmaximum 1640
+                        text_align 0.5
+                        size _rw_fs_desc
+                        color "#888"
+
+                # 时间轴
+                frame:
+                    xalign 0.5
+                    xsize _rw_tl_w
+                    ysize _rw_tl_h
+                    background "#2a2520"
+                    padding (0, 0, 0, 0)
+                    has hbox
+                    for i in range(len(_sd_tl)):
+                        $ step = _sd_tl[i]
+                        $ is_current = (i == current_rewind_step)
+                        if is_current:
+                            frame:
+                                xsize int(_rw_tl_w / len(_sd_tl))
+                                ysize _rw_tl_h
+                                background "#cdbfa0"
+                                text step["time"]:
+                                    xalign 0.5
+                                    yalign 0.5
+                                    size _rw_fs_time_cur
+                                    color "#2a2a2a"
+                                    bold True
+                        else:
+                            frame:
+                                xsize int(_rw_tl_w / len(_sd_tl))
+                                ysize _rw_tl_h
+                                background "#3a3530"
+                                text step["time"]:
+                                    xalign 0.5
+                                    yalign 0.5
+                                    size _rw_fs_time
+                                    color "#888"
+
+                # 当前步骤描述
+                frame:
+                    xalign 0.5
+                    xsize _rw_body_w
+                    ysize _rw_body_h
+                    background "#2a2520"
+                    padding _rw_body_pad
+                    text current_step_data["text"]:
+                        size _rw_fs_body
+                        color "#f3e2bc"
+                        line_leading 1.8
+
+                # 「换个眼光」——同一现场的另一套解释
+                if _rw_dual_h:
+                    if _rw_dual_txt:
+                        frame:
+                            xalign 0.5
+                            xsize _rw_dual_w
+                            ysize _rw_dualbox_h
+                            background "#241f1a"
+                            vbox:
+                                xalign 0.5
+                                yalign 0.5
+                                spacing 8
+                                text "「再看一眼——[_dual_h_view_name(_rw_dual_h)]」":
+                                    xalign 0.5
+                                    size _rw_fs_dual_label
+                                    color "#8b7355"
+                                text _rw_dual_txt:
+                                    xalign 0.5
+                                    xmaximum _rw_dual_tw
+                                    text_align 0.5
+                                    size _rw_fs_dual_text
+                                    color "#e8d5b0"
+                        hbox:
+                            xalign 0.5
+                            spacing 32
+                            textbutton "表现":
+                                action [Function(set_view_mode, "scientific"), Function(renpy.restart_interaction)]
+                                text_color ("#f3e2bc" if get_view_mode(_rw_dual_h) == "scientific" else "#6a6258")
+                                text_size _rw_fs_mode
+                            if _dual_active_week() >= 2:
+                                textbutton "换一种解释":
+                                    action [Function(set_view_mode, "occult"), Function(renpy.restart_interaction)]
+                                    text_color ("#f3e2bc" if get_view_mode(_rw_dual_h) == "occult" else "#6a6258")
+                                    text_size _rw_fs_mode
+                            if dual_complete_available(_rw_dual_h):
+                                textbutton "看穿":
+                                    action [Function(set_view_mode, "complete"), Function(renpy.restart_interaction)]
+                                    text_color ("#f3e2bc" if get_view_mode(_rw_dual_h) == "complete" else "#6a6258")
+                                    text_size _rw_fs_mode
+
+                # 隐藏线索提示（走到最后一步才显示）
+                if _rw_is_last:
+                    frame:
+                        xalign 0.5
+                        xsize _rw_hc_w
+                        ysize _rw_hc_h
+                        background "#3a3530"
+                        text _sd_hc_text:
+                            xalign 0.5
+                            yalign 0.5
+                            xmaximum _rw_hc_tw
+                            text_align 0.5
+                            size _rw_fs_hc
+                            color "#cdbfa0"
+
+            hbox:
+                xalign 0.5
+                yalign 0.94
+                spacing 40
+                textbutton "⏪ 倒回":
+                    action Function(rewind_step_back)
+                    text_color "#cdbfa0"
+                    text_size _rw_fs_btn
+                textbutton "⏩ 前进":
+                    action Function(rewind_step_forward)
+                    text_color "#cdbfa0"
+                    text_size _rw_fs_btn
+                textbutton "离开":
+                    action [Function(finish_rewind), Return()]
+                    text_color "#888"
+                    text_size _rw_fs_btn
+        else:
+            textbutton "离开":
+                action [Function(finish_rewind), Return()]
+                xalign 0.5 yalign 0.9 text_color "#888" text_size _rw_fs_btn
 
 
 # 抽屉回看不调用剧情 label，也不写入线索、视角或剧情回溯步进。

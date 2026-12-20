@@ -1397,26 +1397,40 @@ screen bad_end_screen(bad_id=None, allow_retry=True):
 
     add Solid("#000000")
 
+    # QA160：字号随设置档位缩放；1.0 档几何与基线一致，1.75 档放大并限宽换行。
+    $ _be_sc = pref_ui_scale()
+    $ _be_fs_line = pref_fs(34, 26, 56)
+    $ _be_fs_btn = pref_fs(33, 24, 48)
+    $ _be_gap = 40 if _be_sc <= 1.0 else 52
+    $ _be_btn_spacing = 60 if _be_sc <= 1.0 else 64
+    $ _be_null_h = 20 if _be_sc <= 1.0 else 26
+    $ _be_line_max = 1700 if _be_sc <= 1.0 else 1540
+
     vbox:
         xalign 0.5
         yalign 0.5
-        spacing 40
+        spacing _be_gap
         # 色盲模式下叠加 △(warning) 标记——与 ending_screen 同源（零差异保证）
         text cb_label("warning", bad_end_line(bad_id)):
             xalign 0.5
-            size 34
+            size _be_fs_line
             color "#e8d9b0"
-        null height 20
+            text_align 0.5
+            xmaximum _be_line_max
+        null height _be_null_h
         hbox:
             xalign 0.5
-            spacing 60
+            spacing _be_btn_spacing
             if allow_retry:
-                textbutton "〔返回选择点〕" action Return("retry")
-            textbutton "〔就这样结束〕" action Return("accept")
+                textbutton "〔返回选择点〕" action Return("retry"):
+                    text_size _be_fs_btn
+            textbutton "〔就这样结束〕" action Return("accept"):
+                text_size _be_fs_btn
             # P2 真相回放：与 ending_screen 同款门控（replay_available()）
             if replay_available():
                 textbutton "〔证据回放〕":
                     action Function(open_ending_evidence_replay)
+                    text_size _be_fs_btn
                     text_color "#d4b86a"
                     text_hover_color "#f3e2bc"
 

@@ -34,38 +34,53 @@ screen pre_judgment(theater_id, unit, layer):
 
     default picked = set()
 
+    # QA160：字号随设置档位缩放；1.0 档几何与基线一致，1.75 档放大面板与间距。
+    $ _pj_sc = pref_ui_scale()
+    $ _pj_fs_title = pref_fs(20, 16, 34)
+    $ _pj_fs_sub = pref_fs(13, 12, 22)
+    $ _pj_fs_chunk = pref_fs(15, 13, 27)
+    $ _pj_fs_btn = pref_fs(14, 12, 24)
+    $ _pj_fs_btn2 = pref_fs(13, 12, 22)
+    $ _pj_frame_w = 760 if _pj_sc <= 1.0 else 1120
+    $ _pj_pad = (32, 24, 32, 24) if _pj_sc <= 1.0 else (44, 34, 44, 34)
+    $ _pj_gap = 14 if _pj_sc <= 1.0 else 20
+    $ _pj_chunk_gap = 10 if _pj_sc <= 1.0 else 14
+    $ _pj_chunk_pad = (14, 6, 14, 6) if _pj_sc <= 1.0 else (24, 10, 24, 10)
+    $ _pj_btns_gap = 18 if _pj_sc <= 1.0 else 26
+    $ _pj_btn_pad = (18, 8, 18, 8) if _pj_sc <= 1.0 else (26, 12, 26, 12)
+
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 760
+        xsize _pj_frame_w
         background "#1a1a1add"
-        padding (32, 24, 32, 24)
+        padding _pj_pad
 
         vbox:
-            spacing 14
+            spacing _pj_gap
             xalign 0.5
 
             text "—— 灯还没亮，你先想想 ——":
-                size 20
+                size _pj_fs_title
                 color "#f3e2bc"
                 bold True
                 xalign 0.5
 
             text "在他开口之前，你此刻怎么看这件事？（可一个都不选）":
-                size 13
+                size _pj_fs_sub
                 color "#8b7355"
                 xalign 0.5
 
             # 词块按钮（toggle 选中）
             vbox:
-                spacing 10
+                spacing _pj_chunk_gap
                 xalign 0.5
 
                 for chunk in PREJUDGE_BLOCKS.get(layer, []):
                     button:
                         # 🔴 2026-10-11 Bug#61 修复：原写 `ToggleScreenVariable("picked", chunk)`，
                         #   但 `picked` 是 **set**（L34 default）——见 SDK `00action_data.rpy`
-                        #   `class Toggle(Manager)` 的 `value_to_set()`：传入 true_value 后
+                        #   `class Toggle(Manager)` 的 `value_to_set()`：传入 true_value 后，
                         #   第二次点击会返回 false_value＝None ⇒ 把 picked 覆成 None，
                         #   下一帧渲染 `chunk in picked` 直接 TypeError **崩整个预断屏**。
                         #   （首次点击还会把 set 换成字符串，L80 `list(picked)` 会把词拆成字符污染 E6 记录。）
@@ -74,24 +89,24 @@ screen pre_judgment(theater_id, unit, layer):
                         action ToggleSetMembership(picked, chunk)
                         background ("#3a3530" if chunk in picked else "#2a2520")
                         hover_background "#4a443c"
-                        padding (14, 6, 14, 6)
+                        padding _pj_chunk_pad
                         xalign 0.5
                         text "[chunk]":
-                            size 15
+                            size _pj_fs_chunk
                             color ("#cdbfa0" if chunk in picked else "#8b7355")
 
             # 两个出路
             hbox:
-                spacing 18
+                spacing _pj_btns_gap
                 xalign 0.5
 
                 button:
                     action Return(("done", list(picked)))
                     background "#8b7355"
                     hover_background "#a08565"
-                    padding (18, 8, 18, 8)
+                    padding _pj_btn_pad
                     text "就这么想":
-                        size 14
+                        size _pj_fs_btn
                         color "#1a1a1a"
                         bold True
 
@@ -99,9 +114,9 @@ screen pre_judgment(theater_id, unit, layer):
                     action Return(("skip", []))
                     background "#2a2520"
                     hover_background "#3a3530"
-                    padding (18, 8, 18, 8)
+                    padding _pj_btn_pad
                     text "我还看不出来":
-                        size 13
+                        size _pj_fs_btn2
                         color "#888"
 
 
