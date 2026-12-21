@@ -3292,12 +3292,14 @@ screen notify(message):
     $ _nt_s = pref_ui_scale()
     $ _nt_fs = pref_fs(24, 18, 40)
     $ _nt_pad_x = pref_fs(38, 28, 60)
-    $ _nt_pad_y = pref_fs(14, 11, 22)
+    $ _nt_pad_y = pref_fs(14, 11, 18)
     $ _nt_text_w = min(1320, max(760, int(round(1040 * _nt_s))))
+    $ _nt_ypos = gui.notify_ypos if _nt_s <= 1.0 else 60
 
     ## QA185：通知改为顶部居中的暗金卡片（同存档槽金边壳），不再压在左上菜单标题上。
     frame at notify_appear:
         xalign 0.5
+        ypos _nt_ypos
         padding (_nt_pad_x, _nt_pad_y)
         text "[message!tq]":
             size _nt_fs
