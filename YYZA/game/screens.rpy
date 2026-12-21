@@ -2176,11 +2176,11 @@ screen file_slots(title, is_save=False):
     $ _slot_thumb_zoom = 1.0 if _slot_s <= 1.0 else ((1.0 - 0.60 * (_slot_s - 1.0)) if _slot_s <= 1.25 else ((0.85 - 0.36 * (_slot_s - 1.25)) if _slot_s <= 1.5 else max(0.72, 0.76 - 0.04 * (_slot_s - 1.5))))
     $ _slot_thumb_w = int(round(384 * _slot_thumb_zoom))
     $ _slot_thumb_h = int(round(216 * _slot_thumb_zoom))
-    $ _slot_pad_y = slot_fs(6, 5, 6)
-    $ _slot_line_h = int(round(_slot_meta_fs * 1.32))
+    $ _slot_pad_y = slot_fs(4, 3, 4)
+    $ _slot_line_h = int(round(_slot_meta_fs * 1.5))
     $ _slot_h = _slot_thumb_h + 3 * _slot_line_h + 2 * _slot_pad_y + 4
-    $ _slot_gap = slot_fs(15, 12, 15)
-    $ _slot_sec_gap = slot_fs(6, 4, 8)
+    $ _slot_gap = slot_fs(8, 6, 8)
+    $ _slot_sec_gap = slot_fs(2, 2, 2)
 
     use game_menu(title, scroll="viewport"):
 
@@ -2249,28 +2249,30 @@ screen file_slots(title, is_save=False):
                         ysize _slot_h
                         ypadding _slot_pad_y
 
-                        has vbox
+                        vbox:
+                            xfill True
+                            xalign 0.5
 
-                        add FileScreenshot(slot) xalign 0.5 size (_slot_thumb_w, _slot_thumb_h)
+                            add FileScreenshot(slot) xalign 0.5 size (_slot_thumb_w, _slot_thumb_h)
 
-                        text FileTime(slot, format=_("{#file_time}%Y-%m-%d %H:%M"), empty=_("空存档位")):
-                            style "slot_time_text"
-                            size _slot_meta_fs
+                            text FileTime(slot, format=_("{#file_time}%Y-%m-%d %H:%M"), empty=_("空存档位")):
+                                style "slot_time_text"
+                                size _slot_meta_fs
 
-                        if _slot_unreadable:
-                            text _("无法读取"):
-                                style "slot_name_text"
-                                size _slot_meta_fs
-                            text "":
-                                style "slot_name_text"
-                                size _slot_meta_fs
-                        else:
-                            text (FileJson(slot, "yyza_week", empty="", missing="") or FileSaveName(slot)):
-                                style "slot_name_text"
-                                size _slot_meta_fs
-                            text FileJson(slot, "chapter", empty="", missing=""):
-                                style "slot_name_text"
-                                size _slot_meta_fs
+                            if _slot_unreadable:
+                                text _("无法读取"):
+                                    style "slot_name_text"
+                                    size _slot_meta_fs
+                                text "":
+                                    style "slot_name_text"
+                                    size _slot_meta_fs
+                            else:
+                                text (FileJson(slot, "yyza_week", empty="", missing="") or FileSaveName(slot)):
+                                    style "slot_name_text"
+                                    size _slot_meta_fs
+                                text FileJson(slot, "chapter", empty="", missing=""):
+                                    style "slot_name_text"
+                                    size _slot_meta_fs
 
             ## 用于访问其他页面的按钮。
             vbox:
@@ -2430,7 +2432,7 @@ style slot_delete_btn_text:
 
 style page_label:
     xpadding 75
-    ypadding 5
+    ypadding 2
     xalign 0.5
 
 style page_label_text:
