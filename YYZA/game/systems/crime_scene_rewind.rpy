@@ -488,33 +488,44 @@ screen rewind_review_screen():
     key "game_menu" action Hide("rewind_review_screen")
     add Solid("#1a1a1a", xysize=(config.screen_width, config.screen_height))
 
+    $ _rr_sc = pref_ui_scale()
+    $ _rr_t = max(0.0, min((_rr_sc - 1.0) / 0.75, 1.0))
+    $ _rr_fs_title = pref_fs(26, 20, 46)
+    $ _rr_fs_cap = pref_fs(23, 18, 40)
+    $ _rr_fs_detail = pref_fs(18, 14, 32)
+    $ _rr_fs_nav = pref_fs(33, 25, 52)
+    $ _rr_fs_close = pref_fs(16, 13, 30)
+    $ _rr_fw = 800 if _rr_sc <= 1.0 else int(round(800 + 380 * _rr_t))
+    $ _rr_pad = 30 if _rr_sc <= 1.0 else int(round(30 + 18 * _rr_t))
+    $ _rr_sp = 18 if _rr_sc <= 1.0 else int(round(18 + 10 * _rr_t))
+    $ _rr_hsp = 28 if _rr_sc <= 1.0 else int(round(28 + 16 * _rr_t))
+
     text "现场回看 · 地狱之门":
-        xalign 0.5 yalign 0.08 size 26 color "#cdbfa0" bold True
+        xalign 0.5 yalign 0.08 size _rr_fs_title color "#cdbfa0" bold True
 
     $ steps = rewind_review_steps()
     if steps:
-        $ ix = min(max(0, review_step), len(steps) - 1)
+        $ ix = min(max(0, review_step), len(steps)-1)
         $ caption, lines = steps[ix]
         frame:
-            xalign 0.5 yalign 0.38 xsize 800 background "#2a2520" padding (30, 30, 30, 30)
+            xalign 0.5 yalign 0.38 xsize _rr_fw background "#2a2520" padding (_rr_pad, _rr_pad, _rr_pad, _rr_pad)
             vbox:
-                spacing 18
+                spacing _rr_sp
                 text caption:
-                    size 23 color "#cdbfa0"
+                    size _rr_fs_cap color "#cdbfa0"
                 for detail in lines:
                     text detail:
                         substitute False
-                        size 18 color "#f3e2bc"
+                        size _rr_fs_detail color "#f3e2bc"
         hbox:
-            xalign 0.5 yalign 0.75 spacing 28
+            xalign 0.5 yalign 0.75 spacing _rr_hsp
             if ix > 0:
-                textbutton "倒回" action SetScreenVariable("review_step", ix - 1)
+                textbutton "倒回" action SetScreenVariable("review_step", ix - 1) text_size _rr_fs_nav
             if ix + 1 < len(steps):
-                textbutton "前进" action SetScreenVariable("review_step", ix + 1)
-
+                textbutton "前进" action SetScreenVariable("review_step", ix + 1) text_size _rr_fs_nav
     textbutton "离开":
         action Hide("rewind_review_screen")
-        xalign 0.5 yalign 0.92 text_color "#888" text_size 16
+        xalign 0.5 yalign 0.92 text_color "#888" text_size _rr_fs_close
 
 
 # ============================================================================

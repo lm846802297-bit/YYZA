@@ -472,23 +472,25 @@ screen memory_recon_panel():
 # ============================================================
 
 screen mr_toast():
-    """「记忆重构多了」——三秒自动消失，不吸引注意。
-
-    文案守现象层（C.3b：只追问，不点破）——只说「还没找到次序」，
-    不暗示「你应该按时间排」、不给正确答案。
-    零分母：不显示「有几段待重构」。
-    """
+    """「这几段记忆还没找到次序」——三秒自动消失，不吸引注意。"""
 
     tag mr_toast
     zorder 300
+    $ _mr_sc = pref_ui_scale()
+    $ _mr_t = max(0.0, min((_mr_sc - 1.0) / 0.75, 1.0))
+    $ _mr_fs = pref_fs(20, 15, 30)
+    $ _mr_pad_h = 26 if _mr_sc <= 1.0 else int(round(26 + 10 * _mr_t))
+    $ _mr_pad_v = 14 if _mr_sc <= 1.0 else int(round(14 + 6 * _mr_t))
+    # QA170: rc_toast(ypos 90) 与 rt_toast(ypos 220) 在大字档变高；>1.0 时本 toast 下移到 310，避免同屏互盖。
+    $ _mr_y = 150 if _mr_sc <= 1.0 else 310
 
     if store.mr_pending_notify:
         frame:
             xalign 0.5
-            ypos 150
+            ypos _mr_y
             background Solid("#14100cee")
-            padding (26, 14)
+            padding (_mr_pad_h, _mr_pad_v)
             text "（这几段记忆，似乎还没找到彼此的次序。）":
-                size 20
+                size _mr_fs
                 color "#a09588"
         timer 3.0 action SetVariable("mr_pending_notify", False)

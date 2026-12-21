@@ -18,15 +18,20 @@ screen acquired_toast(label="手帐"):
     """「＋ [label]」角标：新线索/角色首次入手时 0.8s 克制闪现（label 区分 手帐/图鉴）。"""
 
     zorder 300   # 与 rc_toast 同层；高于 quick_menu(100)、notebook(200)
+    $ _acq_sc = pref_ui_scale()
+    $ _acq_t = max(0.0, min((_acq_sc - 1.0) / 0.75, 1.0))
+    $ _acq_fs = pref_fs(18, 14, 30)
+    $ _acq_pad_h = 22 if _acq_sc <= 1.0 else int(round(22 + 12 * _acq_t))
+    $ _acq_pad_v = 10 if _acq_sc <= 1.0 else int(round(10 + 8 * _acq_t))
 
     frame:
         xalign 0.95
         yalign 0.92
         background Solid("#14100cee")
-        padding (22, 10)
+        padding (_acq_pad_h, _acq_pad_v)
 
         text "＋ [label]":
-            size 18
+            size _acq_fs
             color "#b8924a"          # accent 金色（与 describe_panel / reasoning_chain_ui 同色板）
 
     timer 0.8 action Hide("acquired_toast")
