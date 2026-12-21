@@ -1214,13 +1214,22 @@ screen notebook_timeline(max_day=None):
     # Keep the original movement view, but do not expose later case dates from
     # a first-day save. Standalone callers use the same save-local limit.
     $ _timeline_limit = notebook_timeline_limit() if max_day is None else max_day
+    # QA179：字号随设置档位缩放；1.0 档几何与基线一致，>1.0 在场者行改为竖排免溢出。
+    $ _nt_sc = pref_ui_scale()
+    $ _nt_pres_gap = 4 if _nt_sc <= 1.0 else int(round(4 + 2 * max(0.0, min(1.0, (_nt_sc - 1.0) / 0.75))))
+    $ _nt_fs_title = pref_fs(28, 21, 49)
+    $ _nt_fs_row = pref_fs(24, 18, 42)
+    $ _nt_fs_sub = pref_fs(20, 15, 35)
+    $ _nt_fs_day = pref_fs(18, 14, 32)
+    $ _nt_fs_pres = pref_fs(16, 12, 28)
+    $ _nt_fs_foot = pref_fs(22, 17, 38)
     vbox:
         spacing 10
-        text "各日动线" size 28
+        text "各日动线" size _nt_fs_title
         null height 4
         for _day in TIMELINE_DAYS:
             if _day <= _timeline_limit:
-                text timeline_row(_day) size 24
+                text timeline_row(_day) size _nt_fs_row
         null height 4
         # ── 22.2 在场者总表（§6.9.2.2）：逐日"可动手/不在场"底表 ──────
         # 公平性纪律（P0-2 §4.3）：本段只是底表数据，不主动高亮、不计数、
@@ -1229,21 +1238,29 @@ screen notebook_timeline(max_day=None):
         $ _shown_days = [d for d in sorted((getattr(store, "timeline_marks", {}) or {}).keys())
                          if isinstance(d, int) and d <= _timeline_limit]
         if _shown_days:
-            text "当日行动参照（在场者总表）" size 20 color "#8f7a55"
+            text "当日行动参照（在场者总表）" size _nt_fs_sub color "#8f7a55"
             for _day in _shown_days:
                 $ _act = presence_actionable(_day, "ok_warn")
                 $ _abs = presence_absent(_day)
                 $ _act_txt = "、".join(PRESENCE_NAMES.get(p, str(p)) for p in _act) if _act else "—"
                 $ _abs_txt = "、".join(PRESENCE_NAMES.get(p, str(p)) for p in _abs) if _abs else "—"
-                hbox:
-                    spacing 10
-                    xalign 0.0
-                    text "第 %d 天" % _day size 18 color "#a5865e"
-                    text "可动手　%s" % _act_txt size 16 color "#d8c9a3"
-                    text "不在场　%s" % _abs_txt size 16 color "#6b5f4e"
+                if _nt_sc > 1.0:
+                    vbox:
+                        spacing _nt_pres_gap
+                        xalign 0.0
+                        text "第 %d 天" % _day size _nt_fs_day color "#a5865e"
+                        text "可动手　%s" % _act_txt size _nt_fs_pres color "#d8c9a3"
+                        text "不在场　%s" % _abs_txt size _nt_fs_pres color "#6b5f4e"
+                else:
+                    hbox:
+                        spacing 10
+                        xalign 0.0
+                        text "第 %d 天" % _day size _nt_fs_day color "#a5865e"
+                        text "可动手　%s" % _act_txt size _nt_fs_pres color "#d8c9a3"
+                        text "不在场　%s" % _abs_txt size _nt_fs_pres color "#6b5f4e"
         null height 10
         # 页脚：始终可见、不随进度变化。绝不替玩家说出"6:6:0"。
-        text "第二位见证者：—" size 22
+        text "第二位见证者：—" size _nt_fs_foot
 
 
 ## ---- 兼容名：ch01 直接 `call screen timeline_screen`（沿用脚手架时代的调用名）----
