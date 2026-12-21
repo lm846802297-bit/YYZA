@@ -31,34 +31,53 @@ screen stepwise_quiz_screen():
     key "game_menu" action Hide("stepwise_quiz_screen")
     add Solid("#1a1a1a", xysize=(config.screen_width, config.screen_height))
 
+    $ _sq_sc = pref_ui_scale()
+    $ _sq_t = max(0.0, min((_sq_sc - 1.0) / 0.75, 1.0))
+    $ _sq_fs_title = pref_fs(26, 20, 44)
+    $ _sq_fs_sub = pref_fs(14, 11, 26)
+    $ _sq_fs_q = pref_fs(22, 17, 38)
+    $ _sq_fs_opt = pref_fs(16, 12, 28)
+    $ _sq_fs_close = pref_fs(14, 11, 26)
+    $ _sq_y_title = 0.05 if _sq_sc <= 1.0 else 0.03
+    $ _sq_y_line = 0.085 if _sq_sc <= 1.0 else 0.084
+    $ _sq_y_sub = 0.115 if _sq_sc <= 1.0 else 0.105
+    $ _sq_y_opts = 0.45 if _sq_sc <= 1.0 else 0.62
+    $ _sq_rule_w = 350 if _sq_sc <= 1.0 else int(round(350 + 120 * _sq_t))
+    $ _sq_qw = 800 if _sq_sc <= 1.0 else int(round(800 + 440 * _sq_t))
+    $ _sq_qh = 150 if _sq_sc <= 1.0 else int(round(150 + 80 * _sq_t))
+    $ _sq_qpad = 25 if _sq_sc <= 1.0 else int(round(25 + 15 * _sq_t))
+    $ _sq_bw = 500 if _sq_sc <= 1.0 else int(round(500 + 260 * _sq_t))
+    $ _sq_bh = 50 if _sq_sc <= 1.0 else int(round(50 + 28 * _sq_t))
+    $ _sq_osp = 15 if _sq_sc <= 1.0 else int(round(15 + 9 * _sq_t))
+
     # 🔴 2026-10-10 修（宪法 C3 零分母）：原写
     #   「—— 现场的三个问题 · 第 [current_quiz_step+1] / [len(L1_QUIZ)] 题 ——」
     #   —— 「第 x / y 题」命中 §一·补2 b3.3 第①类（x/N）＋ 第③类（序数）。
     #   ⇒ 去分母与序数；「三个问题」是**题干自带的叙事信息**（下一行文案就是
     #      「试着用你手里的现象，回答这三问。」）⇒ ⛔ 不因去计数而丢失。
     text "—— 现场的三个问题 ——":
-        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
-    add "#b8924a" xalign 0.5 yalign 0.085 xsize 350 ysize 1
+        xalign 0.5 yalign _sq_y_title size _sq_fs_title color "#cdbfa0" bold True
+    add "#b8924a" xalign 0.5 yalign _sq_y_line xsize _sq_rule_w ysize 1
     text "试着用你手里的现象，回答这三问。":
-        xalign 0.5 yalign 0.115 size 14 color "#888"
+        xalign 0.5 yalign _sq_y_sub size _sq_fs_sub color "#888"
 
     # 问题
     if stepwise_quiz_ready() and 0 <= quiz_step < len(L1_QUIZ):
         $ q = L1_QUIZ[quiz_step]
         frame:
-            xalign 0.5 yalign 0.2 xsize 800 ysize 150 background "#2a2520" padding (25, 25, 25, 25)
+            xalign 0.5 yalign 0.2 xsize _sq_qw ysize _sq_qh background "#2a2520" padding (_sq_qpad, _sq_qpad, _sq_qpad, _sq_qpad)
             text q["question"]:
-                size 22 color "#f3e2bc" bold True xalign 0.5 yalign 0.5
+                size _sq_fs_q color "#f3e2bc" bold True xalign 0.5 yalign 0.5
 
         # 选项
         vbox:
-            xalign 0.5 yalign 0.45 spacing 15
+            xalign 0.5 yalign _sq_y_opts spacing _sq_osp
             for opt in q["options"]:
                 button:
                     action stepwise_quiz_choice(quiz_step, opt)
-                    xsize 500 ysize 50 background "#3a3530" hover_background "#cdbfa0"
+                    xsize _sq_bw ysize _sq_bh background "#3a3530" hover_background "#cdbfa0"
                     text opt:
-                        xalign 0.5 yalign 0.5 size 16 color "#f3e2bc"
+                        xalign 0.5 yalign 0.5 size _sq_fs_opt color "#f3e2bc"
 
     textbutton "关闭":
-        action Hide("stepwise_quiz_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+        action Hide("stepwise_quiz_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size _sq_fs_close

@@ -171,89 +171,114 @@ screen timeline_reconstruction_screen():
 
     add Solid("#1a1a1a")
 
+    $ _tr_sc = pref_ui_scale()
+    $ _tr_t = max(0.0, min((_tr_sc - 1.0) / 0.75, 1.0))
+    $ _tr_fs_title = pref_fs(26, 20, 44)
+    $ _tr_fs_sub = pref_fs(14, 11, 26)
+    $ _tr_fs_head = pref_fs(16, 12, 30)
+    $ _tr_fs_num = pref_fs(16, 12, 30)
+    $ _tr_fs_btn = pref_fs(15, 12, 28)
+    $ _tr_fs_event = pref_fs(15, 12, 30)
+    $ _tr_fs_verify = pref_fs(16, 12, 30)
+    $ _tr_fs_reset = pref_fs(14, 11, 26)
+    $ _tr_fs_close = pref_fs(14, 11, 26)
+    $ _tr_y_title = 0.04 if _tr_sc <= 1.0 else 0.03
+    $ _tr_y_line = 0.075 if _tr_sc <= 1.0 else 0.084
+    $ _tr_y_sub = 0.1 if _tr_sc <= 1.0 else 0.105
+    $ _tr_y_frame = 0.3 if _tr_sc <= 1.0 else 0.37
+    $ _tr_rule_w = 350 if _tr_sc <= 1.0 else int(round(350 + 120 * _tr_t))
+    $ _tr_fw = 1040 if _tr_sc <= 1.0 else int(round(1040 + 360 * _tr_t))
+    $ _tr_fh = 440 if _tr_sc <= 1.0 else int(round(440 + 180 * _tr_t))
+    $ _tr_pad = 20 if _tr_sc <= 1.0 else int(round(20 + 14 * _tr_t))
+    $ _tr_null = 12 if _tr_sc <= 1.0 else int(round(12 + 8 * _tr_t))
+    $ _tr_vsp = 8 if _tr_sc <= 1.0 else int(round(8 + 6 * _tr_t))
+    $ _tr_hsp = 12 if _tr_sc <= 1.0 else int(round(12 + 8 * _tr_t))
+    $ _tr_num_w = 30 if _tr_sc <= 1.0 else int(round(30 + 20 * _tr_t))
+    $ _tr_btn = 38 if _tr_sc <= 1.0 else int(round(38 + 22 * _tr_t))
+    $ _tr_bsp = 30 if _tr_sc <= 1.0 else int(round(30 + 16 * _tr_t))
+
     text "⏳ 时间线重建 · 事件排序":
         xalign 0.5
-        yalign 0.04
-        size 26
+        yalign _tr_y_title
+        size _tr_fs_title
         color "#cdbfa0"
         bold True
 
-    add "#b8924a" xalign 0.5 yalign 0.075 xsize 350 ysize 1
+    add "#b8924a" xalign 0.5 yalign _tr_y_line xsize _tr_rule_w ysize 1
 
     text "把事件按正确的时间顺序排好——排完就会发现矛盾":
         xalign 0.5
-        yalign 0.1
-        size 14
+        yalign _tr_y_sub
+        size _tr_fs_sub
         color "#888"
 
     frame:
         xalign 0.5
-        yalign 0.3
-        xsize 1040
-        ysize 440
+        yalign _tr_y_frame
+        xsize _tr_fw
+        ysize _tr_fh
         background "#2a2520"
-        padding (20, 20, 20, 20)
+        padding (_tr_pad, _tr_pad, _tr_pad, _tr_pad)
 
         has vbox
         text "📇 事件卡片（▲▼ 调整顺序）：":
-            size 16
+            size _tr_fs_head
             color "#8b7355"
             bold True
 
-        null height 12
+        null height _tr_null
 
         vbox:
-            spacing 8
+            spacing _tr_vsp
             xalign 0
 
             $ _tr_cur = tr_get_order() if _tr_available else []
             for _tr_i, _tr_eid in enumerate(_tr_cur):
                 hbox:
-                    spacing 12
+                    spacing _tr_hsp
                     xalign 0
 
                     text str(_tr_i + 1) + ".":
-                        size 16
+                        size _tr_fs_num
                         color "#8b7355"
                         yalign 0.5
-                        xsize 30
+                        xsize _tr_num_w
 
                     textbutton "▲":
                         action Function(tr_move_up, _tr_eid)
-                        xsize 38
-                        ysize 38
-                        text_size 15
+                        xsize _tr_btn
+                        ysize _tr_btn
+                        text_size _tr_fs_btn
 
                     textbutton "▼":
                         action Function(tr_move_down, _tr_eid)
-                        xsize 38
-                        ysize 38
-                        text_size 15
+                        xsize _tr_btn
+                        ysize _tr_btn
+                        text_size _tr_fs_btn
 
                     text tr_text_of(_tr_eid):
-                        size 15
+                        size _tr_fs_event
                         color "#f3e2bc"
                         yalign 0.5
 
     hbox:
         xalign 0.5
         yalign 0.9
-        spacing 30
+        spacing _tr_bsp
 
         textbutton "✅ 验证排序":
             sensitive _tr_available
             action Function(verify_timeline_ui)
             text_color "#cdbfa0"
-            text_size 16
+            text_size _tr_fs_verify
 
         textbutton "🔄 重置":
             sensitive _tr_available
             action Function(tr_reset)
             text_color "#888"
-            text_size 14
+            text_size _tr_fs_reset
 
         textbutton "关闭":
             action Hide("timeline_reconstruction_screen")
             text_color "#888"
-            text_size 14
-
+            text_size _tr_fs_close
