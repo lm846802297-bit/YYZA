@@ -1642,6 +1642,8 @@ screen main_menu():
     ## 此语句可确保替换掉任何其他菜单屏幕。
     tag menu
 
+    $ _mm_fs_brand = pref_fs(30, 22, 44)
+
     ## 主菜单背景音乐：进入主菜单即播放 OP（语义名 "op"，曲目单点定义在 data/audio_map.rpy 的 CUE 表）
     ## 换曲只改 OP_TRACK 一行，此处不用动；游戏内 play_bg 会接管/停止 music 通道
     ## 2026-09-13 修复：主菜单曲每次进入即解锁（档案·音乐鉴赏中可见）
@@ -1678,7 +1680,7 @@ screen main_menu():
         spacing 14
         text "DARK WINGS":
             color gui.idle_color
-            size 30
+            size _mm_fs_brand
             kerning 3
             font gui.nameplate_font
 

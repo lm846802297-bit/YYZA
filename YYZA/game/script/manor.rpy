@@ -3626,14 +3626,42 @@ default mephisto_strike_title = "——排查——"   # 演出：手帐页标�
 screen mephisto_crossed_line():
     zorder 30
     if mephisto_strikes > 0:
-        # 手帐页（右上角小块羊皮纸）
-        add Solid("#2c2619cc") xalign 0.965 yalign 0.16 xysize (172, 148) radius 6
-        text mephisto_strike_title size 15 color "#8a7a5c" xalign 0.5 ypos 14
-        # 划痕：N 道斜墨线（每道 36px 长，斜率一致，位置逐道下移）
-        for _n in range(mephisto_strikes):
-            add Solid("#d4c5a9") xpos 22 + (_n % 2) * 8 ypos 42 + _n * 15 xysize (118, 2) at rotate_angle(-8)
-        if mephisto_strikes >= 6:
-            text "。" size 22 color "#d4c5a9" xalign 0.5 ypos 42 + 6 * 15 + 6
+        $ _mc_sc = pref_ui_scale()
+        $ _mc_t = max(0.0, min((_mc_sc - 1.0) / 0.75, 1.0))
+        $ _mc_fs_title = pref_fs(15, 11, 24)
+        $ _mc_fs_dot = pref_fs(22, 16, 34)
+        $ _mc_w = 172 if _mc_sc <= 1.0 else int(round(172 + 108 * _mc_t))
+        $ _mc_h = 176 if _mc_sc <= 1.0 else int(round(176 + 164 * _mc_t))
+        $ _mc_lx = 22 if _mc_sc <= 1.0 else int(round(22 + 22 * _mc_t))
+        $ _mc_lw = 118 if _mc_sc <= 1.0 else int(round(118 + 62 * _mc_t))
+        $ _mc_ly0 = 42 if _mc_sc <= 1.0 else int(round(42 + 28 * _mc_t))
+        $ _mc_lstep = 15 if _mc_sc <= 1.0 else int(round(15 + 13 * _mc_t))
+        $ _mc_title_y = 14 if _mc_sc <= 1.0 else int(round(14 + 12 * _mc_t))
+        $ _mc_dot_y = _mc_ly0 + 6 * _mc_lstep + 6
+
+        # 手帐页（右上角小块羊皮纸）：内层统一放进 fixed，重摆原先散落在屏幕各处的标题/划痕/句号
+        frame:
+            xalign 0.965
+            yalign 0.16
+            xysize (_mc_w, _mc_h)
+            background Solid("#2c2619cc")
+            padding (0, 0, 0, 0)
+
+            fixed:
+                xysize (_mc_w, _mc_h)
+
+                text mephisto_strike_title:
+                    xalign 0.5
+                    ypos _mc_title_y
+                    size _mc_fs_title
+                    color "#8a7a5c"
+
+                # 划痕：N 道斜墨线（每道按档缩放，斜率一致，位置逐道下移）
+                for _n in range(mephisto_strikes):
+                    add Solid("#d4c5a9") xpos _mc_lx + (_n % 2) * 8 ypos _mc_ly0 + _n * _mc_lstep xysize (_mc_lw, 2) at rotate_angle(-8)
+
+                if mephisto_strikes >= 6:
+                    text "。" size _mc_fs_dot color "#d4c5a9" xalign 0.5 ypos _mc_dot_y
 
 transform rotate_angle(a):
     rotate a
