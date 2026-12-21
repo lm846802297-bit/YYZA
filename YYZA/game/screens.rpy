@@ -2852,7 +2852,6 @@ screen history():
                 label _("尚无对话历史记录。"):
                     xalign 0.5
                     text_size _hist_empty_fs
-                    text_align 0.5
                     text_color "#cdbfa0"
 
 
