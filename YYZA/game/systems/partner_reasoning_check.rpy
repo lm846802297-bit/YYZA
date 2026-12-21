@@ -43,11 +43,30 @@ screen partner_reasoning_check_screen():
     key "game_menu" action Hide("partner_reasoning_check_screen")
     add Solid("#1a1a1a", xysize=(config.screen_width, config.screen_height))
 
+    $ _pr_sc = pref_ui_scale()
+    $ _pr_t = max(0.0, min((_pr_sc - 1.0) / 0.75, 1.0))
+    $ _pr_fs_title = pref_fs(26, 20, 44)
+    $ _pr_fs_sub = pref_fs(14, 11, 26)
+    $ _pr_fs_q = pref_fs(20, 15, 35)
+    $ _pr_fs_opt = pref_fs(16, 12, 28)
+    $ _pr_fs_close = pref_fs(14, 11, 26)
+    $ _pr_y_title = 0.05 if _pr_sc <= 1.0 else 0.03
+    $ _pr_y_line = 0.085 if _pr_sc <= 1.0 else 0.084
+    $ _pr_y_sub = 0.115 if _pr_sc <= 1.0 else 0.105
+    $ _pr_y_opts = 0.45 if _pr_sc <= 1.0 else 0.62
+    $ _pr_rule_w = 350 if _pr_sc <= 1.0 else int(round(350 + 120 * _pr_t))
+    $ _pr_qw = 800 if _pr_sc <= 1.0 else int(round(800 + 440 * _pr_t))
+    $ _pr_qh = 150 if _pr_sc <= 1.0 else int(round(150 + 80 * _pr_t))
+    $ _pr_qpad = 25 if _pr_sc <= 1.0 else int(round(25 + 15 * _pr_t))
+    $ _pr_bw = 500 if _pr_sc <= 1.0 else int(round(500 + 260 * _pr_t))
+    $ _pr_bh = 50 if _pr_sc <= 1.0 else int(round(50 + 28 * _pr_t))
+    $ _pr_osp = 15 if _pr_sc <= 1.0 else int(round(15 + 9 * _pr_t))
+
     text "搭档提醒":
-        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
-    add "#b8924a" xalign 0.5 yalign 0.085 xsize 350 ysize 1
+        xalign 0.5 yalign _pr_y_title size _pr_fs_title color "#cdbfa0" bold True
+    add "#b8924a" xalign 0.5 yalign _pr_y_line xsize _pr_rule_w ysize 1
     text "推理错了，搭档会拦你一把——只拦和现场对不上的地方":
-        xalign 0.5 yalign 0.115 size 14 color "#888"
+        xalign 0.5 yalign _pr_y_sub size _pr_fs_sub color "#888"
 
     $ questions = partner_review_questions()
     if 0 <= partner_step < len(questions):
@@ -55,19 +74,19 @@ screen partner_reasoning_check_screen():
 
         # 问题
         frame:
-            xalign 0.5 yalign 0.2 xsize 800 ysize 150 background "#2a2520" padding (25, 25, 25, 25)
+            xalign 0.5 yalign 0.2 xsize _pr_qw ysize _pr_qh background "#2a2520" padding (_pr_qpad, _pr_qpad, _pr_qpad, _pr_qpad)
             text q["question"]:
-                size 20 color "#f3e2bc" bold True xalign 0.5 yalign 0.5
+                size _pr_fs_q color "#f3e2bc" bold True xalign 0.5 yalign 0.5
 
         # 选项
         vbox:
-            xalign 0.5 yalign 0.45 spacing 15
+            xalign 0.5 yalign _pr_y_opts spacing _pr_osp
             for opt in q["choices"]:
                 button:
                     action partner_review_choice(questions, partner_step, opt)
-                    xsize 500 ysize 50 background "#3a3530" hover_background "#cdbfa0"
+                    xsize _pr_bw ysize _pr_bh background "#3a3530" hover_background "#cdbfa0"
                     text opt:
-                        xalign 0.5 yalign 0.5 size 16 color "#f3e2bc"
+                        xalign 0.5 yalign 0.5 size _pr_fs_opt color "#f3e2bc"
 
     textbutton "关闭":
-        action Hide("partner_reasoning_check_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+        action Hide("partner_reasoning_check_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size _pr_fs_close
