@@ -1289,39 +1289,54 @@ screen genealogy_screen():
     # QA106：ESC 等同「返回」（剧情内直接 call screen 调用）。
     key "K_ESCAPE" action Return()
 
+    # QA178：字号随设置档位缩放；1.0 档几何与基线一致，1.75 档同步放大面板与角花。
+    $ _gs_t = max(0.0, min(1.0, (pref_ui_scale() - 1.0) / 0.75))
+    $ _gs_w = int(round(760 + 280 * _gs_t))
+    $ _gs_h = int(round(720 + 180 * _gs_t))
+    $ _gs_px = int(round(30 + 46 * _gs_t))
+    $ _gs_py = int(round(26 + 42 * _gs_t))
+    $ _gs_inner_w = _gs_w - 2 * _gs_px
+    $ _gs_gap = int(round(18 + 4 * _gs_t))
+    $ _gs_null_h = int(round(6 + 2 * _gs_t))
+    $ _gs_orn = int(round(70 + 14 * _gs_t))
+    $ _gs_fs_title = pref_fs(30, 23, 48)
+    $ _gs_fs_line = pref_fs(26, 20, 42)
+    $ _gs_fs_btn = pref_fs(33, 25, 50)
+
     add Solid("#060504cc")
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 760
-        ysize 720
+        xsize _gs_w
+        ysize _gs_h
         background "#121009e8"
         vbox:
-            spacing 18
-            xoffset 30
-            yoffset 26
-            xsize 700
-            text "暗章" size 30
-            null height 6
+            spacing _gs_gap
+            xoffset _gs_px
+            yoffset _gs_py
+            xsize _gs_inner_w
+            text "暗章" size _gs_fs_title
+            null height _gs_null_h
             $ _rl = reached_layer()
             for i in (1, 2, 3, 4, 5):
                 if _rl >= i:
                     $ _li = LAYER_NAMES[i]
                     # EP-02 · S05：色盲模式开启时层名前叠加 □(square, 结构容器标记)
-                    text cb_label("square", _li) size 26
+                    text cb_label("square", _li) size _gs_fs_line
             if _rl >= 6:
                 # 第 6 格：N6 达成时出现"数字本身"，不是层名（真相圣经 D.2 / 1.6.7）
-                text cb_label("square", "────────") size 26
+                text cb_label("square", "────────") size _gs_fs_line
             # 未解锁位置留白：不写"未解锁"、不写编号、不写总数
             # 🔴 2026-09-15 修复：返回按钮改用 Return()——genealogy_screen 是 modal 独立屏，
             #    从剧情 call screen 调用；hide_screen("notebook_screen") 对其无效会导致无法退出。
-            textbutton "返回" action Return()
+            textbutton "返回" action Return():
+                text_size _gs_fs_btn
 
         # 四角哥特角花（公共领域纹样，染金 #b8924a，2026-09-13；声明在 vbox 后绘制最上层）
-        add "images/ui/ui_orn_corner_ul.png" xalign 0.0 yalign 0.0 size (70, 70)
-        add "images/ui/ui_orn_corner_ur.png" xalign 1.0 yalign 0.0 size (70, 70)
-        add "images/ui/ui_orn_corner_dl.png" xalign 0.0 yalign 1.0 size (70, 70)
-        add "images/ui/ui_orn_corner_dr.png" xalign 1.0 yalign 1.0 size (70, 70)
+        add "images/ui/ui_orn_corner_ul.png" xalign 0.0 yalign 0.0 size (_gs_orn, _gs_orn)
+        add "images/ui/ui_orn_corner_ur.png" xalign 1.0 yalign 0.0 size (_gs_orn, _gs_orn)
+        add "images/ui/ui_orn_corner_dl.png" xalign 0.0 yalign 1.0 size (_gs_orn, _gs_orn)
+        add "images/ui/ui_orn_corner_dr.png" xalign 1.0 yalign 1.0 size (_gs_orn, _gs_orn)
 
 
 ## ===========================================================================
