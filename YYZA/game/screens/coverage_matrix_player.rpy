@@ -37,6 +37,23 @@ screen coverage_matrix_player(_as_overlay=False):
     key "K_ESCAPE" action (Hide("coverage") if _as_overlay else [Hide("coverage"), Return(True)])
     key "dismiss" action (Hide("coverage") if _as_overlay else [Hide("coverage"), Return(True)])
 
+    # QA169：字号、勾选格、间距与垂直位置随系统字号档缩放；≤1.0 档保持 1.0 基线。
+    $ _cm_sc = pref_ui_scale()
+    $ _cm_t = min(1.0, max(0.0, (_cm_sc - 1.0) / 0.75))
+    $ _cm_fs_title = pref_fs(24, 18, 42)
+    $ _cm_fs_sub = pref_fs(14, 11, 25)
+    $ _cm_fs_empty = pref_fs(16, 13, 28)
+    $ _cm_fs_line = pref_fs(17, 13, 30)
+    $ _cm_fs_btn = pref_fs(15, 12, 26)
+    $ _cm_fs_check = pref_fs(24, 18, 42)
+    $ _cm_box = 56 if _cm_sc <= 1.0 else int(round(56 + 28 * _cm_t))
+    $ _cm_sp = 10 if _cm_sc <= 1.0 else int(round(10 + 8 * _cm_t))
+    $ _cm_hsp = 12 if _cm_sc <= 1.0 else int(round(12 + 8 * _cm_t))
+    $ _cm_null_s = 6 if _cm_sc <= 1.0 else int(round(6 + 6 * _cm_t))
+    $ _cm_null_l = 8 if _cm_sc <= 1.0 else int(round(8 + 8 * _cm_t))
+    $ _cm_null_btn = 12 if _cm_sc <= 1.0 else int(round(12 + 10 * _cm_t))
+    $ _cm_y = 0.3 if _cm_sc <= 1.0 else 0.46
+
     add Solid("#10131ad9")
 
     $ _cm_units = hs_player_unit_coverage_list()
@@ -44,45 +61,45 @@ screen coverage_matrix_player(_as_overlay=False):
 
     vbox:
         xalign 0.5
-        yalign 0.3
-        spacing 10
+        yalign _cm_y
+        spacing _cm_sp
 
         text "你的归因":
-            font "fonts/SourceHanSansCN-Regular.otf" size 24 color COVC_COLORS["title"] xalign 0.5
+            font "fonts/SourceHanSansCN-Regular.otf" size _cm_fs_title color COVC_COLORS["title"] xalign 0.5
         text "这一路，你亲手圆上的地方。":
-            font "fonts/SourceHanSansCN-Regular.otf" size 14 color COVC_COLORS["sub"] xalign 0.5
+            font "fonts/SourceHanSansCN-Regular.otf" size _cm_fs_sub color COVC_COLORS["sub"] xalign 0.5
 
-        null height 6
+        null height _cm_null_s
 
         # 零分母：只列已经圆上的地方，⛔ 不画空格、不报总数、不显缺口。
         if _cm_done:
             hbox:
                 xalign 0.5
-                spacing 12
+                spacing _cm_hsp
                 for _u in _cm_done:
                     frame:
-                        xsize 56
-                        ysize 56
+                        xsize _cm_box
+                        ysize _cm_box
                         background Solid("#2a2620")
                         text "✓":
                             xalign 0.5
                             yalign 0.5
-                            size 24
+                            size _cm_fs_check
                             color COVC_COLORS["ok"]
         else:
             text "还没有圆上的地方。":
-                font "fonts/SourceHanSansCN-Regular.otf" size 16 color COVC_COLORS["sub"] xalign 0.5
+                font "fonts/SourceHanSansCN-Regular.otf" size _cm_fs_empty color COVC_COLORS["sub"] xalign 0.5
 
-        null height 8
+        null height _cm_null_l
 
         text "你亲手圆上的地方，都在这里。":
-            font "fonts/SourceHanSansCN-Regular.otf" size 17 color COVC_COLORS["title"] xalign 0.5
+            font "fonts/SourceHanSansCN-Regular.otf" size _cm_fs_line color COVC_COLORS["title"] xalign 0.5
 
-        null height 12
+        null height _cm_null_btn
 
         textbutton "关闭":
             xalign 0.5
-            text_size 15
+            text_size _cm_fs_btn
             text_color "#e8ddc8"
             text_hover_color "#ffffff"
             action (Hide("coverage") if _as_overlay else [Hide("coverage"), Return(True)])

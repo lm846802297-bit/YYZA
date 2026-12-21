@@ -99,27 +99,88 @@ screen monologue_overlay(msg="", heading="✦ 内心独白"):
     key "game_menu" action Hide("monologue_overlay")
     add Solid("#00000099")
 
-    frame:
-        xalign 0.5
-        yalign 0.5
-        xsize 680
-        background "#211c16"
-        padding (36, 28, 36, 28)
+    # QA169：字号、框宽、内边距与分隔线随系统字号档缩放；≤1.0 档保持基线几何。
+    #        >1.0 档超长正文才放进定高滚动区，避免长「现场记录」把按钮挤出屏幕。
+    $ _mo_sc = pref_ui_scale()
+    $ _mo_fs_head = pref_fs(24, 18, 42)
+    $ _mo_fs_msg = pref_fs(20, 15, 34)
+    $ _mo_fs_btn = pref_fs(18, 14, 32)
+    $ _mo_lead = pref_fs(6, 4, 12)
 
-        vbox:
-            spacing 16
-            text heading size 24 color "#cdbfa0" bold True
-            add Solid("#8b7355") xsize 608 ysize 1
-            text msg:
-                substitute False
-                size 20
-                color "#f3e2bc"
-                line_leading 6
-            textbutton "收起":
-                action Hide("monologue_overlay")
-                xalign 1.0
-                text_color "#cdbfa0"
-                text_size 18
+    if _mo_sc <= 1.0:
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize 680
+            background "#211c16"
+            padding (36, 28, 36, 28)
+
+            vbox:
+                spacing 16
+                text heading size _mo_fs_head color "#cdbfa0" bold True
+                add Solid("#8b7355") xsize 608 ysize 1
+                text msg:
+                    substitute False
+                    size _mo_fs_msg
+                    color "#f3e2bc"
+                    line_leading _mo_lead
+                textbutton "收起":
+                    action Hide("monologue_overlay")
+                    xalign 1.0
+                    text_color "#cdbfa0"
+                    text_size _mo_fs_btn
+    else:
+        $ _mo_t = min(1.0, max(0.0, (_mo_sc - 1.0) / 0.75))
+        $ _mo_fw = int(round(680 + 440 * _mo_t))
+        $ _mo_pad_h = int(round(36 + 24 * _mo_t))
+        $ _mo_pad_v = int(round(28 + 20 * _mo_t))
+        $ _mo_padding = (_mo_pad_h, _mo_pad_v, _mo_pad_h, _mo_pad_v)
+        $ _mo_sp = int(round(16 + 10 * _mo_t))
+        $ _mo_div_w = _mo_fw - _mo_pad_h * 2
+        $ _mo_vp_max = int(round(200 + 180 * _mo_t))
+        $ _mo_chars_per_line = max(8, int((_mo_div_w - 28) / max(1.0, _mo_fs_msg * 1.02)))
+        $ _mo_lines = max(1, (len(str(msg)) + _mo_chars_per_line - 1) // _mo_chars_per_line)
+        $ _mo_line_h = int(round(_mo_fs_msg * 1.45 + _mo_lead))
+        $ _mo_content_h = _mo_lines * _mo_line_h
+        $ _mo_need_scroll = _mo_content_h > _mo_vp_max
+
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize _mo_fw
+            background "#211c16"
+            padding _mo_padding
+
+            vbox:
+                xfill True
+                spacing _mo_sp
+                text heading size _mo_fs_head color "#cdbfa0" bold True
+                add Solid("#8b7355") xsize _mo_div_w ysize 1
+                if _mo_need_scroll:
+                    viewport:
+                        xfill True
+                        ysize _mo_vp_max
+                        scrollbars "vertical"
+                        mousewheel True
+                        draggable True
+                        vbox:
+                            xfill True
+                            text msg:
+                                substitute False
+                                size _mo_fs_msg
+                                color "#f3e2bc"
+                                line_leading _mo_lead
+                else:
+                    text msg:
+                        substitute False
+                        size _mo_fs_msg
+                        color "#f3e2bc"
+                        line_leading _mo_lead
+                textbutton "收起":
+                    action Hide("monologue_overlay")
+                    xalign 1.0
+                    text_color "#cdbfa0"
+                    text_size _mo_fs_btn
 
 
 # ============================================================================
