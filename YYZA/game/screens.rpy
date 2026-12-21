@@ -1437,11 +1437,12 @@ screen navigation(in_menu=False, standalone=False):
     $ _nav_sp = pref_fs(6, 5, 7) if in_menu else gui.navigation_spacing
     $ _nav_t = min(1.0, max(0.0, (_nav_s - 1.0) / 0.75)) if in_menu else 0.0
     $ _nav_py = 2 if (standalone and _nav_s > 1.0) else 6
-    $ _nav_pad = (6, _nav_py, 6, _nav_py)
+    $ _nav_prefix = "navigation" if standalone else "gmnav"
+    $ _nav_pad = (6, _nav_py, 6, _nav_py) if standalone else (22, _nav_py, 10, _nav_py)
     $ _nav_y = 0.6 if (not in_menu or _nav_s <= 1.0) else (0.78 if standalone else (0.6 - 0.08 * _nav_t))
 
     vbox:
-        style_prefix "navigation"
+        style_prefix _nav_prefix
 
         xpos gui.navigation_xpos
         yalign _nav_y
@@ -1631,6 +1632,27 @@ style navigation_button_text:
     selected_color gui.selected_color
 
 
+## QA184：游戏内系统菜单导航（gmnav）—— 复用案卷切片（左金脊＋上下细线），
+## 与选项按钮同一套语言；标题菜单仍走原 navigation 样式，保持原版构型不变。
+style gmnav_button is gui_button
+style gmnav_button_text is gui_button_text
+style gmnav_text is gmnav_button_text
+
+style gmnav_button:
+    size_group "gmnav"
+    xsize 320
+    background Frame("gui/button/choice_idle_background.png", Borders(6, 2, 6, 2), tile=False)
+    hover_background Frame("gui/button/choice_hover_background.png", Borders(6, 2, 6, 2), tile=False)
+    selected_background Frame("gui/button/choice_hover_background.png", Borders(6, 2, 6, 2), tile=False)
+    hover_xoffset 4
+
+style gmnav_button_text:
+    font gui.interface_text_font
+    idle_color gui.idle_color
+    hover_color gui.hover_color
+    selected_color gui.selected_color
+
+
 ## 标题菜单屏幕 ######################################################################
 ##
 ## 用于在 Ren'Py 启动时显示标题菜单。
@@ -1774,7 +1796,6 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
     fixed:
         at ui_menu_fade
 
-
         if main_menu:
             add gui.main_menu_background
         else:
@@ -1787,51 +1808,76 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
         frame:
             style "game_menu_outer_frame"
 
-            hbox:
+            fixed:
+                xfill True
+                yfill True
 
-                ## 导航部分的预留空间。
+                ## QA184：公共菜单内容面板 —— 细金边＋半透明黑底，让设置/存档/关于等内容有明确落位。
                 frame:
-                    style "game_menu_navigation_frame"
+                    xpos 448
+                    ypos 0
+                    xsize 1436
+                    ysize 855
+                    background Solid("#b8924a4d")
+                    padding (1, 1)
+                    frame:
+                        background Solid("#0c0a08c4")
+                        padding (0, 0)
+                        fixed:
+                            add Solid("#b8924a26") xpos 0 ypos 0 xsize 1434 ysize 1
 
-                frame:
-                    style "game_menu_content_frame"
+                hbox:
+                    xfill True
+                    yfill True
 
-                    if scroll == "viewport":
+                    ## 导航部分的预留空间。
+                    frame:
+                        style "game_menu_navigation_frame"
 
-                        viewport:
-                            yinitial yinitial
-                            scrollbars "vertical"
-                            mousewheel True
-                            draggable True
-                            pagekeys True
+                    frame:
+                        style "game_menu_content_frame"
 
-                            side_yfill True
+                        if scroll == "viewport":
 
-                            vbox:
+                            viewport:
+                                yinitial yinitial
+                                scrollbars "vertical"
+                                mousewheel True
+                                draggable True
+                                pagekeys True
+
+                                side_yfill True
+
+                                vbox:
+                                    spacing spacing
+
+                                    transclude
+
+                        elif scroll == "vpgrid":
+
+                            vpgrid:
+                                cols 1
+                                yinitial yinitial
+
+                                scrollbars "vertical"
+                                mousewheel True
+                                draggable True
+                                pagekeys True
+
+                                side_yfill True
+
                                 spacing spacing
 
                                 transclude
 
-                    elif scroll == "vpgrid":
-
-                        vpgrid:
-                            cols 1
-                            yinitial yinitial
-
-                            scrollbars "vertical"
-                            mousewheel True
-                            draggable True
-                            pagekeys True
-
-                            side_yfill True
-
-                            spacing spacing
+                        else:
 
                             transclude
 
-                    else:
-
-                        transclude
+        ## QA184：侧栏金线
+        add Solid("#b8924a59") xpos 420 ypos 180 xsize 1 ysize 855
+        ## QA184：标题下方细线
+        add Solid("#b8924a3d") xpos 75 ypos 166 xsize 1745 ysize 1
 
         use navigation(in_menu=True)
 
@@ -1864,8 +1910,8 @@ style game_menu_label_text is gui_label_text
 style game_menu_label_text:
     font gui.nameplate_font
 
-style return_button is navigation_button
-style return_button_text is navigation_button_text
+style return_button is gmnav_button
+style return_button_text is gmnav_button_text
 
 style game_menu_outer_frame:
     bottom_padding 45
@@ -1876,11 +1922,13 @@ style game_menu_outer_frame:
 style game_menu_navigation_frame:
     xsize 420
     yfill True
+    background Solid("#0b0907cc")
 
 style game_menu_content_frame:
     left_margin 60
     right_margin 30
     top_margin 15
+    bottom_margin 15
 
 style game_menu_viewport:
     xsize 1380
@@ -2195,7 +2243,8 @@ screen file_slots(title, is_save=False):
 
                         ## 2026-10-03 手稿皮（§6.6）：槽底铺手帐纸纹，FileScreenshot 不透明盖住中部，
                         ## 纸纹只露四周边框＝"存档是一页稿纸"。
-                        background "images/ui/journal_paper_l.png"
+                        background Frame("gui/button/slot_idle_background.png", Borders(24, 24, 24, 24), tile=False)
+                        hover_background Frame("gui/button/slot_hover_background.png", Borders(24, 24, 24, 24), tile=False)
 
                         ysize _slot_h
                         ypadding _slot_pad_y
@@ -2419,6 +2468,188 @@ init python:
         return max(lo, min(hi, int(round(base * pref_ui_scale()))))
 
 
+screen pref_card_shell(_title, _fs_label, _card_w, _inner_w):
+    """QA184 设置卡片壳（供下方 7 张卡片复用；只负责标题与细线）。"""
+    text _title:
+        font gui.nameplate_font
+        size _fs_label
+        color "#d8b878"
+    add Solid("#b8924a40") xsize _inner_w ysize 1
+
+
+screen pref_card_display(_fs_label, _fs_btn, _card_w, _inner_w):
+    frame:
+        style "pf_card"
+        xsize _card_w
+        vbox:
+            spacing 8
+            use pref_card_shell(_("显示"), _fs_label, _card_w, _inner_w)
+            vbox:
+                style_prefix "radio"
+                xsize _inner_w
+                spacing 2
+                textbutton _("窗口"):
+                    action Preference("display", "window")
+                    text_size _fs_btn
+                textbutton _("全屏"):
+                    action Preference("display", "fullscreen")
+                    text_size _fs_btn
+
+
+screen pref_card_textsize(_fs_label, _fs_btn, _card_w, _inner_w):
+    frame:
+        style "pf_card"
+        xsize _card_w
+        vbox:
+            spacing 8
+            use pref_card_shell(_("文字大小"), _fs_label, _card_w, _inner_w)
+            vbox:
+                style_prefix "radio"
+                xsize _inner_w
+                spacing 2
+                textbutton _("小"):
+                    action [SetField(preferences, "text_size_scale", 0.75), Function(apply_text_scale)]
+                    text_size _fs_btn
+                textbutton _("中"):
+                    action [SetField(preferences, "text_size_scale", 1.0), Function(apply_text_scale)]
+                    text_size _fs_btn
+                textbutton _("大"):
+                    action [SetField(preferences, "text_size_scale", 1.25), Function(apply_text_scale)]
+                    text_size _fs_btn
+                textbutton _("特大"):
+                    action [SetField(preferences, "text_size_scale", 1.5), Function(apply_text_scale)]
+                    text_size _fs_btn
+                textbutton _("最大"):
+                    action [SetField(preferences, "text_size_scale", 1.75), Function(apply_text_scale)]
+                    text_size _fs_btn
+
+
+screen pref_card_skip(_fs_label, _fs_btn, _card_w, _inner_w):
+    frame:
+        style "pf_card"
+        xsize _card_w
+        vbox:
+            spacing 8
+            use pref_card_shell(_("快进"), _fs_label, _card_w, _inner_w)
+            vbox:
+                style_prefix "check"
+                xsize _inner_w
+                spacing 2
+                textbutton _("未读文本"):
+                    action Preference("skip", "toggle")
+                    text_size _fs_btn
+                textbutton _("选项后继续"):
+                    action Preference("after choices", "toggle")
+                    text_size _fs_btn
+                textbutton _("忽略转场"):
+                    action InvertSelected(Preference("transitions", "toggle"))
+                    text_size _fs_btn
+
+
+screen pref_card_access(_fs_label, _fs_btn, _card_w, _inner_w):
+    frame:
+        style "pf_card"
+        xsize _card_w
+        vbox:
+            spacing 8
+            use pref_card_shell(_("辅助功能"), _fs_label, _card_w, _inner_w)
+            vbox:
+                style_prefix "check"
+                xsize _inner_w
+                spacing 2
+                textbutton _("色盲辅助"):
+                    action ToggleField(preferences, "colorblind")
+                    text_size _fs_btn
+
+
+screen pref_card_reasoning(_fs_label, _fs_btn, _card_w, _inner_w):
+    frame:
+        style "pf_card"
+        xsize _card_w
+        vbox:
+            spacing 8
+            use pref_card_shell(_("推理展示"), _fs_label, _card_w, _inner_w)
+            vbox:
+                style_prefix "radio"
+                xsize _inner_w
+                spacing 2
+                textbutton _("结论"):
+                    action [SetVariable("persistent.reasoning_mode", "L1")]
+                    selected persistent.reasoning_mode == "L1"
+                    text_size _fs_btn
+                textbutton _("推导"):
+                    action [SetVariable("persistent.reasoning_mode", "L2")]
+                    selected persistent.reasoning_mode == "L2"
+                    text_size _fs_btn
+                textbutton _("证明"):
+                    action [SetVariable("persistent.reasoning_mode", "L3")]
+                    selected persistent.reasoning_mode == "L3"
+                    text_size _fs_btn
+
+
+screen pref_card_pace(_fs_label, _fs_btn, _card_w, _inner_w, _bar_w):
+    frame:
+        style "pf_card"
+        xsize _card_w
+        vbox:
+            spacing 8
+            use pref_card_shell(_("文字节奏"), _fs_label, _card_w, _inner_w)
+            vbox:
+                style_prefix "slider"
+                spacing 2
+                label _("文字速度"):
+                    text_size _fs_btn
+                bar value Preference("text speed") xsize _bar_w
+                label _("自动前进时间"):
+                    text_size _fs_btn
+                bar value Preference("auto-forward time") xsize _bar_w
+
+
+screen pref_card_sound(_fs_label, _fs_btn, _card_w, _inner_w, _bar_w):
+    frame:
+        style "pf_card"
+        xsize _card_w
+        vbox:
+            spacing 8
+            use pref_card_shell(_("声音"), _fs_label, _card_w, _inner_w)
+            vbox:
+                style_prefix "slider"
+                spacing 2
+                if config.has_music:
+                    label _("音乐音量"):
+                        text_size _fs_btn
+                    bar value Preference("music volume") xsize _bar_w
+                if config.has_sound:
+                    label _("音效音量"):
+                        text_size _fs_btn
+                    hbox:
+                        spacing 4
+                        bar value Preference("sound volume") xsize _bar_w
+                        if config.sample_sound:
+                            textbutton _("测试"):
+                                action Play("sound", config.sample_sound)
+                                text_size _fs_btn
+                if renpy.music.channel_defined("ambience"):
+                    label _("环境音音量"):
+                        text_size _fs_btn
+                    bar value Preference("mixer ambience volume") xsize _bar_w
+                if config.has_voice:
+                    label _("语音音量"):
+                        text_size _fs_btn
+                    hbox:
+                        spacing 4
+                        bar value Preference("voice volume") xsize _bar_w
+                        if config.sample_voice:
+                            textbutton _("测试"):
+                                action Play("voice", config.sample_voice)
+                                text_size _fs_btn
+                if config.has_music or config.has_sound or config.has_voice:
+                    textbutton _("全部静音"):
+                        action Preference("all mute", "toggle")
+                        style "mute_all_button"
+                        text_size _fs_btn
+
+
 screen preferences():
 
     tag menu
@@ -2427,183 +2658,51 @@ screen preferences():
     $ _pf_t = min(1.0, max(0.0, (_pf_s - 1.0) / 0.75))
     $ _pf_label_fs = pref_fs(36, 27, 63)
     $ _pf_btn_fs = pref_fs(33, 25, 58)
-    $ _pf_col_w = 338 if _pf_s <= 1.0 else int(round(338 + 82 * _pf_t))
-    $ _pf_col_gap = 340 if _pf_s <= 1.0 else int(round(675 - _pf_col_w))
-    $ _pf_bar_w = 525 if _pf_s <= 1.0 else int(round(525 - 45 * _pf_t))
+    $ _pf_gap = 14 if _pf_s <= 1.0 else int(round(16 + 4 * _pf_t))
 
     use game_menu(_("设置"), scroll="viewport"):
 
-        vbox:
-
-            ## 2026-11-19 主人 m（A・改两列）：原先是 hbox + box_wrap，五个组横挤一行，
-            ## 第五组「辅助功能」贴右边界(x≈1500)、左右高度悬殊（推理展示到 y≈830，
-            ## 文字大小只到 y≈570）中间大片空洞。改两列：列内各组仍用原 style_prefix。
+        if _pf_s <= 1.25:
+            $ _pf_card_w = 444
+            $ _pf_inner_w = _pf_card_w - 46
+            $ _pf_bar_w = 282
             hbox:
-                spacing _pf_col_gap
-
-                ## 左列：显示 / 快进 / 辅助功能
+                spacing _pf_gap
                 vbox:
-                    spacing (2 * gui.pref_spacing)
-
-                    vbox:
-                        style_prefix "radio"
-                        xsize _pf_col_w
-                        label _("显示"):
-                            text_size _pf_label_fs
-                        textbutton _("窗口"):
-                            action Preference("display", "window")
-                            text_size _pf_btn_fs
-                        textbutton _("全屏"):
-                            action Preference("display", "fullscreen")
-                            text_size _pf_btn_fs
-
-                    vbox:
-                        style_prefix "check"
-                        xsize _pf_col_w
-                        label _("快进"):
-                            text_size _pf_label_fs
-                        textbutton _("未读文本"):
-                            action Preference("skip", "toggle")
-                            text_size _pf_btn_fs
-                        textbutton _("选项后继续"):
-                            action Preference("after choices", "toggle")
-                            text_size _pf_btn_fs
-                        textbutton _("忽略转场"):
-                            action InvertSelected(Preference("transitions", "toggle"))
-                            text_size _pf_btn_fs
-
-                    ## EP-02 · S02：色盲辅助开关（ADR-006 §3.2）。
-                    vbox:
-                        style_prefix "check"
-                        xsize _pf_col_w
-                        label _("辅助功能"):
-                            text_size _pf_label_fs
-                        textbutton _("色盲辅助"):
-                            action ToggleField(preferences, "colorblind")
-                            text_size _pf_btn_fs
-
-                ## 右列：文字大小 / 推理展示
+                    spacing _pf_gap
+                    use pref_card_display(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
+                    use pref_card_skip(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
+                    use pref_card_access(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
                 vbox:
-                    spacing (2 * gui.pref_spacing)
-
-                    vbox:
-                        style_prefix "radio"
-                        xsize _pf_col_w
-                        label _("文字大小"):
-                            text_size _pf_label_fs
-                        # 2026-09-15 I-01：三档(0.5/1.0/1.5) → 五档(0.75~1.75)。0.5 档废弃：
-                        # 名牌 36→18px 近不可读；正文自本轮起随 scale 缩放（apply_text_scale 注入
-                        # {size} tag 到全部 Character），切档即时生效于下一条对话。
-                        textbutton _("小"):
-                            action [SetField(preferences, "text_size_scale", 0.75), Function(apply_text_scale)]
-                            text_size _pf_btn_fs
-                        textbutton _("中"):
-                            action [SetField(preferences, "text_size_scale", 1.0), Function(apply_text_scale)]
-                            text_size _pf_btn_fs
-                        textbutton _("大"):
-                            action [SetField(preferences, "text_size_scale", 1.25), Function(apply_text_scale)]
-                            text_size _pf_btn_fs
-                        textbutton _("特大"):
-                            action [SetField(preferences, "text_size_scale", 1.5), Function(apply_text_scale)]
-                            text_size _pf_btn_fs
-                        textbutton _("最大"):
-                            action [SetField(preferences, "text_size_scale", 1.75), Function(apply_text_scale)]
-                            text_size _pf_btn_fs
-
-                    ## 推理展示档位（2026-12-19 新增）
-                    ## 用通俗术语（"结论"/"推导"/"证明"）替代 L1/L2/L3 代号，零门槛。
-                    ## 持久化到 persistent.reasoning_mode，reasoning_chain_ui 读取作为默认档。
-                    vbox:
-                        style_prefix "radio"
-                        xsize _pf_col_w
-                        label _("推理展示"):
-                            text_size _pf_label_fs
-                        textbutton _("结论"):
-                            action [SetVariable("persistent.reasoning_mode", "L1")]
-                            selected persistent.reasoning_mode == "L1"
-                            text_size _pf_btn_fs
-                        textbutton _("推导"):
-                            action [SetVariable("persistent.reasoning_mode", "L2")]
-                            selected persistent.reasoning_mode == "L2"
-                            text_size _pf_btn_fs
-                        textbutton _("证明"):
-                            action [SetVariable("persistent.reasoning_mode", "L3")]
-                            selected persistent.reasoning_mode == "L3"
-                            text_size _pf_btn_fs
-
-            ## 2026-11-19：4×→2×。原值把滑块组推到可视区外，首屏「自动前进时间」「音效音量」
-            ## 只露半截标题；压下 2×pref_spacing（约省 80px）让首屏能看全两行滑块。
-            null height (2 * gui.pref_spacing)
-
+                    spacing _pf_gap
+                    use pref_card_textsize(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
+                    use pref_card_reasoning(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
+                vbox:
+                    spacing _pf_gap
+                    use pref_card_pace(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w, _pf_bar_w)
+                    use pref_card_sound(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w, _pf_bar_w)
+        else:
+            $ _pf_card_w = 672
+            $ _pf_inner_w = _pf_card_w - 46
+            $ _pf_bar_w = 480
             hbox:
-                style_prefix "slider"
-                box_wrap True
-
+                spacing _pf_gap
                 vbox:
-
-                    label _("文字速度"):
-                        text_size _pf_label_fs
-
-                    bar value Preference("text speed") xsize _pf_bar_w
-
-                    label _("自动前进时间"):
-                        text_size _pf_label_fs
-
-                    bar value Preference("auto-forward time") xsize _pf_bar_w
-
+                    spacing _pf_gap
+                    use pref_card_display(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
+                    use pref_card_textsize(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
+                    use pref_card_skip(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
                 vbox:
-
-                    if config.has_music:
-                        label _("音乐音量"):
-                            text_size _pf_label_fs
-
-                        hbox:
-                            bar value Preference("music volume") xsize _pf_bar_w
-
-                    if config.has_sound:
-
-                        label _("音效音量"):
-                            text_size _pf_label_fs
-
-                        hbox:
-                            bar value Preference("sound volume") xsize _pf_bar_w
-
-                            if config.sample_sound:
-                                textbutton _("测试"):
-                                    action Play("sound", config.sample_sound)
-                                    text_size _pf_btn_fs
+                    spacing _pf_gap
+                    use pref_card_access(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
+                    use pref_card_reasoning(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w)
+                    use pref_card_pace(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w, _pf_bar_w)
+                    use pref_card_sound(_pf_label_fs, _pf_btn_fs, _pf_card_w, _pf_inner_w, _pf_bar_w)
 
 
-                    ## 环境音独立滑块（2026-10-25）：ambience 已从 sfx mixer 拆出，
-                    ## 用 Preference("mixer <mixer> volume") 形式绑定自定义 mixer。
-                    if renpy.music.channel_defined("ambience"):
-
-                        label _("环境音音量"):
-                            text_size _pf_label_fs
-
-                        hbox:
-                            bar value Preference("mixer ambience volume") xsize _pf_bar_w
-
-                    if config.has_voice:
-                        label _("语音音量"):
-                            text_size _pf_label_fs
-
-                        hbox:
-                            bar value Preference("voice volume") xsize _pf_bar_w
-
-                            if config.sample_voice:
-                                textbutton _("测试"):
-                                    action Play("voice", config.sample_voice)
-                                    text_size _pf_btn_fs
-
-                    if config.has_music or config.has_sound or config.has_voice:
-                        null height gui.pref_spacing
-
-                        textbutton _("全部静音"):
-                            action Preference("all mute", "toggle")
-                            style "mute_all_button"
-                            text_size _pf_btn_fs
-
+style pf_card is gui_frame:
+    background Frame("gui/button/choice_idle_background.png", Borders(6, 2, 6, 2), tile=False)
+    padding (24, 7, 22, 8)
 
 style pref_label is gui_label
 style pref_label_text is gui_label_text
@@ -2632,8 +2731,8 @@ style mute_all_button is check_button
 style mute_all_button_text is check_button_text
 
 style pref_label:
-    top_margin gui.pref_spacing
-    bottom_margin 3
+    top_margin 2
+    bottom_margin 0
 
 style pref_label_text:
     yalign 1.0
@@ -2647,6 +2746,7 @@ style radio_vbox:
 style radio_button:
     properties gui.button_properties("radio_button")
     foreground "gui/button/radio_[prefix_]foreground.png"
+    xfill True
 
 style radio_button_text:
     properties gui.text_properties("radio_button")
@@ -2657,6 +2757,7 @@ style check_vbox:
 style check_button:
     properties gui.button_properties("check_button")
     foreground "gui/button/check_[prefix_]foreground.png"
+    xfill True
 
 style check_button_text:
     properties gui.text_properties("check_button")
