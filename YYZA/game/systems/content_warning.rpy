@@ -36,27 +36,30 @@ screen content_warning_notice():
     zorder 400
 
     $ _cw_s = pref_ui_scale()
-    $ _cw_title_fs = pref_fs(30, 24, 52)
-    $ _cw_body_fs = pref_fs(19, 16, 33)
-    $ _cw_btn_fs = pref_fs(20, 16, 35)
-    $ _cw_frame_w = min(1180, max(720, int(round(820 * max(0.9, _cw_s)))))
-    $ _cw_pad_x = pref_fs(48, 36, 72)
-    $ _cw_pad_top = pref_fs(40, 30, 54)
-    $ _cw_pad_bot = pref_fs(36, 28, 50)
-    $ _cw_gap = pref_fs(16, 12, 24)
-    $ _cw_line_gap = pref_fs(8, 6, 12)
-    $ _cw_rule_w = pref_fs(180, 150, 260)
-    $ _cw_null_h = pref_fs(8, 6, 10)
+    $ _cw_title_fs = pref_fs(34, 26, 56)
+    $ _cw_body_fs = pref_fs(24, 18, 38)
+    $ _cw_btn_fs = pref_fs(24, 18, 38)
+    $ _cw_frame_w = min(1180, max(760, int(round(840 * max(0.9, _cw_s)))))
+    $ _cw_pad_x = pref_fs(70, 56, 108)
+    $ _cw_pad_top = pref_fs(56, 44, 84)
+    $ _cw_pad_bot = pref_fs(48, 38, 72)
+    $ _cw_gap = pref_fs(18, 14, 28)
+    $ _cw_line_gap = pref_fs(10, 8, 16)
+    $ _cw_rule_w = pref_fs(200, 160, 300)
+    $ _cw_btn_w = pref_fs(260, 200, 360)
+    $ _cw_btn_h = int(round(_cw_btn_fs * 1.85))
+    $ _cw_null_h = pref_fs(8, 6, 12)
 
-    add Solid("#0b0a09ee")
+    add Solid("#080605f4")
 
     key "K_ESCAPE" action [Function(_cw_ack), Hide("content_warning_notice")]
 
+    ## QA185：内容警示并入系统暗金面板语言（细金边、装饰衬线标题、金色细线、卡片按钮）。
     frame:
         xalign 0.5
         yalign 0.5
         xsize _cw_frame_w
-        background "#1c1916f2"
+        background Frame("gui/frame.png", gui.confirm_frame_borders, tile=gui.frame_tile)
         padding (_cw_pad_x, _cw_pad_top, _cw_pad_x, _cw_pad_bot)
 
         vbox:
@@ -65,23 +68,33 @@ screen content_warning_notice():
 
             text _("阅读前须知"):
                 xalign 0.5
+                font gui.nameplate_font
                 size _cw_title_fs
-                color "#cdbfa0"
-                bold True
+                color "#d8b878"
 
-            add "#b8924a" xalign 0.5 xsize _cw_rule_w ysize 1
+            add Solid("#b8924a66") xalign 0.5 xsize _cw_rule_w ysize 1
 
-            for _cw_ln in CONTENT_WARNING_LINES:
-                text _(_cw_ln):
-                    size _cw_body_fs
-                    color "#ded3bf"
-                    line_spacing _cw_line_gap
+            vbox:
+                spacing _cw_line_gap
+                xfill True
+
+                for _cw_ln in CONTENT_WARNING_LINES:
+                    text _(_cw_ln):
+                        size _cw_body_fs
+                        color "#e6dcc8"
+                        line_spacing _cw_line_gap
 
             null height _cw_null_h
 
             textbutton _("我已了解"):
                 action [Function(_cw_ack), Hide("content_warning_notice")]
                 xalign 0.5
+                xsize _cw_btn_w
+                ysize _cw_btn_h
                 text_size _cw_btn_fs
-                text_color "#f3e2bc"
-                text_hover_color "#ffffff"
+                background Frame("gui/button/choice_idle_background.png", Borders(6, 2, 6, 2), tile=False)
+                hover_background Frame("gui/button/choice_hover_background.png", Borders(6, 2, 6, 2), tile=False)
+                text_color "#e6dcc8"
+                text_hover_color "#f3e2bc"
+                text_xalign 0.5
+                hover_xoffset 0

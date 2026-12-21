@@ -702,8 +702,9 @@ init python:
             _st = renpy.style.get_style("history_window")
         except Exception:
             return
-        _h = int(210 * s)            # gui.history_height
-        _st.yminimum = _h
+        # QA185：条目改动态暗金卡片（见 history screen）后不再写入固定
+        #   210×s 下限，否则短条目会留出大片空白；卡片高度随内容自适应。
+        _st.yminimum = 0
         # ⛔ 不设 ymaximum：重构后条目 vbox 由内容自适应撑开（name 顶行 +
         #    text 全宽多行），设上限会把长条目重新夹死溢出重叠（本轮实证）。
 
@@ -1786,7 +1787,7 @@ transform ui_menu_fade:
 ## scroll 参数可以是 None，也可以是 viewport 或 vpgrid。此屏幕旨在与一个或多个子
 ## 屏幕同时使用，这些子屏幕将被嵌入（放置）在其中。
 
-screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
+screen game_menu(title, scroll=None, yinitial=0.0, spacing=0, content_xfill=False):
 
     $ _gm_title_fs = pref_fs(75, 56, 105)
     $ _gm_nav_fs = pref_fs(33, 25, 40)
@@ -1850,6 +1851,7 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
                                 vbox:
                                     spacing spacing
+                                    xfill content_xfill
 
                                     transclude
 
@@ -2793,29 +2795,29 @@ screen history():
     ## 避免预缓存此屏幕，因为它可能非常大。
     predict False
 
+    $ _hist_s = pref_ui_scale()
     $ _hist_name_fs = pref_fs(36, 27, 63)
     $ _hist_empty_fs = pref_fs(33, 25, 58)
-    $ _hist_gap = pref_fs(8, 6, 12)
+    $ _hist_gap = pref_fs(10, 8, 16)
+    $ _hist_card_gap = pref_fs(14, 10, 20)
+    $ _hist_card_w = min(1320, max(760, int(round(960 * _hist_s))))
+    $ _hist_pad_x = pref_fs(32, 24, 50)
+    $ _hist_pad_y = pref_fs(18, 14, 30)
 
-    use game_menu(_("前文"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
+    ## QA185：前文条目收进居中暗金卡片（细金边＋左金脊，与设置卡片/选项同一语言），
+    ## 行宽随字号档收放，避免长行横贯内容面板；空态使用同一张卡。
+    use game_menu(_("前文"), scroll="viewport", yinitial=1.0, spacing=_hist_card_gap, content_xfill=True):
 
         style_prefix "history"
 
         for h in _history_list:
 
-            window:
+            frame:
+                style "history_window"
+                xalign 0.5
+                xsize _hist_card_w
+                padding (_hist_pad_x, _hist_pad_y)
 
-                ## 2026-10-17 历史页布局重构（主人批准立项）：name 左栏 233 宽
-                ## 在 1.75 档 57px 名牌下换行竖排（可读瑕疵）→ 改 name 顶部横排、
-                ## text 全宽的 vbox 自动堆叠结构：
-                ##   · has fixed(yfit) → has vbox：name/text 纵向自然堆叠，
-                ##     条目高度由内容撑开（window 样式同步改 yminimum 保底，见下）
-                ##   · history_name/text 样式删左栏绝对定位（见样式块注释）
-                ##   · 正文字号钳制撤销：text 全宽 1340 后 1.75 档 23 字/行，
-                ##     自适应高度下容量充足，全档位字号统一（57px@1.75）
-                ## 2026-10-18 美化：name 与正文之间加 2px 半透明暗金细线
-                ##   （accent 色 #b8924a @52 透明度，暗金哥特语言；旁白条目无
-                ##   name 不加线），spacing 8 统一三段间距。
                 has vbox:
                     spacing _hist_gap
 
@@ -2831,16 +2833,27 @@ screen history():
                         if "color" in h.who_args:
                             text_color h.who_args["color"]
 
-                    add Solid("#b8924a52") ysize 2
+                    add Solid("#b8924a52") xsize (_hist_card_w - _hist_pad_x * 2) ysize 2
 
                 $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
                 text what:
                     substitute False
-                    size int(gui.text_size * preferences.text_size_scale)   # 2026-09-15 I-01: 历史正文随字号缩放（重构后全宽自适应，钳制撤销）
+                    size int(gui.text_size * preferences.text_size_scale)   # 2026-09-15 I-01: 历史正文随字号缩放（QA185 卡片内全宽自适应）
+                    color "#e6dcc8"
 
         if not _history_list:
-            label _("尚无对话历史记录。"):
-                text_size _hist_empty_fs
+
+            frame:
+                style "history_window"
+                xalign 0.5
+                xsize _hist_card_w
+                padding (_hist_pad_x, _hist_pad_y)
+
+                label _("尚无对话历史记录。"):
+                    xalign 0.5
+                    text_size _hist_empty_fs
+                    text_align 0.5
+                    text_color "#cdbfa0"
 
 
 ## 此代码决定了允许在历史记录屏幕上显示哪些标签。
@@ -2848,7 +2861,7 @@ screen history():
 define gui.history_allow_tags = { "alt", "noalt", "rt", "rb", "art" }
 
 
-style history_window is empty
+style history_window is frame
 
 style history_name is gui_label
 style history_name_text is gui_label_text
@@ -2858,31 +2871,19 @@ style history_label is gui_label
 style history_label_text is gui_label_text
 
 style history_window:
-    ## 2026-10-17 布局重构：ysize 固定 → yminimum 保底（内容 vbox 自适应撑开，
-    ## 长条目不再被 210/等比值夹死溢出）；left_padding 统一 name/text 左缘。
-    yminimum gui.history_height
-    left_padding 20
-    right_padding 20
-    top_padding 8
-    bottom_padding 8
+    ## QA185：历史条目暗金卡片壳（原 yminimum 210 与固定内边距随动态卡片撤除）。
+    background Frame("gui/button/choice_idle_background.png", Borders(6, 2, 6, 2), tile=False)
+    padding (32, 18, 32, 18)
 
 style history_name:
-    ## 2026-10-17 布局重构：原左栏定位（xpos 233/xanchor 1.0/xsize 233/
-    ## min_width 233）随 name 上移横排全部删除，vbox 内自然占顶行；
-    ## 57px 名牌不再受 233 宽竖排挤压。xsize 233 残留同步删除（横排行全宽）。
     xalign 0.0
     yalign 0.0
 
 style history_name_text:
-    ## 2026-10-17 布局重构：min_width 233 删除、textalign 右对齐改左对齐
-    ## （顶部横排行 name 自然靠左，与正文左缘对齐）。
     xalign 0.0
     textalign 0.0
 
 style history_text:
-    ## 2026-10-17 布局重构：原左栏定位（xpos 255/ypos 3/xsize 1110）删除，
-    ## vbox 全宽自适应（viewport 1380 − window padding 40 = 1340 可用）；
-    ## xsize/min_width 1110 同步删除（残留会重新夹死全宽）。
     xfill True
     textalign gui.history_text_xalign
     layout ("subtitle" if gui.history_text_xalign else "tex")
@@ -3079,20 +3080,24 @@ screen confirm(message, yes_action, no_action):
 
     $ _cf_s = slot_ui_scale()
     $ _cf_fs = slot_fs(33, 25, 48)
-    $ _cf_pad = slot_fs(60, 60, 90)
-    $ _cf_gap = slot_fs(45, 32, 64)
-    $ _cf_btn_gap = slot_fs(150, 100, 200)
-    $ _cf_text_w = int(round(1000 * min(1.0, _cf_s)))
+    $ _cf_panel_w = min(1180, max(680, int(round(860 * _cf_s))))
+    $ _cf_pad_x = slot_fs(64, 48, 96)
+    $ _cf_pad_y = slot_fs(52, 40, 78)
+    $ _cf_gap = slot_fs(42, 32, 64)
+    $ _cf_btn_gap = slot_fs(80, 56, 120)
+    $ _cf_btn_w = slot_fs(230, 190, 300)
+    $ _cf_btn_h = int(round(_cf_fs * 2.0))
+    $ _cf_text_w = _cf_panel_w - _cf_pad_x * 2
 
     add "gui/overlay/confirm.png"
 
     frame:
 
-        padding (_cf_pad, _cf_pad)
+        xsize _cf_panel_w
+        padding (_cf_pad_x, _cf_pad_y)
 
         vbox:
-            xalign .5
-            yalign .5
+            xfill True
             spacing _cf_gap
 
             label _(message):
@@ -3107,10 +3112,14 @@ screen confirm(message, yes_action, no_action):
 
                 textbutton _("确定"):
                     action yes_action
+                    xsize _cf_btn_w
+                    ysize _cf_btn_h
                     text_size _cf_fs
 
                 textbutton _("取消"):
                     action no_action
+                    xsize _cf_btn_w
+                    ysize _cf_btn_h
                     text_size _cf_fs
 
     ## 右键点击退出并答复 no（取消）。
@@ -3124,61 +3133,84 @@ screen slot_context_menu(slot, page):
 
     style_prefix "slot_context"
 
-    $ _ctx_btn_fs = slot_fs(33, 25, 44)
-    $ _ctx_btn_w = slot_fs(160, 120, 240)
-    $ _ctx_btn_h = int(round(_ctx_btn_fs * 1.45))
-    $ _ctx_pad_x = slot_fs(12, 9, 18)
-    $ _ctx_pad_y = slot_fs(8, 6, 12)
-    $ _ctx_gap = slot_fs(4, 3, 6)
+    $ _ctx_fs = slot_fs(31, 24, 46)
+    $ _ctx_title_fs = slot_fs(24, 19, 36)
+    $ _ctx_btn_w = slot_fs(420, 320, 520)
+    $ _ctx_btn_h = int(round(_ctx_fs * 1.85))
+    $ _ctx_pad_x = slot_fs(54, 42, 78)
+    $ _ctx_pad_y = slot_fs(44, 34, 64)
+    $ _ctx_gap = slot_fs(16, 12, 22)
+    $ _ctx_panel_w = _ctx_btn_w + _ctx_pad_x * 2
+
+    ## QA185：右键存档菜单从灰色方框改为暗金面板（同款细金边＋金色标题＋卡片按钮），
+    ## 背后压暗，避免与存档槽文字互相干扰。
+    add "gui/overlay/confirm.png"
 
     frame:
         xalign 0.5
         yalign 0.5
-        background "#1a1a1aee"
+        xsize _ctx_panel_w
         padding (_ctx_pad_x, _ctx_pad_y)
 
         vbox:
+            xfill True
             spacing _ctx_gap
+
+            text _("存档操作"):
+                xalign 0.5
+                font gui.nameplate_font
+                size _ctx_title_fs
+                color "#d8b878"
+
+            add Solid("#b8924a52") xsize _ctx_btn_w ysize 1 xalign 0.5
 
             textbutton _("删除存档"):
                 style "slot_context_btn"
                 xsize _ctx_btn_w
                 ysize _ctx_btn_h
-                text_size _ctx_btn_fs
+                text_size _ctx_fs
                 action [Hide("slot_context_menu"), _yyza_confirm_slot_delete(page, slot)]
 
             textbutton _("关闭"):
                 style "slot_context_btn"
                 xsize _ctx_btn_w
                 ysize _ctx_btn_h
-                text_size _ctx_btn_fs
+                text_size _ctx_fs
                 action Hide("slot_context_menu")
 
     key "game_menu" action Hide("slot_context_menu")
 
 
 style slot_context_frame is gui_frame
+style slot_context_btn is system_action_button
+style slot_context_btn_text is system_action_button_text
 style slot_context_frame:
-    background "#1a1a1aee"
-    padding (12, 8)
+    background Frame("gui/frame.png", gui.confirm_frame_borders, tile=gui.frame_tile)
+    padding (54, 44)
 
-style slot_context_btn is gui_button
-style slot_context_btn_text is gui_button_text
-style slot_context_btn:
-    xsize 160
-    ysize 36
-style slot_context_btn_text:
-    color "#e0c4a0"
-    hover_color "#ffcc88"
-    selected_color "#e0c4a0"
-    selected_hover_color "#ffcc88"
 
+style system_action_button is gui_button
+style system_action_button_text is gui_button_text
+
+style system_action_button:
+    background Frame("gui/button/choice_idle_background.png", Borders(6, 2, 6, 2), tile=False)
+    hover_background Frame("gui/button/choice_hover_background.png", Borders(6, 2, 6, 2), tile=False)
+    selected_background Frame("gui/button/choice_hover_background.png", Borders(6, 2, 6, 2), tile=False)
+    hover_xoffset 0
+
+style system_action_button_text:
+    font gui.interface_text_font
+    idle_color "#e6dcc8"
+    hover_color "#f3e2bc"
+    selected_color "#f3e2bc"
+    xalign 0.5
+    text_align 0.5
 
 style confirm_frame is gui_frame
 style confirm_prompt is gui_prompt
 style confirm_prompt_text is gui_prompt_text
-style confirm_button is gui_medium_button
-style confirm_button_text is gui_medium_button_text
+style confirm_button is system_action_button
+style confirm_button_text is system_action_button_text
 
 style confirm_frame:
     background Frame([ "gui/confirm_frame.png", "gui/frame.png"], gui.confirm_frame_borders, tile=gui.frame_tile)
@@ -3189,12 +3221,14 @@ style confirm_frame:
 style confirm_prompt_text:
     textalign 0.5
     layout "subtitle"
+    color "#e6dcc8"
 
 style confirm_button:
-    properties gui.button_properties("confirm_button")
+    xsize 230
+    ysize 66
 
 style confirm_button_text:
-    properties gui.text_properties("confirm_button")
+    size 33
 
 
 ## 快进指示屏幕 ######################################################################
@@ -3255,15 +3289,21 @@ screen notify(message):
     zorder 100
     style_prefix "notify"
 
-    $ _nt_fs = pref_fs(24, 18, 42)
-    $ _nt_l = pref_fs(24, 18, 36)
-    $ _nt_t = pref_fs(8, 6, 12)
-    $ _nt_r = pref_fs(60, 45, 72)
-    $ _nt_b = pref_fs(8, 6, 12)
+    $ _nt_s = pref_ui_scale()
+    $ _nt_fs = pref_fs(24, 18, 40)
+    $ _nt_pad_x = pref_fs(38, 28, 60)
+    $ _nt_pad_y = pref_fs(14, 11, 22)
+    $ _nt_text_w = min(1320, max(760, int(round(1040 * _nt_s))))
 
+    ## QA185：通知改为顶部居中的暗金卡片（同存档槽金边壳），不再压在左上菜单标题上。
     frame at notify_appear:
-        padding (_nt_l, _nt_t, _nt_r, _nt_b)
-        text "[message!tq]" size _nt_fs
+        xalign 0.5
+        padding (_nt_pad_x, _nt_pad_y)
+        text "[message!tq]":
+            size _nt_fs
+            color "#e6dcc8"
+            text_align 0.5
+            xmaximum _nt_text_w
 
     timer 3.25 action Hide('notify')
 
@@ -3281,9 +3321,8 @@ style notify_text is gui_text
 
 style notify_frame:
     ypos gui.notify_ypos
-
-    background Frame("gui/notify.png", gui.notify_frame_borders, tile=gui.frame_tile)
-    padding gui.notify_frame_borders.padding
+    background Frame("gui/button/slot_idle_background.png", Borders(24, 24, 24, 24), tile=False)
+    padding (38, 14)
 
 style notify_text:
     properties gui.text_properties("notify")
