@@ -1268,33 +1268,48 @@ screen timeline_screen():
     modal True
     # QA106：ESC 等同「合上手帐」（call screen 调用，原 modal 屏无键盘出口）。
     key "K_ESCAPE" action Return()
+    # QA180：外壳字号/尺寸随设置档位缩放；1.0 档也改成有界居中卡片，消除标题与角花相叠。
+    $ _tl_sc = pref_ui_scale()
+    $ _tl_t = max(0.0, min(1.0, (_tl_sc - 1.0) / 0.75))
+    $ _tl_w = int(round(1080 + 200 * _tl_t))
+    $ _tl_h = int(round(860 + 120 * _tl_t))
+    $ _tl_px = int(round(92 + 48 * _tl_t))
+    $ _tl_gap = int(round(14 + 8 * _tl_t))
+    $ _tl_null = int(round(10 + 4 * _tl_t))
+    $ _tl_orn = int(round(70 + 18 * _tl_t))
+    $ _tl_inner_w = _tl_w - 2 * _tl_px
+    $ _tl_vp_h = 600 if _tl_sc <= 1.0 else int(round(600 - 60 * _tl_t))
+    $ _tl_fs_title = pref_fs(28, 21, 49)
+    $ _tl_fs_btn = pref_fs(33, 25, 58)
     add Solid("#060504cc")
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 900
+        xsize _tl_w
+        ysize _tl_h
         background "#121009e8"
         vbox:
-            spacing 14
-            xoffset 30
-            yoffset 26
-            xsize 840
-            text "手帐 · 时间轴" size 28
+            spacing _tl_gap
+            xoffset _tl_px
+            yalign 0.5
+            xsize _tl_inner_w
+            text "手帐 · 时间轴" size _tl_fs_title
             viewport:
                 xfill True
-                ysize 600
+                ysize _tl_vp_h
                 scrollbars "vertical"
                 mousewheel True
                 draggable True
                 use notebook_timeline()  # 真正的时间轴实现（原写 timeline_screen 会自引用 → 无限递归）
-            null height 10
-            textbutton "合上手帐" action Return()
+            null height _tl_null
+            textbutton "合上手帐" action Return():
+                text_size _tl_fs_btn
 
         # 四角哥特角花（公共领域纹样，染金 #b8924a，2026-09-13；声明在 vbox 后绘制最上层）
-        add "images/ui/ui_orn_corner_ul.png" xalign 0.0 yalign 0.0 size (70, 70)
-        add "images/ui/ui_orn_corner_ur.png" xalign 1.0 yalign 0.0 size (70, 70)
-        add "images/ui/ui_orn_corner_dl.png" xalign 0.0 yalign 1.0 size (70, 70)
-        add "images/ui/ui_orn_corner_dr.png" xalign 1.0 yalign 1.0 size (70, 70)
+        add "images/ui/ui_orn_corner_ul.png" xalign 0.0 yalign 0.0 size (_tl_orn, _tl_orn)
+        add "images/ui/ui_orn_corner_ur.png" xalign 1.0 yalign 0.0 size (_tl_orn, _tl_orn)
+        add "images/ui/ui_orn_corner_dl.png" xalign 0.0 yalign 1.0 size (_tl_orn, _tl_orn)
+        add "images/ui/ui_orn_corner_dr.png" xalign 1.0 yalign 1.0 size (_tl_orn, _tl_orn)
 
 
 ## ===========================================================================
