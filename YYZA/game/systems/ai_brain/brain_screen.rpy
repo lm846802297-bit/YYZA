@@ -52,6 +52,28 @@ screen ai_chat_screen(char):
     tag menu
     zorder 500
 
+    # QA175：字号随系统字号档缩放；>1.0 时顶栏改上下排、历史区下移并扩栏位，防大字重叠。
+    $ _ab_sc = pref_ui_scale()
+    $ _ab_t = min(1.0, max(0.0, (_ab_sc - 1.0) / 0.75))
+    $ _ab_fs_name = pref_fs(26, 20, 46)
+    $ _ab_fs_title = pref_fs(24, 18, 42)
+    $ _ab_fs_wait = pref_fs(22, 17, 39)
+    $ _ab_fs_idle = pref_fs(20, 15, 35)
+    $ _ab_fs_api = pref_fs(22, 16, 38)
+    $ _ab_fs_role = pref_fs(20, 15, 35)
+    $ _ab_fs_msg = pref_fs(21, 16, 37)
+    $ _ab_fs_tag = pref_fs(16, 12, 28)
+    $ _ab_fs_input = pref_fs(24, 18, 42)
+    $ _ab_fs_btn = pref_fs(22, 16, 38)
+    $ _ab_label_w = 126 if _ab_sc <= 1.0 else int(round(126 + 92 * _ab_t))
+    $ _ab_msg_w = 886 if _ab_sc <= 1.0 else int(round(886 - 92 * _ab_t))
+    $ _ab_hist_y = 100 if _ab_sc <= 1.0 else int(round(100 + 72 * _ab_t))
+    $ _ab_hist_h = 760 if _ab_sc <= 1.0 else int(round(760 - 72 * _ab_t))
+    $ _ab_name_y = 1010 if _ab_sc <= 1.0 else int(round(1010 - 20 * _ab_t))
+    $ _ab_input_w = 830 if _ab_sc <= 1.0 else int(round(830 - 60 * _ab_t))
+    $ _ab_btn_w = 90 if _ab_sc <= 1.0 else int(round(90 + 30 * _ab_t))
+    $ _ab_btn_h = 56 if _ab_sc <= 1.0 else int(round(56 + 26 * _ab_t))
+
     # QA113：ESC 等同「离开」，正常关闭会话。
     key "K_ESCAPE" action Return()
 
@@ -67,12 +89,12 @@ screen ai_chat_screen(char):
     # 立绘名牌（左下）
     frame:
         xpos 24
-        ypos 1010
+        ypos _ab_name_y
         padding (16, 6)
         background Solid("#20202ADD")
         text ai_display_name(char):
             color ai_who_color(char)
-            size 26
+            size _ab_fs_name
 
     # ── 顶部：标题条 ──
     frame:
@@ -81,34 +103,59 @@ screen ai_chat_screen(char):
         xsize 1060
         padding (20, 10)
         background Solid("#1C1C24EE")
-        hbox:
-            spacing 12
-            text "与「" + ai_display_name(char) + "」对话":
-                color "#F0F0F0"
-                size 24
-            if _AIRuntime.pending.get(char, False):
-                text "思考中……":
-                    color "#8AB8D8"
-                    size 22
-                    yalign 0.5
-            else:
-                text "可以自由提问":
-                    color "#8890A0"
-                    size 20
-                    yalign 0.5
+        if _ab_sc > 1.0:
+            vbox:
+                spacing 4
+                text "与「" + ai_display_name(char) + "」对话":
+                    color "#F0F0F0"
+                    size _ab_fs_title
+                if _AIRuntime.pending.get(char, False):
+                    text "思考中……":
+                        color "#8AB8D8"
+                        size _ab_fs_wait
+                else:
+                    text "可以自由提问":
+                        color "#8890A0"
+                        size _ab_fs_idle
+        else:
+            hbox:
+                spacing 12
+                text "与「" + ai_display_name(char) + "」对话":
+                    color "#F0F0F0"
+                    size _ab_fs_title
+                if _AIRuntime.pending.get(char, False):
+                    text "思考中……":
+                        color "#8AB8D8"
+                        size _ab_fs_wait
+                        yalign 0.5
+                else:
+                    text "可以自由提问":
+                        color "#8890A0"
+                        size _ab_fs_idle
+                        yalign 0.5
 
-    textbutton ("API 设置（已填写）" if _AIRuntime.api_key else "API 设置（预设对话）"):
-        xpos 1550
-        ypos 46
-        style "ai_style_button"
-        action [Function(ai_discard_key_draft), Show("ai_api_key_settings")]
+    if _ab_sc <= 1.0:
+        textbutton ("API 设置（已填写）" if _AIRuntime.api_key else "API 设置（预设对话）"):
+            xpos 1550
+            ypos 46
+            style "ai_style_button"
+            text_size _ab_fs_api
+            action [Function(ai_discard_key_draft), Show("ai_api_key_settings")]
+    else:
+        textbutton ("API 设置（已填写）" if _AIRuntime.api_key else "API 设置（预设对话）"):
+            xpos 1840
+            xanchor 1.0
+            ypos 46
+            style "ai_style_button"
+            text_size _ab_fs_api
+            action [Function(ai_discard_key_draft), Show("ai_api_key_settings")]
 
     # ── 中部：对话历史（viewport 滚动）──
     frame:
         xpos 780
-        ypos 100
+        ypos _ab_hist_y
         xsize 1060
-        ysize 760
+        ysize _ab_hist_h
         background Solid("#15151CEE")
         viewport id "ai_vp":
             yadjustment _ab_vadj
@@ -123,34 +170,34 @@ screen ai_chat_screen(char):
                         if msg.get("role") == "user":
                             text ai_esc("香月"):
                                 color "#CCCCCC"
-                                size 20
-                                xsize 126
+                                size _ab_fs_role
+                                xsize _ab_label_w
                             text ai_esc(msg.get("text", "")):
                                 color "#E8E8E8"
-                                size 21
-                                xsize 886
+                                size _ab_fs_msg
+                                xsize _ab_msg_w
                         else:
                             text ai_esc(ai_display_name(char)):
                                 color ai_who_color(char)
-                                size 20
-                                xsize 126
+                                size _ab_fs_role
+                                xsize _ab_label_w
                             hbox:
-                                xsize 886
+                                xsize _ab_msg_w
                                 spacing 4
                                 # D6 · C4：layer 模式指示器（回读变义）
                                 if msg.get("layer_mode") == "inner":
                                     text "·内层":
                                         color "#8B2635"
-                                        size 16
+                                        size _ab_fs_tag
                                         yalign 0.5
                                 elif msg.get("layer_mode") == "surface":
                                     text "·表层":
                                         color "#8890A0"
-                                        size 16
+                                        size _ab_fs_tag
                                         yalign 0.5
                                 text ai_esc(msg.get("text", "")):
                                     color "#F5F5F0"
-                                    size 21
+                                    size _ab_fs_msg
 
     # ── 底部：输入区 ──
     frame:
@@ -165,18 +212,20 @@ screen ai_chat_screen(char):
             ypos 40
             input id "chat_input":
                 value VariableInputValue("ai_input_buffer")
-                xsize 830
+                xsize _ab_input_w
                 length 80
-                size 24
+                size _ab_fs_input
                 color "#FFFFFF"
             textbutton "发送" action [Function(ai_submit_ui, char), Function(ai_try_focus)]:
-                xsize 90
-                ysize 56
+                xsize _ab_btn_w
+                ysize _ab_btn_h
                 style "ai_style_button"
+                text_size _ab_fs_btn
             textbutton "离开" action Return():
-                xsize 90
-                ysize 56
+                xsize _ab_btn_w
+                ysize _ab_btn_h
                 style "ai_style_button"
+                text_size _ab_fs_btn
 
     # Enter 提交（input 焦点内；8.5.3 无 input_enter_says 键名，实测报错）
     key "K_RETURN" action Function(ai_submit_ui, char)
@@ -193,6 +242,18 @@ screen ai_api_key_settings():
     modal True
     zorder 510
 
+    $ _ak_sc = pref_ui_scale()
+    $ _ak_t = min(1.0, max(0.0, (_ak_sc - 1.0) / 0.75))
+    $ _ak_fs_title = pref_fs(32, 24, 56)
+    $ _ak_fs_desc1 = pref_fs(23, 17, 40)
+    $ _ak_fs_desc2 = pref_fs(21, 16, 37)
+    $ _ak_fs_input = pref_fs(22, 16, 38)
+    $ _ak_fs_btn = pref_fs(22, 16, 38)
+    $ _ak_w = 850 if _ak_sc <= 1.0 else int(round(850 + 400 * _ak_t))
+    $ _ak_pad_x = 34 if _ak_sc <= 1.0 else int(round(34 + 18 * _ak_t))
+    $ _ak_text_w = 770 if _ak_sc <= 1.0 else (_ak_w - 2 * _ak_pad_x)
+    $ _ak_input_w = 740 if _ak_sc <= 1.0 else (_ak_text_w - 24)
+
     on "hide" action Function(ai_discard_key_draft)
     key "game_menu" action Hide("ai_api_key_settings")
     key "rollback" action NullAction()
@@ -201,14 +262,14 @@ screen ai_api_key_settings():
     add Solid("#00000099")
     frame:
         align (0.5, 0.5)
-        xsize 850
-        padding (34, 30)
+        xsize _ak_w
+        padding (_ak_pad_x, 30)
         background Solid("#1C1C24")
         vbox:
             spacing 16
-            text "在线对话 · Agnes AI" size 32 color "#F5F5F0"
-            text "填入你自己的 Agnes AI（中国站）API 密钥。只在本次运行中保留，不写入存档。未填写时使用预设对话。" size 23 color "#E8E8E8" xsize 770
-            text "在线模式会把相关对话内容发给 Agnes AI，并使用你的账号额度。" size 21 color "#C5D4E3" xsize 770
+            text "在线对话 · Agnes AI" size _ak_fs_title color "#F5F5F0"
+            text "填入你自己的 Agnes AI（中国站）API 密钥。只在本次运行中保留，不写入存档。未填写时使用预设对话。" size _ak_fs_desc1 color "#E8E8E8" xsize _ak_text_w
+            text "在线模式会把相关对话内容发给 Agnes AI，并使用你的账号额度。" size _ak_fs_desc2 color "#C5D4E3" xsize _ak_text_w
             frame:
                 xfill True
                 background Solid("#30303C")
@@ -218,14 +279,14 @@ screen ai_api_key_settings():
                     length 256
                     copypaste True
                     action Function(ai_accept_key_draft)
-                    xsize 740
-                    size 22
+                    xsize _ak_input_w
+                    size _ak_fs_input
                     color "#FFFFFF"
             hbox:
                 spacing 20
-                textbutton "本次启用" action Function(ai_accept_key_draft) style "ai_style_button"
-                textbutton "清除并离线" action [Function(ai_clear_api_key), Hide("ai_api_key_settings")] style "ai_style_button"
-                textbutton "取消" action Hide("ai_api_key_settings") style "ai_style_button"
+                textbutton "本次启用" action Function(ai_accept_key_draft) style "ai_style_button" text_size _ak_fs_btn
+                textbutton "清除并离线" action [Function(ai_clear_api_key), Hide("ai_api_key_settings")] style "ai_style_button" text_size _ak_fs_btn
+                textbutton "取消" action Hide("ai_api_key_settings") style "ai_style_button" text_size _ak_fs_btn
 
 # ────────────────────────────────────────────────────────────────────────
 # 样式与变换

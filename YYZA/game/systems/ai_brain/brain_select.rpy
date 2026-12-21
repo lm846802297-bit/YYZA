@@ -15,6 +15,10 @@ screen ai_character_select():
     tag menu
     zorder 500
 
+    $ _acs_fs_title = pref_fs(28, 21, 49)
+    $ _acs_fs_name = pref_fs(20, 15, 35)
+    $ _acs_fs_btn = pref_fs(22, 16, 38)
+
     # QA113：ESC 等同「取消，继续搜查」。
     key "K_ESCAPE" action Return(None)
 
@@ -24,7 +28,7 @@ screen ai_character_select():
     # 标题
     text "和谁谈谈？" at select_title_pos:
         color "#F0F0F0"
-        size 28
+        size _acs_fs_title
 
     # 角色立绘区域（横向排列，居中）
     hbox:
@@ -55,15 +59,17 @@ screen ai_character_select():
                         text display_name:
                             xalign 0.5
                             color who_color
-                            size 20
+                            size _acs_fs_name
                         textbutton "谈话" action Return(char_id):
                             xalign 0.5
                             style "ai_style_button"
+                            text_size _acs_fs_btn
 
     # 退出按钮
     textbutton "取消，继续搜查" action Return(None):
         at select_cancel_pos
         style "ai_style_button"
+        text_size _acs_fs_btn
 
 transform select_title_pos:
     xalign 0.5
