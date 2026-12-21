@@ -24,18 +24,31 @@ screen meta_chat_room_screen():
     key "game_menu" action Hide("meta_chat_room_screen")
     add Solid("#1a1a1a", xysize=(config.screen_width, config.screen_height))
 
+    $ _mc_sc = pref_ui_scale()
+    $ _mc_t = max(0.0, min((_mc_sc - 1.0) / 0.75, 1.0))
+    $ _mc_fs_title = pref_fs(26, 20, 44)
+    $ _mc_fs_speaker = pref_fs(17, 13, 30)
+    $ _mc_fs_body = pref_fs(18, 14, 32)
+    $ _mc_fs_close = pref_fs(14, 11, 26)
+    $ _mc_y_title = 0.05 if _mc_sc <= 1.0 else 0.035
+    $ _mc_y_line = 0.085 if _mc_sc <= 1.0 else 0.088
+    $ _mc_rule = 350 if _mc_sc <= 1.0 else int(round(350 + 120 * _mc_t))
+    $ _mc_fw = 850 if _mc_sc <= 1.0 else int(round(850 + 390 * _mc_t))
+    $ _mc_pad = 25 if _mc_sc <= 1.0 else int(round(25 + 15 * _mc_t))
+    $ _mc_sp = 18 if _mc_sc <= 1.0 else int(round(18 + 8 * _mc_t))
+
     text "对话室 · 当面说破":
-        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
-    add "#b8924a" xalign 0.5 yalign 0.085 xsize 350 ysize 1
+        xalign 0.5 yalign _mc_y_title size _mc_fs_title color "#cdbfa0" bold True
+    add "#b8924a" xalign 0.5 yalign _mc_y_line xsize _mc_rule ysize 1
     frame:
-        xalign 0.5 yalign 0.4 xsize 850 background "#2a2520" padding (25, 25, 25, 25)
+        xalign 0.5 yalign 0.4 xsize _mc_fw background "#2a2520" padding (_mc_pad, _mc_pad, _mc_pad, _mc_pad)
         vbox:
-            spacing 18
+            spacing _mc_sp
             for dialogue in meta_chat_review_lines():
                 text dialogue["from"] + "：":
-                    size 17 color "#b8924a" bold True
+                    size _mc_fs_speaker color "#b8924a" bold True
                 text dialogue["text"]:
-                    size 18 color "#f3e2bc"
+                    size _mc_fs_body color "#f3e2bc"
 
     textbutton "关闭":
-        action Hide("meta_chat_room_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+        action Hide("meta_chat_room_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size _mc_fs_close

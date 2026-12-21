@@ -104,70 +104,86 @@ screen view_mode_switcher():
 
     add Solid("#000000cc")
 
+    $ _vm_sc = pref_ui_scale()
+    $ _vm_t = max(0.0, min((_vm_sc - 1.0) / 0.75, 1.0))
+    $ _vm_fs_title = pref_fs(26, 20, 44)
+    $ _vm_fs_sub = pref_fs(16, 12, 28)
+    $ _vm_fs_btn = pref_fs(18, 14, 30)
+    $ _vm_fs_close = pref_fs(14, 11, 26)
+    $ _vm_fw = 600 if _vm_sc <= 1.0 else int(round(600 + 300 * _vm_t))
+    $ _vm_fh = 400 if _vm_sc <= 1.0 else int(round(400 + 280 * _vm_t))
+    $ _vm_pad = 30 if _vm_sc <= 1.0 else int(round(30 + 16 * _vm_t))
+    $ _vm_rule = 250 if _vm_sc <= 1.0 else int(round(250 + 110 * _vm_t))
+    $ _vm_n1 = 20 if _vm_sc <= 1.0 else int(round(20 + 12 * _vm_t))
+    $ _vm_n2 = 30 if _vm_sc <= 1.0 else int(round(30 + 16 * _vm_t))
+    $ _vm_bw = 400 if _vm_sc <= 1.0 else int(round(400 + 160 * _vm_t))
+    $ _vm_bh = 60 if _vm_sc <= 1.0 else int(round(60 + 30 * _vm_t))
+    $ _vm_sp = 15 if _vm_sc <= 1.0 else int(round(15 + 9 * _vm_t))
+
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 600
-        ysize 400
+        xsize _vm_fw
+        ysize _vm_fh
         background "#1a1a1a"
-        padding (30, 30, 30, 30)
+        padding (_vm_pad, _vm_pad, _vm_pad, _vm_pad)
 
         has vbox
         text "—— 同一个现场，换个眼光再看 ——":
             xalign 0.5
-            size 26
+            size _vm_fs_title
             color "#cdbfa0"
             bold True
 
-        add "#b8924a" xalign 0.5 yalign 0.15 xsize 250 ysize 1
+        add "#b8924a" xalign 0.5 yalign 0.15 xsize _vm_rule ysize 1
 
-        null height 20
+        null height _vm_n1
 
         text "同一件事，你可以只看表面，也可以往深里再想一层。":
             xalign 0.5
-            size 16
+            size _vm_fs_sub
             color "#888"
 
-        null height 30
+        null height _vm_n2
 
         vbox:
-            spacing 15
+            spacing _vm_sp
             xalign 0.5
 
             button:
                 action [Function(set_view_mode, "scientific"), Hide("view_mode_switcher")]
-                xsize 400
-                ysize 60
+                xsize _vm_bw
+                ysize _vm_bh
                 background "#2a2520"
                 hover_background "#3a3530"
 
                 text "只看表面":
-                    size 18 color "#cdbfa0" xalign 0.5
+                    size _vm_fs_btn color "#cdbfa0" xalign 0.5
 
             if _dual_active_week() >= 2:
                 button:
                     action [Function(set_view_mode, "occult"), Hide("view_mode_switcher")]
-                    xsize 400
-                    ysize 60
+                    xsize _vm_bw
+                    ysize _vm_bh
                     background "#2a2520"
                     hover_background "#3a3530"
 
                     text "换个眼光":
-                        size 18 color "#cdbfa0" xalign 0.5
+                        size _vm_fs_btn color "#cdbfa0" xalign 0.5
 
             if dual_complete_available():
                 button:
                     action [Function(set_view_mode, "complete"), Hide("view_mode_switcher")]
-                    xsize 400
-                    ysize 60
+                    xsize _vm_bw
+                    ysize _vm_bh
                     background "#2a2520"
                     hover_background "#3a3530"
 
                     text "再想深一层":
-                        size 18 color "#cdbfa0" xalign 0.5
+                        size _vm_fs_btn color "#cdbfa0" xalign 0.5
 
         textbutton "关闭":
             action Hide("view_mode_switcher")
             xalign 0.5
             text_color "#888"
-            text_size 14
+            text_size _vm_fs_close

@@ -22,32 +22,54 @@ screen false_clue_marker_screen():
     key "game_menu" action Hide("false_clue_marker_screen")
     add Solid("#1a1a1a")
 
+    $ _fc_sc = pref_ui_scale()
+    $ _fc_t = max(0.0, min((_fc_sc - 1.0) / 0.75, 1.0))
+    $ _fc_fs_title = pref_fs(26, 20, 44)
+    $ _fc_fs_sub = pref_fs(14, 11, 26)
+    $ _fc_fs_head = pref_fs(18, 14, 32)
+    $ _fc_fs_clue = pref_fs(16, 12, 30)
+    $ _fc_fs_reason = pref_fs(13, 10, 24)
+    $ _fc_fs_quote = pref_fs(14, 11, 26)
+    $ _fc_fs_close = pref_fs(14, 11, 26)
+    $ _fc_y_title = 0.05 if _fc_sc <= 1.0 else 0.035
+    $ _fc_y_line = 0.085 if _fc_sc <= 1.0 else 0.088
+    $ _fc_y_sub = 0.115 if _fc_sc <= 1.0 else 0.112
+    $ _fc_y_frame = 0.2 if _fc_sc <= 1.0 else 0.5
+    $ _fc_rule_w = 350 if _fc_sc <= 1.0 else int(round(350 + 120 * _fc_t))
+    $ _fc_fw = 850 if _fc_sc <= 1.0 else int(round(850 + 390 * _fc_t))
+    $ _fc_fh = 650 if _fc_sc <= 1.0 else int(round(650 + 110 * _fc_t))
+    $ _fc_pad = 25 if _fc_sc <= 1.0 else int(round(25 + 15 * _fc_t))
+    $ _fc_null = 20 if _fc_sc <= 1.0 else int(round(20 + 10 * _fc_t))
+    $ _fc_sp = 15 if _fc_sc <= 1.0 else int(round(15 + 9 * _fc_t))
+    $ _fc_cpad = 15 if _fc_sc <= 1.0 else int(round(15 + 9 * _fc_t))
+    $ _fc_csp = 5 if _fc_sc <= 1.0 else int(round(5 + 5 * _fc_t))
+
     text "—— 被推翻的说法 ——":
-        xalign 0.5 yalign 0.05 size 26 color "#cdbfa0" bold True
-    add "#b8924a" xalign 0.5 yalign 0.085 xsize 350 ysize 1
+        xalign 0.5 yalign _fc_y_title size _fc_fs_title color "#cdbfa0" bold True
+    add "#b8924a" xalign 0.5 yalign _fc_y_line xsize _fc_rule_w ysize 1
     text "有些「真相」，是从一个错的前提推出来的。记下来，别再回头信它。":
-        xalign 0.5 yalign 0.115 size 14 color "#888"
+        xalign 0.5 yalign _fc_y_sub size _fc_fs_sub color "#888"
 
     # 假线索列表
     frame:
-        xalign 0.5 yalign 0.2 xsize 850 ysize 650 background "#2a2520" padding (25, 25, 25, 25)
+        xalign 0.5 yalign _fc_y_frame xsize _fc_fw ysize _fc_fh background "#2a2520" padding (_fc_pad, _fc_pad, _fc_pad, _fc_pad)
         has vbox
         text "被推翻的说法：":
-            size 18 color "#cdbfa0" bold True
-        null height 20
-        vbox spacing 15:
+            size _fc_fs_head color "#cdbfa0" bold True
+        null height _fc_null
+        vbox spacing _fc_sp:
             for clue in (FALSE_CLUES if false_clue_review_ready() else []):
                 frame:
-                    xfill True background "#3a3530" padding (15, 15, 15, 15)
-                    vbox spacing 5:
+                    xfill True background "#3a3530" padding (_fc_cpad, _fc_cpad, _fc_cpad, _fc_cpad)
+                    vbox spacing _fc_csp:
                         text clue["text"]:
-                            size 16 color "#ff8a8a" bold True
+                            size _fc_fs_clue color "#ff8a8a" bold True
                         text clue["reason"]:
-                            size 13 color "#aaa"
+                            size _fc_fs_reason color "#aaa"
 
-        null height 20
+        null height _fc_null
         text "推理得越漂亮，前提要是错了，就错得越离谱。":
-            size 14 color "#b8924a" xalign 0.5
+            size _fc_fs_quote color "#b8924a" xalign 0.5
 
     textbutton "关闭":
-        action Hide("false_clue_marker_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size 14
+        action Hide("false_clue_marker_screen") xalign 0.5 yalign 0.94 text_color "#888" text_size _fc_fs_close
