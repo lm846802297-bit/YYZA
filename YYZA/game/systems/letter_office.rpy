@@ -27,60 +27,74 @@ screen letter_office_screen(story=False):
     zorder 251
     $ _exit = Return() if story else Hide("letter_office_screen")
     $ _entries = letter_office_entries()
+    $ _lo_t = max(0.0, min(1.0, (pref_ui_scale() - 1.0) / 0.75))
+    $ _lo_w = int(round(760 + 360 * _lo_t))
+    $ _lo_px = int(round(36 + 18 * _lo_t))
+    $ _lo_py = int(round(28 + 16 * _lo_t))
+    $ _lo_gap = int(round(16 + 10 * _lo_t))
+    $ _lo_inner_w = _lo_w - 2 * _lo_px
+    $ _lo_btn_px = int(round(16 + 8 * _lo_t))
+    $ _lo_btn_py = int(round(12 + 6 * _lo_t))
     key "game_menu" action _exit
     add Solid("#100e0bf7")
 
     frame:
         align (0.5, 0.5)
-        xsize 760
+        xsize _lo_w
         background "#211c16"
-        padding (36, 28, 36, 28)
+        padding (_lo_px, _lo_py, _lo_px, _lo_py)
 
         vbox:
-            spacing 16
-            text "侦探信箱" size 30 color "#dfd0ae" bold True
-            add Solid("#8b7355") xsize 688 ysize 1
+            spacing _lo_gap
+            text "侦探信箱" size pref_fs(30, 23, 52) color "#dfd0ae" bold True
+            add Solid("#8b7355") xsize _lo_inner_w ysize 1
             for _cid, _title, _paragraphs in _entries:
                 textbutton _title:
                     id ('letter_entry_' + _cid)
                     action ShowTransient("letter_conversation_screen", cid=_cid, _zorder=252)
                     xfill True
-                    padding (16, 12, 16, 12)
+                    padding (_lo_btn_px, _lo_btn_py, _lo_btn_px, _lo_btn_py)
                     background "#332b21"
                     hover_background "#493b29"
                     text_color "#dfd0ae"
-                    text_size 21
+                    text_size pref_fs(21, 16, 37)
             if has("H24") and has("H25") and has("H26"):
-                text "手帐记着：两封信几乎同时送到。" size 18 color "#b9a482" id "letter_coincidence"
+                text "手帐记着：两封信几乎同时送到。" size pref_fs(18, 14, 32) color "#b9a482" id "letter_coincidence"
             textbutton "收起信件":
                 action _exit
                 xalign 1.0
                 text_color "#cdbfa0"
-                text_size 19
+                text_size pref_fs(19, 14, 34)
 
 screen letter_conversation_screen(cid):
     modal True
     zorder 252
     $ _entry = next((item for item in letter_office_entries() if item[0] == cid), None)
+    $ _lc_t = max(0.0, min(1.0, (pref_ui_scale() - 1.0) / 0.75))
+    $ _lc_w = int(round(780 + 380 * _lc_t))
+    $ _lc_px = int(round(40 + 20 * _lc_t))
+    $ _lc_py = int(round(32 + 16 * _lc_t))
+    $ _lc_gap = int(round(18 + 10 * _lc_t))
+    $ _lc_inner_w = _lc_w - 2 * _lc_px
     key "game_menu" action Hide("letter_conversation_screen")
     add Solid("#100e0bf7")
 
     frame:
         align (0.5, 0.5)
-        xsize 780
+        xsize _lc_w
         background "#e8dcc4"
-        padding (40, 32, 40, 32)
+        padding (_lc_px, _lc_py, _lc_px, _lc_py)
 
         vbox:
-            spacing 18
+            spacing _lc_gap
             if _entry is not None:
-                text _entry[1] size 28 color "#372a1b" bold True
-                add Solid("#a48a60") xsize 700 ysize 1
+                text _entry[1] size pref_fs(28, 21, 49) color "#372a1b" bold True
+                add Solid("#a48a60") xsize _lc_inner_w ysize 1
                 for _i, _paragraph in enumerate(_entry[2]):
-                    text _paragraph size 23 color "#33291e" id ("letter_body_%d" % _i)
+                    text _paragraph size pref_fs(23, 18, 40) color "#33291e" id ("letter_body_%d" % _i)
             textbutton "返回信箱列表":
                 action Hide("letter_conversation_screen")
                 xalign 1.0
                 text_color "#59452b"
                 text_hover_color "#8b542b"
-                text_size 19
+                text_size pref_fs(19, 14, 34)
