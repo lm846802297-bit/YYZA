@@ -95,64 +95,79 @@ init python:
 screen truth_layer_meter():
     # 主菜单/标题屏不显示——辉光管是游戏内叙事道具，不该顶着主菜单亮着
     if not main_menu:
+        # QA181：HUD 字号与内边距随设置档位缩放；1.0 档保持基线几何与逐字节一致。
+        $ _tm_sc = pref_ui_scale()
+        $ _tm_t = max(0.0, min(1.0, (_tm_sc - 1.0) / 0.75))
+        $ _tm_ox = -int(round(20 + 10 * _tm_t))
+        $ _tm_oy = int(round(20 + 10 * _tm_t))
+        $ _tm_px = int(round(13 + 5 * _tm_t))
+        $ _tm_py = int(round(9 + 3 * _tm_t))
+        $ _tm_ipx = int(round(10 + 4 * _tm_t))
+        $ _tm_ipy = int(round(6 + 3 * _tm_t))
+        $ _tm_gap = int(round(2 + 2 * _tm_t))
+        $ _tm_fs_label = pref_fs(10, 8, 18)
+        $ _tm_fs_norm = pref_fs(14, 11, 25)
+        $ _tm_fs_l5 = pref_fs(22, 17, 39)
+        $ _tm_fs_l6 = pref_fs(18, 14, 32)
         frame:
             xalign 1.0
             yalign 0.0
-            xoffset -20
-            yoffset 20
+            xoffset _tm_ox
+            yoffset _tm_oy
             background "#8b735533"
-            padding (13, 9, 13, 9)
-
-            has vbox
-            frame:
-                background "#1a1a1add"
-                padding (10, 6, 10, 6)
+            padding (_tm_px, _tm_py, _tm_px, _tm_py)
 
             vbox:
-                spacing 2
                 xalign 0.5
+                frame:
+                    background "#1a1a1add"
+                    padding (_tm_ipx, _tm_ipy, _tm_ipx, _tm_ipy)
 
-                text "真相":
-                    size 10
-                    color "#8b7355"
-                    xalign 0.5
+                    vbox:
+                        spacing _tm_gap
+                        xalign 0.5
+
+                        text "真相":
+                            size _tm_fs_label
+                            color "#8b7355"
+                            xalign 0.5
 
                 # 🔴 2026-10-03 修：原为 `$ layer_color = get_layer_color(truth_layer)` ＋
-                #   `color "[layer_color]"` / `background "[layer_color]"` 插值——
-                #   `$` 在 screen 内是**局部量**，而样式属性（color/background）在
-                #   **per_interact** 阶段才求值，此时局部量已失效 → `Color('[layer_color]')`
-                #   抛「must be 3,4,6,8 hex digits」→ **一旦渲染该屏即崩**。
-                #   （该屏 2026-10-02 才挂进 config.overlay_screens；此后探针均为
-                #     python-only、不做 interact，故一直未暴露。）
-                #   ✅ 改为**直接调用**，不依赖插值（行为不变，且不再有求值时机问题）。
+                        #   `color "[layer_color]"` / `background "[layer_color]"` 插值——
+                        #   `$` 在 screen 内是**局部量**，而样式属性（color/background）在
+                        #   **per_interact** 阶段才求值，此时局部量已失效 → `Color('[layer_color]')`
+                        #   抛「must be 3,4,6,8 hex digits」→ **一旦渲染该屏即崩**。
+                        #   （该屏 2026-10-02 才挂进 config.overlay_screens；此后探针均为
+                        #     python-only、不做 interact，故一直未暴露。）
+                        #   ✅ 改为**直接调用**，不依赖插值（行为不变，且不再有求值时机问题）。
 
-                # —— 数值区（2026-10-07 四不准则：⛔ 不剧透 / 无术语 / 玩家看得懂 / 不出戏）——
-                #    ⛔ 禁 L1.000 / 层名 / TRUTH LAYER / 改稿 N 次（剧透+术语）。
-                #    平时停挂（screens.rpy:798 注释），仅剧情关键节点可 show；此处仅叙事文案。
-                if is_layer6(truth_layer):
-                    # L6：不显示数字，只显示"行为厚度"的叙事表述
-                    text "控诉清单，已经写得很厚了":
-                        size 18
-                        color get_layer_color(truth_layer)
-                        bold True
-                        xalign 0.5
-                elif is_layer5(truth_layer):
-                    # L5：不给定格数字，保持悬念
-                    text "？？？":
-                        size 22
-                        color get_layer_color(truth_layer)
-                        bold True
-                        xalign 0.5
-                else:
-                    # 其余层：不显示层号，只给"接近真相"的叙事提示
-                    text "离真相，更近了一步":
-                        size 14
-                        color get_layer_color(truth_layer)
-                        bold True
-                        xalign 0.5
+                        # —— 数值区（2026-10-07 四不准则：⛔ 不剧透 / 无术语 / 玩家看得懂 / 不出戏）——
+                        #    ⛔ 禁 L1.000 / 层名 / TRUTH LAYER / 改稿 N 次（剧透+术语）。
+                        #    平时停挂（screens.rpy:798 注释），仅剧情关键节点可 show；此处仅叙事文案。
+                        if is_layer6(truth_layer):
+                            # L6：不显示数字，只显示"行为厚度"的叙事表述
+                            text "控诉清单，已经写得很厚了":
+                                size _tm_fs_l6
+                                color get_layer_color(truth_layer)
+                                bold True
+                                xalign 0.5
+                        elif is_layer5(truth_layer):
+                            # L5：不给定格数字，保持悬念
+                            text "？？？":
+                                size _tm_fs_l5
+                                color get_layer_color(truth_layer)
+                                bold True
+                                xalign 0.5
+                        else:
+                            # 其余层：不显示层号，只给"接近真相"的叙事提示
+                            text "离真相，更近了一步":
+                                size _tm_fs_norm
+                                color get_layer_color(truth_layer)
+                                bold True
+                                xalign 0.5
 
-                # ⛔ 2026-10-07 四不准则：层名是剧透（"木更津・演出"直接点名谁在想），移除。
-                # ⛔ 2026-10-07 四不准则：进度条"量程 1..6"是泄底结构（玩家会联想"有 6 档真相"），移除。
+                        # ⛔ 2026-10-07 四不准则：层名是剧透（"木更津・演出"直接点名谁在想），移除。
+                        # ⛔ 2026-10-07 四不准则：进度条"量程 1..6"是泄底结构（玩家会联想"有 6 档真相"），移除。
 
 
 label truth_layer_update:
