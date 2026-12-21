@@ -1337,19 +1337,31 @@ screen ending_screen(layer=0, show_truth=True, allow_retry=True, retry_label="�
 
     modal True
 
+    # QA177：字号随设置档位缩放；1.0 档几何与基线一致，1.75 档放大并限宽换行。
+    $ _es_sc = pref_ui_scale()
+    $ _es_fs_line = pref_fs(34, 26, 56)
+    $ _es_fs_truth = pref_fs(22, 17, 38)
+    $ _es_fs_btn = pref_fs(33, 24, 48)
+    $ _es_gap = 40 if _es_sc <= 1.0 else 52
+    $ _es_btn_spacing = 60 if _es_sc <= 1.0 else 64
+    $ _es_null_h = 20 if _es_sc <= 1.0 else 26
+    $ _es_line_max = 1700 if _es_sc <= 1.0 else 1540
+
     add Solid("#000000")
 
     vbox:
         xalign 0.5
         yalign 0.5
-        spacing 40
+        spacing _es_gap
         # EP-02 · S05：色盲模式开启时，结局行前叠加 △(warning, 结局标记)
         #   关闭时 cb_label 原样返回终局文案，与默认零差异。
         text cb_label("warning", ending_line_text(layer, branch)):
             id "ending_line"
             xalign 0.5
-            size 34
+            size _es_fs_line
             color "#e8d9b0"
+            text_align 0.5
+            xmaximum _es_line_max
         # [A.5] 必须句统一渲染（2026-09-15 G-05 落实 endings.rpy 审计待办：
         #   "各章内联终局画面补统一渲染此句"——原各章 say 版收敛到此）
         # ⛔ 2026-09-17：E1 独立结局线传 show_truth=False（按下「就这样结束」后
@@ -1357,20 +1369,25 @@ screen ending_screen(layer=0, show_truth=True, allow_retry=True, retry_label="�
         if show_truth:
             text ENDING_TRUTH_QUESTION:
                 xalign 0.5
-                size 22
+                size _es_fs_truth
                 color "#8a8075"
-        null height 20
+                text_align 0.5
+                xmaximum _es_line_max
+        null height _es_null_h
         hbox:
             xalign 0.5
-            spacing 60
+            spacing _es_btn_spacing
             if allow_retry:
-                textbutton retry_label action Return("retry")
-            textbutton "〔就这样结束〕" action Return("accept")
+                textbutton retry_label action Return("retry"):
+                    text_size _es_fs_btn
+            textbutton "〔就这样结束〕" action Return("accept"):
+                text_size _es_fs_btn
             # 单独打开回放，关闭后继续使用原结局屏。
             # 当前结局本身已满足回放资格；坏结局屏仍按历史达成记录门控。
             if allow_replay and replay_available(layer):
                 textbutton "〔证据回放〕":
                     action Function(open_ending_evidence_replay, layer)
+                    text_size _es_fs_btn
                     text_color "#d4b86a"
                     text_hover_color "#f3e2bc"
 
