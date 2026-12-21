@@ -103,11 +103,13 @@ init python:
             return False
         if force:
             DO_STAGES[pid] = {"stage": 1, "attempts": 0,
-                              "shown": [], "rebuttal_passed": False}
+                              "shown": [], "rebuttal_passed": False,
+                              "conceded": False}
         else:
             DO_STAGES.setdefault(pid, {"stage": 1, "attempts": 0,
                                        "shown": [],
-                                       "rebuttal_passed": False})
+                                       "rebuttal_passed": False,
+                                       "conceded": False})
         return True
 
     def do_reset(pid=None):
@@ -182,7 +184,9 @@ init python:
         st = DO_STAGES.get(pid)
         if st is None:
             return False
-        return st["stage"] is None and len(st["shown"]) >= DO_TOTAL_BEATS
+        return st["stage"] is None and (
+            len(st["shown"]) >= DO_TOTAL_BEATS
+            or bool(st.get("conceded", False)))
 
     def do_is_at_rebuttal(pid):
         """当前是否处于「玩家反驳」窗口（拍 2 已播完、拍 3 待解锁）。
@@ -270,6 +274,14 @@ init python:
         rr = data.get("player_rebuttal", {})
         correct = rr.get("correct_id")
 
+        if choice_id == "__no_evidence__":
+            # ⭐ 2026-10-03 M-5 方案 C：静默让路
+            # 玩家承认没有足够证据反驳——不算选错，不计入 attempts，
+            # 直接进入拍 4（让对方占上风，但不卡死、不重置进度）
+            st["rebuttal_passed"] = False
+            return {"accepted": False, "count": st["attempts"],
+                    "hint_free": True, "no_evidence": True}
+
         st["attempts"] = st["attempts"] + 1
 
         if choice_id == correct:
@@ -278,13 +290,6 @@ init python:
             st["rebuttal_passed"] = True
             return {"accepted": True, "count": st["attempts"],
                     "hint_free": False}
-        elif choice_id == "__no_evidence__":
-            # ⭐ 2026-10-03 M-5 方案 C：静默让路
-            # 玩家承认没有足够证据反驳——不算选错，不计入 attempts，
-            # 直接进入拍 4（让对方占上风，但不卡死、不重置进度）
-            st["rebuttal_passed"] = False
-            return {"accepted": False, "count": st["attempts"],
-                    "hint_free": True, "no_evidence": True}
         else:
             # 静默拒绝：不指出错因，不重置进度
             st["rebuttal_passed"] = False
@@ -347,6 +352,19 @@ init python:
         st["shown"].append(3)
         st["stage"] = 4
         return snap
+
+    def do_concede_no_evidence(pid):
+        """玩家选「无足够证据」：静默让路，跳过拍 3 直接显示拍 4（终审）。
+        返回拍 4 快照；未处于反驳窗口返回 None。⛔ 不写线索/判定状态。"""
+        if not is_active(pid):
+            return None
+        st = DO_STAGES.get(pid)
+        if st is None or st["stage"] != 3 or 2 not in st["shown"]:
+            return None
+        st["rebuttal_passed"] = False
+        st["conceded"] = True
+        st["stage"] = None
+        return do_get_beat(pid, DO_TOTAL_BEATS)
 
     # ==========================================================
     # 调试 / 诊断
