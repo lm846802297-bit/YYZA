@@ -343,7 +343,7 @@ init python:
 
 screen diagram_viewer(diagram_id, _standalone=False):
     """图解查看器界面
-    
+
     Args:
         diagram_id: 图解ID
     """
@@ -352,7 +352,7 @@ screen diagram_viewer(diagram_id, _standalone=False):
     modal True
     on "show" action Function(diagram_reset_selection)
     $ _dg_close = [Function(diagram_reset_selection), (Hide("diagram_ovl") if _standalone else Return())]
-    
+
     # 获取图解数据
     $ diagram = get_diagram_data(diagram_id)
     $ title = diagram.get("title", "图解")
@@ -363,59 +363,95 @@ screen diagram_viewer(diagram_id, _standalone=False):
     # 自适应：按宽度缩放至视区 1180，让三格图（1600 宽）一次看全；
     # 下方标注坐标必须乘同一 _fit，否则标记与图像错位。
     $ _dw, _dh, _fit = diagram_fit(diagram_id, 1180)
-    
+
+    # ── QA183：字号随字号档位缩放 + 响应式几何（0.75/1.0 保持基线布局，>1.0 随档放大）──
+    $ _dg_s = pref_ui_scale()
+    $ _dg_t = min(1.0, max(0.0, (_dg_s - 1.0) / 0.75))
+    $ _dg_title_fs = pref_fs(32, 24, 56)
+    $ _dg_close_fs = pref_fs(24, 18, 42)
+    $ _dg_sec_fs = pref_fs(24, 18, 42)
+    $ _dg_leg_fs = pref_fs(18, 14, 32)
+    $ _dg_desc_fs = pref_fs(16, 12, 28)
+    $ _dg_sel_fs = pref_fs(16, 12, 28)
+    $ _dg_rel_fs = pref_fs(14, 11, 24)
+    $ _dg_pt_fs = pref_fs(14, 11, 24)
+    $ _dg_area_fs = pref_fs(16, 12, 28)
+    $ _dg_pad_x = int(round(20 + 8 * _dg_t))
+    $ _dg_pad_y = int(round(20 + 8 * _dg_t))
+    $ _dg_gap = int(round(20 + 8 * _dg_t))
+    $ _dg_left_pad = int(round(10 + 4 * _dg_t))
+    $ _dg_side_pad = int(round(15 + 5 * _dg_t))
+    $ _dg_side_w = int(round(350 + 70 * _dg_t))
+    $ _dg_left_w = 1180 + 2 * _dg_left_pad
+    $ _dg_frame_w = _dg_left_w + _dg_gap + _dg_side_w + 2 * _dg_pad_x
+    $ _dg_frame_h = int(round(900 + 40 * _dg_t))
+    $ _dg_vgap = int(round(10 + 4 * _dg_t))
+    $ _dg_title_h = int(round(max(_dg_title_fs * 1.45, _dg_close_fs * 1.9)))
+    $ _dg_content_h = _dg_frame_h - 2 * _dg_pad_y - _dg_title_h - _dg_vgap
+    $ _dg_view_h = _dg_content_h - 2 * _dg_left_pad
+    $ _dg_side_view_h = _dg_content_h - 2 * _dg_side_pad
+    $ _dg_text_w = _dg_side_w - 2 * _dg_side_pad
+    $ _dg_title_max = _dg_frame_w - 2 * _dg_pad_x - int(round(_dg_close_fs * 5.2 + 48))
+    $ _dg_swatch = int(round(20 + 8 * _dg_t))
+    $ _dg_item_gap = int(round(15 + 5 * _dg_t))
+    $ _dg_small_gap = int(round(5 + 2 * _dg_t))
+    $ _dg_sel_pad = int(round(10 + 4 * _dg_t))
+    $ _dg_mark_pad = int(round(10 + 6 * _dg_t))
+
     # 背景
     add Solid("#0B0E14")
-    
+
     # 主容器
     frame:
         xalign 0.5
         yalign 0.5
-        xsize 1600
-        ysize 900
+        xsize _dg_frame_w
+        ysize _dg_frame_h
         background "#1E293B"
-        padding (20, 20)
-        
+        padding (_dg_pad_x, _dg_pad_y)
+
         vbox:
-            spacing 10
-            
+            spacing _dg_vgap
+
             # 标题栏
-            hbox:
+            fixed:
                 xfill True
-                
+                ysize _dg_title_h
                 text title:
-                    size 32
+                    yalign 0.5
+                    xmaximum _dg_title_max
+                    size _dg_title_fs
                     color "#F8FAFC"
                     bold True
-                
+
                 # 右侧：仅关闭（2026-10-01 裁定不接 AI 版 → 移除风格切换按钮）
                 textbutton "✕ 关闭":
                     xalign 1.0
-                    text_size 24
+                    yalign 0.5
+                    text_size _dg_close_fs
                     text_color "#F8FAFC"
                     text_hover_color "#38BDF8"
                     action _dg_close
-            
+
             # 主内容区（图解 + 图例）
             hbox:
-                spacing 20
+                spacing _dg_gap
                 xfill True
-                yfill True
-                
+
                 # 图解显示区
                 frame:
                     background "#0F172A"
-                    padding (10, 10)
-                    xsize 1200
-                    yfill True
-                    
+                    padding (_dg_left_pad, _dg_left_pad)
+                    xsize _dg_left_w
+                    ysize _dg_content_h
+
                     viewport:
                         draggable True
                         mousewheel True
                         scrollbars "both"
                         xmaximum 1180
-                        ymaximum 820
-                        
+                        ymaximum _dg_view_h
+
                         fixed:
                             # 显示图解图像
                             # ⚠️ 不加 xalign/yalign：让 fixed 自然包裹图像、原点与图像左上角重合，
@@ -424,7 +460,7 @@ screen diagram_viewer(diagram_id, _standalone=False):
                                 add image_name:
                                     xsize _dw
                                     ysize _dh
-                                
+
                                 # 叠加注记标记
                                 for anno in annotations:
                                     $ x = int(anno.get("x", 0) * _fit)
@@ -433,80 +469,124 @@ screen diagram_viewer(diagram_id, _standalone=False):
                                     $ _desc = anno.get("description", "")
                                     $ _linked = anno.get("linked_clues", [])
                                     $ anno_type = anno.get("type", "point")
-                                    
+
                                     if anno_type == "point":
-                                        # 点标记
+                                        # 点标记：以原 30×30 标记中心为锚，按标签字数放宽，
+                                        # 避免 2–3 字人名被挤成两行／裁切（基线 1.0 已存在）。
+                                        $ _mw = max(30, len(label) * _dg_pt_fs + _dg_mark_pad)
+                                        $ _mh = max(30, _dg_pt_fs + _dg_mark_pad)
                                         button:
-                                            xpos x
-                                            ypos y
-                                            xysize (30, 30)
+                                            xpos (x + 15)
+                                            ypos (y + 15)
+                                            xanchor 0.5
+                                            yanchor 0.5
+                                            xsize _mw
+                                            ysize _mh
                                             background Solid("#8B2635")
                                             hover_background "#38BDF8"
                                             action [SetVariable("current_diagram_annotation", _desc),
                                                     SetVariable("current_diagram_linked_clues", _linked)]
                                             tooltip _desc
-                                            
+
                                             text label:
-                                                size 14
+                                                size _dg_pt_fs
                                                 color "#FFFFFF"
                                                 xalign 0.5
                                                 yalign 0.5
-                                    
+                                                text_align 0.5
+
                                     elif anno_type == "area":
                                         # 区域标记
                                         $ width = int(anno.get("width", 100) * _fit)
                                         $ height = int(anno.get("height", 100) * _fit)
-                                        
+                                        $ _amw = max(20, width - 6)
+
                                         button:
                                             xpos x
                                             ypos y
-                                            xysize (width, height)
+                                            xsize width
+                                            ysize height
                                             background Solid("#8B263588")
                                             hover_background Solid("#C4A87888")
                                             action [SetVariable("current_diagram_annotation", _desc),
                                                     SetVariable("current_diagram_linked_clues", _linked)]
                                             tooltip _desc
-                                            
+
                                             text label:
-                                                size 16
+                                                size _dg_area_fs
                                                 color "#F8FAFC"
                                                 xalign 0.5
                                                 yalign 0.5
-                
+                                                text_align 0.5
+                                                xmaximum _amw
+
                 # 图例和说明区
                 frame:
                     background "#0F172A"
-                    padding (15, 15)
-                    xsize 350
-                    yfill True
-                    
+                    padding (_dg_side_pad, _dg_side_pad)
+                    xsize _dg_side_w
+                    ysize _dg_content_h
+
                     viewport:
                         mousewheel True
                         scrollbars "vertical"
-                        ymaximum 820
-                        
+                        ymaximum _dg_side_view_h
+
                         vbox:
-                            spacing 15
-                            
+                            spacing _dg_item_gap
+
                             # 图例标题
                             text "图例":
-                                size 24
+                                size _dg_sec_fs
                                 color "#F8FAFC"
                                 bold True
-                            
+
                             # 图例项
                             for item in legend:
                                 hbox:
-                                    spacing 10
-                                    
+                                    spacing int(round(10 + 4 * _dg_t))
+
                                     # 图例符号
                                     frame:
-                                        xysize (20, 20)
+                                        xsize _dg_swatch
+                                        ysize _dg_swatch
+                                        yalign 0.5
                                         background item[0]
                                     text item[1]:
-                                        size 18
+                                        size _dg_leg_fs
                                         color "#D4C5A9"
-                            
+
+                            # 当前选中标注（点击图上标注点后更新；
+                            # 此前该变量只写不读 → 点击无可见反馈）
+                            if current_diagram_annotation:
+                                frame:
+                                    xfill True
+                                    padding (_dg_sel_pad, _dg_sel_pad)
+                                    background "#152033"
+                                    vbox:
+                                        spacing int(round(6 + 2 * _dg_t))
+                                        text current_diagram_annotation:
+                                            size _dg_sel_fs
+                                            color "#38BDF8"
+                                            xmaximum (_dg_text_w - 2 * _dg_sel_pad)
+                                        # 关联线索跳转（2026-10-01 · P1 增强）
+                                        # 点击 → 设 journal_sel_clue + 翻页 + 关闭图解回手账
+                                        $ _visible_linked = _diagram_visible_linked_clues(current_diagram_linked_clues)
+                                        if _visible_linked:
+                                            null height 4
+                                            text "关联线索：":
+                                                size _dg_rel_fs
+                                                color "#9D8B6F"
+                                            for _cid in _visible_linked:
+                                                $ _ctitle = store.clue_meta.get(_cid, {}).get("title") or "一条线索"
+                                                textbutton "→ [_ctitle]":
+                                                    text_size _dg_rel_fs
+                                                    text_color "#38BDF8"
+                                                    text_hover_color "#F8FAFC"
+                                                    action [Function(navigate_to_clue_from_diagram, _cid, _standalone),
+                                                            Function(diagram_reset_selection),
+                                                            (Hide("diagram_ovl") if _standalone else Return())]
+
                             # 分隔线
                             if legend and annotations:
                                 null height 10
@@ -515,67 +595,35 @@ screen diagram_viewer(diagram_id, _standalone=False):
                                     ysize 1
                                     background "#5F564A"
                                 null height 10
-                            
+
                             # 注记说明标题
                             if annotations:
                                 text "标注说明":
-                                    size 24
+                                    size _dg_sec_fs
                                     color "#F8FAFC"
                                     bold True
-                            
+
                             # 注记详细说明
                             for anno in annotations:
                                 $ label = anno.get("label", "")
                                 $ desc = anno.get("description", "")
-                                
+
                                 if label and desc:
                                     vbox:
-                                        spacing 5
-                                        
+                                        spacing _dg_small_gap
+
                                         text "[label]":
-                                            size 18
+                                            size _dg_leg_fs
                                             color "#F3E2BC"
                                             bold True
-                                        
+
                                         text desc:
-                                            size 16
+                                            size _dg_desc_fs
                                             color "#9D8B6F"
-                                            xmaximum 310
+                                            xmaximum (_dg_text_w - 10)
 
-                            # 当前选中标注（点击图上标注点后更新；
-                            # 此前该变量只写不读 → 点击无可见反馈）
-                            if current_diagram_annotation:
-                                null height 10
-                                frame:
-                                    xfill True
-                                    padding (10, 10)
-                                    background "#152033"
-                                    vbox:
-                                        spacing 6
-                                        text current_diagram_annotation:
-                                            size 16
-                                            color "#38BDF8"
-                                            xmaximum 310
-                                        # 关联线索跳转（2026-10-01 · P1 增强）
-                                        # 点击 → 设 journal_sel_clue + 翻页 + 关闭图解回手账
-                                        $ _visible_linked = _diagram_visible_linked_clues(current_diagram_linked_clues)
-                                        if _visible_linked:
-                                            null height 4
-                                            text "关联线索：":
-                                                size 14
-                                                color "#9D8B6F"
-                                            for _cid in _visible_linked:
-                                                $ _ctitle = store.clue_meta.get(_cid, {}).get("title") or "一条线索"
-                                                textbutton "→ [_ctitle]":
-                                                    text_size 14
-                                                    text_color "#38BDF8"
-                                                    text_hover_color "#F8FAFC"
-                                                    action [Function(navigate_to_clue_from_diagram, _cid, _standalone),
-                                                            Function(diagram_reset_selection),
-                                                            (Hide("diagram_ovl") if _standalone else Return())]
-    
+
     key "K_ESCAPE" action _dg_close
-
 
 # ============================================================================
 # 快捷调用函数
