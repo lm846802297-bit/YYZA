@@ -1,31 +1,36 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""check_probe_fixture_lines.py —— 探针历史夹具台词出处自检（只读 · 筛查器）
+"""check_probe_fixture_lines.py —— 探针夹具文案出处自检（只读 · 筛查器）
 
 守什么
 ----------------------------------------------------------------------------
-预览探针常往 `_history_list` 里塞 mock 台词来测长文本/滚动/极端字号。
-这些台词只该是《有翼之暗》原作或正式剧本里的原文摘录；自创台词一旦混入，
-预览图就会被误认成游戏内容（2026-12-22 QA187/QA185 实际发生过）。
+预览探针常往 `_history_list`、`choice`、`notify`/`confirm` 里塞 mock 文案来测
+长文本/滚动/极端字号。这些文案只该是《有翼之暗》原作、正式剧本或游戏内现成
+UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认成游戏内容
+（2026-12-22 QA187/QA185/QA157 实际发生过）。
 
 扫描面
 ----------------------------------------------------------------------------
-`tools/`、`tests/`、`YYZA/game/` 下文件名含 `probe` 的 `.rpy`：
-  ① `rows = [ (who, args, what), ... ]` 里的三元组字符串；
-  ② `_history_list = [ ... ]` 块里的 `what = "..."`；
-  ③ 探针源码里任何 `.what = "..."` 直接赋值。
-只检查含中文的夹具台词；`who`（角色名）、颜色、UI 占位提示不在射程。
+`tools/`、`tests/`、`YYZA/game/` 下文件名含 `probe` 的 `.rpy`（跳过 .bak）：
+  ① 历史对话：`rows = [ (who, args, what), ... ]` 第三项、`_history_list`
+     块内 `what = "..."`、以及任何 `.what = "..."` 直接赋值；
+  ② 选项夹具：`caps/captions/choice_captions/choices = [ "...", ... ]`
+     与任何 `caption = "..."`；
+  ③ 通知/确认夹具：`renpy.notify(...)`、`show_screen("notify", ...)` 调用内
+     的字符串，以及 `message = ...` 行内的字符串。
+只检查含中文、长度 ≥2 的夹具文案；变量名、角色名、颜色、英文 key、断言说明
+不在射程。
 
 出处语料
 ----------------------------------------------------------------------------
 `脚本/原作/有翼之暗.md` ＋ `脚本/剧本/**/*.md`（跳过 .bak）＋
-`YYZA/game/script/**/*.rpy`。比对时忽略空白差异（原作 md 可能硬换行）。
+`YYZA/game/**/*.rpy`（跳过文件名含 probe 与 .bak）。比对时忽略空白差异。
 
 退出码
 ----------------------------------------------------------------------------
-0 = 至少 1 行夹具台词，且全部能在出处语料中找到；
-1 = 有找不到出处的夹具台词（REVIEW，不阻断，逐条点名）；
-2 = 没有扫到任何夹具台词（扫描面为空，不可信，⛔ 不当「干净」）；
+0 = 至少 1 条夹具文案，且全部能在出处语料中找到；
+1 = 有找不到出处的夹具文案（REVIEW，不阻断，逐条点名）；
+2 = 没有扫到任何夹具文案（扫描面为空，不可信，⛔ 不当「干净」）；
 3 = 环境不满足（找不到语料文件）。
 `--selftest`：纯函数＋临时夹具自测，0=通过 / 1=失败。
 """
@@ -42,11 +47,12 @@ except Exception:
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+QUOTED_RE = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'')
 
 SOURCES = [
     os.path.join("脚本", "原作", "有翼之暗.md"),
     os.path.join("脚本", "剧本"),
-    os.path.join("YYZA", "game", "script"),
+    os.path.join("YYZA", "game"),
 ]
 PROBE_ROOTS = [
     os.path.join("tools"),
@@ -111,8 +117,7 @@ def _line_at(text, pos):
 def _string_literals_in_span(body, base_line):
     """Extract (line_no, value) for double/single quoted strings in source body."""
     out = []
-    pat = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'')
-    for m in pat.finditer(body):
+    for m in QUOTED_RE.finditer(body):
         try:
             val = ast.literal_eval(m.group(0))
         except Exception:
@@ -122,12 +127,23 @@ def _string_literals_in_span(body, base_line):
     return out
 
 
+def _parse_list_block(text, m_head):
+    """Find `[` after match and return (block, open_pos, close_pos) or None."""
+    ob = text.find("[", m_head.end() - 1)
+    if ob < 0:
+        return None
+    cb = _find_close(text, ob)
+    if cb < 0:
+        return None
+    return text[ob:cb + 1], ob, cb
+
+
 def extract_fixture_lines(text):
-    """Return list of (line_no, text) history-fixture dialogue strings in a probe file."""
+    """Return sorted list of (line_no, kind, text) mock copy strings in a probe file."""
     found = []
     seen = set()
 
-    def add(line_no, val):
+    def add(line_no, kind, val):
         if not isinstance(val, str):
             return
         v = val.strip()
@@ -137,15 +153,14 @@ def extract_fixture_lines(text):
         if key in seen:
             return
         seen.add(key)
-        found.append(key)
+        found.append((line_no, kind, v))
 
     # ① rows = [ (who, args, what), ... ]
     for m in re.finditer(r"(?m)^[ \t]*rows[ \t]*=[ \t]*\[", text):
-        ob = text.find("[", m.start())
-        cb = _find_close(text, ob)
-        if cb < 0:
+        parsed = _parse_list_block(text, m)
+        if not parsed:
             continue
-        block = text[ob:cb + 1]
+        block, ob, _ = parsed
         base_line = _line_at(text, ob)
         try:
             rows = ast.literal_eval(block)
@@ -160,25 +175,23 @@ def extract_fixture_lines(text):
             if len(elts) == len(rows):
                 for elt, row in zip(elts, rows):
                     if isinstance(row, (list, tuple)) and len(row) >= 3:
-                        add(base_line + getattr(elt, "lineno", 1) - 1, row[-1])
+                        add(base_line + getattr(elt, "lineno", 1) - 1, "history", row[-1])
             else:
                 for row in rows:
                     if isinstance(row, (list, tuple)) and len(row) >= 3:
-                        add(base_line, row[-1])
+                        add(base_line, "history", row[-1])
         else:
-            # fallback: last string literal on each row line
             for i, line in enumerate(block.splitlines()):
                 lits = _string_literals_in_span(line, base_line + i)
                 if lits:
-                    add(base_line + i, lits[-1][1])
+                    add(base_line + i, "history", lits[-1][1])
 
     # ② _history_list = [ ... what = "..." ... ]
     for m in re.finditer(r"(?m)^[ \t]*(?:store\.)?_history_list[ \t]*=[ \t]*\[", text):
-        ob = text.find("[", m.start())
-        cb = _find_close(text, ob)
-        if cb < 0:
+        parsed = _parse_list_block(text, m)
+        if not parsed:
             continue
-        block = text[ob:cb + 1]
+        block, ob, _ = parsed
         base_line = _line_at(text, ob)
         for wm in re.finditer(r"\bwhat\s*=\s*", block):
             lit_start = wm.end()
@@ -204,7 +217,7 @@ def extract_fixture_lines(text):
                 val = ast.literal_eval(literal)
             except Exception:
                 continue
-            add(base_line + block.count("\n", 0, wm.start()), val)
+            add(base_line + block.count("\n", 0, wm.start()), "history", val)
 
     # ③ e.what = "..." / h.what = "..." assignments anywhere
     pat3 = re.compile(r"\.what\s*=\s*(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')")
@@ -213,7 +226,69 @@ def extract_fixture_lines(text):
             val = ast.literal_eval(m.group(1))
         except Exception:
             continue
-        add(_line_at(text, m.start()), val)
+        add(_line_at(text, m.start()), "history", val)
+
+    # ④ choice fixture lists: caps = [ "...", ... ]
+    for m in re.finditer(r"(?m)^[ \t]*(?:caps|captions|choice_captions|choices)[ \t]*=[ \t]*\[", text):
+        parsed = _parse_list_block(text, m)
+        if not parsed:
+            continue
+        block, ob, _ = parsed
+        base_line = _line_at(text, ob)
+        try:
+            vals = ast.literal_eval(block)
+        except Exception:
+            vals = None
+        if isinstance(vals, (list, tuple)):
+            try:
+                node = ast.parse("x = " + block, mode="exec").body[0].value
+                elts = getattr(node, "elts", [])
+            except Exception:
+                elts = []
+            if len(elts) == len(vals):
+                for elt, val in zip(elts, vals):
+                    if isinstance(val, str):
+                        add(base_line + getattr(elt, "lineno", 1) - 1, "choice", val)
+            else:
+                for val in vals:
+                    if isinstance(val, str):
+                        add(base_line, "choice", val)
+        else:
+            for i, line in enumerate(block.splitlines()):
+                for _, val in _string_literals_in_span(line, base_line + i):
+                    add(base_line + i, "choice", val)
+
+    # ⑤ E(caption="...") / dict {"caption": "..."} direct string values
+    pat5 = re.compile(r"\bcaption\s*=\s*(?:_\s*\(\s*)?(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')")
+    for m in pat5.finditer(text):
+        try:
+            val = ast.literal_eval(m.group(1))
+        except Exception:
+            continue
+        add(_line_at(text, m.start()), "choice", val)
+
+    # ⑥ renpy.notify(...) / show_screen("notify", ...) calls (multi-line safe)
+    for m in re.finditer(r"\brenpy\.notify\s*\(|\bshow_screen\s*\(\s*[\"']notify[\"']", text):
+        ob = text.find("(", m.start())
+        if ob < 0:
+            continue
+        cb = _find_close(text, ob, "(", ")")
+        if cb < 0:
+            continue
+        block = text[ob:cb + 1]
+        base_line = _line_at(text, ob)
+        for line_no, val in _string_literals_in_span(block, base_line):
+            add(line_no, "notice", val)
+
+    # ⑦ message = ... lines (confirm/layout/notify fixture args)
+    for m in re.finditer(r"\bmessage\s*=", text):
+        line_end = text.find("\n", m.end())
+        if line_end < 0:
+            line_end = len(text)
+        seg = text[m.end():line_end]
+        line_no = _line_at(text, m.start())
+        for _, val in _string_literals_in_span(seg, line_no):
+            add(line_no, "notice", val)
 
     found.sort(key=lambda x: x[0])
     return found
@@ -227,11 +302,14 @@ def load_corpus(root):
             files.append(p)
         elif os.path.isdir(p):
             for dp, dn, fn in os.walk(p):
-                dn[:] = [d for d in dn if d not in (".git", "__pycache__")]
+                dn[:] = [d for d in dn if d not in (".git", "__pycache__", "cache", "saves")]
                 for f in fn:
-                    if f.endswith(".md") and ".bak" not in f.lower():
-                        files.append(os.path.join(dp, f))
-                    elif f.endswith(".rpy") and ".bak" not in f.lower():
+                    low = f.lower()
+                    if ".bak" in low:
+                        continue
+                    if rel == os.path.join("YYZA", "game") and "probe" in low:
+                        continue
+                    if low.endswith(".md") or low.endswith(".rpy"):
                         files.append(os.path.join(dp, f))
     chunks = []
     for p in sorted(set(files)):
@@ -283,11 +361,11 @@ def scan(root):
         if not lines:
             continue
         fixture_files += 1
-        for line_no, val in lines:
+        for line_no, kind, val in lines:
             total += 1
             if _norm(val) not in corpus:
                 rel = os.path.relpath(p, root).replace("\\", "/")
-                ungrounded.append((rel, line_no, val))
+                ungrounded.append((rel, line_no, kind, val))
     rc = 1 if ungrounded else (2 if total == 0 else 0)
     return {"rc": rc, "probe_files": probe_files, "fixture_files": fixture_files,
             "fixture_lines": total, "ungrounded": ungrounded,
@@ -296,14 +374,12 @@ def scan(root):
 
 def selftest():
     cases = []
-    # 1 rows grounded
     src = 'rows = [\n    (None, {}, "原文甲。"),\n    ("甲", {"color": "#fff"}, "原文乙"),\n]\n'
     lines = extract_fixture_lines(src)
-    cases.append(("rows_extract", len(lines) == 2 and [x[1] for x in lines] == ["原文甲。", "原文乙"]))
-    # 2 rows long literal with commas/quotes
+    cases.append(("rows_extract", len(lines) == 2 and [x[2] for x in lines] == ["原文甲。", "原文乙"]))
     src2 = 'rows = [\n    (None, {}, "“原文丙。”他说，然后离开。"),\n]\n'
-    cases.append(("rows_literal", extract_fixture_lines(src2) == [] or extract_fixture_lines(src2)[0][1].startswith("“原文丙")))
-    # 3 history_list what=
+    l2 = extract_fixture_lines(src2)
+    cases.append(("rows_literal", len(l2) == 1 and l2[0][2].startswith("“原文丙")))
     src3 = '''store._history_list = [
     E(who="甲", who_args={"color": "#5A7BA8"},
       what="历史夹具一。"),
@@ -312,26 +388,53 @@ def selftest():
 ]
 '''
     l3 = extract_fixture_lines(src3)
-    cases.append(("history_list", [x[1] for x in l3] == ["历史夹具一。", "历史夹具二。"]))
-    # 4 .what assignment
+    cases.append(("history_list", [x[2] for x in l3] == ["历史夹具一。", "历史夹具二。"]))
     src4 = 'x = Object()\nx.what = "赋值夹具。"\n'
-    cases.append(("what_assign", [x[1] for x in extract_fixture_lines(src4)] == ["赋值夹具。"]))
-    # 5 whitespace-insensitive match
-    norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。")
-    cases.append(("norm_match", _norm("原文甲。") in norm_corpus and _norm("原文乙") in norm_corpus))
-    # 6 no fixture
+    l4 = extract_fixture_lines(src4)
+    cases.append(("what_assign", [x[2] for x in l4] == ["赋值夹具。"]))
+    src5 = '''def f():
+    caps = [
+        "选项夹具一。",
+        "选项夹具二。",
+    ]
+'''
+    l5 = extract_fixture_lines(src5)
+    cases.append(("choice_caps", len(l5) == 2 and all(x[1] == "choice" for x in l5)
+                  and [x[2] for x in l5] == ["选项夹具一。", "选项夹具二。"]))
+    src6 = 'items = [E(caption="直接选项夹具。", action=None)]\n'
+    l6 = extract_fixture_lines(src6)
+    cases.append(("choice_caption_direct", len(l6) == 1 and l6[0][1] == "choice"))
+    src7 = 'renpy.show_screen("notify", message=_qa_spec.get("message", "通知夹具。"))\n'
+    l7 = extract_fixture_lines(src7)
+    cases.append(("notify_get_default", len(l7) == 1 and l7[0][1] == "notice" and l7[0][2] == "通知夹具。"))
+    src8 = 'renpy.notify("书签夹具。")\n'
+    l8 = extract_fixture_lines(src8)
+    cases.append(("notify_call", len(l8) == 1 and l8[0][2] == "书签夹具。"))
+    src9 = '    message=_("确认夹具。"),\n'
+    l9 = extract_fixture_lines(src9)
+    cases.append(("message_assign", len(l9) == 1 and l9[0][1] == "notice" and l9[0][2] == "确认夹具。"))
+    norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。选项夹具一。选项夹具二。"
+                        "直接选项夹具。通知夹具。书签夹具。确认夹具。")
+    cases.append(("norm_match", all(_norm(x) in norm_corpus for x in [
+        "原文甲。", "原文乙", "历史夹具一。", "通知夹具。", "确认夹具。"])))
     cases.append(("empty_probe", extract_fixture_lines('label splashscreen:\n    pass\n') == []))
-    # 7 end-to-end temp tree grounded / ungrounded / empty
     with tempfile.TemporaryDirectory(prefix="qa_probe_fixture_") as td:
         os.makedirs(os.path.join(td, "脚本", "原作"))
+        os.makedirs(os.path.join(td, "YYZA", "game", "script"))
         os.makedirs(os.path.join(td, "tools", "src"))
         open(os.path.join(td, "脚本", "原作", "有翼之暗.md"), "w", encoding="utf-8").write("原文甲。\n原文乙\n")
+        open(os.path.join(td, "YYZA", "game", "script", "x.rpy"), "w", encoding="utf-8").write('    "选项夹具一。"\n')
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(src)
         r1 = scan(td)
         cases.append(("e2e_grounded", r1["rc"] == 0 and r1["fixture_lines"] == 2))
-        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(src3)
+        bad = 'rows = [\n    (None, {}, "原文甲。"),\n    (None, {}, "自创夹具。"),\n]\n'
+        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad)
         r2 = scan(td)
-        cases.append(("e2e_ungrounded", r2["rc"] == 1 and len(r2["ungrounded"]) == 2))
+        cases.append(("e2e_ungrounded", r2["rc"] == 1 and len(r2["ungrounded"]) == 1))
+        bad_choice = 'def f():\n    caps = ["自创选项。"]\n'
+        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_choice)
+        r2b = scan(td)
+        cases.append(("e2e_ungrounded_choice", r2b["rc"] == 1 and r2b["ungrounded"][0][2] == "choice"))
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write("label splashscreen:\n    pass\n")
         r3 = scan(td)
         cases.append(("e2e_empty", r3["rc"] == 2 and r3["fixture_lines"] == 0))
@@ -354,21 +457,21 @@ def main(argv):
             return 3
     r = scan(root)
     print("=" * 78)
-    print("探针历史夹具台词出处自检  check_probe_fixture_lines.py")
+    print("探针夹具文案出处自检  check_probe_fixture_lines.py")
     print("=" * 78)
-    print("扫描探针文件：%d 个 ｜ 含夹具文件：%d 个 ｜ 夹具台词：%d 行 ｜ 出处语料：%d 个文件"
+    print("扫描探针文件：%d 个 ｜ 含夹具文件：%d 个 ｜ 夹具文案：%d 条 ｜ 出处语料：%d 个文件"
           % (r["probe_files"], r["fixture_files"], r["fixture_lines"], len(r["corpus_files"])))
     if r.get("error"):
         print("❌ " + r["error"])
     elif r["rc"] == 2:
-        print("⚠️ 扫描面为空：没有发现任何探针历史夹具台词（⛔ 不等于干净）")
+        print("⚠️ 扫描面为空：没有发现任何探针夹具文案（⛔ 不等于干净）")
     elif r["rc"] == 0:
-        print("✅ 全部夹具台词均可在《原作》或正式剧本中找到原文出处")
+        print("✅ 全部夹具文案均可在《原作》、正式剧本或游戏内 UI 文案中找到原文出处")
     else:
-        print("🔍 未找到出处的夹具台词 %d 行（须改为原文摘录或删除）：" % len(r["ungrounded"]))
-        for rel, line_no, val in r["ungrounded"]:
+        print("🔍 未找到出处的夹具文案 %d 条（须改为原文摘录或删除）：" % len(r["ungrounded"]))
+        for rel, line_no, kind, val in r["ungrounded"]:
             preview = val.replace("\n", " ")[:72]
-            print("   - %s:%d  %s%s" % (rel, line_no, preview, "…" if len(val) > 72 else ""))
+            print("   - [%s] %s:%d  %s%s" % (kind, rel, line_no, preview, "…" if len(val) > 72 else ""))
     print("RESULT: %s" % {0: "PASS", 1: "REVIEW", 2: "EMPTY_SCOPE", 3: "ENV"}[r["rc"]])
     return r["rc"]
 
