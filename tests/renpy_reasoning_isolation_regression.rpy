@@ -404,7 +404,7 @@ testsuite dot_card_sources:
         assert eval not _qa_rc_bad
         assert eval "S1: B ∧ H (A1, A2, ∧引入)" in _qa_rc_l3
         assert eval "A1: B" in _qa_rc_l3_ax
-        assert eval "A1: P1 ∧ P2 → I（错置是为身份不明）" in _qa_rc_l4p
+        assert eval "A1: P1 ∧ P2（前两案：头身分离／分置）" in _qa_rc_l4p
         assert eval any("A2: H3 需要" in _x for _x in _qa_rc_l4h) and "这一条" not in " ".join(_qa_rc_l4h + _qa_rc_l4h_dv)
         assert eval "S1: H2 与 H3 都需要" in " ".join(_qa_rc_l4h_dv)
         assert eval "线径不超过孔径" in _qa_rc_math and "≤" not in _qa_rc_math

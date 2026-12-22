@@ -83,6 +83,22 @@ label dot_chain_h29:
     "QA h29 ready"
     return
 
+label dot_chain_l4_head_layer:
+    $ main_menu = False
+    $ set_story_day(6)
+    $ set_layer(0)
+    $ collected = ["H08", "H42", "H41", "H10"]
+    $ _qa_l4h_before = rc_is_available("RC_L4_004")
+    $ _qa_l4h_ids = rc_available_ids()
+    $ _qa_l4h_try = rc_try_complete("RC_L4_004", ["H08", "H42", "H41", "H10"])
+    "QA l4 head early"
+    $ set_layer(4)
+    $ _qa_l4h_after = rc_is_available("RC_L4_004")
+    $ _qa_l4h_ids2 = rc_available_ids()
+    $ _qa_l4h_done = rc_try_complete("RC_L4_004", ["H08", "H42", "H41", "H10"])
+    "QA l4 head layer4"
+    return
+
 testsuite dot_reasoning_results:
     testcase resubmission:
         run Start("dot_chain_late")
@@ -139,3 +155,15 @@ testsuite dot_reasoning_results:
         assert eval _qa_h29_done["success"]
         assert eval rc_is_completed("RC_L3_002")
         assert eval has("C_信函伪造")
+    testcase l4_head_layer_gate:
+        run Start("dot_chain_l4_head_layer")
+        advance until "QA l4 head early" timeout 12.0
+        assert eval not _qa_l4h_before
+        assert eval "RC_L4_004" not in _qa_l4h_ids
+        assert eval not _qa_l4h_try["success"]
+        assert eval not rc_is_completed("RC_L4_004")
+        advance until "QA l4 head layer4" timeout 12.0
+        assert eval _qa_l4h_after
+        assert eval "RC_L4_004" in _qa_l4h_ids2
+        assert eval _qa_l4h_done["success"]
+        assert eval rc_is_completed("RC_L4_004")
