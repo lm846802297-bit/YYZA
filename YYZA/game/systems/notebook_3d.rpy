@@ -2711,7 +2711,7 @@ screen journal_page_content(page_data, side):
                                                             color jtext_sub
                                                             line_spacing 4
                                         elif not _hover_title:
-                                            text "点击节点查看关联线索详情":
+                                            text "点选线索，查看关联详情":
                                                 size max(min(int(12 * preferences.text_size_scale), 16), 14)
                                                 color jtext_dim
                                 

@@ -30,20 +30,17 @@ label l3_contradiction_kisa_time:
             $ catch_hidden_contradiction("L3_kisa_time")
             
             scene bg_hall with dissolve
-            "【矛盾捕捉】"
-            "你注意到木更津陈述的时间线存在矛盾。"
-            "如果他真的在那个时间段经过骨室附近……"
-            "为什么对香月提到的异响只字不提？"
-            "也许，他隐瞒了什么。"
+            "（木更津说，十二点半前后，他进过骨室。）"
+            "（十二点四十五分，骨室那边还有响动。）"
+            "（如果那时他在里面，为什么一句也没提？）"
             
             $ _unc_ok = unlock_clue_if_registered("C_kisa_骨室异常")
             if _unc_ok:
-                "【线索解锁】木更津的骨室异常"
+                "（这一处，记进手帐。）"
             else:
-                "（这处矛盾的推理已经写进手帐了。）"
+                "（手帐里已经记下这一处了。）"
             
             $ add_investigation_exp(15)
-            "+ 15 推理经验"
             
             pause 1.0
         
@@ -74,19 +71,17 @@ label l3_contradiction_hiasa_location:
             $ catch_hidden_contradiction("L3_hiasa_location")
             
             scene bg_corridor with dissolve
-            "【矛盾捕捉】"
-            "日纱的陈述与堀井的证词存在明显矛盾。"
-            "两个人的位置记忆完全对不上。"
-            "是记忆错误，还是有人在撒谎？"
+            "（日纱说，她是在走廊撞见堀井的。）"
+            "（堀井的说法，却是一直待在房里。）"
+            "（同一条走廊，两个人记住的位置不一样。）"
             
             $ _unc_ok = unlock_clue_if_registered("C_hiasa_证词疑点")
             if _unc_ok:
-                "【线索解锁】日纱的证词疑点"
+                "（这一处，记进手帐。）"
             else:
-                "（这处矛盾的推理已经写进手帐了。）"
+                "（手帐里已经记下这一处了。）"
             
             $ add_investigation_exp(15)
-            "+ 15 推理经验"
             
             pause 1.0
         
@@ -117,20 +112,16 @@ label l3_contradiction_kozuki_sound:
             $ catch_hidden_contradiction("L3_kozuki_sound")
             
             scene bg_hell_gate_exterior with dissolve
-            "【矛盾捕捉】"
-            "你意识到声音传播的异常。"
-            "骨室与地狱之门之间隔着厚重的石墙和漫长的走廊。"
-            "普通的声音不可能穿透这样的距离。"
-            "除非……空间结构另有玄机。"
+            "（地狱之门和骨室之间，隔着厚石墙，还有一条长走廊。）"
+            "（香月却在地狱之门外，听见了骨室的响动。）"
             
             $ _unc_ok = unlock_clue_if_registered("C_空间结构异常")
             if _unc_ok:
-                "【线索解锁】空间结构异常"
+                "（这一处，记进手帐。）"
             else:
-                "（这处矛盾的推理已经写进手帐了。）"
+                "（手帐里已经记下这一处了。）"
             
             $ add_investigation_exp(20)
-            "+ 20 推理经验"
             
             pause 1.0
         

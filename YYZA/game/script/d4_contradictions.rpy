@@ -36,7 +36,7 @@ label l4_contradiction_bloodstain:
     #      若给它加 closeup 支持，`close_investigation_closeup()` 会二次触发
     #      `force_investigation_finishing`，free_mode 站点的收束语义需重验 ⇒ 本轮绕开）。
     scene cg_ossuary_bloodstain with dissolve
-    "（你俯身看向棺材旁的地面。）"
+    "（我俯身去看棺材旁的地面。）"
     
     python:
         if check_hidden_contradiction_available("L4_bloodstain_pattern"):
@@ -48,12 +48,9 @@ label l4_contradiction_bloodstain:
         "（这两处血迹的形态……为什么如此不同？）" if check_hidden_contradiction_available("L4_bloodstain_pattern"):
             $ catch_hidden_contradiction("L4_bloodstain_pattern")
             
-            "（这两处血迹的形态……为什么如此不同？）"
-            "骨室的血迹是拖拽留下的——尸体在这里被移动过。"
-            "但灵柩内的血迹是滴落状——仿佛尸体是在柩内流血。"
-            "同一具尸体，怎么可能留下两种截然不同的血迹？"
-            "除非……"
-            "死亡时间与移尸时间，根本不是你以为的那样。"
+            "（骨室地上的血，有拖拽过的痕迹。）"
+            "（棺材里的血，却是滴落状。）"
+            "（一处拖过，一处滴下。同一具尸体，两处血迹的形态不同。）"
             
             # 🔴 2026-10-26 修（判据 29ey·补4 接线同批 · 玩家面防腐）：
             #   `C_死亡时点疑云` **从未在 data/clues.rpy 注册**（全库 `unlock_clue("C_…")`
@@ -74,12 +71,11 @@ label l4_contradiction_bloodstain:
                         "死亡时间与移尸时间需要重估。")
                     _unc_ok = False
             if _unc_ok:
-                "【线索解锁】死亡时点疑云"
+                "（这一处，记进手帐。）"
             else:
-                "（手帐里已经记下了这条推论。）"
+                "（手帐里已经记下这条了。）"
             
             $ add_investigation_exp(30)
-            "+ 30 推理经验（深层矛盾）"
             
             pause 1.5
         
@@ -114,23 +110,17 @@ label l4_contradiction_motive:
             $ catch_hidden_contradiction("L4_motive_evidence")
             
             scene bg_ossuary with dissolve
-            "你看出了更本质的矛盾。"
-            "凶手有充分的动机杀死被害人——仇恨、利益、恐惧……"
-            "但如果只是为了杀人，为什么要设计如此繁复的手法？"
-            "斩首、移尸、布置现场、伪装身份……"
-            "每一步都充满风险，每一步都可能暴露。"
-            "也许……"
-            "杀戮只是手段，仪式才是真正的目的。"
-            "凶手想要完成的，远不止夺取一条生命。"
+            "（毒是几个月里一点点喂下去的。）"
+            "（头，却是在死后第三天才切下的。）"
+            "（斩首的用处，是让身份可以被替换。）"
             
             $ _unc_ok = unlock_clue_if_registered("C_真实意图")
             if _unc_ok:
-                "【线索解锁】凶手的真实意图"
+                "（这一处，记进手帐。）"
             else:
-                "（这处矛盾的推理已经写进手帐了。）"
+                "（手帐里已经记下这一处了。）"
             
             $ add_investigation_exp(30)
-            "+ 30 推理经验（深层矛盾）"
             
             pause 1.5
         
@@ -146,8 +136,7 @@ label l4_contradiction_motive:
 label ossuary_bloodstain_hotspot:
     # （原 docstring 注释）骨室勘验屏中的血迹热点 / 二周目玩家点击血迹时触发
     
-    "你仔细观察骨室地面的血迹。"
-    "拖拽的痕迹清晰可见……"
+    "（骨室地上，拖拽的痕迹很清楚。）"
     
     # 触发血迹矛盾检测
     call l4_contradiction_bloodstain
@@ -161,9 +150,8 @@ label ossuary_bloodstain_hotspot:
 label l4_reveal_motive_check:
     # （原 docstring 注释）L4 真相揭示前的动机审视 / 二周目玩家在揭示真相前的最后思考
     
-    "在揭开真相之前，你再次审视整个案件。"
-    "动机、手法、时机……一切都已明了。"
-    "但总觉得还有什么不对劲……"
+    "（动机、手法、时机，都摆在眼前。）"
+    "（还有哪一处没有对上？）"
     
     # 触发动机矛盾检测
     call l4_contradiction_motive
