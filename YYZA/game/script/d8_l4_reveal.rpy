@@ -1174,7 +1174,7 @@ label ch10_l4_motive_gate:
     #   时机：R10(:269)/R09(:396) 已挂、layer=4、L4 层门控齐；手法（覆灰/死亡时点）
     #         与身份（额发）先理清，再追问动机——"手法→身份→动机"的顺序。
     #   RC_L4_002 带 week_lock=2：一周目守卫自动静默，二周目才弹（系统门控自带）。
-    #   RC_L4_003 前置 H06/H43/H32（d1b/d5 挂）齐于 d5，至本点必满足。
+    #   RC_L4_003 前置 H10/H43/H32（d4/d5 挂）齐于 d5，至本点必满足。
     if not renpy.is_skipping() and rc_is_available("RC_L4_001"):
         "（问动机之前——备用钥匙上的那层灰，先理清楚。）"
         $ rc_open("RC_L4_001")
@@ -1184,7 +1184,7 @@ label ch10_l4_motive_gate:
         $ rc_open("RC_L4_002")
         call screen reasoning_chain_panel(_script_call=True)
     if not renpy.is_skipping() and rc_is_available("RC_L4_003"):
-        "（毒、时间、斩首——多侍摩案的那三样，谁先谁后。）"
+        "（毒、死、斩首——多侍摩案的那三样，谁先谁后。）"
         $ rc_open("RC_L4_003")
         call screen reasoning_chain_panel(_script_call=True)
     menu:
