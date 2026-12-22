@@ -11,8 +11,9 @@
 📌 与 check_probe_mount.py 的分工（⛔ 两者不是一回事）：
    · check_probe_mount（gate）＝探针**挂载位置**（必须挂 splashscreen、不许挂 label start）＋产物新鲜度；
      它内部的 `PROBE_MANIFEST` 是「探针→产物路径」映射，只覆盖 13 个 env 门控探针。
-   · 本器（screen）＝探针**清单完整性**：game/ 里每个 *probe*.rpy 是否在 probe_manifest.json 登记。
-     射程覆盖全部 *probe*.rpy，不只是那 13 个。
+   · 本器（screen）＝探针**清单完整性**：扫描 game/ 下「顶层 _*.rpy」＋「任意子目录 _*probe*.rpy」
+     是否在 probe_manifest.json 登记（含文件名不含 probe 的 `_xxx_shot.rpy` / `_xxx_walk.rpy`）。
+     射程覆盖全部上述探针，不只是那 13 个 env 门控探针。
 
 退出码（screen 惯例，⛔ 不判红）：
    0 = 全部已登记（或 manifest 缺失 ⇒ 提示，仍 0）
@@ -28,7 +29,6 @@
   python tools/check_probe_manifest.py --selftest      # 自证判据有牙
 """
 import argparse
-import glob
 import json
 import os
 import sys
@@ -44,10 +44,26 @@ DEFAULT_GAME = os.path.join(REPO, "YYZA", "game")
 MANIFEST = os.path.join(REPO, "tools", "probe_manifest.json")
 
 
+def _collect_probe_names(game_dir):
+    """收集探针类文件：顶层 _*.rpy ＋ 任意子目录 *probe*.rpy（按 basename 去重）。"""
+    names = set()
+    try:
+        for f in os.listdir(game_dir):
+            if f.startswith("_") and f.endswith(".rpy"):
+                names.add(f)
+    except OSError:
+        pass
+    for dp, dn, fn in os.walk(game_dir):
+        dn[:] = [d for d in dn if d not in ("cache", "saves", "__pycache__")]
+        for f in fn:
+            if f.endswith(".rpy") and f.startswith("_") and "probe" in f.lower():
+                names.add(f)
+    return sorted(names)
+
+
 def _scan(game_dir, manifest_path):
     """核心对账：返回 (未登记列表, 已登记数, game探针总数, manifest存在)。"""
-    probes = sorted(os.path.basename(p)
-                    for p in glob.glob(os.path.join(game_dir, "*probe*.rpy")))
+    probes = _collect_probe_names(game_dir)
     if not os.path.exists(manifest_path):
         return probes, 0, len(probes), False
     with open(manifest_path, encoding="utf-8") as fh:
@@ -125,8 +141,9 @@ def _selftest():
     _eol = "\n"
     try:
         gdir = os.path.join(td, "game")
-        os.makedirs(gdir)
-        # 阴性：已登记（⭐ 文件名必须含 probe，才在 _scan 的 *probe*.rpy 射程内）
+        sub = os.path.join(gdir, "sub")
+        os.makedirs(sub)
+        # 阴性：已登记（顶层 _*.rpy 均在射程内，不只文件名含 probe 的）
         wb_io.write_checked(os.path.join(gdir, "_aaa_probe.rpy"), "# registered\n", _eol)
         mf = os.path.join(td, "probe_manifest.json")
         wb_io.write_checked(mf, json.dumps({"probes": [{"file": "_aaa_probe.rpy"}]}) + "\n", _eol)
@@ -135,21 +152,29 @@ def _selftest():
         print("阴性（已登记 _aaa_probe ⇒ 期望 0 未登记）: %s  unreg=%s"
               % ("PASS" if neg_pass else "FAIL", unreg))
         ok &= neg_pass
-        # 阳性：加一个未登记的（⭐ 命名含 probe，否则不在扫描射程内、测不出）
-        wb_io.write_checked(os.path.join(gdir, "_zzz_probe_unreg.rpy"),
+        # 阳性1：顶层下划线探针，文件名不含 probe（旧射程盲区）
+        wb_io.write_checked(os.path.join(gdir, "_zzz_shot.rpy"),
                             "# not in manifest\n", _eol)
         unreg2, _, nprobe2, _ = _scan(gdir, mf)
-        pos_pass = (unreg2 == ["_zzz_probe_unreg.rpy"] and nprobe2 == 2)
-        print("阳性（新增未登记 _zzz_probe_unreg ⇒ 期望报出该文件）: %s  unreg=%s"
-              % ("PASS" if pos_pass else "FAIL", unreg2))
-        ok &= pos_pass
-        # 阳性2：manifest 缺失 ⇒ 全部未登记
+        pos1_pass = (unreg2 == ["_zzz_shot.rpy"] and nprobe2 == 2)
+        print("阳性1（顶层 _zzz_shot 无 probe 字样 ⇒ 期望报出）: %s  unreg=%s"
+              % ("PASS" if pos1_pass else "FAIL", unreg2))
+        ok &= pos1_pass
+        # 阳性2：子目录 *probe*.rpy（旧 glob 只扫顶层）
+        wb_io.write_checked(os.path.join(sub, "_zzz_probe.rpy"),
+                            "# not in manifest\n", _eol)
+        unreg3, _, nprobe3, _ = _scan(gdir, mf)
+        pos2_pass = (unreg3 == ["_zzz_probe.rpy", "_zzz_shot.rpy"] and nprobe3 == 3)
+        print("阳性2（子目录 sub/_zzz_probe ⇒ 期望报出）: %s  unreg=%s"
+              % ("PASS" if pos2_pass else "FAIL", unreg3))
+        ok &= pos2_pass
+        # 阳性3：manifest 缺失 ⇒ 全部未登记
         mf_missing = os.path.join(td, "nope.json")
-        unreg3, _, nprobe3, has3 = _scan(gdir, mf_missing)
-        miss_pass = (has3 is False and
-                     unreg3 == ["_aaa_probe.rpy", "_zzz_probe_unreg.rpy"])
-        print("阳性2（manifest 缺失 ⇒ 期望全未登记）: %s  has=%s"
-              % ("PASS" if miss_pass else "FAIL", has3))
+        unreg4, _, nprobe4, has4 = _scan(gdir, mf_missing)
+        miss_pass = (has4 is False and nprobe4 == 3 and
+                     unreg4 == ["_aaa_probe.rpy", "_zzz_probe.rpy", "_zzz_shot.rpy"])
+        print("阳性3（manifest 缺失 ⇒ 期望全未登记）: %s  has=%s  unreg=%s"
+              % ("PASS" if miss_pass else "FAIL", has4, unreg4))
         ok &= miss_pass
     finally:
         # 清理失败不崩整器（审计钩子可能拦截 rmtree）

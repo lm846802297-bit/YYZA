@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-11-06",
+  "generated": "2026-12-22",
   "purpose": "探针登记表：防无序堆积；check_probe_mount 可据此报「未登记」。",
   "lifecycle_meaning": {
     "active": "有入口或仍在使用",
@@ -9,20 +9,11 @@
     "onetime": "一次性断言件，_ 前缀 gitignore，无入口是设计",
     "protected": "splashscreen 门控，永不动"
   },
-  "move_out_plan": [
-    "_nohu_ch03menu_probe.rpy",
-    "_nohu_ch03menu_probe2.rpy",
-    "_nohu_ch03menu_probe3.rpy",
-    "_nohu_indoor_probe.rpy",
-    "_nohu_p0p1_probe.rpy",
-    "_p1_probe.rpy",
-    "_probe_d1b_trigger.rpy",
-    "_steps_playerize_probe.rpy"
-  ],
+  "move_out_plan": [],
   "count": {
-    "active": 46,
+    "active": 52,
     "retired_inplace": 20,
-    "retired_zero": 8,
+    "retired_zero": 0,
     "protected": 1,
     "onetime": 2
   },
@@ -134,6 +125,38 @@
       "retire_kw": [],
       "once_kw": [],
       "note": ""
+    },
+    {
+      "file": "_builde_shot.rpy",
+      "mtime": "2026-10-25",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_builde_shot_label"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "补 E 红蓝字对比度真机截图探针（YYZA_BUILDE_SHOT=1 门控）"
+    },
+    {
+      "file": "_ch24_probe.rpy",
+      "mtime": "2026-11-10",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_ch24_probe_gate"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "ch24 雨接线真机探针（函数级·零 pause）：显式接线／状态驱动／静音回退三条链路；挂 _voice_probe 门控，env YYZA_CH24_PROBE。"
     },
     {
       "file": "_corridor_probe.rpy",
@@ -288,6 +311,22 @@
       "note": ""
     },
     {
+      "file": "_hypothesis_proof_shot.rpy",
+      "mtime": "2026-12-15",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_hypothesis_proof_shot_entry"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "卡面「证」视图真机截图探针；由 _voice_probe splashscreen 在 YYZA_HS_SHOT=1 时跳入"
+    },
+    {
       "file": "_j11_probe.rpy",
       "mtime": "2026-10-25",
       "lifecycle": "active",
@@ -298,6 +337,38 @@
       "retire_kw": [],
       "once_kw": [],
       "note": ""
+    },
+    {
+      "file": "_j11_walk.rpy",
+      "mtime": "2026-11-07",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_j11_walk_label"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "J-11 二周目未全清离开走查（持久化状态备份/恢复）"
+    },
+    {
+      "file": "_kinuportrait_shot.rpy",
+      "mtime": "2026-11-07",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_kinuportrait_shot_label"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "绢代肖像挂点真机渲染取样探针"
     },
     {
       "file": "_l5_hardcore_probe.rpy",
@@ -322,6 +393,41 @@
       "retire_kw": [],
       "once_kw": [],
       "note": ""
+    },
+    {
+      "file": "_matrix_shots_probe.rpy",
+      "mtime": "2026-11-08",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_matrix_shots_entry"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "22.2/11.3/22.4 三矩阵 UI 截图（2026-11-08 重建，合并单探针出 6 PNG）·splashscreen 首位双通道门控（env OR flag），入口自清 flag"
+    },
+    {
+      "file": "_mr_playtest_helper.rpy",
+      "mtime": "2026-09-28",
+      "lifecycle": "active",
+      "has_entry": false,
+      "has_runtime_def": true,
+      "labels": [
+        "mr_pt_L3",
+        "mr_pt_L4a",
+        "mr_pt_L4b",
+        "mr_pt_L5",
+        "mr_pt_W2",
+        "mr_pt_reset_all"
+      ],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "M6b 交互 Playtest warp 直达入口（调试用）"
     },
     {
       "file": "_mr_probe.rpy",
@@ -380,49 +486,22 @@
       "note": "2026-12-10 新建：无号入场卡真机截图/计时；入口 --warp _nohu_card_probe.rpy:56（YYZA_CARD_SHOT=1）"
     },
     {
-      "file": "_nohu_ch03menu_probe.rpy",
-      "mtime": "2026-10-28",
-      "lifecycle": "retired_zero",
-      "has_entry": false,
-      "has_runtime_def": false,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [
-        "退役",
-        "归档"
+      "file": "_nohu_ending_probe.rpy",
+      "mtime": "2026-11-15",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_nep_probe_entry",
+        "_nep_goto_current",
+        "_nep_direct"
       ],
-      "once_kw": [],
-      "note": ""
-    },
-    {
-      "file": "_nohu_ch03menu_probe2.rpy",
-      "mtime": "2026-10-28",
-      "lifecycle": "retired_zero",
-      "has_entry": false,
-      "has_runtime_def": false,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [
-        "退役",
-        "归档"
+      "referenced_by": [
+        "_voice_probe.rpy"
       ],
+      "retire_kw": [],
       "once_kw": [],
-      "note": ""
-    },
-    {
-      "file": "_nohu_ch03menu_probe3.rpy",
-      "mtime": "2026-10-28",
-      "lifecycle": "retired_zero",
-      "has_entry": false,
-      "has_runtime_def": false,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [
-        "退役",
-        "归档"
-      ],
-      "once_kw": [],
-      "note": ""
+      "note": "《鸦》DLC 19 条独立收束可达性（HASLABEL／SCREEN_OK／RESULT 三判据）；挂 _voice_probe 门控，env YYZA_NOHU_ENDING_PROBE。"
     },
     {
       "file": "_nohu_gate5_probe.rpy",
@@ -436,51 +515,6 @@
       "once_kw": [
         "一次性"
       ],
-      "note": ""
-    },
-    {
-      "file": "_nohu_indoor_probe.rpy",
-      "mtime": "2026-10-28",
-      "lifecycle": "retired_zero",
-      "has_entry": false,
-      "has_runtime_def": false,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [
-        "退役",
-        "归档"
-      ],
-      "once_kw": [],
-      "note": ""
-    },
-    {
-      "file": "_nohu_p0p1_probe.rpy",
-      "mtime": "2026-10-28",
-      "lifecycle": "retired_zero",
-      "has_entry": false,
-      "has_runtime_def": false,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [
-        "退役",
-        "归档"
-      ],
-      "once_kw": [],
-      "note": ""
-    },
-    {
-      "file": "_p1_probe.rpy",
-      "mtime": "2026-10-28",
-      "lifecycle": "retired_zero",
-      "has_entry": false,
-      "has_runtime_def": false,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [
-        "退役",
-        "归档"
-      ],
-      "once_kw": [],
       "note": ""
     },
     {
@@ -594,20 +628,6 @@
       "note": ""
     },
     {
-      "file": "_probe_d1b_trigger.rpy",
-      "mtime": "2026-10-31",
-      "lifecycle": "retired_zero",
-      "has_entry": false,
-      "has_runtime_def": false,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [
-        "停用"
-      ],
-      "once_kw": [],
-      "note": ""
-    },
-    {
       "file": "_probe_d3_stair.rpy",
       "mtime": "2026-10-27",
       "lifecycle": "retired_inplace",
@@ -639,18 +659,6 @@
       "lifecycle": "active",
       "has_entry": false,
       "has_runtime_def": true,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [],
-      "once_kw": [],
-      "note": ""
-    },
-    {
-      "file": "_probe_notify_len.rpy",
-      "mtime": "2026-10-31",
-      "lifecycle": "active",
-      "has_entry": false,
-      "has_runtime_def": false,
       "labels": [],
       "referenced_by": [],
       "retire_kw": [],
@@ -799,6 +807,20 @@
       "note": ""
     },
     {
+      "file": "_sg_min_test.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_sg_min_entry"
+      ],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "档案页「解答」B 系数据契约探针（YYZA_SG_MIN=1 门控）"
+    },
+    {
       "file": "_sg_unlock_probe.rpy",
       "mtime": "2026-10-09",
       "lifecycle": "active",
@@ -854,19 +876,51 @@
       "note": ""
     },
     {
-      "file": "_steps_playerize_probe.rpy",
-      "mtime": "2026-10-28",
-      "lifecycle": "retired_zero",
+      "file": "_solution_gallery_shot.rpy",
+      "mtime": "2026-10-09",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_solution_gallery_shot_entry"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "档案页「解答」真机截图探针（YYZA_SG_SHOT=1 门控）"
+    },
+    {
+      "file": "_tmp_ch25_tagprobe.rpy",
+      "mtime": "2026-11-15",
+      "lifecycle": "onetime",
       "has_entry": false,
-      "has_runtime_def": false,
+      "has_runtime_def": true,
+      "labels": [
+        "_ct_tagprobe_label"
+      ],
+      "referenced_by": [],
+      "retire_kw": [],
+      "once_kw": [
+        "一次性",
+        "跑完即删"
+      ],
+      "note": "ch25 标签渲染一次性验件（{fact}/{claim} 嵌入 say）；env YYZA_CH25_TAGPROBE，未设则零副作用；用后可删。"
+    },
+    {
+      "file": "_tmp_pc_persist_probe.rpy",
+      "mtime": "2026-11-07",
+      "lifecycle": "onetime",
+      "has_entry": false,
+      "has_runtime_def": true,
       "labels": [],
       "referenced_by": [],
-      "retire_kw": [
-        "退役",
-        "归档"
+      "retire_kw": [],
+      "once_kw": [
+        "YYZA_PERSIST_PROBE"
       ],
-      "once_kw": [],
-      "note": ""
+      "note": "读档时序真机探针（config.start_callbacks 读 persistent.week_ever_reached／store.week_count 分裂；2026-11-07 已跑，结论=口径分裂不构成玩家可见 bug，见日志）。用后可删。"
     },
     {
       "file": "_u2_deploy_probe.rpy",
@@ -931,6 +985,22 @@
       "note": ""
     },
     {
+      "file": "_w_series_probe.rpy",
+      "mtime": "2026-11-08",
+      "lifecycle": "active",
+      "has_entry": true,
+      "has_runtime_def": true,
+      "labels": [
+        "_w_series_probe_entry"
+      ],
+      "referenced_by": [
+        "_voice_probe.rpy"
+      ],
+      "retire_kw": [],
+      "once_kw": [],
+      "note": "文件22.5 W系列 P7-b 门控（证伪一环全链倒）·2026-11-08 双通道门控（env OR flag），入口自清 flag"
+    },
+    {
       "file": "cg_bench_probe.rpy",
       "mtime": "2026-10-04",
       "lifecycle": "active",
@@ -959,103 +1029,6 @@
       "retire_kw": [],
       "once_kw": [],
       "note": ""
-    },
-    {
-      "file": "_tmp_pc_persist_probe.rpy",
-      "mtime": "2026-11-07",
-      "lifecycle": "onetime",
-      "has_entry": false,
-      "has_runtime_def": true,
-      "labels": [],
-      "referenced_by": [],
-      "retire_kw": [],
-      "once_kw": [
-        "YYZA_PERSIST_PROBE"
-      ],
-      "note": "读档时序真机探针（config.start_callbacks 读 persistent.week_ever_reached／store.week_count 分裂；2026-11-07 已跑，结论=口径分裂不构成玩家可见 bug，见日志）。用后可删。"
-    },
-    {
-      "file": "_w_series_probe.rpy",
-      "mtime": "2026-11-08",
-      "lifecycle": "active",
-      "has_entry": true,
-      "has_runtime_def": true,
-      "labels": [
-        "_w_series_probe_entry"
-      ],
-      "referenced_by": [
-        "_voice_probe.rpy"
-      ],
-      "retire_kw": [],
-      "once_kw": [],
-      "note": "文件22.5 W系列 P7-b 门控（证伪一环全链倒）·2026-11-08 双通道门控（env OR flag），入口自清 flag"
-    },
-    {
-      "file": "_matrix_shots_probe.rpy",
-      "mtime": "2026-11-08",
-      "lifecycle": "active",
-      "has_entry": true,
-      "has_runtime_def": true,
-      "labels": [
-        "_matrix_shots_entry"
-      ],
-      "referenced_by": [
-        "_voice_probe.rpy"
-      ],
-      "retire_kw": [],
-      "once_kw": [],
-      "note": "22.2/11.3/22.4 三矩阵 UI 截图（2026-11-08 重建，合并单探针出 6 PNG）·splashscreen 首位双通道门控（env OR flag），入口自清 flag"
-    },
-    {
-      "file": "_ch24_probe.rpy",
-      "mtime": "2026-11-10",
-      "lifecycle": "active",
-      "has_entry": true,
-      "has_runtime_def": true,
-      "labels": [
-        "_ch24_probe_gate"
-      ],
-      "referenced_by": [
-        "_voice_probe.rpy"
-      ],
-      "retire_kw": [],
-      "once_kw": [],
-      "note": "ch24 雨接线真机探针（函数级·零 pause）：显式接线／状态驱动／静音回退三条链路；挂 _voice_probe 门控，env YYZA_CH24_PROBE。"
-    },
-    {
-      "file": "_nohu_ending_probe.rpy",
-      "mtime": "2026-11-15",
-      "lifecycle": "active",
-      "has_entry": true,
-      "has_runtime_def": true,
-      "labels": [
-        "_nep_probe_entry",
-        "_nep_goto_current",
-        "_nep_direct"
-      ],
-      "referenced_by": [
-        "_voice_probe.rpy"
-      ],
-      "retire_kw": [],
-      "once_kw": [],
-      "note": "《鸦》DLC 19 条独立收束可达性（HASLABEL／SCREEN_OK／RESULT 三判据）；挂 _voice_probe 门控，env YYZA_NOHU_ENDING_PROBE。"
-    },
-    {
-      "file": "_tmp_ch25_tagprobe.rpy",
-      "mtime": "2026-11-15",
-      "lifecycle": "onetime",
-      "has_entry": false,
-      "has_runtime_def": true,
-      "labels": [
-        "_ct_tagprobe_label"
-      ],
-      "referenced_by": [],
-      "retire_kw": [],
-      "once_kw": [
-        "一次性",
-        "跑完即删"
-      ],
-      "note": "ch25 标签渲染一次性验件（{fact}/{claim} 嵌入 say）；env YYZA_CH25_TAGPROBE，未设则零副作用；用后可删。"
     }
   ]
 }
