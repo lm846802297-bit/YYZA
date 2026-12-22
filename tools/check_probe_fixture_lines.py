@@ -28,6 +28,10 @@ UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认�
   ⑧ 追记夹具：`(store.)runtime_annotations = { cid: [(layer, "…"), ...] }`
      整表赋值与 `runtime_annotations[...] = [(layer, "…"), ...]` 单条赋值；
   ⑨ 词库夹具：`(store.)keyword_bank = ["…", ...]` 的词条文本。
+  ⑩ 条件列表／重审／矛盾夹具：`_cfg["name"/"hint"/"derivation"]`、
+     `_u["name"/"reconclusion"/"targets"/"overturn_points"]`、
+     `_qa*_lines`／`rt_seq`／`rt_result`、`ContradictionPair.from_dict` 的
+     标题／旧结论／重审碎片／记录标题与行文本。
 只检查含中文、长度 ≥2 的夹具文案；变量名、角色名、颜色、英文 key、断言说明
 不在射程。
 
@@ -536,6 +540,109 @@ def extract_fixture_lines(text):
             for elt in getattr(node, "elts", []):
                 _emit_node(elt, "keyword", base_line)
 
+    # ⑭ 条件列表／重审／矛盾夹具：显式键赋值、目标/推翻点列表、
+    #    重审碎片与结果字典、ContradictionPair.from_dict 字典。
+    cond_visible_keys = {
+        "title", "explanation", "hint", "claim", "label", "lines",
+        "name", "derivation", "reconclusion", "message",
+    }
+
+    def _emit_cond_dict(node, base_line):
+        if not isinstance(node, ast.Dict):
+            return
+        for k, v in zip(node.keys, node.values):
+            if isinstance(k, ast.Constant) and isinstance(k.value, str) \
+                    and k.value in cond_visible_keys:
+                _emit_node(v, "conditional", base_line)
+            elif isinstance(v, ast.Dict):
+                _emit_cond_dict(v, base_line)
+            elif isinstance(v, (ast.List, ast.Tuple)):
+                for elt in v.elts:
+                    if isinstance(elt, ast.Dict):
+                        _emit_cond_dict(elt, base_line)
+
+    for m in re.finditer(
+        r'(?m)^[ \t]*(?:\$[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)*'
+        r'[A-Za-z_][A-Za-z0-9_]*\[["\'](?:name|hint|derivation|reconclusion)["\']\]'
+        r'[ \t]*=[ \t]*(.+)$',
+        text,
+    ):
+        line_no = _line_at(text, m.start())
+        try:
+            node = ast.parse("x = " + m.group(1).strip(), mode="exec").body[0].value
+        except Exception:
+            continue
+        _emit_node(node, "conditional", line_no)
+
+    for m in re.finditer(
+        r"(?m)^[ \t]*(?:\$[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)*"
+        r"(?:_qa\d*_lines|rt_seq)[ \t]*=[ \t]*\[",
+        text,
+    ):
+        parsed = _parse_list_block(text, m)
+        if not parsed:
+            continue
+        block, ob, _ = parsed
+        base_line = _line_at(text, ob)
+        try:
+            node = ast.parse("x = " + block, mode="exec").body[0].value
+        except Exception:
+            continue
+        _emit_node(node, "conditional", base_line)
+
+    for m in re.finditer(r"ContradictionPair\.from_dict\s*\(\s*\{", text):
+        ob = text.find("{", m.start())
+        if ob < 0:
+            continue
+        cb = _find_close(text, ob, "{", "}")
+        if cb < 0:
+            continue
+        block = text[ob:cb + 1]
+        base_line = _line_at(text, ob)
+        try:
+            node = ast.parse("x = " + block, mode="exec").body[0].value
+        except Exception:
+            continue
+        _emit_cond_dict(node, base_line)
+
+    for m in re.finditer(
+        r'(?m)^[ \t]*(?:\$[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)*'
+        r'[A-Za-z_][A-Za-z0-9_]*\[["\'](?:targets|overturn_points)["\']\]'
+        r'[ \t]*=[ \t]*\[',
+        text,
+    ):
+        parsed = _parse_list_block(text, m)
+        if not parsed:
+            continue
+        block, ob, _ = parsed
+        base_line = _line_at(text, ob)
+        try:
+            node = ast.parse("x = " + block, mode="exec").body[0].value
+        except Exception:
+            continue
+        for elt in getattr(node, "elts", []):
+            if isinstance(elt, ast.Dict):
+                _emit_cond_dict(elt, base_line)
+
+    for m in re.finditer(
+        r"(?m)^[ \t]*(?:\$[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)*"
+        r"rt_result[ \t]*=[ \t]*\{",
+        text,
+    ):
+        ob = text.find("{", m.end() - 1)
+        if ob < 0:
+            continue
+        cb = _find_close(text, ob, "{", "}")
+        if cb < 0:
+            continue
+        block = text[ob:cb + 1]
+        base_line = _line_at(text, ob)
+        try:
+            node = ast.parse("x = " + block, mode="exec").body[0].value
+        except Exception:
+            continue
+        _emit_cond_dict(node, base_line)
+
     found.sort(key=lambda x: x[0])
     return found
 
@@ -736,6 +843,65 @@ st.keyword_bank = ["词条夹具乙。", _kw]
     cases.append(("keyword_bank_literal",
                   len(l19) == 2 and [x[1] for x in l19] == ["keyword", "keyword"]
                   and [x[2] for x in l19] == ["词条夹具乙。", "词条夹具甲。"]))
+    src20 = '''_cond_long = (
+    "原文甲。"
+    "原文乙。"
+)
+_cfg = {}
+_cfg["name"] = "原文甲。"
+_cfg["hint"] = _cond_long
+_cfg["derivation"] = _cond_long
+_u["reconclusion"] = "原文乙。"
+'''
+    l20 = extract_fixture_lines(src20)
+    cases.append(("conditional_subscript",
+                  [x[2] for x in l20 if x[1] == "conditional"] == [
+                      "原文甲。", "原文甲。原文乙。", "原文甲。原文乙。", "原文乙。"]))
+    src21 = '''_long = "原文甲。原文乙。"
+_u["targets"] = [
+    {"kind": "a", "claim": "原文甲。"},
+    {"kind": "b", "claim": _long},
+]
+_u["overturn_points"] = [{"id": "o1", "label": "原文乙。"}]
+'''
+    l21 = extract_fixture_lines(src21)
+    cases.append(("conditional_targets",
+                  [x[2] for x in l21 if x[1] == "conditional"] == [
+                      "原文甲。", "原文甲。原文乙。", "原文乙。"]))
+    src22 = '''_qa68_lines = [
+    "原文甲。",
+    "原文乙。",
+]
+rt_result = {"success": False, "message": "原文乙。"}
+$ rt_seq = [
+    ("step", "原文甲。"),
+    ("step", "原文乙。"),
+]
+'''
+    l22 = extract_fixture_lines(src22)
+    cases.append(("conditional_lines_seq_result",
+                  [x[2] for x in l22 if x[1] == "conditional"] == [
+                      "原文甲。", "原文乙。", "原文乙。", "原文甲。", "原文乙。"]))
+    src23 = '''_pair_long = "原文甲。原文乙。"
+pair = ContradictionPair.from_dict({
+    "title": "原文甲。",
+    "left_record": {
+        "title": "原文乙。",
+        "lines": ["原文甲。", "原文乙。"],
+    },
+    "right_record": {
+        "title": "原文甲。",
+        "lines": ["原文乙。"],
+    },
+    "explanation": _pair_long,
+    "hint": "原文甲。",
+})
+'''
+    l23 = extract_fixture_lines(src23)
+    cases.append(("conditional_contradiction_pair",
+                  [x[2] for x in l23 if x[1] == "conditional"] == [
+                      "原文甲。", "原文乙。", "原文甲。", "原文乙。", "原文甲。",
+                      "原文乙。", "原文甲。原文乙。", "原文甲。"]))
     norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。选项夹具一。选项夹具二。"
                         "直接选项夹具。通知夹具。书签夹具。书签夹具一。书签夹具二。书签输入夹具。"
                         "AI夹具一。AI输入夹具。独白夹具。确认夹具。手记夹具。")
@@ -771,6 +937,10 @@ st.keyword_bank = ["词条夹具乙。", _kw]
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_kw)
         r2e = scan(td)
         cases.append(("e2e_ungrounded_keyword", r2e["rc"] == 1 and r2e["ungrounded"][0][2] == "keyword"))
+        bad_cond = '_cfg["name"] = "自创条件。"\n'
+        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_cond)
+        r2f = scan(td)
+        cases.append(("e2e_ungrounded_conditional", r2f["rc"] == 1 and r2f["ungrounded"][0][2] == "conditional"))
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write("label splashscreen:\n    pass\n")
         r3 = scan(td)
         cases.append(("e2e_empty", r3["rc"] == 2 and r3["fixture_lines"] == 0))
