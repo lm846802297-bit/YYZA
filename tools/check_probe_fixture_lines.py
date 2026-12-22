@@ -22,7 +22,9 @@ UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认�
      `text` 字段与 `(store.)new_bookmark_text = "..."`；
   ⑤ AI 对话夹具：`(store.)ai_input_buffer = "..."` 与
      `ai_sessions[...] = / .extend([{"role": ..., "text": "..."}])` 的 `text`；
-  ⑥ 内心独白夹具：`_qa_spec.get("msg", "...")` 默认文案。
+  ⑥ 内心独白夹具：`_qa_spec.get("msg", "...")` 默认文案；
+  ⑦ 「我的推理」夹具：`attempt_log` 列表内 `c1 == "__tc__"` 的 `tc_text`
+     （含同一文件内简单字符串变量赋值／字符串拼接）。
 只检查含中文、长度 ≥2 的夹具文案；变量名、角色名、颜色、英文 key、断言说明
 不在射程。
 
@@ -373,6 +375,66 @@ def extract_fixture_lines(text):
             continue
         add(_line_at(text, m.start()), "monologue", val)
 
+    # ⑪ 「我的推理」attempt_log 的 __tc__ 内阁手记夹具
+    # 先收集同一文件内「括号内相邻字面量拼接」或单字面量的简单变量赋值，
+    # 供 tc_text 引用（如 _long_note = ("甲" "乙")）时仍能检查出处。
+    var_strings = {}
+    pat_var = re.compile(
+        r"(?ms)^[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*"
+        r"(\(\s*(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')"
+        r"(?:\s*(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'))*\s*\)"
+        r"|\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')"
+    )
+    for vm in pat_var.finditer(text):
+        try:
+            val = ast.literal_eval(vm.group(2))
+        except Exception:
+            continue
+        if isinstance(val, str):
+            var_strings[vm.group(1)] = val
+
+    for m in re.finditer(
+        r"(?m)^[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*\.)?attempt_log[ \t]*=[ \t]*\[",
+        text,
+    ):
+        parsed = _parse_list_block(text, m)
+        if not parsed:
+            continue
+        block, ob, _ = parsed
+        base_line = _line_at(text, ob)
+        try:
+            node = ast.parse("x = " + block, mode="exec").body[0].value
+            elts = getattr(node, "elts", [])
+        except Exception:
+            elts = []
+
+        def _str_val(n):
+            if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                return n.value
+            if isinstance(n, ast.Name):
+                return var_strings.get(n.id)
+            if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+                left = _str_val(n.left)
+                right = _str_val(n.right)
+                if isinstance(left, str) and isinstance(right, str):
+                    return left + right
+            return None
+
+        for elt in elts:
+            if not isinstance(elt, ast.Dict):
+                continue
+            kv = {}
+            for k, v in zip(elt.keys, elt.values):
+                if isinstance(k, ast.Constant) and isinstance(k.value, str):
+                    kv[k.value] = v
+            c1n = kv.get("c1")
+            if _str_val(c1n) != "__tc__":
+                continue
+            tn = kv.get("tc_text")
+            if tn is None:
+                continue
+            add(base_line + getattr(elt, "lineno", 1) - 1, "thought", _str_val(tn))
+
     found.sort(key=lambda x: x[0])
     return found
 
@@ -523,9 +585,28 @@ def selftest():
     l14 = extract_fixture_lines(src14)
     cases.append(("monologue_msg", len(l14) == 1 and l14[0][1] == "monologue"
                   and l14[0][2] == "独白夹具。"))
+    src15 = '''st.attempt_log = [
+    {"c1": "H01", "c2": "H06"},
+    {"c1": "__tc__", "tc_text": "手记夹具。"},
+]
+'''
+    l15 = extract_fixture_lines(src15)
+    cases.append(("attempt_log_literal", len(l15) == 1 and l15[0][1] == "thought"
+                  and l15[0][2] == "手记夹具。"))
+    src16 = '''_long_note = (
+    "手记夹具一。"
+    "手记夹具二。"
+)
+st.attempt_log = [
+    {"c1": "__tc__", "tc_text": _long_note},
+]
+'''
+    l16 = extract_fixture_lines(src16)
+    cases.append(("attempt_log_var", len(l16) == 1 and l16[0][1] == "thought"
+                  and l16[0][2] == "手记夹具一。手记夹具二。"))
     norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。选项夹具一。选项夹具二。"
                         "直接选项夹具。通知夹具。书签夹具。书签夹具一。书签夹具二。书签输入夹具。"
-                        "AI夹具一。AI输入夹具。独白夹具。确认夹具。")
+                        "AI夹具一。AI输入夹具。独白夹具。确认夹具。手记夹具。")
     cases.append(("norm_match", all(_norm(x) in norm_corpus for x in [
         "原文甲。", "原文乙", "历史夹具一。", "通知夹具。", "确认夹具。"])))
     cases.append(("empty_probe", extract_fixture_lines('label splashscreen:\n    pass\n') == []))
@@ -546,6 +627,10 @@ def selftest():
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_choice)
         r2b = scan(td)
         cases.append(("e2e_ungrounded_choice", r2b["rc"] == 1 and r2b["ungrounded"][0][2] == "choice"))
+        bad_thought = 'st.attempt_log = [{"c1": "__tc__", "tc_text": "自创手记。"}]\n'
+        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_thought)
+        r2c = scan(td)
+        cases.append(("e2e_ungrounded_thought", r2c["rc"] == 1 and r2c["ungrounded"][0][2] == "thought"))
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write("label splashscreen:\n    pass\n")
         r3 = scan(td)
         cases.append(("e2e_empty", r3["rc"] == 2 and r3["fixture_lines"] == 0))
