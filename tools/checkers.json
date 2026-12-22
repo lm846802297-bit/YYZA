@@ -715,8 +715,8 @@
         0
       ],
       "review_rc": [],
-      "desc": "推理链 proof 覆盖＋线索引用不越界＋L3 禁剧透标记：21 条链 steps/proof/required 一致性门禁（解答系统核心门禁）",
-      "note": "★ 2026-10-10 登记。此前**不在回归内**（一直手工跑）⇒ 漏跑就发现不了链回归。实测 21/21 全含（RC_L3_001–007／RC_L4_001–005／RC_L5_001–003／RC_QUANT_WINDOW／RC_M_001–005）。★ 2026-12-23 QA206 扩面：增 ⑦ 链内出现的 H/R/U 线索编号必须属于 required_clues；⑧ RC_L3_* 不得出现 L4/L5 结论标记（换头／双头／两颗头／柜上的头或多侍摩的头／不是…走动／主谋）。阳性对照 ctrl_verify_chain_proofs.py 三场景（缺 ∎／越界引用 H08／L3 注入换头）。"
+      "desc": "推理链 proof 覆盖＋线索引用不越界＋L3 禁剧透标记＋主链禁死符号：21 条链 steps/proof/required 一致性门禁（解答系统核心门禁）",
+      "note": "★ 2026-10-10 登记。此前**不在回归内**（一直手工跑）⇒ 漏跑就发现不了链回归。实测 21/21 全含（RC_L3_001–007／RC_L4_001–005／RC_L5_001–003／RC_QUANT_WINDOW／RC_M_001–005）。★ 2026-12-23 QA206 扩面：增 ⑦ 链内出现的 H/R/U 线索编号必须属于 required_clues；⑧ RC_L3_* 不得出现 L4/L5 结论标记（换头／双头／两颗头／柜上的头或多侍摩的头／不是…走动／主谋）。阳性对照 ctrl_verify_chain_proofs.py 三场景（缺 ∎／越界引用 H08／L3 注入换头）。★ 2026-12-23 QA208 扩面：增 ⑨ 主链 proof.symbols 每个符号都必须在该链 axioms/derivation/conclusion 中至少出现一次（防死符号）；阳性对照扩为四场景（新增死符号 Q）。"
     },
     {
       "file": "_verify_truth_tables.py",

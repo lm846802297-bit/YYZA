@@ -12,6 +12,8 @@
   7. 线索引用不越界：链内任一字串出现的 H/R/U 线索编号必须属于 required_clues。
   8. L3 链（RC_L3_*）不得提前携带 L4/L5 结论标记：steps/hint/conclusion/proof 中
      禁止出现「换头」「双头」「两颗头」「柜上的头／多侍摩的头」「不是…走动」「主谋」。
+  9. 主链 proof.symbols 中每个符号都必须在该链 axioms/derivation/conclusion 中至少出现一次
+     （防「定义后从未使用」的死符号）。
 输出：逐条 PASS/FAIL ＋ 汇总；有 FAIL 则 exit 1。
 """
 import ast
@@ -47,6 +49,14 @@ def _iter_strings(x):
     elif isinstance(x, (list, tuple)):
         for v in x:
             yield from _iter_strings(v)
+
+
+def _symbol_used(key, hay):
+    k = str(key)
+    if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", k):
+        pat = r"(?<![A-Za-z0-9_])" + re.escape(k) + r"(?![A-Za-z0-9_])"
+        return re.search(pat, hay) is not None
+    return k in hay
 
 
 def _load_chains(txt, fails):
@@ -124,6 +134,7 @@ def main():
     chains = _load_chains(txt, fails)
     extra_ref_hits = 0
     leak_hits = 0
+    dead_symbol_hits = 0
     for cid, c in chains.items():
         req = c.get("required_clues")
         if not isinstance(req, list) or not req:
@@ -145,6 +156,18 @@ def main():
                 if pat.search(visible):
                     leak_hits += 1
                     fails.append(f"{cid}: L3 链出现 L4/L5 结论标记「{label}」")
+        if cid.startswith(("RC_L3_", "RC_L4_", "RC_L5_", "RC_QUANT_")):
+            pf = c.get("proof") or {}
+            syms = pf.get("symbols") or {}
+            hay = "\n".join(str(x) for x in _iter_strings({
+                "axioms": pf.get("axioms") or [],
+                "derivation": pf.get("derivation") or [],
+                "conclusion": pf.get("conclusion") or "",
+            }))
+            for k in syms:
+                if not _symbol_used(k, hay):
+                    dead_symbol_hits += 1
+                    fails.append(f"{cid}: proof 符号「{k}」定义后从未使用")
 
     print(f"链总数 = {len(blocks)}")
     main_chains = [r for r in rows if r[0].startswith(("RC_L3_", "RC_L4_", "RC_L5_", "RC_QUANT_"))]
@@ -152,7 +175,7 @@ def main():
     print(f"主链 = {len(main_chains)} ｜ steps+proof 齐备 = {len(both)}")
     for cid, s, p in main_chains:
         print(f"  {'✅' if s and p else '❌'} {cid}  steps={s} proof={p}")
-    print(f"线索引用越界 = {extra_ref_hits} ｜ L3 剧透标记 = {leak_hits}")
+    print(f"线索引用越界 = {extra_ref_hits} ｜ L3 剧透标记 = {leak_hits} ｜ 死符号 = {dead_symbol_hits}")
     print()
     if fails:
         print(f"⛔ CHAIN_PROOFS FAIL（{len(fails)}）")
