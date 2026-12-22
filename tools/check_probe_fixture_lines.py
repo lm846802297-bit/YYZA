@@ -4,7 +4,7 @@
 
 守什么
 ----------------------------------------------------------------------------
-预览探针常往 `_history_list`、`choice`、`notify`/`confirm` 里塞 mock 文案来测
+预览探针常往 `_history_list`、`choice`、`notify`/`confirm`、`bookmarks` 里塞 mock 文案来测
 长文本/滚动/极端字号。这些文案只该是《有翼之暗》原作、正式剧本或游戏内现成
 UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认成游戏内容
 （2026-12-22 QA187/QA185/QA157 实际发生过）。
@@ -17,7 +17,9 @@ UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认�
   ② 选项夹具：`caps/captions/choice_captions/choices = [ "...", ... ]`
      与任何 `caption = "..."`；
   ③ 通知/确认夹具：`renpy.notify(...)`、`show_screen("notify", ...)` 调用内
-     的字符串，以及 `message = ...` 行内的字符串。
+     的字符串，以及 `message = ...` 行内的字符串；
+  ④ 书签夹具：`(store.)persistent.bookmarks = [{"text": "...", ...}]` 的
+     `text` 字段与 `(store.)new_bookmark_text = "..."`。
 只检查含中文、长度 ≥2 的夹具文案；变量名、角色名、颜色、英文 key、断言说明
 不在射程。
 
@@ -290,6 +292,39 @@ def extract_fixture_lines(text):
         for _, val in _string_literals_in_span(seg, line_no):
             add(line_no, "notice", val)
 
+    # ⑧ bookmark fixtures: persistent.bookmarks = [{"text": "..."}] / new_bookmark_text = "..."
+    for m in re.finditer(r"(?m)^[ \t]*(?:store\.)?persistent\.bookmarks[ \t]*=[ \t]*\[", text):
+        parsed = _parse_list_block(text, m)
+        if not parsed:
+            continue
+        block, ob, _ = parsed
+        base_line = _line_at(text, ob)
+        try:
+            vals = ast.literal_eval(block)
+        except Exception:
+            vals = None
+        if isinstance(vals, (list, tuple)):
+            try:
+                node = ast.parse("x = " + block, mode="exec").body[0].value
+                elts = getattr(node, "elts", [])
+            except Exception:
+                elts = []
+            if len(elts) == len(vals):
+                for elt, val in zip(elts, vals):
+                    if isinstance(val, dict) and isinstance(val.get("text"), str):
+                        add(base_line + getattr(elt, "lineno", 1) - 1, "bookmark", val["text"])
+            else:
+                for val in vals:
+                    if isinstance(val, dict) and isinstance(val.get("text"), str):
+                        add(base_line, "bookmark", val["text"])
+    pat8b = re.compile(r"(?:store\.)?new_bookmark_text\s*=\s*(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')")
+    for m in pat8b.finditer(text):
+        try:
+            val = ast.literal_eval(m.group(1))
+        except Exception:
+            continue
+        add(_line_at(text, m.start()), "bookmark", val)
+
     found.sort(key=lambda x: x[0])
     return found
 
@@ -413,8 +448,20 @@ def selftest():
     src9 = '    message=_("确认夹具。"),\n'
     l9 = extract_fixture_lines(src9)
     cases.append(("message_assign", len(l9) == 1 and l9[0][1] == "notice" and l9[0][2] == "确认夹具。"))
+    src10 = '''persistent.bookmarks = [
+    {"text": "书签夹具一。", "color": "red"},
+    {"text": "书签夹具二。", "color": "green"},
+]
+'''
+    l10 = extract_fixture_lines(src10)
+    cases.append(("bookmark_list", len(l10) == 2 and all(x[1] == "bookmark" for x in l10)
+                  and [x[2] for x in l10] == ["书签夹具一。", "书签夹具二。"]))
+    src11 = 'store.new_bookmark_text = "书签输入夹具。"\n'
+    l11 = extract_fixture_lines(src11)
+    cases.append(("bookmark_input", len(l11) == 1 and l11[0][1] == "bookmark"
+                  and l11[0][2] == "书签输入夹具。"))
     norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。选项夹具一。选项夹具二。"
-                        "直接选项夹具。通知夹具。书签夹具。确认夹具。")
+                        "直接选项夹具。通知夹具。书签夹具。书签夹具一。书签夹具二。书签输入夹具。确认夹具。")
     cases.append(("norm_match", all(_norm(x) in norm_corpus for x in [
         "原文甲。", "原文乙", "历史夹具一。", "通知夹具。", "确认夹具。"])))
     cases.append(("empty_probe", extract_fixture_lines('label splashscreen:\n    pass\n') == []))
