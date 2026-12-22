@@ -32,6 +32,8 @@ UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认�
      `_u["name"/"reconclusion"/"targets"/"overturn_points"]`、
      `_qa*_lines`／`rt_seq`／`rt_result`、`ContradictionPair.from_dict` 的
      标题／旧结论／重审碎片／记录标题与行文本。
+  ⑪ 假设面板风格／残响夹具：`hs_style_label`／`hs_style_desc`／
+     `hs_style_reaction`／`hs_resonance_text` 的赋值文本。
 只检查含中文、长度 ≥2 的夹具文案；变量名、角色名、颜色、英文 key、断言说明
 不在射程。
 
@@ -643,6 +645,20 @@ def extract_fixture_lines(text):
             continue
         _emit_cond_dict(node, base_line)
 
+    # ⑮ 假设面板风格／残响夹具：hs_style_* / hs_resonance_text 单行赋值。
+    for m in re.finditer(
+        r"(?m)^[ \t]*(?:\$[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)*"
+        r"(hs_style_label|hs_style_desc|hs_style_reaction|hs_resonance_text)"
+        r"[ \t]*=[ \t]*(.+)$",
+        text,
+    ):
+        line_no = _line_at(text, m.start())
+        try:
+            node = ast.parse("x = " + m.group(2).strip(), mode="exec").body[0].value
+        except Exception:
+            continue
+        _emit_node(node, "style", line_no)
+
     found.sort(key=lambda x: x[0])
     return found
 
@@ -902,6 +918,19 @@ pair = ContradictionPair.from_dict({
                   [x[2] for x in l23 if x[1] == "conditional"] == [
                       "原文甲。", "原文乙。", "原文甲。", "原文乙。", "原文甲。",
                       "原文乙。", "原文甲。原文乙。", "原文甲。"]))
+    src24 = '''_style_long = (
+    "原文甲。"
+    "原文乙。"
+)
+st.hs_style_label = "原文甲。"
+st.hs_style_desc = "原文乙。"
+st.hs_style_reaction = _style_long
+st.hs_resonance_text = "原文甲。原文乙。"
+'''
+    l24 = extract_fixture_lines(src24)
+    cases.append(("style_fields",
+                  [x[2] for x in l24 if x[1] == "style"] == [
+                      "原文甲。", "原文乙。", "原文甲。原文乙。", "原文甲。原文乙。"]))
     norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。选项夹具一。选项夹具二。"
                         "直接选项夹具。通知夹具。书签夹具。书签夹具一。书签夹具二。书签输入夹具。"
                         "AI夹具一。AI输入夹具。独白夹具。确认夹具。手记夹具。")
@@ -941,6 +970,10 @@ pair = ContradictionPair.from_dict({
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_cond)
         r2f = scan(td)
         cases.append(("e2e_ungrounded_conditional", r2f["rc"] == 1 and r2f["ungrounded"][0][2] == "conditional"))
+        bad_style = 'st.hs_style_label = "自创风格。"\n'
+        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_style)
+        r2g = scan(td)
+        cases.append(("e2e_ungrounded_style", r2g["rc"] == 1 and r2g["ungrounded"][0][2] == "style"))
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write("label splashscreen:\n    pass\n")
         r3 = scan(td)
         cases.append(("e2e_empty", r3["rc"] == 2 and r3["fixture_lines"] == 0))
