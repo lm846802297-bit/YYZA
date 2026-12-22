@@ -3888,5 +3888,22 @@
       "desc": "图解一致性：unlock_diagram 目标在 DIAGRAM_DATA／图片存在／手帐遍历数据表",
       "note": "★ 2026-12-15 新增。为什么：`unlock_diagram` 对未登记 id 直接 return False（静默），而 `diagram_ids_for_journal()` 原先**手抄 9 个键**——实测 `nohu_cinnabar_cycle` 已在 nohu_ch03 解锁却永远不出现在手帐。修法＝策展顺序＋`store.DIAGRAM_DATA` 兜底。口径：A 全库 unlock_diagram id ∈ DIAGRAM_DATA；B 每条 image/thumbnail 文件存在；C 函数体（剥掉文档串/注释后）必须遍历 DIAGRAM_DATA，防止退回硬编码。基线 2026-12-15：图解 10 条／解锁点 18 处（10 个 id），rc=0。"
     }
+,
+    {
+      "file": "check_probe_fixture_lines.py",
+      "kind": "screen",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1,
+        2
+      ],
+      "env_rc": [
+        3
+      ],
+      "desc": "探针历史夹具台词出处自检：探针 mock 的 _history_list/rows 台词必须能在《原作》或正式剧本找到原文出处（防自创台词混入预览图）",
+      "note": "★ 2026-12-22 新增（QA188）。为什么：QA187/QA185 预览探针曾用自创 mock 对白，被误认成游戏内容；虽然生产脚本 0 命中，但探针 fixture 没有出处约束就会复发。口径：扫 tools/、tests/、YYZA/game/ 下文件名含 probe 的 .rpy（跳过 .bak），抽取 rows 三元组第三项、_history_list 块内 what= 字符串、以及 .what= 直接赋值，仅检查含中文的台词；在《有翼之暗》原作 md＋脚本/剧本 md＋YYZA/game/script rpy 的拼接语料里做去空白子串匹配。rc=0 全有出处；rc=1 有未找到出处候选（只报告不修改）；rc=2 没有扫到任何夹具台词（扫描面为空，⛔ 不当干净）；rc=3 找不到出处语料（ENV）。内置 --selftest 9/9 通过。基线 2026-12-22：探针 287 个／含夹具 3 个／夹具台词 16 行／未找到出处 0 行（QA157 旧 5 行自创对白已替换为原作逐字摘录），rc=0。"
+    }
   ]
 }
