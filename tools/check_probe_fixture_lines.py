@@ -24,7 +24,10 @@ UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认�
      `ai_sessions[...] = / .extend([{"role": ..., "text": "..."}])` 的 `text`；
   ⑥ 内心独白夹具：`_qa_spec.get("msg", "...")` 默认文案；
   ⑦ 「我的推理」夹具：`attempt_log` 列表内 `c1 == "__tc__"` 的 `tc_text`
-     （含同一文件内简单字符串变量赋值／字符串拼接）。
+     （含同一文件内简单字符串变量赋值／字符串拼接）；
+  ⑧ 追记夹具：`(store.)runtime_annotations = { cid: [(layer, "…"), ...] }`
+     整表赋值与 `runtime_annotations[...] = [(layer, "…"), ...]` 单条赋值；
+  ⑨ 词库夹具：`(store.)keyword_bank = ["…", ...]` 的词条文本。
 只检查含中文、长度 ≥2 的夹具文案；变量名、角色名、颜色、英文 key、断言说明
 不在射程。
 
@@ -161,6 +164,60 @@ def extract_fixture_lines(text):
             return
         seen.add(key)
         found.append((line_no, kind, v))
+
+    # 收集同一文件内「括号内相邻字面量拼接」或单字面量的简单变量赋值，
+    # 供 runtime_annotations / keyword_bank / attempt_log 引用时仍可检查出处。
+    var_strings = {}
+    pat_var = re.compile(
+        r"(?ms)^[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*"
+        r"(\(\s*(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')"
+        r"(?:\s*(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'))*\s*\)"
+        r"|\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')"
+    )
+    for vm in pat_var.finditer(text):
+        try:
+            val = ast.literal_eval(vm.group(2))
+        except Exception:
+            continue
+        if isinstance(val, str):
+            var_strings[vm.group(1)] = val
+
+    def _str_val(n):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            return n.value
+        if isinstance(n, ast.Name):
+            return var_strings.get(n.id)
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            left = _str_val(n.left)
+            right = _str_val(n.right)
+            if isinstance(left, str) and isinstance(right, str):
+                return left + right
+        return None
+
+    def _emit_node(n, kind, base_line):
+        """Emit grounded literal pieces from a fixture expression."""
+        if n is None:
+            return
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            add(base_line + getattr(n, "lineno", 1) - 1, kind, n.value)
+            return
+        if isinstance(n, ast.Name):
+            val = var_strings.get(n.id)
+            if isinstance(val, str):
+                add(base_line + getattr(n, "lineno", 1) - 1, kind, val)
+            return
+        if isinstance(n, ast.BinOp):
+            _emit_node(n.left, kind, base_line)
+            if isinstance(n.op, ast.Add):
+                _emit_node(n.right, kind, base_line)
+            return
+        if isinstance(n, (ast.List, ast.Tuple, ast.Set)):
+            for e in n.elts:
+                _emit_node(e, kind, base_line)
+            return
+        if isinstance(n, ast.JoinedStr):
+            for v in n.values:
+                _emit_node(v, kind, base_line)
 
     # ① rows = [ (who, args, what), ... ]
     for m in re.finditer(r"(?m)^[ \t]*rows[ \t]*=[ \t]*\[", text):
@@ -376,23 +433,6 @@ def extract_fixture_lines(text):
         add(_line_at(text, m.start()), "monologue", val)
 
     # ⑪ 「我的推理」attempt_log 的 __tc__ 内阁手记夹具
-    # 先收集同一文件内「括号内相邻字面量拼接」或单字面量的简单变量赋值，
-    # 供 tc_text 引用（如 _long_note = ("甲" "乙")）时仍能检查出处。
-    var_strings = {}
-    pat_var = re.compile(
-        r"(?ms)^[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*"
-        r"(\(\s*(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')"
-        r"(?:\s*(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'))*\s*\)"
-        r"|\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')"
-    )
-    for vm in pat_var.finditer(text):
-        try:
-            val = ast.literal_eval(vm.group(2))
-        except Exception:
-            continue
-        if isinstance(val, str):
-            var_strings[vm.group(1)] = val
-
     for m in re.finditer(
         r"(?m)^[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*\.)?attempt_log[ \t]*=[ \t]*\[",
         text,
@@ -408,18 +448,6 @@ def extract_fixture_lines(text):
         except Exception:
             elts = []
 
-        def _str_val(n):
-            if isinstance(n, ast.Constant) and isinstance(n.value, str):
-                return n.value
-            if isinstance(n, ast.Name):
-                return var_strings.get(n.id)
-            if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
-                left = _str_val(n.left)
-                right = _str_val(n.right)
-                if isinstance(left, str) and isinstance(right, str):
-                    return left + right
-            return None
-
         for elt in elts:
             if not isinstance(elt, ast.Dict):
                 continue
@@ -434,6 +462,79 @@ def extract_fixture_lines(text):
             if tn is None:
                 continue
             add(base_line + getattr(elt, "lineno", 1) - 1, "thought", _str_val(tn))
+
+    # ⑫ 追记夹具：runtime_annotations 整表 / 单条赋值
+    def _emit_annotations_node(node, base_line):
+        if isinstance(node, ast.Dict):
+            for val in node.values:
+                _emit_annotations_node(val, base_line)
+        elif isinstance(node, (ast.List, ast.Tuple)):
+            for elt in node.elts:
+                if isinstance(elt, (ast.Tuple, ast.List)):
+                    if len(elt.elts) >= 2:
+                        _emit_node(elt.elts[1], "annotation", base_line)
+                else:
+                    _emit_node(elt, "annotation", base_line)
+        else:
+            _emit_node(node, "annotation", base_line)
+
+    for m in re.finditer(
+        r"(?m)^[ \t]*(?:\$[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)?runtime_annotations"
+        r"[ \t]*=[ \t]*\{",
+        text,
+    ):
+        ob = text.find("{", m.end() - 1)
+        if ob < 0:
+            continue
+        cb = _find_close(text, ob, "{", "}")
+        if cb < 0:
+            continue
+        block = text[ob:cb + 1]
+        base_line = _line_at(text, ob)
+        try:
+            node = ast.parse("x = " + block, mode="exec").body[0].value
+        except Exception:
+            node = None
+        if node is not None:
+            _emit_annotations_node(node, base_line)
+
+    for m in re.finditer(
+        r"(?m)^[ \t]*(?:\$[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)?runtime_annotations"
+        r"[ \t]*\[[^\]\n]*\][ \t]*=[ \t]*\[",
+        text,
+    ):
+        ob = text.find("[", m.end() - 1)
+        if ob < 0:
+            continue
+        cb = _find_close(text, ob)
+        if cb < 0:
+            continue
+        block = text[ob:cb + 1]
+        base_line = _line_at(text, ob)
+        try:
+            node = ast.parse("x = " + block, mode="exec").body[0].value
+        except Exception:
+            node = None
+        if node is not None:
+            _emit_annotations_node(node, base_line)
+
+    # ⑬ 词库夹具：keyword_bank = ["…", ...]
+    for m in re.finditer(
+        r"(?m)^[ \t]*(?:\$[ \t]+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)?keyword_bank[ \t]*=[ \t]*\[",
+        text,
+    ):
+        parsed = _parse_list_block(text, m)
+        if not parsed:
+            continue
+        block, ob, _ = parsed
+        base_line = _line_at(text, ob)
+        try:
+            node = ast.parse("x = " + block, mode="exec").body[0].value
+        except Exception:
+            node = None
+        if node is not None:
+            for elt in getattr(node, "elts", []):
+                _emit_node(elt, "keyword", base_line)
 
     found.sort(key=lambda x: x[0])
     return found
@@ -604,6 +705,37 @@ st.attempt_log = [
     l16 = extract_fixture_lines(src16)
     cases.append(("attempt_log_var", len(l16) == 1 and l16[0][1] == "thought"
                   and l16[0][2] == "手记夹具一。手记夹具二。"))
+    src17 = '''_ann = (
+    "批注夹具一。"
+    "批注夹具二。"
+)
+st.runtime_annotations = {
+    "H01": [(1, _ann), (1, "批注夹具三。")],
+    "style_profile": [(1, "我的走法：" + _ann)],
+}
+'''
+    l17 = extract_fixture_lines(src17)
+    cases.append(("runtime_annotations_dict",
+                  [x[2] for x in l17 if x[1] == "annotation"] == [
+                      "批注夹具一。批注夹具二。", "批注夹具三。",
+                      "我的走法：", "批注夹具一。批注夹具二。"]))
+    src18 = '''_long = (
+    "批注夹具甲。"
+    "批注夹具乙。"
+)
+st.runtime_annotations["U11"] = [(7, _long * 2)]
+'''
+    l18 = extract_fixture_lines(src18)
+    cases.append(("runtime_annotations_subscript",
+                  len(l18) == 1 and l18[0][1] == "annotation"
+                  and l18[0][2] == "批注夹具甲。批注夹具乙。"))
+    src19 = '''_kw = "词条夹具甲。"
+st.keyword_bank = ["词条夹具乙。", _kw]
+'''
+    l19 = extract_fixture_lines(src19)
+    cases.append(("keyword_bank_literal",
+                  len(l19) == 2 and [x[1] for x in l19] == ["keyword", "keyword"]
+                  and [x[2] for x in l19] == ["词条夹具乙。", "词条夹具甲。"]))
     norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。选项夹具一。选项夹具二。"
                         "直接选项夹具。通知夹具。书签夹具。书签夹具一。书签夹具二。书签输入夹具。"
                         "AI夹具一。AI输入夹具。独白夹具。确认夹具。手记夹具。")
@@ -631,6 +763,14 @@ st.attempt_log = [
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_thought)
         r2c = scan(td)
         cases.append(("e2e_ungrounded_thought", r2c["rc"] == 1 and r2c["ungrounded"][0][2] == "thought"))
+        bad_ann = 'st.runtime_annotations = {"H01": [(1, "自创批注。")]}\n'
+        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_ann)
+        r2d = scan(td)
+        cases.append(("e2e_ungrounded_annotation", r2d["rc"] == 1 and r2d["ungrounded"][0][2] == "annotation"))
+        bad_kw = 'st.keyword_bank = ["自创词条。"]\n'
+        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_kw)
+        r2e = scan(td)
+        cases.append(("e2e_ungrounded_keyword", r2e["rc"] == 1 and r2e["ungrounded"][0][2] == "keyword"))
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write("label splashscreen:\n    pass\n")
         r3 = scan(td)
         cases.append(("e2e_empty", r3["rc"] == 2 and r3["fixture_lines"] == 0))
