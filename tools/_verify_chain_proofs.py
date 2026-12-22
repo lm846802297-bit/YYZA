@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""_verify_chain_proofs.py —— B1 验收：REASONING_CHAINS 的 steps/proof 覆盖检查。
+"""_verify_chain_proofs.py —— B1 验收：REASONING_CHAINS 的 steps/proof 覆盖与线索边界检查。
 
 断言：
   1. 每条 RC_ 链都能被括号配平地解析（粗校验）。
@@ -9,8 +9,12 @@
   4. derivation 非空、每步以 "S<数字>:" 开头（与既有 10 条的写法一致）。
   5. conclusion 以 "∎" 结尾。
   6. 教学链（RC_M_）同样含 steps＋proof（B.2 已落）。
+  7. 线索引用不越界：链内任一字串出现的 H/R/U 线索编号必须属于 required_clues。
+  8. L3 链（RC_L3_*）不得提前携带 L4/L5 结论标记：steps/hint/conclusion/proof 中
+     禁止出现「换头」「双头」「两颗头」「柜上的头／多侍摩的头」「不是…走动」「主谋」。
 输出：逐条 PASS/FAIL ＋ 汇总；有 FAIL 则 exit 1。
 """
+import ast
 import re
 import sys
 from pathlib import Path
@@ -22,6 +26,58 @@ except Exception:
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "YYZA/game/data/reasoning_chains.rpy"
+
+ID_RE = re.compile(r"\b(?:[HRU]\d{2})\b")
+L3_LEAK_PATTERNS = (
+    ("换头", re.compile(r"换头")),
+    ("双头", re.compile(r"双头")),
+    ("两颗头", re.compile(r"(?:两|二|第[二2])颗?头")),
+    ("柜上的头", re.compile(r"(?:柜上|多侍摩)的?头")),
+    ("不是…走动", re.compile(r"不是.{0,4}走动")),
+    ("主谋", re.compile(r"主谋")),
+)
+
+
+def _iter_strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _iter_strings(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            yield from _iter_strings(v)
+
+
+def _load_chains(txt, fails):
+    m = re.search(r"(?m)^default\s+REASONING_CHAINS\s*=\s*", txt)
+    if not m:
+        fails.append("REASONING_CHAINS 定义不存在")
+        return {}
+    start = m.end()
+    depth = 0
+    end = None
+    for i in range(start, len(txt)):
+        ch = txt[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    if end is None:
+        fails.append("REASONING_CHAINS 大括号不配对")
+        return {}
+    try:
+        obj = ast.literal_eval(txt[start:end])
+    except Exception as e:
+        fails.append(f"REASONING_CHAINS 解析失败：{type(e).__name__}: {e}")
+        return {}
+    if not isinstance(obj, dict):
+        fails.append("REASONING_CHAINS 不是 dict")
+        return {}
+    return obj
 
 
 def main():
@@ -65,12 +121,38 @@ def main():
                 fails.append(f"{cid}: proof 缺 truth_table")
         rows.append((cid, has_steps, has_proof))
 
+    chains = _load_chains(txt, fails)
+    extra_ref_hits = 0
+    leak_hits = 0
+    for cid, c in chains.items():
+        req = c.get("required_clues")
+        if not isinstance(req, list) or not req:
+            fails.append(f"{cid}: required_clues 缺失或为空")
+            continue
+        req_set = set(str(x) for x in req)
+        refs = set()
+        for s in _iter_strings(c):
+            refs.update(ID_RE.findall(s))
+        extra = sorted(refs - req_set)
+        if extra:
+            extra_ref_hits += 1
+            fails.append(f"{cid}: 引用非前置线索 {'/'.join(extra)}（required_clues 未含）")
+        if cid.startswith("RC_L3_"):
+            visible = " ".join(_iter_strings({
+                k: c.get(k) for k in ("steps", "hint", "conclusion", "proof")
+            }))
+            for label, pat in L3_LEAK_PATTERNS:
+                if pat.search(visible):
+                    leak_hits += 1
+                    fails.append(f"{cid}: L3 链出现 L4/L5 结论标记「{label}」")
+
     print(f"链总数 = {len(blocks)}")
     main_chains = [r for r in rows if r[0].startswith(("RC_L3_", "RC_L4_", "RC_L5_", "RC_QUANT_"))]
     both = [r for r in main_chains if r[1] and r[2]]
     print(f"主链 = {len(main_chains)} ｜ steps+proof 齐备 = {len(both)}")
     for cid, s, p in main_chains:
         print(f"  {'✅' if s and p else '❌'} {cid}  steps={s} proof={p}")
+    print(f"线索引用越界 = {extra_ref_hits} ｜ L3 剧透标记 = {leak_hits}")
     print()
     if fails:
         print(f"⛔ CHAIN_PROOFS FAIL（{len(fails)}）")
