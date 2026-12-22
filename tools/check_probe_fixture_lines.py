@@ -34,6 +34,7 @@ UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认�
      标题／旧结论／重审碎片／记录标题与行文本。
   ⑪ 假设面板风格／残响夹具：`hs_style_label`／`hs_style_desc`／
      `hs_style_reaction`／`hs_resonance_text` 的赋值文本。
+  ⑫ 存档槽夹具：`(slot, week_count, "章节名")` 三元行的章节名。
 只检查含中文、长度 ≥2 的夹具文案；变量名、角色名、颜色、英文 key、断言说明
 不在射程。
 
@@ -659,6 +660,19 @@ def extract_fixture_lines(text):
             continue
         _emit_node(node, "style", line_no)
 
+    # ⑯ 存档槽夹具：`(slot, week_count, "章节名")` 三元行的章节名。
+    for m in re.finditer(
+        r"(?m)^[ \t]*\([ \t]*\d+[ \t]*,[ \t]*\d+[ \t]*,[ \t]*"
+        r"(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')[ \t]*\)",
+        text,
+    ):
+        line_no = _line_at(text, m.start())
+        try:
+            val = ast.literal_eval(m.group(1))
+        except Exception:
+            continue
+        add(line_no, "save_chapter", val)
+
     found.sort(key=lambda x: x[0])
     return found
 
@@ -931,6 +945,14 @@ st.hs_resonance_text = "原文甲。原文乙。"
     cases.append(("style_fields",
                   [x[2] for x in l24 if x[1] == "style"] == [
                       "原文甲。", "原文乙。", "原文甲。原文乙。", "原文甲。原文乙。"]))
+    src25 = '''items = [
+    (1, 2, "原文甲。"),
+    (2, 1, "原文乙。"),
+]
+'''
+    l25 = extract_fixture_lines(src25)
+    cases.append(("save_chapter_tuples",
+                  [x[2] for x in l25 if x[1] == "save_chapter"] == ["原文甲。", "原文乙。"]))
     norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。选项夹具一。选项夹具二。"
                         "直接选项夹具。通知夹具。书签夹具。书签夹具一。书签夹具二。书签输入夹具。"
                         "AI夹具一。AI输入夹具。独白夹具。确认夹具。手记夹具。")
@@ -974,6 +996,10 @@ st.hs_resonance_text = "原文甲。原文乙。"
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_style)
         r2g = scan(td)
         cases.append(("e2e_ungrounded_style", r2g["rc"] == 1 and r2g["ungrounded"][0][2] == "style"))
+        bad_save = 'items = [\n    (1, 2, "自创章节。"),\n]\n'
+        open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write(bad_save)
+        r2h = scan(td)
+        cases.append(("e2e_ungrounded_save_chapter", r2h["rc"] == 1 and r2h["ungrounded"][0][2] == "save_chapter"))
         open(os.path.join(td, "tools", "src", "_t_probe.rpy"), "w", encoding="utf-8").write("label splashscreen:\n    pass\n")
         r3 = scan(td)
         cases.append(("e2e_empty", r3["rc"] == 2 and r3["fixture_lines"] == 0))
