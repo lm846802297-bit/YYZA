@@ -67,6 +67,22 @@ label dot_chain_case_done:
     "QA case completed"
     return
 
+label dot_chain_h29:
+    $ main_menu = False
+    $ set_story_day(1)
+    $ set_layer(0)
+    $ collected = ["H24", "H25", "H26"]
+    $ _qa_h29_before = rc_is_available("RC_L3_002")
+    $ _qa_h29_ids = rc_available_ids()
+    $ _qa_h29_try = rc_try_complete("RC_L3_002", ["H24", "H25", "H26"])
+    "QA h29 missing"
+    $ collected = ["H24", "H25", "H26", "H29"]
+    $ _qa_h29_after = rc_is_available("RC_L3_002")
+    $ _qa_h29_ids2 = rc_available_ids()
+    $ _qa_h29_done = rc_try_complete("RC_L3_002", ["H24", "H25", "H26", "H29"])
+    "QA h29 ready"
+    return
+
 testsuite dot_reasoning_results:
     testcase resubmission:
         run Start("dot_chain_late")
@@ -110,3 +126,16 @@ testsuite dot_reasoning_results:
         assert eval "perfect_case" not in hs_achievements and "thorough" not in hs_achievements
         advance until "QA case completed" timeout 12.0
         assert eval "thorough" in hs_achievements and "perfect_case" in hs_achievements
+    testcase h29_gate:
+        run Start("dot_chain_h29")
+        advance until "QA h29 missing" timeout 12.0
+        assert eval not _qa_h29_before
+        assert eval "RC_L3_002" not in _qa_h29_ids
+        assert eval not _qa_h29_try["success"]
+        assert eval not rc_is_completed("RC_L3_002")
+        advance until "QA h29 ready" timeout 12.0
+        assert eval _qa_h29_after
+        assert eval "RC_L3_002" in _qa_h29_ids2
+        assert eval _qa_h29_done["success"]
+        assert eval rc_is_completed("RC_L3_002")
+        assert eval has("C_信函伪造")
