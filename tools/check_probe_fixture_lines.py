@@ -19,7 +19,10 @@ UI 文案的原文摘录；自创文案一旦混入，预览图就会被误认�
   ③ 通知/确认夹具：`renpy.notify(...)`、`show_screen("notify", ...)` 调用内
      的字符串，以及 `message = ...` 行内的字符串；
   ④ 书签夹具：`(store.)persistent.bookmarks = [{"text": "...", ...}]` 的
-     `text` 字段与 `(store.)new_bookmark_text = "..."`。
+     `text` 字段与 `(store.)new_bookmark_text = "..."`；
+  ⑤ AI 对话夹具：`(store.)ai_input_buffer = "..."` 与
+     `ai_sessions[...] = / .extend([{"role": ..., "text": "..."}])` 的 `text`；
+  ⑥ 内心独白夹具：`_qa_spec.get("msg", "...")` 默认文案。
 只检查含中文、长度 ≥2 的夹具文案；变量名、角色名、颜色、英文 key、断言说明
 不在射程。
 
@@ -325,6 +328,51 @@ def extract_fixture_lines(text):
             continue
         add(_line_at(text, m.start()), "bookmark", val)
 
+    # ⑨ AI chat fixtures: ai_input_buffer = "...", ai_sessions[...] = / .extend([{"text": "..."}])
+    pat9a = re.compile(r"\bai_input_buffer\s*=\s*(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')")
+    for m in pat9a.finditer(text):
+        try:
+            val = ast.literal_eval(m.group(1))
+        except Exception:
+            continue
+        add(_line_at(text, m.start()), "ai", val)
+    for m in re.finditer(r"ai_sessions\[[^\]]+\](?:\.extend\s*\(\s*\[|\s*=\s*\[)", text):
+        ob = text.rfind("[", m.start(), m.end())
+        if ob < 0:
+            continue
+        cb = _find_close(text, ob)
+        if cb < 0:
+            continue
+        block = text[ob:cb + 1]
+        base_line = _line_at(text, ob)
+        try:
+            vals = ast.literal_eval(block)
+        except Exception:
+            vals = None
+        if isinstance(vals, (list, tuple)):
+            try:
+                node = ast.parse("x = " + block, mode="exec").body[0].value
+                elts = getattr(node, "elts", [])
+            except Exception:
+                elts = []
+            if len(elts) == len(vals):
+                for elt, val in zip(elts, vals):
+                    if isinstance(val, dict) and isinstance(val.get("text"), str):
+                        add(base_line + getattr(elt, "lineno", 1) - 1, "ai", val["text"])
+            else:
+                for val in vals:
+                    if isinstance(val, dict) and isinstance(val.get("text"), str):
+                        add(base_line, "ai", val["text"])
+
+    # ⑩ monologue fixture default: _qa_spec.get("msg", "...")
+    pat10 = re.compile(r"\.get\(\s*[\"']msg[\"']\s*,\s*(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')")
+    for m in pat10.finditer(text):
+        try:
+            val = ast.literal_eval(m.group(1))
+        except Exception:
+            continue
+        add(_line_at(text, m.start()), "monologue", val)
+
     found.sort(key=lambda x: x[0])
     return found
 
@@ -460,8 +508,24 @@ def selftest():
     l11 = extract_fixture_lines(src11)
     cases.append(("bookmark_input", len(l11) == 1 and l11[0][1] == "bookmark"
                   and l11[0][2] == "书签输入夹具。"))
+    src12 = '''store.ai_sessions["kisarazu"].extend([
+    {"role": "user", "text": "AI夹具一。", "layer_mode": None},
+])
+'''
+    l12 = extract_fixture_lines(src12)
+    cases.append(("ai_sessions", len(l12) == 1 and l12[0][1] == "ai"
+                  and l12[0][2] == "AI夹具一。"))
+    src13 = 'store.ai_input_buffer = "AI输入夹具。"\n'
+    l13 = extract_fixture_lines(src13)
+    cases.append(("ai_input", len(l13) == 1 and l13[0][1] == "ai"
+                  and l13[0][2] == "AI输入夹具。"))
+    src14 = '_msg = str(_qa_spec.get("msg", "独白夹具。"))\n'
+    l14 = extract_fixture_lines(src14)
+    cases.append(("monologue_msg", len(l14) == 1 and l14[0][1] == "monologue"
+                  and l14[0][2] == "独白夹具。"))
     norm_corpus = _norm("原文甲。\n原文乙\n历史夹具一。历史夹具二。赋值夹具。选项夹具一。选项夹具二。"
-                        "直接选项夹具。通知夹具。书签夹具。书签夹具一。书签夹具二。书签输入夹具。确认夹具。")
+                        "直接选项夹具。通知夹具。书签夹具。书签夹具一。书签夹具二。书签输入夹具。"
+                        "AI夹具一。AI输入夹具。独白夹具。确认夹具。")
     cases.append(("norm_match", all(_norm(x) in norm_corpus for x in [
         "原文甲。", "原文乙", "历史夹具一。", "通知夹具。", "确认夹具。"])))
     cases.append(("empty_probe", extract_fixture_lines('label splashscreen:\n    pass\n') == []))
