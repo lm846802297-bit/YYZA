@@ -1171,8 +1171,8 @@ label search_ossuary:
     call play_investigation("ossuary")
     
     # ========== [P3-3 隐性矛盾] L4-M4：时间窗口矛盾 ==========
-    # 2026-09-21 实施：骨室勘验后，玩家若满足条件可捕捉时间窗口矛盾
-    # 前置条件：已解锁移尸路径、实施时段等线索
+    # 2026-09-21 实施：置棺室勘验后，玩家若满足条件可捕捉时点记录中的空白
+    # 前置条件：H10/H06/H34
     if check_hidden_contradiction_available("L4_execution_window"):
         $ renpy.show("contradiction_hint_edge", at_list=[contradiction_edge_flicker])
         pause 0.6
@@ -1180,14 +1180,15 @@ label search_ossuary:
 
         # 只有确实有疑点可以追查时，才弹出选择。
         menu:
-            "（搬动尸体、清理现场、布置伪装……这些事，是否可能有人协助？）":
+            "（死亡、切脚、搬运、布置……这些事，一个人做得完吗？）":
                 $ catch_hidden_contradiction("L4_execution_window")
 
                 # 捕捉成功反馈
                 scene bg_ossuary with dissolve
-                "（搬动尸体、清理血迹、布置现场……）"
-                "（每一步要花多久，手头的记录都没有写。）"
-                "（这些事是不是一个人做完的，眼下还看不出来。）"
+                "（伊都死于深夜三点到三点半之间。）"
+                "（两只脚，是在死后三十分钟内切下的。）"
+                "（多侍摩的头和遗体同在棺中，何处斩下却看不出。）"
+                "（搬运、清理、布置各要多久，记录里一句也没写。）"
 
                 # 解锁新线索
                 $ _unc_ok = unlock_clue_if_registered("C_共犯可能性")

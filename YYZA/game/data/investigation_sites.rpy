@@ -300,7 +300,7 @@ define INVESTIGATION_SITES = {
             {"id": "obs_bloodstain", "x": 0.668, "y": 0.400, "type": "hidden_contradiction",
              "week_lock": 2,  # 二周目才出现
              "contradiction_id": "L4_bloodstain_pattern",
-             "narration": "（你仔细观察地面的血迹……拖拽的痕迹与柩内的滴落状，形态截然不同。）",
+             "narration": "（我细看地上的血迹。拖拽的痕迹与棺内的滴落状，截然不同。）",
              "on_click": "call l4_contradiction_bloodstain"},
             {"id": "amb_hyp_cold", "x": 0.500, "y": 0.880, "type": "ambient",
              "narration": "（棺中尸体的腐坏程度比预想轻。若是被冷冻过——那死亡时间，就不能按表面推断了。）"},

@@ -1,21 +1,21 @@
 # -*- coding: utf-8 -*-
 # （原 docstring 注释，.rpy 不支持模块 docstring——lint 判不可达误报）
 # 有翼之暗 - L4 阶段隐性矛盾插入点（二周目深层矛盾）
-# P3-3 扩展：为第4日（骨室揭示）添加深层矛盾捕捉点
+# P3-3 扩展：为第4日（置棺室揭示）添加深层矛盾捕捉点
 
 # 2026-09-21 实施
 # （docstring 尾）
 
 # ============================================================
 # L4-M5: 血迹分布矛盾（二周目专属）
-# 在骨室勘验屏中作为特殊热点
+# 在置棺室勘验屏中作为特殊热点
 # ============================================================
 label l4_contradiction_bloodstain:
     # （原 docstring 注释 · 矛盾检测点说明）
     # 血迹分布矛盾（二周目深层）：
-    # - 骨室血迹呈拖拽状
-    # - 灵柩内血迹呈滴落状
-    # - 矛盾：同一尸体的两种血迹形态？死亡时间与移尸时间的秘密
+    # - 置棺室地面的血迹有拖拽痕迹
+    # - 棺内血迹呈滴落状
+    # - 同一具尸体出现两种血迹形态
     
     # 二周目门控
     if getattr(store, "week_count", 1) < 2:
@@ -48,28 +48,14 @@ label l4_contradiction_bloodstain:
         "（这两处血迹的形态……为什么如此不同？）" if check_hidden_contradiction_available("L4_bloodstain_pattern"):
             $ catch_hidden_contradiction("L4_bloodstain_pattern")
             
-            "（骨室地上的血，有拖拽过的痕迹。）"
-            "（棺材里的血，却是滴落状。）"
+            "（置棺室地面的血，有拖拽过的痕迹。）"
+            "（棺内的血，却是滴落状。）"
             "（一处拖过，一处滴下。同一具尸体，两处血迹的形态不同。）"
             
-            # 🔴 2026-10-26 修（判据 29ey·补4 接线同批 · 玩家面防腐）：
-            #   `C_死亡时点疑云` **从未在 data/clues.rpy 注册**（全库 `unlock_clue("C_…")`
-            #   共 5 处，而 clues.rpy 里 `"C_` 计数＝0）⇒ add_clue 对未知 id 会落一条
-            #   标题＝原始 id、正文为空的手帐条目 ⇒ 玩家面直接出现「C_死亡时点疑云」
-            #   这种开发 id（撞硬红线「无开发者术语」）。本热点原先**不可达**所以没人看见；
-            #   接线后可点了 ⇒ 必须先堵。
-            #   处理：注册了才解锁；没注册则只留手帐追记（矛盾描述已由
-            #   `catch_hidden_contradiction` → `add_journal_note` 落盘，内容不丢、id 不外泄）。
-            python:
-                if "C_死亡时点疑云" in CLUES:
-                    unlock_clue("C_死亡时点疑云")
-                    _unc_ok = True
-                else:
-                    add_journal_note(
-                        "L4_bloodstain_pattern",
-                        "骨室血迹呈拖拽状、灵柩内血迹呈滴落状——同一具尸体出现两种血迹形态，"
-                        "死亡时间与移尸时间需要重估。")
-                    _unc_ok = False
+            # `C_死亡时点疑云` 注册在 data/clue_combinations.rpy 的 CLUES_H_NEW；
+            # 统一走 unlock_clue_if_registered：命中真源才写入，未注册不会落开发 id。
+            # 矛盾描述由 `catch_hidden_contradiction` → `add_journal_note` 落盘，内容不丢。
+            $ _unc_ok = unlock_clue_if_registered("C_死亡时点疑云")
             if _unc_ok:
                 "（这一处，记进手帐。）"
             else:
@@ -86,14 +72,14 @@ label l4_contradiction_bloodstain:
 
 
 # ============================================================
-# L4-M6: 动机证据矛盾（二周目专属）
+# L4-M6: 毒与刀（二周目专属）
 # ============================================================
 label l4_contradiction_motive:
     # （原 docstring 注释 · 矛盾检测点说明）
-    # 动机证据矛盾（二周目深层）：
-    # - 凶手对被害人有深仇大恨
-    # - 但为何选择如此复杂的手法？
-    # - 矛盾：真正的目的可能不是杀人本身，而是仪式
+    # 毒与刀（二周目深层）：
+    # - 多侍摩被连续数月喂食砒霜
+    # - 头却是在死后第三天才被切下
+    # - 斩首的用处，是让身份可以被替换
     
     # 二周目门控
     if getattr(store, "week_count", 1) < 2:
@@ -106,7 +92,7 @@ label l4_contradiction_motive:
             renpy.hide("contradiction_hint_edge")
     
     menu:
-        "（如果动机如此充分……为何要用这么复杂的手法？）" if check_hidden_contradiction_available("L4_motive_evidence"):
+        "（毒喂了几个月，头却隔了三天才切下……）" if check_hidden_contradiction_available("L4_motive_evidence"):
             $ catch_hidden_contradiction("L4_motive_evidence")
             
             scene bg_ossuary with dissolve
@@ -131,12 +117,12 @@ label l4_contradiction_motive:
 
 
 # ============================================================
-# 便捷调用：在骨室勘验屏中嵌入血迹矛盾热点
+# 便捷调用：在置棺室勘验屏中嵌入血迹矛盾热点
 # ============================================================
 label ossuary_bloodstain_hotspot:
-    # （原 docstring 注释）骨室勘验屏中的血迹热点 / 二周目玩家点击血迹时触发
+    # （原 docstring 注释）置棺室勘验屏中的血迹热点 / 二周目玩家点击血迹时触发
     
-    "（骨室地上，拖拽的痕迹很清楚。）"
+    "（置棺室地面，拖拽的痕迹很清楚。）"
     
     # 触发血迹矛盾检测
     call l4_contradiction_bloodstain

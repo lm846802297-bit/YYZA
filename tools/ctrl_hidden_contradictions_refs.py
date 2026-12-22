@@ -77,7 +77,7 @@ SCRIPT = "YYZA/game/script/d4_contradictions.rpy"
 ANCHOR_REQ = '"required_clues": ["H16", "H10", "H06"],'
 ANCHOR_TITLE = '"title": "血迹分布的矛盾",'
 ANCHOR_TITLE_LINE = '        "title": "血迹分布的矛盾",\n'
-ANCHOR_UNLOCK = '"unlock_clue": "C_kisa_骨室异常",'
+ANCHOR_UNLOCK = '"unlock_clue": "C_空间折叠推测",'
 ANCHOR_SITE = '"contradiction_id": "L4_bloodstain_pattern",'
 
 SUMMARY_RE = re.compile(

@@ -7,15 +7,15 @@
 # （docstring 尾）
 
 # ============================================================
-# L3-M1: 木更津时间矛盾检测点
+# L3-M1: 木更津证词与山部看漏的人
 # 在 d3_amine.rpy 的适当位置 call 此 label
 # ============================================================
 label l3_contradiction_kisa_time:
     # （原 docstring 注释 · 矛盾检测点说明）
-    # 木更津时间矛盾：
-    # - 木更津说在某个时间段经过骨室附近
-    # - 但香月的证词显示在那个时间听到骨室有响动
-    # - 矛盾：如果木更津在场，为何保持沉默？
+    # 木更津证词与山部看漏的人：
+    # - 山部守在上二楼的唯一楼梯，记得上下楼的每个人
+    # - 木更津却说，他会看漏一个——畝傍
+    # - 储藏室不上锁，约十二点女佣会去取食：畝傍是怎么下的楼？
     
     python:
         # 检查是否满足触发条件
@@ -26,15 +26,16 @@ label l3_contradiction_kisa_time:
             renpy.hide("contradiction_hint_edge")
     
     menu:
-        "（木更津的时间……和之前听到的证词对不上？）" if check_hidden_contradiction_available("L3_kisa_time"):
+        "（山部说没漏掉谁……木更津却说，他会看漏一个？）" if check_hidden_contradiction_available("L3_kisa_time"):
             $ catch_hidden_contradiction("L3_kisa_time")
             
             scene bg_hall with dissolve
-            "（木更津说，十二点半前后，他进过骨室。）"
-            "（十二点四十五分，骨室那边还有响动。）"
-            "（如果那时他在里面，为什么一句也没提？）"
+            "（山部守在上二楼的唯一楼梯，说自己谁也没漏。）"
+            "（木更津却说，他会看漏一个——畝傍。）"
+            "（储藏室不上锁，约十二点女佣会去取食。）"
+            "（畝傍是怎么下的楼？）"
             
-            $ _unc_ok = unlock_clue_if_registered("C_kisa_骨室异常")
+            $ _unc_ok = unlock_clue_if_registered("C_空间折叠推测")
             if _unc_ok:
                 "（这一处，记进手帐。）"
             else:
@@ -51,14 +52,15 @@ label l3_contradiction_kisa_time:
 
 
 # ============================================================
-# L3-M2: 日纱地点矛盾检测点
+# L3-M2: 日纱证词与九点五十分的楼梯
+# 在 d3_amine.rpy 的适当位置 call 此 label
 # ============================================================
 label l3_contradiction_hiasa_location:
     # （原 docstring 注释 · 矛盾检测点说明）
-    # 日纱地点矛盾：
-    # - 日纱说在走廊撞见堀井
-    # - 但堀井证词显示一直在自室
-    # - 矛盾：谁在说谎？或者时间记忆有误？
+    # 日纱证词与九点五十分的楼梯：
+    # - 日纱说山部从九点五十分起修楼梯扶手
+    # - 她垂着额发，身手却与年龄不相称
+    # - 山部说上下楼的人都记得：她为什么把时刻记得这样清楚？
     
     python:
         if check_hidden_contradiction_available("L3_hiasa_location"):
@@ -67,15 +69,16 @@ label l3_contradiction_hiasa_location:
             renpy.hide("contradiction_hint_edge")
     
     menu:
-        "（日纱说在走廊见到堀井……但堀井的证词是？）" if check_hidden_contradiction_available("L3_hiasa_location"):
+        "（日纱把山部修楼梯的时刻记得这样清楚……）" if check_hidden_contradiction_available("L3_hiasa_location"):
             $ catch_hidden_contradiction("L3_hiasa_location")
             
             scene bg_corridor with dissolve
-            "（日纱说，她是在走廊撞见堀井的。）"
-            "（堀井的说法，却是一直待在房里。）"
-            "（同一条走廊，两个人记住的位置不一样。）"
+            "（日纱说，山部从九点五十分起就在修楼梯的扶手。）"
+            "（她垂着额发，身手却与年龄不相称。）"
+            "（山部说，上下楼的人他都记得。）"
+            "（她为什么把山部的时刻记得这样清楚？）"
             
-            $ _unc_ok = unlock_clue_if_registered("C_hiasa_证词疑点")
+            $ _unc_ok = unlock_clue_if_registered("C_隐秘空间")
             if _unc_ok:
                 "（这一处，记进手帐。）"
             else:
@@ -92,14 +95,15 @@ label l3_contradiction_hiasa_location:
 
 
 # ============================================================
-# L3-M3: 香月声音来源矛盾检测点
+# L3-M3: 伊都私室——地狱之门
+# 在 d3_amine.rpy 的适当位置 call 此 label
 # ============================================================
 label l3_contradiction_kozuki_sound:
     # （原 docstring 注释 · 矛盾检测点说明）
-    # 香月声音来源矛盾：
-    # - 香月在地狱之门外听见骨室响动
-    # - 但两地相隔甚远且有厚墙阻隔
-    # - 矛盾：声音如何传播？空间结构有玄机？
+    # 地狱之门：
+    # - 是伊都独自待着的地方，钥匙自己收着
+    # - 屋里立着一台断头台，唯一的油灯已经耗尽
+    # - 他半夜去那里做什么？
     
     python:
         if check_hidden_contradiction_available("L3_kozuki_sound"):
@@ -108,14 +112,16 @@ label l3_contradiction_kozuki_sound:
             renpy.hide("contradiction_hint_edge")
     
     menu:
-        "（骨室与地狱之门相隔那么远……声音怎么传过来的？）" if check_hidden_contradiction_available("L3_kozuki_sound"):
+        "（地狱之门是伊都的地方……屋里还立着断头台？）" if check_hidden_contradiction_available("L3_kozuki_sound"):
             $ catch_hidden_contradiction("L3_kozuki_sound")
             
             scene bg_hell_gate_exterior with dissolve
-            "（地狱之门和骨室之间，隔着厚石墙，还有一条长走廊。）"
-            "（香月却在地狱之门外，听见了骨室的响动。）"
+            "（「地狱之门」是伊都独自待着的地方。）"
+            "（钥匙由他自己收着，屋里立着一台断头台。）"
+            "（他半夜一个人去，那盏唯一的油灯却已耗尽。）"
+            "（他在黑暗里做什么？）"
             
-            $ _unc_ok = unlock_clue_if_registered("C_空间结构异常")
+            $ _unc_ok = unlock_clue_if_registered("C_地下通道")
             if _unc_ok:
                 "（这一处，记进手帐。）"
             else:
@@ -125,7 +131,7 @@ label l3_contradiction_kozuki_sound:
             
             pause 1.0
         
-        "（也许是回声的关系）":
+        "（先放一放）":
             pass
     
     return
