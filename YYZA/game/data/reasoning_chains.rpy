@@ -451,7 +451,7 @@ default REASONING_CHAINS = {
                 "A3: P（教授说过这句话，不等于测得了概率）",
             ],
             "derivation": [
-                "S1: N ∧ S ∧ P（合取引入，仅汇总三条已知线索）",
+                "S1: N ∧ S ∧ P（A1, A2, A3, 合取引入，仅汇总三条已知线索）",
                 "S2: D 可以解释 N 与 S，但不能由它们推出 D；P 也不是这些对应碰巧出现的概率。",
             ],
             "truth_table": False,
@@ -595,7 +595,7 @@ default REASONING_CHAINS = {
                 "Δd": "死亡推定窗口宽度（分钟）",
             },
             "axioms": ["A1: t1 = 180", "A2: t2 = 210", "A3: Δd = t2 − t1"],
-            "derivation": ["S1: Δd = 210 − 180 = 30 分钟", "S2: 30 ÷ 60 = 0.5 小时"],
+            "derivation": ["S1: Δd = t2 − t1 = 210 − 180 = 30 分钟  (A1, A2, A3)", "S2: 30 ÷ 60 = 0.5 小时"],
             "truth_table": False,
             "conclusion": "Δd = 30 分钟 = 0.5 小时（不能推知凶手逗留时长）∎",
         },

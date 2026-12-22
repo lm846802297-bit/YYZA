@@ -12,13 +12,16 @@
     ⇒ `<cid>: L3 链出现 L4/L5 结论标记「换头」`
   · 主链 proof.symbols 的符号定义后从未使用
     ⇒ `<cid>: proof 符号「Q」定义后从未使用`
+  · 主链 proof.axioms 的 A<数字> 公理定义后未被 derivation 引用
+    ⇒ `<cid>: 公理「A9」定义后未被推导引用`
 
-阳性对照四场景（各自独立沙箱，⛔ 只改沙箱副本 `_st_ctrl/_verify_chain_proofs/`，
+阳性对照五场景（各自独立沙箱，⛔ 只改沙箱副本 `_st_ctrl/_verify_chain_proofs/`，
 不触碰真实工程文件）：
   ① RC_L5_002 证明结论尾部 `∎` 删掉；
   ② RC_L3_002 步骤里加一个不在 required_clues 的 H08；
   ③ RC_L3_007 hint 里注入「换头」；
-  ④ RC_L3_001 proof.symbols 注入一个从未使用的死符号 Q。
+  ④ RC_L3_001 proof.symbols 注入一个从未使用的死符号 Q；
+  ⑤ RC_L3_001 proof.axioms 注入一个从未被推导引用的公理 A9。
 """
 import os
 import sys
@@ -72,6 +75,15 @@ SCENARIOS = [
             "new": '"Q": "从未使用的死符号",\n                "G": "宅内存在主仆盲区",',
         }],
         "expect": ["RC_L3_001: proof 符号「Q」定义后从未使用"],
+    },
+    {
+        "note": "违规＝RC_L3_001 proof.axioms 注入从未被推导引用的公理 A9",
+        "injections": [{
+            "rel": SRC,
+            "old": '"A6: M → G",\n            ],',
+            "new": '"A6: M → G",\n                "A9: 从未被推导引用的公理",\n            ],',
+        }],
+        "expect": ["RC_L3_001: 公理「A9」定义后未被推导引用"],
     },
 ]
 
