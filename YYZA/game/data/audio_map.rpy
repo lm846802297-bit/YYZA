@@ -997,6 +997,13 @@ init python:
     def _bgm_path(track):
         return "audio/bgm/" + track
 
+    # 一次性播放曲目（不 loop）：与 tools/audit_nohu_audio.py 的 NON_LOOP 同源。
+    # 曲式是渐强到高潮后收束，循环会从高潮硬跳回起点（2026-12-23 QA233）。
+    NON_LOOP_PATHS = frozenset({
+        "audio/bgm/bgm_nohu_ritual_build.ogg",
+        "audio/bgm/bgm_nohu_crows_swarm.ogg",
+    })
+
     # 章节开头/结尾触发 UI 音效的 passage 集合（2026-09-16）
     # 集中定义，play_bg 入口自动触发 UI_SFX；剧本零改动
     CHAPTER_START_PASSES = {"prologue", "ch01_start", "ch02_start", "ch03_start",
@@ -1026,6 +1033,8 @@ init python:
         BGM 解析顺序：CUE 语义名（'op'/'ed'）→ MUSIC 表 → 表外则静默跳过（保持上一曲）。
         值为 None 则停乐；文件缺失则静默跳过（不报错、不崩）；
         同曲已在播则不重启，避免枢纽循环段反复淡入。
+        一次性曲（NON_LOOP_PATHS：ritual_build / crows_swarm）按 loop=False 播放，
+        其余 BGM 仍 loop=True（2026-12-23 QA233：与曲式 docstring 及体检器 NON_LOOP 对齐）。
 
         2026-09-14：SFX_CALLS 并入本入口。此前剧本 125 处全调 play_bg、
         play_bgm_and_ambience 全项目 0 调用 → 76 条音效映射从未生效（死表）。
@@ -1073,7 +1082,7 @@ init python:
                 # 另经真机探针确认引擎内部确实有过渡期（play 新曲后 get_playing 仍返回旧曲，
                 # 0.5s 后才切换），但该过渡**不足以**把阶跃压到掩蔽阈值以下。
                 # ⇒ 显式给 fadeout=0.2，把「临界可闻」压到「不可闻」。
-                renpy.music.play(p, channel="music", loop=True, fadein=1.0,
+                renpy.music.play(p, channel="music", loop=(p not in NON_LOOP_PATHS), fadein=1.0,
                                  fadeout=0.2,
                                  relative_volume=AUDIO_LEVEL.get(p, 1.0))
 
