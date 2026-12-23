@@ -22,7 +22,7 @@
 #   （后三处是「似有若无」的演出纪律，音量 ≤0.15，乘系数会破坏设计）。
 # ============================================================================
 define AUDIO_LEVEL = {
-    # ---- bgm（71 条）----
+    # ---- bgm（104 条）----
     "audio/bgm/bgm_awakening.flac": 1.9275,  # I=-23.7 TP=-7.5 → -18.0/-1.8
     "audio/bgm/bgm_cellar.mp3": 0.5129,  # I=-12.2 TP=-0.3 → -18.0/-6.1
     "audio/bgm/bgm_church.mp3": 0.6683,  # I=-14.5 TP=-0.1 → -18.0/-3.6
@@ -94,40 +94,39 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_valse_gymnopedie.mp3": 0.9120,  # I=-18.4 TP=-0.2 → -19.2/-1.0
     "audio/bgm/bgm_void_mystery.mp3": 0.7762,  # I=-15.8 TP=-0.1 → -18.0/-2.3
     "audio/bgm/bgm_warm_waltz.mp3": 1.1614,  # I=-19.7 TP=-2.3 → -18.4/-1.0
-    # 2026-12-15 原创配乐扩展（手工补；生成器下次合并可覆盖）
-    "audio/bgm/bgm_yyza_nohu_mirror_river.ogg": 1.4125,  # I=-21.0 TP=-11.2 → -18.0/-8.2
-    "audio/bgm/bgm_yyza_portraits.ogg": 1.4125,  # I=-21.0 TP=-9.5 → -18.0/-6.5
-    "audio/bgm/bgm_yyza_nohu_ridge.ogg": 1.4125,  # I=-21.0 TP=-10.9 → -18.0/-7.9
-    "audio/bgm/bgm_yyza_hidden_in_plain_sight.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
+    "audio/bgm/bgm_yyza_arashiyama.ogg": 1.0000,  # I=-20.9 TP=-9.7 → -20.9/-9.7
     "audio/bgm/bgm_yyza_arrival.ogg": 1.4125,  # I=-21.0 TP=-10.4 → -18.0/-7.4
-    "audio/bgm/bgm_yyza_nohu_slope_shrine.ogg": 1.4125,  # I=-21.0 TP=-10.2 → -18.0/-7.2
-    "audio/bgm/bgm_yyza_title.ogg": 1.4125,  # I=-21.0 TP=-10.8 → -18.0/-7.8
-    "audio/bgm/bgm_yyza_quiet_requiem.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
-    "audio/bgm/bgm_yyza_day7_return.ogg": 1.4125,  # I=-21.0 TP=-9.7 → -18.0/-6.7
-    "audio/bgm/bgm_yyza_day7_night.ogg": 1.4125,  # I=-21.0 TP=-10.0 → -18.0/-7.0
+    "audio/bgm/bgm_yyza_church_steps.ogg": 1.4125,  # I=-21.0 TP=-9.3 → -18.0/-6.3
+    "audio/bgm/bgm_yyza_corridor_warning.ogg": 1.4125,  # I=-21.0 TP=-9.1 → -18.0/-6.1
     "audio/bgm/bgm_yyza_crypt.ogg": 1.4125,  # I=-21.0 TP=-8.8 → -18.0/-5.8
+    "audio/bgm/bgm_yyza_day7_night.ogg": 1.4125,  # I=-21.0 TP=-10.0 → -18.0/-7.0
+    "audio/bgm/bgm_yyza_day7_return.ogg": 1.4125,  # I=-21.0 TP=-9.7 → -18.0/-6.7
     "audio/bgm/bgm_yyza_dinner.ogg": 1.4125,  # I=-21.0 TP=-10.1 → -18.0/-7.1
     "audio/bgm/bgm_yyza_dusk.ogg": 1.4125,  # I=-21.0 TP=-7.5 → -18.0/-4.5
-    "audio/bgm/bgm_yyza_questioning.ogg": 1.4125,  # I=-21.0 TP=-9.8 → -18.0/-6.8
-    "audio/bgm/bgm_yyza_salon.ogg": 1.4125,  # I=-21.0 TP=-10.0 → -18.0/-7.0
-    "audio/bgm/bgm_yyza_snow.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
-    "audio/bgm/bgm_yyza_corridor_warning.ogg": 1.4125,  # I=-20.9 TP=-9.1 → -18.0/-6.1
+    "audio/bgm/bgm_yyza_hidden_in_plain_sight.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
+    "audio/bgm/bgm_yyza_lake_still.ogg": 1.3964,  # I=-20.9 TP=-9.5 → -18.0/-6.6
+    "audio/bgm/bgm_yyza_nohu_crest.ogg": 1.4125,  # I=-21.0 TP=-10.4 → -18.0/-7.4
+    "audio/bgm/bgm_yyza_nohu_heron_dawn.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1
     "audio/bgm/bgm_yyza_nohu_heron_pond.ogg": 1.0593,  # I=-21.0 TP=-10.6 → -20.5/-10.1
-    "audio/bgm/bgm_yyza_yugao_wait.ogg": 1.0,  # I=-20.9 TP=-8.8 → -20.9/-8.8
-    "audio/bgm/bgm_yyza_lake_still.ogg": 1.4125,  # I=-20.9 TP=-9.5 → -18.0/-6.5
-    "audio/bgm/bgm_yyza_portrait_memory.ogg": 1.4125,  # I=-20.9 TP=-9.3 → -18.0/-6.3
-    "audio/bgm/bgm_yyza_nohu_underfloor.ogg": 1.4125,  # I=-21.0 TP=-10.9 → -18.0/-7.9
-    "audio/bgm/bgm_yyza_arashiyama.ogg": 1.0,  # I=-20.9 TP=-9.7 → -20.9/-9.7
-    "audio/bgm/bgm_yyza_church_steps.ogg": 1.4125,  # I=-21.0 TP=-9.3 → -18.0/-6.3
-    "audio/bgm/bgm_yyza_wrong_conclusion.ogg": 1.4125,  # I=-20.9 TP=-10.5 → -18.0/-7.5
+    "audio/bgm/bgm_yyza_nohu_mirror_river.ogg": 1.4125,  # I=-21.0 TP=-11.2 → -18.0/-8.2
     "audio/bgm/bgm_yyza_nohu_palace_dusk.ogg": 1.4125,  # I=-21.0 TP=-11.0 → -18.0/-8.0
     "audio/bgm/bgm_yyza_nohu_palace_hall.ogg": 1.4125,  # I=-21.0 TP=-10.6 → -18.0/-7.6
     "audio/bgm/bgm_yyza_nohu_rain_gate.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1
-    "audio/bgm/bgm_yyza_nohu_heron_dawn.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1
-    "audio/bgm/bgm_yyza_nohu_crest.ogg": 1.4125,  # I=-21.0 TP=-10.4 → -18.0/-7.4
+    "audio/bgm/bgm_yyza_nohu_ridge.ogg": 1.4125,  # I=-21.0 TP=-10.9 → -18.0/-7.9
+    "audio/bgm/bgm_yyza_nohu_slope_shrine.ogg": 1.4125,  # I=-21.0 TP=-10.2 → -18.0/-7.2
+    "audio/bgm/bgm_yyza_nohu_underfloor.ogg": 1.4125,  # I=-21.0 TP=-10.9 → -18.0/-7.9
+    "audio/bgm/bgm_yyza_portrait_memory.ogg": 1.3964,  # I=-20.9 TP=-9.3 → -18.0/-6.4
+    "audio/bgm/bgm_yyza_portraits.ogg": 1.4125,  # I=-21.0 TP=-9.5 → -18.0/-6.5
+    "audio/bgm/bgm_yyza_questioning.ogg": 1.4125,  # I=-21.0 TP=-9.8 → -18.0/-6.8
+    "audio/bgm/bgm_yyza_quiet_requiem.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
+    "audio/bgm/bgm_yyza_salon.ogg": 1.4125,  # I=-21.0 TP=-10.0 → -18.0/-7.0
+    "audio/bgm/bgm_yyza_snow.ogg": 1.4125,  # I=-21.0 TP=-8.6 → -18.0/-5.6
     "audio/bgm/bgm_yyza_storage.ogg": 1.4125,  # I=-21.0 TP=-8.0 → -18.0/-5.0
     "audio/bgm/bgm_yyza_study.ogg": 1.4125,  # I=-21.0 TP=-10.1 → -18.0/-7.1
+    "audio/bgm/bgm_yyza_title.ogg": 1.4125,  # I=-21.0 TP=-10.8 → -18.0/-7.8
     "audio/bgm/bgm_yyza_window.ogg": 1.4125,  # I=-21.0 TP=-11.1 → -18.0/-8.1
+    "audio/bgm/bgm_yyza_wrong_conclusion.ogg": 1.3964,  # I=-20.9 TP=-10.5 → -18.0/-7.6
+    "audio/bgm/bgm_yyza_yugao_wait.ogg": 1.0000,  # I=-20.9 TP=-8.8 → -20.9/-8.8
     # ---- ambience（12 条）----
     "audio/sfx/ambience_cicada.ogg": 0.5623,  # I=-19.0 TP=-2.7 → -24.0/-7.7
     "audio/sfx/ambience_crowd_festival.ogg": 0.4519,  # I=-17.1 TP=-0.7 → -24.0/-7.6

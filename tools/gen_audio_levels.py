@@ -69,6 +69,24 @@ FIXED_FACTOR = {
         "⛔ 不得被响度归一化抬起（否则「死寂感」消失）。播放端另有 relative_volume=0.55",
     ),
 }
+# 既有手工系数（2026-12-15 原创配乐扩展手工入表时留下的 3 个非自动值；2026-12-23 QA232 显式固化）。
+# 这三首按「自动拉到 -18 LUFS」本应得 1.4125 / 1.3964，但原表手工写的是更低的值：
+#   · 无证据表明是漏改，按「既有听感不改」原样保留，避免下次 gen_audio_levels --apply 静默覆盖；
+#   · 若主人裁定统一到 -18 LUFS，删掉对应条目即可走自动计算。
+MANUAL_KEEP = {
+    "audio/bgm/bgm_yyza_yugao_wait.ogg": (
+        1.0,
+        "2026-12-15 手写值 1.0（自动算约 1.3964）；QA232 固化保持既有听感",
+    ),
+    "audio/bgm/bgm_yyza_arashiyama.ogg": (
+        1.0,
+        "2026-12-15 手写值 1.0（自动算约 1.3964）；QA232 固化保持既有听感",
+    ),
+    "audio/bgm/bgm_yyza_nohu_heron_pond.ogg": (
+        1.0593,
+        "2026-12-15 手写值 1.0593（自动算 1.4125）；QA232 固化保持既有听感",
+    ),
+}
 FACTOR_MIN, FACTOR_MAX = 0.0625, 16.0   # ±24 dB
 
 ROW_RE = re.compile(
@@ -274,6 +292,20 @@ def parse_table(out_path):
             if m:
                 keys.add(m.group(1))
     return keys
+
+
+def dropped_existing_keys(old_keys, new_table):
+    """既有表里有、本次生成结果里没有、且音频文件仍在磁盘上的键。
+
+    2026-12-23 QA232：gen_audio_levels --apply 曾把 12 条 bgm_yyza_* 手工行
+    静默裁掉（原因＝它们没进 vendor 测量报告，生成器只按报告建表）⇒
+    加守卫：--apply 前发现这类「仍存在却被丢」的键直接拒写，防再次发生。
+    """
+    return sorted(
+        k for k in old_keys
+        if k not in new_table
+        and os.path.exists(os.path.join(GAME, k.replace("/", os.sep)))
+    )
 
 
 def _annot(k, v, meas):
@@ -487,8 +519,9 @@ def main():
         fam = family(path)
         if fam is None:
             continue
-        if path in FIXED_FACTOR:
-            factor, _why = FIXED_FACTOR[path]
+        _fixed = FIXED_FACTOR.get(path) or MANUAL_KEEP.get(path)
+        if _fixed:
+            factor, _why = _fixed
             table[path] = factor
             s = stats.setdefault(fam, {"n": 0, "min": 99.0, "max": -99.0, "sum": 0.0})
             s["n"] += 1
@@ -528,6 +561,17 @@ def main():
     print("磁盘音频 %d 个，其中未入表 %d 个" % (len(disk), len(missing)))
     for k in missing[:10]:
         print("    %s" % k)
+
+    old_keys = parse_table(args.out)
+    dropped = dropped_existing_keys(old_keys, table)
+    if dropped:
+        print("\n❌ 拒写：%d 条既有表项仍存在于磁盘、却不在本次生成结果中（防静默丢行）：" % len(dropped))
+        for k in dropped[:20]:
+            print("    %s" % k)
+        if len(dropped) > 20:
+            print("    ……共 %d 个" % len(dropped))
+        print("    → 先补测量报告（让报告覆盖这些文件）再重跑；本次未写盘。")
+        return 5
 
     text = render(table, skipped, src_label, meas)
     if not args.apply:
