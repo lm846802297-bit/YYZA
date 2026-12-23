@@ -98,6 +98,9 @@ init python:
 screen nohu_ending_screen(ending_id=""):
     modal True
     zorder 260
+    # QA236：DLC 23 条收束统一由此屏承接（无 play_bg 入口，无法走 CHAPTER_ENDING_PASSES）；
+    #   在 on "show" 触发结局揭示音，一次收束只响一次（含 nohu_above / nohu_below）。
+    on "show" action Function(play_ui_sfx, "ending_reveal")
     # QA110：ESC 等同「（到此为止。）」。
     key "K_ESCAPE" action Return("close")
 

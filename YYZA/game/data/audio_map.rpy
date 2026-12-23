@@ -1022,6 +1022,9 @@ init python:
                             "nohu_ch20_senbon", "nohu_ch21_villagers_gather",
                             "nohu_ch22_ruin", "nohu_ch23_sakura_riverbank",
                             "nohu_ch24_ruin", "nohu_ch25_ruin", "nohu_ch26_palace_naiden"}
+    # ⚠️ 本表只列主线通过 `play_bg(...)` 进入的结局键；《鸦》DLC 的 23 条收束不走 play_bg
+    #   （唯一带 play_bg 的 nohu_end 仅覆盖 above/below 两支，且在其后的收束屏还会再响一次），
+    #   统一在 screens/nohu_ending_screen.rpy 的 on "show" 触发 ending_reveal（QA236）。
     CHAPTER_ENDING_PASSES = {
         "accept_ending",       # N1 接受 → 谱系图
         "ch2_accept_ending",   # N2 接受 → 谱系图
@@ -1058,6 +1061,8 @@ init python:
 
         2026-09-16：UI 章节音效并入本入口。passage ∈ CHAPTER_START_PASSES → play_ui_sfx("chapter_start")；
         passage ∈ CHAPTER_ENDING_PASSES → play_ui_sfx("ending_reveal")。
+        🔄 2026-12-23 QA236：《鸦》DLC 的 23 条收束不是 play_bg 入口 ⇒ 不在本表，改由
+        screens/nohu_ending_screen.rpy 的 on "show" 统一触发 ending_reveal（23/23 全覆盖）。
         🔄 2026-11-08 订正：本入口**只覆盖**上表 passage（prologue/ch01_start/ch02_start/ch03_start ＋ 鸦 DLC）；
         主线章首的 passage（d2_morning/d3_start/d4_morning/ch2_blank_lv2/ch2_d7_return）**不在**表内 ⇒ 那 7 处
         原写作 play_sfx("chapter_start")（查 SFX 表、无此 id ⇒ no-op、章首提示音全程不响），已改为 play_ui_sfx。
@@ -1696,15 +1701,15 @@ init python:
     #   · click → 主菜单/游戏内菜单按钮点击（action Compound 首项）
     #   · hover → 悬停（on "hovered" action Function(play_ui_sfx, "hover")）
     #
-    # 未接线（文件就位，需 script label 埋点）：
-    #   · chapter_start → 建议在 play_bg 或剧本 prologue/ch01_start/ch02_start/ch03_start 处调用
-    #   · ending_reveal → 建议在结局 label 处调用（accept_ending / e4_close / n1_wrong 等）
+    # 接线：
+    #   · chapter_start → play_bg 入口（CHAPTER_START_PASSES；QA235 对齐鸦 DLC 26 章实际首调）
+    #   · ending_reveal → 主线：play_bg 入口（CHAPTER_ENDING_PASSES）；鸦 DLC：nohu_ending_screen on "show"（QA236）
     # ------------------------------------------------------------------
     UI_SFX = {
         "click":           "sfx_click.wav",           # 按钮点击（已接线）
         "hover":           "sfx_hover.wav",           # 菜单移动（已接线）
-        "chapter_start":   "sfx_chapter_start.wav",   # 章节开始提示（待 script 埋点）
-        "ending_reveal":   "sfx_ending_reveal.wav",   # 结局揭示（待 script 埋点）
+        "chapter_start":   "sfx_chapter_start.wav",   # 章节开始提示（play_bg 入口）
+        "ending_reveal":   "sfx_ending_reveal.wav",   # 结局揭示（主线 play_bg；鸦 DLC 收束屏 on show）
         # --- 调查阶段体验升级（2026-09-20 打磨3：物证交互三档音效）---
         "evidence_hit":    "sfx_lock.wav",            # 物证使用成功：低沉机械确认（金属轻合）
         "evidence_miss":   "sfx_click.wav",           # 物证用在无效处：极轻闷响（低音量，几乎无感）
