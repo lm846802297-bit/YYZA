@@ -184,6 +184,13 @@ def _load_funcs():
     return ns
 
 
+def _status_hidden(status):
+    """与 hs_visible 同口径（QA213/214）：只认 status 分类标记，备注里的 ⛔ 不算。"""
+    st = str(status or "").lstrip()
+    return (st.startswith("⛔") or "⛔不投放" in st or "⛔已回退" in st
+            or "pending" in st or "not_implemented" in st)
+
+
 def _load_support_only():
     """从 hypothesis_system.rpy 解析 HS_SUPPORT_ONLY 集合（与运行时同源）。"""
     if not SYSTEM.exists():
@@ -508,7 +515,7 @@ def main():
         # 与 hs_visible 同口径：⛔／pending／not_implemented 的卡玩家永远看不到，
         # 它们身上的研发占位不算候选（判据同源，⛔ 另立一套可见性）。
         _status = _get(seg, "status")
-        if "⛔" in _status or "pending" in _status or "not_implemented" in _status:
+        if _status_hidden(_status):
             hidden += 1
             continue
         fields = [("title", player_title(_get(seg, "title"))),
@@ -665,7 +672,7 @@ def main():
     rebuttal_fields = 0
     for sid, seg in cards:
         _status = _get(seg, "status")
-        if "⛔" in _status or "pending" in _status or "not_implemented" in _status:
+        if _status_hidden(_status):
             continue
         raw_rbs = _get_list(seg, "rebuttals")
         if not (_get_list(seg, "drive") and raw_rbs):

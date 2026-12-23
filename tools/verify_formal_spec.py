@@ -300,14 +300,27 @@ ap_boundary_bad = [(k, _card_nature(k), kinds.get(_card_to_proof(k)))
 check(not ap_boundary_bad and len(ap_boundary_cards) == 1,
       "AP 卡 nature「边界条款」↔ proof kind=boundary（仅 AP-A10）", ap_boundary_bad)
 
-# ════════ ⑪ 状态隐藏只认分类标记（2026-12-23 QA213 · 防 U1-M8／U5-E2 再被备注 ⛔ 误隐藏）════════
+# ════════ ⑪ 状态隐藏只认分类标记（2026-12-23 QA213/214 · 防 U1-M8／U5-E2 再被备注 ⛔ 误隐藏）════════
 #   hs_visible 只看 status 的⛔ 分类（行首或完整的「⛔不投放／⛔已回退」）；
 #   ⛔ 不扫备注里的 ⛔——U1-M8／U5-E2 的 status 备注含「⛔ 自造台词／时序纪律」，
-#   `"⛔" in _st` 会把它们整卡隐藏。Ren'Py 行为回归见 tests/renpy_card_gate_regression.rpy ㉓。
-HS_SYS = ROOT / "YYZA" / "game" / "systems" / "hypothesis_system.rpy"
-hs_txt = HS_SYS.read_text(encoding="utf-8") if HS_SYS.exists() else ""
-check(HS_SYS.exists() and '"⛔" in _st' not in hs_txt,
-      "hs_visible 隐藏判定只认 status 分类标记（⛔ 不扫备注）")
+#   QA214 顺手把两个检查器的旧口径一并收编（本地忽略探针 _drive_gap_probe.rpy
+#   已同步但不入库，⛔ 不列为必检文件——干净 clone 里它不存在）。
+#   Ren'Py 行为回归见 tests/renpy_card_gate_regression.rpy ㉓。
+STALE_STATUS_FILES = (
+    "YYZA/game/systems/hypothesis_system.rpy",
+    "tools/check_player_text_render.py",
+    "tools/check_handbook_consistency.py",
+)
+STALE_STATUS_PATTERNS = ('"⛔" in _st', '"⛔" in _status', '"⛔" in st')
+_stale_status_bad = []
+for _rel in STALE_STATUS_FILES:
+    _sp = ROOT / _rel
+    _stxt = _sp.read_text(encoding="utf-8") if _sp.exists() else ""
+    _hits = [pat for pat in STALE_STATUS_PATTERNS if pat in _stxt]
+    if not _sp.exists() or _hits:
+        _stale_status_bad.append((_rel, _hits))
+check(not _stale_status_bad,
+      "hs_visible 隐藏判定只认 status 分类标记（⛔ 不扫备注）", _stale_status_bad)
 
 # ════════ §8.3 结局规格约束（2026-10-10 补 · 规范自称「机器可校验」但此前零实现）════════
 # 规范 §8.3：ValidEnding(e) ⟹ ¬ContainsDenominator(text(e)) ∧ HasButton(e,「就这样结束」)

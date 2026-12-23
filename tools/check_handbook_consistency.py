@@ -128,6 +128,13 @@ def parse_gates():
     return exempt, answers, late, arrival, gate
 
 
+def _status_hidden(status):
+    """与 hs_visible 同口径（QA213/214）：只认 status 分类标记，备注里的 ⛔ 不算。"""
+    st = str(status or "").lstrip()
+    return (st.startswith("⛔") or "⛔不投放" in st or "⛔已回退" in st
+            or "pending" in st or "not_implemented" in st)
+
+
 def main():
     cards = parse_cards()
     ach_ids, ach_calls = parse_achievements()
@@ -151,7 +158,7 @@ def main():
     # B drive
     miss = {}
     for sid, (drive, st, _case) in cards.items():
-        if "⛔" in st or "pending" in st or "not_implemented" in st:
+        if _status_hidden(st):
             continue
         for cid in drive:
             if cid not in grants:

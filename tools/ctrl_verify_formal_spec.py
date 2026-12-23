@@ -40,6 +40,8 @@ DATA = [
     "YYZA/game/script/endings.rpy",
     "tools/check_rpy.py",
     "tools/check_zero_denominator.py",
+    "tools/check_player_text_render.py",
+    "tools/check_handbook_consistency.py",
 ]
 
 

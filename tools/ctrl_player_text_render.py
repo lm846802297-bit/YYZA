@@ -5,7 +5,7 @@
 八段：
   ① 基线：真卡库＋真推理链＋真系统脚本＋真 Pattern 剧场＋真 screens/systems ⇒ 期望 rc=0（零候选），
      扫描面含推理链 21 条、可驳回卡与反证字段、pattern_line 10 条、演出标题/行 20 字段、
-     演出固定文案 18 条、全仓 UI 固定文案 1454 条／118 文件与回访追记 44 条。
+     演出固定文案 18 条、全仓 UI 固定文案 1498 条／119 文件与回访追记 44 条。
   ② 注入卡库：临时卡库塞一条 `。残句测试`＋坏 `pattern_line` ⇒ 期望 rc=1 且输出含「行首标点/英文占位」并点名 pattern_line。
   ③ 注入推理链：临时 reasoning_chains.rpy 塞一条坏推导 `(, , Modus Ponens)` ⇒ 期望 rc=1 且命中 RC_ZZ_BAD。
   ④ 注入追记：临时 hypothesis_system.rpy 把 AP-A1 换成 `——TODO 占位` ⇒ 期望 rc=1 且点名 AP-A1／revisited_note／英文占位。
@@ -70,8 +70,8 @@ def main():
     ok0 = (rc0 == 0 and "零候选" in out0 and "推理链 21 条" in out0 and "pattern_line 10 条" in out0
            and "回访追记 44 条" in out0 and "演出标题/行 20 字段" in out0 and "演出固定文案 18 条" in out0
            and "可驳回卡 " in out0 and "反证字段 " in out0
-           and "全仓 UI 固定文案 1454 条／118 文件" in out0)
-    ok0_all = "全仓 UI 固定文案 1454 条／118 文件" in out0
+           and "全仓 UI 固定文案 1498 条／119 文件" in out0)
+    ok0_all = "全仓 UI 固定文案 1498 条／119 文件" in out0
     print("① 基线    rc=%d  零候选=%s  推理链面=%s  pattern_line面=%s  追记面=%s  演出面=%s  可驳回卡面=%s  全仓文案面=%s  %s"
           % (rc0, "零候选" in out0, "推理链 21 条" in out0, "pattern_line 10 条" in out0,
              "回访追记 44 条" in out0, ("演出标题/行 20 字段" in out0 and "演出固定文案 18 条" in out0),
