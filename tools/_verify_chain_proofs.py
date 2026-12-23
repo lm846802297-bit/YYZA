@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""_verify_chain_proofs.py —— B1 验收：REASONING_CHAINS 的 steps/proof 覆盖与线索边界检查。
+"""_verify_chain_proofs.py —— B1 验收：REASONING_CHAINS 与 SOLUTION_PROOFS 的 proof 覆盖与线索边界检查。
 
 断言：
   1. 每条 RC_ 链都能被括号配平地解析（粗校验）。
@@ -15,10 +15,15 @@
   9. 主链 proof.symbols 中每个符号都必须在该链 axioms/derivation/conclusion 中至少出现一次
      （防「定义后从未使用」的死符号）。
  10. 主链 proof.axioms 中每个以 "A<数字>:" 编号的公理，都必须在 derivation 中至少被引用一次
-     （防「写了公理但推导从不使用」的摆设公理）。
+     （防「写了公理但推导从不使用」的摆设公理；支持 A1–A5 区间写法）。
+ 11. A+ 解答证明（SOLUTION_PROOFS）每条 proof.symbols 中每个符号都必须在
+     axioms/derivation/conclusion 中至少出现一次（防死符号）。
+ 12. A+ 解答证明（SOLUTION_PROOFS）每条 proof.axioms 中每个 "A<数字>:" 公理都必须在
+     derivation 中至少被引用一次（支持 A1–A5 区间写法）。
 输出：逐条 PASS/FAIL ＋ 汇总；有 FAIL 则 exit 1。
 """
 import ast
+import builtins
 import re
 import sys
 from pathlib import Path
@@ -30,6 +35,7 @@ except Exception:
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "YYZA/game/data/reasoning_chains.rpy"
+PROOFS = ROOT / "YYZA/game/data/solution_proofs.rpy"
 
 ID_RE = re.compile(r"\b(?:[HRU]\d{2})\b")
 L3_LEAK_PATTERNS = (
@@ -59,6 +65,67 @@ def _symbol_used(key, hay):
         pat = r"(?<![A-Za-z0-9_])" + re.escape(k) + r"(?![A-Za-z0-9_])"
         return re.search(pat, hay) is not None
     return k in hay
+
+
+def _axiom_refs(hay):
+    refs = set(re.findall(r"(?<![A-Za-z0-9_])(A\d+)(?![A-Za-z0-9_])", hay))
+    for m in re.finditer(
+        r"(?<![A-Za-z0-9_])(A\d+)\s*[–—\-~～至]\s*(A\d+)(?![A-Za-z0-9_])", hay
+    ):
+        a, b = int(m.group(1)[1:]), int(m.group(2)[1:])
+        if a <= b:
+            refs.update(f"A{i}" for i in range(a, b + 1))
+    return refs
+
+
+def _load_solution_proofs(txt, fails):
+    m = re.search(r"(?m)^define\s+SOLUTION_PROOFS\s*=\s*", txt)
+    if not m:
+        fails.append("SOLUTION_PROOFS 定义不存在")
+        return {}
+    brace = txt.find("{", m.end())
+    if brace < 0:
+        fails.append("SOLUTION_PROOFS 缺少左大括号")
+        return {}
+    depth = 0
+    end = None
+    in_string = None
+    escaped = False
+    for i in range(brace, len(txt)):
+        ch = txt[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == in_string:
+                in_string = None
+            continue
+        if ch in ('"', "'"):
+            in_string = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    if end is None:
+        fails.append("SOLUTION_PROOFS 大括号不配对")
+        return {}
+    safe = {
+        n: getattr(builtins, n)
+        for n in ("dict", "list", "tuple", "str", "int", "float", "bool")
+    }
+    try:
+        obj = eval(txt[brace:end], {"__builtins__": safe}, {})
+    except Exception as e:
+        fails.append(f"SOLUTION_PROOFS 解析失败：{type(e).__name__}: {e}")
+        return {}
+    if not isinstance(obj, dict):
+        fails.append("SOLUTION_PROOFS 不是 dict")
+        return {}
+    return obj
 
 
 def _load_chains(txt, fails):
@@ -172,11 +239,38 @@ def main():
                     dead_symbol_hits += 1
                     fails.append(f"{cid}: proof 符号「{k}」定义后从未使用")
             dv_hay = "\n".join(str(x) for x in (pf.get("derivation") or []))
+            dv_refs = _axiom_refs(dv_hay)
             for ax in (pf.get("axioms") or []):
                 am = re.match(r"^\s*(A\d+)\s*:", str(ax))
-                if am and not _symbol_used(am.group(1), dv_hay):
+                if am and am.group(1) not in dv_refs:
                     unused_axiom_hits += 1
                     fails.append(f"{cid}: 公理「{am.group(1)}」定义后未被推导引用")
+
+    sp_dead_symbol_hits = 0
+    sp_unused_axiom_hits = 0
+    proof_txt = PROOFS.read_text(encoding="utf-8")
+    sproofs = _load_solution_proofs(proof_txt, fails)
+    for sid, pf in sproofs.items():
+        if not isinstance(pf, dict):
+            fails.append(f"{sid}: SOLUTION_PROOFS 条目不是 dict")
+            continue
+        syms = pf.get("symbols") or {}
+        hay = "\n".join(str(x) for x in _iter_strings({
+            "axioms": pf.get("axioms") or [],
+            "derivation": pf.get("derivation") or [],
+            "conclusion": pf.get("conclusion") or "",
+        }))
+        for k in syms:
+            if not _symbol_used(k, hay):
+                sp_dead_symbol_hits += 1
+                fails.append(f"{sid}: proof 符号「{k}」定义后从未使用")
+        dv_hay = "\n".join(str(x) for x in (pf.get("derivation") or []))
+        dv_refs = _axiom_refs(dv_hay)
+        for ax in (pf.get("axioms") or []):
+            am = re.match(r"^\s*(A\d+)\s*:", str(ax))
+            if am and am.group(1) not in dv_refs:
+                sp_unused_axiom_hits += 1
+                fails.append(f"{sid}: 公理「{am.group(1)}」定义后未被推导引用")
 
     print(f"链总数 = {len(blocks)}")
     main_chains = [r for r in rows if r[0].startswith(("RC_L3_", "RC_L4_", "RC_L5_", "RC_QUANT_"))]
@@ -185,6 +279,7 @@ def main():
     for cid, s, p in main_chains:
         print(f"  {'✅' if s and p else '❌'} {cid}  steps={s} proof={p}")
     print(f"线索引用越界 = {extra_ref_hits} ｜ L3 剧透标记 = {leak_hits} ｜ 死符号 = {dead_symbol_hits} ｜ 未用公理 = {unused_axiom_hits}")
+    print(f"A+ 解答证明 = {len(sproofs)} ｜ 死符号 = {sp_dead_symbol_hits} ｜ 未用公理 = {sp_unused_axiom_hits}")
     print()
     if fails:
         print(f"⛔ CHAIN_PROOFS FAIL（{len(fails)}）")

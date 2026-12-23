@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """tools/ctrl_verify_chain_proofs.py —— 阳性对照：`tools/_verify_chain_proofs.py`
 
-门禁读什么：`YYZA/game/data/reasoning_chains.rpy`（ROOT 由 __file__ 解析）。
+门禁读什么：`YYZA/game/data/reasoning_chains.rpy` ＋ `YYZA/game/data/solution_proofs.rpy`
+（ROOT 由 __file__ 解析）。
 哪类违规打印哪行：
   · 主链（RC_L3_/L4_/L5_/QUANT_）缺 steps/proof、proof 缺字段、
     derivation 步骤不以 `S<数字>:` 开头、conclusion 不以 `∎` 结尾
@@ -14,14 +15,18 @@
     ⇒ `<cid>: proof 符号「Q」定义后从未使用`
   · 主链 proof.axioms 的 A<数字> 公理定义后未被 derivation 引用
     ⇒ `<cid>: 公理「A9」定义后未被推导引用`
+  · A+ 解答证明（SOLUTION_PROOFS）的死符号与未用公理
+    ⇒ `<sid>: proof 符号「Q」定义后从未使用` / `<sid>: 公理「A9」定义后未被推导引用`
 
-阳性对照五场景（各自独立沙箱，⛔ 只改沙箱副本 `_st_ctrl/_verify_chain_proofs/`，
+阳性对照七场景（各自独立沙箱，⛔ 只改沙箱副本 `_st_ctrl/_verify_chain_proofs/`，
 不触碰真实工程文件）：
   ① RC_L5_002 证明结论尾部 `∎` 删掉；
   ② RC_L3_002 步骤里加一个不在 required_clues 的 H08；
   ③ RC_L3_007 hint 里注入「换头」；
   ④ RC_L3_001 proof.symbols 注入一个从未使用的死符号 Q；
-  ⑤ RC_L3_001 proof.axioms 注入一个从未被推导引用的公理 A9。
+  ⑤ RC_L3_001 proof.axioms 注入一个从未被推导引用的公理 A9；
+  ⑥ H13 proof.symbols 注入一个从未使用的死符号 Q；
+  ⑦ L1 proof.axioms 注入一个从未被推导引用的公理 A9。
 """
 import os
 import sys
@@ -37,8 +42,9 @@ except Exception:
     pass
 GATE = "_verify_chain_proofs.py"
 SRC = "YYZA/game/data/reasoning_chains.rpy"
+PROOFS = "YYZA/game/data/solution_proofs.rpy"
 
-FILES = [SRC]
+FILES = [SRC, PROOFS]
 SCENARIOS = [
     {
         "note": "违规＝RC_L5_002 证明结论丢失收尾符 ∎",
@@ -84,6 +90,24 @@ SCENARIOS = [
             "new": '"A6: M → G",\n                "A9: 从未被推导引用的公理",\n            ],',
         }],
         "expect": ["RC_L3_001: 公理「A9」定义后未被推导引用"],
+    },
+    {
+        "note": "违规＝A+ H13 证明符号表加入从未使用的死符号 Q",
+        "injections": [{
+            "rel": PROOFS,
+            "old": 'symbols={"S": "苍鸦＝死神、重解有马案"},',
+            "new": 'symbols={"S": "苍鸦＝死神、重解有马案", "Q": "从未使用的死符号"},',
+        }],
+        "expect": ["H13: proof 符号「Q」定义后从未使用"],
+    },
+    {
+        "note": "违规＝A+ L1 proof.axioms 注入从未被推导引用的公理 A9",
+        "injections": [{
+            "rel": PROOFS,
+            "old": '"A3: C（L5600）"],',
+            "new": '"A3: C（L5600）", "A9: 从未被推导引用的公理"],',
+        }],
+        "expect": ["L1: 公理「A9」定义后未被推导引用"],
     },
 ]
 
