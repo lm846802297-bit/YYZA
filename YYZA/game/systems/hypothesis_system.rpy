@@ -374,7 +374,10 @@ init python:
     def hs_visible(sid):
         """该假设卡当前是否对手帐可见。
 
-        · status 含 ⛔（⛔不投放／⛔已回退）→ False（UI 中永不出现）
+        · status 分类标记为 ⛔（⛔不投放／⛔已回退）→ False（UI 中永不出现）
+          ⚠️ 2026-12-23（QA213）：只看分类标记（行首或完整的「⛔不投放／⛔已回退」），
+          ⛔ 不扫备注里的 ⛔——U1-M8／U5-E2 的 status 备注带「⛔ 自造台词／时序纪律」，
+          曾因把整串 status 做 ⛔ 包含判断而被误判成不投放而隐藏。
         · status 含 pending/not_implemented（开发占位卡，文案未写）→ False（2026-10-07 四不准则）
         · layer > 0（真解卡）→ current_layer() >= layer 才可见（未到层前不剧透）
         · 本案现场未到（HS_CASE_ARRIVAL）／单卡点名的后期事实未读到（HS_CARD_GATE）→ False
@@ -392,8 +395,9 @@ init python:
         #    ⛔ 不做 AP 式 drive 门控（直接 False）：鸦卡 drive 已填 N##，放行＝主线早手帐直见村中内容（违 C1 不剧透）。
         if str(card.get("case", "")) == "C1":
             return False
-        _st = str(card.get("status", ""))
-        if "⛔" in _st or "pending" in _st or "not_implemented" in _st:
+        _st = str(card.get("status", "")).lstrip()
+        if (_st.startswith("⛔") or "⛔不投放" in _st or "⛔已回退" in _st
+                or "pending" in _st or "not_implemented" in _st):
             return False
         _layer = int(card.get("layer", 0) or 0)
         if _layer > 0 and current_layer() < _layer:

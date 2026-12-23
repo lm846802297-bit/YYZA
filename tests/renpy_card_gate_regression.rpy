@@ -211,6 +211,11 @@ label dot_card_gate_matrix:
     $ store.collected = ["H01", "H04", "H19"]
     $ _qa_b12_m8_submit = hs_submit("U1-M8")
 
+    # ㉓ QA213：status 备注里的 ⛔（时序纪律／自造台词说明）不得被当成「不投放」而误隐藏
+    $ store.collected = ["H01", "H04", "H11"]
+    $ _qa_status_note_visible = (hs_visible("U1-M8"), hs_visible("U5-E2"))
+    $ _qa_status_blocked_visible = [hs_visible(s) for s in ("U3-G1", "P-P12", "P-P10")]
+
     # ⑳ F01 第十三批：P 系列触发编号与运行时口径对齐（R08→R16、H30/H20/R20→H31/R19；P5 压在 L5）
     $ _qa_b13_drive = {
         s: list(SOLUTION_CARDS[s]["drive"])
@@ -300,6 +305,8 @@ testsuite dot_card_gate:
         assert eval _qa_b12_drive["U1-C9"] == ["H26"]
         assert eval _qa_b12_drive["U1-M8"] == ["H01", "H04", "H19"]
         assert eval _qa_b12_m8_submit["result"] == "rejected"
+        assert eval _qa_status_note_visible == (True, True)
+        assert eval not any(_qa_status_blocked_visible)
         assert eval _qa_b12_drive["U2-F2"] == ["H08"]
         assert eval _qa_b12_drive["U5-F2"] == ["H45", "H52"]
         assert eval _qa_b12_drive["P-P4"] == ["H10", "H32", "R19", "R21", "R22"]

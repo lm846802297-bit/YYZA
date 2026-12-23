@@ -244,8 +244,8 @@
         0
       ],
       "review_rc": [],
-      "desc": "形式化规范 × 游戏数据一致性校验（设计 §3.2 断言集；含 AP 卡 nature↔proof kind 对齐）",
-      "note": "★ 2026-12-23 QA212 新增：AP 卡 nature「不可证伪」↔ proof kind=unfalsifiable（6 张）、nature「边界条款」↔ proof kind=boundary（仅 AP-A10），修掉 AP-G3 卡误标边界条款（源 md 同步改、卡库重生成）；ctrl_verify_formal_spec.py 扩为两场景。"
+      "desc": "形式化规范 × 游戏数据一致性校验（设计 §3.2 断言集；含 AP 卡 nature↔proof kind 对齐、hs_visible 状态分类标记）",
+      "note": "★ 2026-12-23 QA212 新增：AP 卡 nature「不可证伪」↔ proof kind=unfalsifiable（6 张）、nature「边界条款」↔ proof kind=boundary（仅 AP-A10），修掉 AP-G3 卡误标边界条款（源 md 同步改、卡库重生成）；ctrl_verify_formal_spec.py 扩为两场景。★ 2026-12-23 QA213 新增：hs_visible 隐藏判定只认 status 分类标记（⛔ 不扫备注），防 U1-M8／U5-E2 再被备注里的 ⛔ 误隐藏；ctrl 扩为三场景。"
     },
     {
       "file": "check_clue_semantics.py",
