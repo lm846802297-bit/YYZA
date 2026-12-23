@@ -65,10 +65,12 @@ r"""check_zero_denominator.py —— 全库扫「零分母」违规（宪法 C3�
     `systems/step_reasoning_quiz.rpy:537/:544/:561` 把 `question['thought']`／`option['text']`
     直接送 screen ⇒ ⛔ 「只扫 RENDER」会整类漏。故本器补 `--wide`（人工筛查口径）。
     ⛔ 默认窄扫＝**门禁口径**（0 候选＝绿）**不变**；`--wide` 有候选**不是失败**，须逐条判读。
-    三道护栏（与拓宽**同批**落地；判据 35jg／35kr「拓宽前先量它会不会制造噪声」）：
+    四道护栏（与拓宽**同批**落地；判据 35jg／35kr「拓宽前先量它会不会制造噪声」）：
       ① `_` 前缀文件（探针/工具，本仓实存 28 个）整文件跳过；
       ② 内部字段键（`source_ref`／`audit`／`audit_note`／`dev_note`）整条跳过——其值永不进渲染；
-      ③ 惯用护栏：`还差` 后接「一点／一些／些／点」不算缺口。
+      ③ 惯用护栏：`还差` 后接「一点／一些／些／点」不算缺口；
+      ④ 纯工具数据表（2026-12-23 QA221）：`data/scene_semantics.rpy` 的 `note` 仅供
+         `tools/check_scene_semantics.py` 核验，游戏运行时不引用 ⇒ 宽扫整文件跳过。
     同批两处判据收紧（窄面亦生效，⛔ 今日实测零回归）：
       · ⑦「（N 条）」括号内只认**数字/插值/%-format**（原 `[\w…]+` 误伤「（每天三次）」类中文叙事）；
       · OBJ 的 `案` 加同形异义护栏 `(?!子)`（「两个案子里」＝世界内案件数，⛔ 非系统对象）。
@@ -139,6 +141,14 @@ OBJ = r"(假设|解答|解|卡|编号|线索|推论|伪解|结局|层|案(?!子)
 #    `_solution_gallery_shot.rpy` …）⇒ ⛔ 不是玩家面。实例：`_sg_unlock_probe.rpy:108`
 #    「未解锁不占位：初始态可见条数(%d) == ALWAYS 条数(%d)」是**探针断言消息**。
 SKIP_FILE_PREFIXES = ("_",)
+# ④ 纯工具数据表：游戏运行时不引用、只给 tools/ 检查器读（QA221 实证：全仓 .rpy 仅定义处出现）。
+DEV_ONLY_FILES = ("data/scene_semantics.rpy",)
+
+
+def is_non_player_file(rel):
+    """宽扫文件级护栏：`_` 前缀探针/工具、纯工具数据表 ⇒ 整文件跳过。"""
+    rel = rel.replace("\\", "/")
+    return rel in DEV_ONLY_FILES or os.path.basename(rel).startswith(SKIP_FILE_PREFIXES)
 # ② 内部字段键：其字符串**永不进渲染**（实证：`systems/ai_brain/brain_core.rpy` 只注入
 #    `content`／`locked_note`；`brain_knowledge.rpy:352` 的 `source_ref` 是溯源长文，
 #    `:37` 的 `audit` 恒为 "OK"）⇒ 宽抽取必须整条跳过，否则溯源文本会被当候选。
@@ -350,7 +360,7 @@ def _wide_scan(items):
     """items:[(filename, line)] ⇒ 宽口径候选 [(kind, lit)]；护栏①（文件级）在此生效。"""
     out = []
     for fname, line in items:
-        if fname.startswith(SKIP_FILE_PREFIXES):        # ① 探针/工具文件整文件跳过
+        if is_non_player_file(fname):                   # ①/④ 探针、工具与纯工具数据表跳过
             continue
         if line.strip().startswith("#"):
             continue
@@ -380,6 +390,7 @@ WIDE_NEGATIVE_SAMPLES = [
     ("reasoning_chains.rpy", '"text": "前提2：储藏室每天十二点必有人来（宫古一天三次）"'),      # ⑦收紧
     ("reasoning_chains.rpy", '"text": "A1: S → 必定被发现（每天三次）"'),                      # ⑦收紧
     ("reasoning_chains.rpy", '"text": "两个案子里，头的数量对不上"'),                          # OBJ 案(?!子)
+    ("data/scene_semantics.rpy", '"note": "点击后上屏地面血迹特写（铺石血泊＋向外拖拽条痕，血色 2.51%）"'),  # ④ QA221
 ]
 
 
@@ -639,24 +650,26 @@ def main():
 
 
 def main_wide():
-    """宽抽取面筛查（`--wide`）：6 种形态（RENDER 4 ＋ 裸台词 ＋ 数据字典值）＋ 三道护栏。
+    """宽抽取面筛查（`--wide`）：6 种形态（RENDER 4 ＋ 裸台词 ＋ 数据字典值）＋ 四道护栏。
 
-    ⛔ 与门禁口径分开：本模式**不参与** `run_checks.py` 门禁（登记表无 args 支持），
+    ⛔ 与门禁口径分开：本模式作为独立 screen 条目登记（`args: ["--wide"]`；`--gate-only` 不跑），
     定位＝「C3 全玩家面人工筛查器」。候选**不是失败**，须逐条人工判读（世界内语义≠系统进度）。
     """
     files = sorted(GAME.rglob("*.rpy"))
     if not files:
         print("❌ 未扫到任何 .rpy —— 这不是「合规」，是「没查」（MEMORY 35t）")
         return 2
-    skipped = [q for q in files if q.name.startswith(SKIP_FILE_PREFIXES)]
-    files = [q for q in files if not q.name.startswith(SKIP_FILE_PREFIXES)]
+    def _rel(q):
+        return str(q.relative_to(GAME)).replace("\\", "/")
+    skipped = [q for q in files if is_non_player_file(_rel(q))]
+    files = [q for q in files if not is_non_player_file(_rel(q))]
     rows, exempt = [], []
     for q in files:
         try:
             s = q.read_text(encoding="utf-8", errors="replace")
         except Exception:
             continue
-        rel = str(q.relative_to(GAME))
+        rel = _rel(q)
         for i, line in enumerate(s.splitlines(), 1):
             if line.strip().startswith("#"):
                 continue
@@ -670,9 +683,12 @@ def main_wide():
                             rows.append((tag, q, i, kind, lit[:70]))
                         break
 
+    skipped_under = [q for q in skipped if q.name.startswith(SKIP_FILE_PREFIXES)]
+    skipped_dev = [q for q in skipped if not q.name.startswith(SKIP_FILE_PREFIXES)]
     print("宽抽取面扫过 %d 个 .rpy（RENDER 4 形态 ＋ 裸台词 ＋ 数据字典值）" % len(files))
-    print("⛔ 已跳过 `_` 前缀工具/探针文件 %d 个（非玩家面）：%s%s"
-          % (len(skipped), "、".join(x.name for x in skipped[:4]), "…" if len(skipped) > 4 else ""))
+    print("⛔ 已跳过非玩家面文件 %d 个（探针/工具 %d ＋ 审计专用数据表 %d）：%s%s"
+          % (len(skipped), len(skipped_under), len(skipped_dev),
+             "、".join(x.name for x in skipped[:4]), "…" if len(skipped) > 4 else ""))
     print("=" * 86)
     print("宽面候选（⛔ 筛选用口径，不是门禁）：%d 处" % len(rows))
     print("=" * 86)
