@@ -90,18 +90,18 @@ init python:
         "nohu_ch21_villagers_lane": "bgm_nohu_village_calm.ogg",   # bg_nohu_villagers_lane（自动补全 · nohu_ch21.rpy）
         "nohu_ch21_senbon_veranda": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch21.rpy）
         "nohu_ch22_ruin": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin（自动补全 · nohu_ch22.rpy）
-        "nohu_ch22_mountain_path": "bgm_nohu_mountain.ogg",   # bg_nohu_mountain_path（自动补全 · nohu_ch22.rpy）
+        "nohu_ch22_mountain_path": "bgm_nohu_grief.ogg",   # 橘花的梦想：悲（蓝图 F 校正 · QA234；原 auto mountain）
         "nohu_ch23_sakura_riverbank": "bgm_nohu_sakura.ogg",   # bg_nohu_sakura_riverbank（自动补全 · nohu_ch23.rpy）
         "nohu_ch23_riverbed": "bgm_nohu_water_still.ogg",   # cg_nohu_riverbed（自动补全 · nohu_ch23.rpy）
         "nohu_ch23_senbon_veranda": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch23.rpy）
         "nohu_ch23_village": "bgm_nohu_village_calm.ogg",   # bg_nohu_village（自动补全 · nohu_ch23.rpy）
         "nohu_ch24_ruin": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin（自动补全 · nohu_ch24.rpy）
         "nohu_ch24_senbon_living_ruin": "bgm_nohu_ruin.ogg",   # bg_nohu_senbon_living_ruin（自动补全 · nohu_ch24.rpy）
-        "nohu_ch25_ruin": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin（自动补全 · nohu_ch25.rpy）
+        "nohu_ch25_ruin": "bgm_nohu_grief.ogg",   # 蝉子与松虫的省思：悲（蓝图 A 校正 · QA234；原 auto ruin）
         "nohu_ch25_palace": "bgm_nohu_shrine_far.ogg",   # bg_nohu_palace（自动补全 · nohu_ch25.rpy）
         "nohu_ch25_palace_naiden": "bgm_nohu_mirror.ogg",   # bg_nohu_palace_naiden（自动补全 · nohu_ch25.rpy）
         "nohu_ch26_gate_crest": "bgm_nohu_mirror.ogg",   # cg_nohu_gate_crest（自动补全 · nohu_ch26.rpy）
-        "nohu_ch26_noh_stage": "bgm_nohu_kagura.ogg",   # cg_nohu_noh_stage（自动补全 · nohu_ch26.rpy）
+        "nohu_ch26_noh_stage": "bgm_nohu_truth.ogg",   # 人偶替身与乌鸦·真相（蓝图 H 校正 · QA234；原 auto kagura）
         "nohu_ch26_riverbed": "bgm_nohu_water_still.ogg",   # cg_nohu_riverbed（自动补全 · nohu_ch26.rpy）
         "nohu_ch12_kasumi": "bgm_nohu_forest.ogg",   # bg_nohu_kasumi（自动补全 · nohu_ch12.rpy）
         "nohu_ch13_senbon_veranda": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch13.rpy）
@@ -112,7 +112,7 @@ init python:
         "nohu_ch15_senbon_room": "bgm_nohu_unease.ogg",   # bg_nohu_senbon_room（自动补全 · nohu_ch15.rpy）
         "nohu_ch15_slatted_room": "bgm_nohu_ruin.ogg",   # bg_nohu_slatted_room（自动补全 · nohu_ch15.rpy）
         "nohu_ch15_village": "bgm_nohu_village_calm.ogg",   # bg_nohu_village（自动补全 · nohu_ch15.rpy）
-        "nohu_ch15_senbon": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon（自动补全 · nohu_ch15.rpy）
+        "nohu_ch15_senbon": "bgm_nohu_truth.ogg",   # 揭穿蝉子：揭示（蓝图 E 校正 · QA234；原 auto village_calm）
         "nohu_ch16_villagers_lane": "bgm_nohu_village_calm.ogg",   # bg_nohu_villagers_lane（自动补全 · nohu_ch16.rpy）
         "nohu_ch16_backyard": "bgm_nohu_village_calm.ogg",   # bg_nohu_backyard（自动补全 · nohu_ch16.rpy）
         "nohu_ch16_kouyou_road": "bgm_nohu_mountain.ogg",   # bg_nohu_kouyou_road（自动补全 · nohu_ch16.rpy）
@@ -120,7 +120,7 @@ init python:
         "nohu_ch16_south_ruin_mansion": "bgm_nohu_ruin.ogg",   # bg_nohu_south_ruin_mansion（自动补全 · nohu_ch16.rpy）
         "nohu_ch17_attic": "bgm_nohu_night_creep.ogg",   # bg_nohu_attic（自动补全 · nohu_ch17.rpy）
         "nohu_ch17_storehouse": "bgm_nohu_doll.ogg",   # bg_nohu_storehouse（自动补全 · nohu_ch17.rpy）
-        "nohu_ch17_village": "bgm_nohu_village_calm.ogg",   # bg_nohu_village（自动补全 · nohu_ch17.rpy）
+        "nohu_ch17_village": "bgm_nohu_grief.ogg",   # 回程·玄关头仪：悲（蓝图 G 校正 · QA234；原 auto village_calm）
         "nohu_ch18_river": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch18.rpy）
         "nohu_ch18_dorm_exterior": "bgm_nohu_night_creep.ogg",   # bg_nohu_dorm_exterior（自动补全 · nohu_ch18.rpy）
         "nohu_ch0001_mountain_path": "bgm_nohu_mountain.ogg",   # bg_nohu_mountain_path（自动补全 · nohu_ch00-01.rpy）
@@ -134,7 +134,7 @@ init python:
         "nohu_ch07_attic": "bgm_nohu_night_creep.ogg",   # bg_nohu_attic（自动补全 · nohu_ch07.rpy）
         "nohu_ch08_villagers_lane": "bgm_nohu_village_calm.ogg",   # bg_nohu_villagers_lane（自动补全 · nohu_ch08.rpy）
         "nohu_ch11_senbon_veranda": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch11.rpy）
-        "nohu_ch11_senbon_room": "bgm_nohu_unease.ogg",   # bg_nohu_senbon_room（自动补全 · nohu_ch11.rpy）
+        "nohu_ch11_senbon_room": "bgm_nohu_grief.ogg",   # 葛·松虫婚约：悲（蓝图 C 校正 · QA234；原 auto unease）
         "nohu_ch02_senbon_veranda": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch02.rpy）
         "nohu_ch02_childhood_flashback": "bgm_nohu_memory.ogg",   # cg_nohu_childhood_flashback（自动补全 · nohu_ch02.rpy）
         "nohu_ch02_highschool_reversal": "bgm_nohu_unease.ogg",   # cg_nohu_highschool_reversal（自动补全 · nohu_ch02.rpy）
@@ -221,7 +221,7 @@ init python:
         "nohu_ch09_rain_funeral": "bgm_nohu_funeral_rain.ogg",   # cg_nohu_rain_funeral（自动补全 · nohu_ch09.rpy）
         "nohu_ch09_senbon_veranda_rain": "bgm_nohu_funeral_rain.ogg",   # bg_nohu_senbon_veranda_rain（自动补全 · nohu_ch09.rpy）
         "nohu_ch09_senbon_rain": "bgm_nohu_funeral_rain.ogg",   # bg_nohu_senbon_rain（自动补全 · nohu_ch09.rpy）
-        "nohu_ch09_senbon_veranda": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch09.rpy）
+        "nohu_ch09_senbon_veranda": "bgm_nohu_grief.ogg",   # 蝉子憔悴／笃郎拦路：悲（蓝图 B 校正 · QA234；原 auto village_calm）
         "nohu_ch09_attic": "bgm_nohu_night_creep.ogg",   # bg_nohu_attic（自动补全 · nohu_ch09.rpy）
         "nohu_ch09_senbon_room": "bgm_nohu_unease.ogg",   # bg_nohu_senbon_room（自动补全 · nohu_ch09.rpy）
         "nohu_ch09_mountain_path": "bgm_nohu_mountain.ogg",   # bg_nohu_mountain_path（自动补全 · nohu_ch09.rpy）
@@ -272,8 +272,8 @@ init python:
         "nohu_ch17_senbon_veranda": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch17.rpy）
         "nohu_ch17_river": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch17.rpy）
         "nohu_ch17_burial_well": "bgm_nohu_well.ogg",   # cg_nohu_burial_well（自动补全 · nohu_ch17.rpy）
-        "nohu_ch17_senbon_room": "bgm_nohu_unease.ogg",   # bg_nohu_senbon_room（自动补全 · nohu_ch17.rpy）
-        "nohu_ch18_villagers_lane": "bgm_nohu_village_calm.ogg",   # bg_nohu_villagers_lane（自动补全 · nohu_ch18.rpy）
+        "nohu_ch17_senbon_room": "bgm_nohu_grief.ogg",   # 回程·玄关头仪：悲（蓝图 G 校正 · QA234；原 auto unease）
+        "nohu_ch18_villagers_lane": "bgm_nohu_matsuri.ogg",   # 火祭与木祭·空街：祭典（蓝图 B 校正 · QA234；原 auto village_calm）
         "nohu_ch18_dorm_mirror_crest": "bgm_nohu_mirror.ogg",   # bg_nohu_dorm_mirror_crest（自动补全 · nohu_ch18.rpy）
         "nohu_ch18_gate_crest": "bgm_nohu_mirror.ogg",   # cg_nohu_gate_crest（自动补全 · nohu_ch18.rpy）
         "nohu_ch19_village": "bgm_nohu_village_calm.ogg",   # bg_nohu_village（自动补全 · nohu_ch19.rpy）
@@ -285,7 +285,7 @@ init python:
         "nohu_ch20_river": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch20.rpy）
         "nohu_ch20_village_in": "bgm_nohu_village_calm.ogg",   # bg_nohu_village_in（自动补全 · nohu_ch20.rpy）
         "nohu_ch21_senbon_room": "bgm_nohu_unease.ogg",   # bg_nohu_senbon_room（自动补全 · nohu_ch21.rpy）
-        "nohu_ch21_attic": "bgm_nohu_night_creep.ogg",   # bg_nohu_attic（自动补全 · nohu_ch21.rpy）
+        "nohu_ch21_attic": "bgm_nohu_grief.ogg",   # 仓库二楼·告别：悲（蓝图 C 校正 · QA234；原 auto night_creep）
         "nohu_ch22_ruin_kitchen": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin_kitchen（自动补全 · nohu_ch22.rpy）
         "nohu_ch22_ruin_lab": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin_lab（自动补全 · nohu_ch22.rpy）
         "nohu_ch23_strangle_from_behind": None,   # cg_nohu_strangle_from_behind（自动补全 · nohu_ch23.rpy）

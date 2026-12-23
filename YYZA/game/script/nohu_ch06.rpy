@@ -388,6 +388,7 @@ label nohu_ch06_walk:
     # F 晚餐宣布薪能（原作 L2097–L2131）
     # =======================================================================
     scene bg_nohu_senbon_room with dissolve
+    $ play_bg("nohu_ch06_kagura_announce")
     pause 1.5
 
     nohu_toi "三天之后，宫里会举行薪能。"
