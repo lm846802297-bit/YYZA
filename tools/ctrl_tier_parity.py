@@ -215,11 +215,20 @@ def layer4():
         got = main_checker.resolve_sample(cli, tier)
         if got != want:
             return False, "resolve_sample(%r, %r)=%r（期望 %r）" % (cli, tier, got, want)
+    now = 1_700_000_000.0
+    fresh_at = {"x.py": now - 3600}
+    expired_at = {"x.py": now - main_checker.SLOW_TTL_SECONDS - 1}
     checks = [
         ("自指必须跳", main_checker.is_auto_skip("check_tier_parity.py", {}), True),
-        ("61s 慢器必须跳", main_checker.is_auto_skip("x.py", {"x.py": 61.0}), True),
-        ("59s 不得跳（阈值 60s）", main_checker.is_auto_skip("x.py", {"x.py": 59.0}), False),
-        ("无耗时记录不得跳", main_checker.is_auto_skip("x.py", {}), False),
+        ("61s 慢器（近期实测）必须跳",
+         main_checker.is_auto_skip("x.py", {"x.py": 61.0}, fresh_at, now), True),
+        ("61s 慢器（超复核期）必须重测",
+         main_checker.is_auto_skip("x.py", {"x.py": 61.0}, expired_at, now), False),
+        ("61s 慢器（无时戳旧缓存）必须重测",
+         main_checker.is_auto_skip("x.py", {"x.py": 61.0}, {}, now), False),
+        ("59s 不得跳（阈值 60s）",
+         main_checker.is_auto_skip("x.py", {"x.py": 59.0}, fresh_at, now), False),
+        ("无耗时记录不得跳", main_checker.is_auto_skip("x.py", {}, {}, now), False),
     ]
     for name, got, want in checks:
         if bool(got) != want:
@@ -272,7 +281,8 @@ def layer4():
         return False, ("最坏耗时 %ss > 290s ⇒ 会顶穿 run_checks 的 300s TIMEOUT"
                        "（⛔ 别单独调大 SAMPLE_BUDGET_MAX／SAMPLE_RETRY_BUDGET_SECONDS）"
                        % worst)
-    return True, ("7 个档位解析全对；慢器 61s 跳／59s 不跳／未量不跳／自指跳；"
+    return True, ("7 个档位解析全对；慢器缓存 6 例全对（近期 61s 跳／超 7 天或无时戳重测／"
+                  "59s 不跳／未量不跳／自指跳）；"
                   "游标旋转 4 例全对（cursor 前移即换批）；子腿超时折算 5 例全对；"
                   "预算自适应 6 例全对（最坏 3×%ss＋复核 %ss＋兜底 5s＝%ss ＜ 300s 父上限）"
                   % (main_checker.SAMPLE_BUDGET_MAX,
@@ -338,6 +348,34 @@ def layer6():
     return True, "直接腿与 run_checks 腿统一用 %s（%s）" % (os.path.basename(py), tag)
 
 
+def layer7():
+    """层 7：超时缓存分流（QA219）——短预算超时不得把检查器永久赶出抽样池。"""
+    now = 1_700_000_000.0
+    # ① 正常完成：记实际耗时＋时戳（下次按实测判断）
+    d, at = {}, {}
+    ok = main_checker.record_outcome(d, at, "fast.py", 5.5, False, 60.0, now)
+    if not ok or d.get("fast.py") != 5.5 or at.get("fast.py") != now:
+        return False, "正常完成未正确落缓存：%r %r" % (d, at)
+    # ② 短预算超时（limit=5s）：⛔ 不写耗时/时戳，下次仍能被抽到
+    d2 = {"x.py": 61.0}
+    at2 = {"x.py": now - main_checker.SLOW_TTL_SECONDS - 1}
+    ok2 = main_checker.record_outcome(d2, at2, "x.py", 0.0, True, 5.0, now)
+    if ok2 or d2.get("x.py") != 61.0 or at2.get("x.py") >= now:
+        return False, "短预算超时污染了缓存：%r %r" % (d2, at2)
+    if main_checker.is_auto_skip("x.py", d2, at2, now):
+        return False, "短预算超时后仍被自动跳过（应重测）"
+    # ③ 真撞到 60s 阈值超时：记 ≥61s＋时戳，7 天内跳过
+    d3, at3 = {}, {}
+    ok3 = main_checker.record_outcome(d3, at3, "slow.py", 0.0, True, 60.0, now)
+    if not ok3 or d3.get("slow.py", 0.0) <= main_checker.SLOW_SECONDS \
+            or at3.get("slow.py") != now:
+        return False, "60s 阈值超时未计慢器：%r %r" % (d3, at3)
+    if not main_checker.is_auto_skip("slow.py", d3, at3, now):
+        return False, "60s 阈值超时近期却未被跳过"
+    return True, ("完成 5.5s 落缓存；短预算 5s 超时不计慢器（仍可抽）；"
+                  "60s 阈值超时记 ≥61s 且 7 天内跳过")
+
+
 def main():
     print("=" * 78)
     print("阳性对照  ctrl_tier_parity.py（对照 check_tier_parity.py ＋ run_checks 注册期校验）")
@@ -347,7 +385,8 @@ def main():
                      ("层3 run_checks 注册期硬拒", layer3),
                      ("层4 抽样自适应/慢器自动跳过", layer4),
                      ("层5 判红前复核裁决（补6）", layer5),
-                     ("层6 两条腿解释器同口径", layer6)):
+                     ("层6 两条腿解释器同口径", layer6),
+                     ("层7 超时缓存分流", layer7)):
         try:
             ok, msg = fn()
         except Exception as exc:

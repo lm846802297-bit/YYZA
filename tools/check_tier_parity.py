@@ -95,9 +95,13 @@ VALID_TIERS = (None, "closeout", "slow", "fast")
 #   旧的 `SAMPLE_SKIP` 是 4 个名字的硬编码 ⇒ **新增一个慢器就又把抽样卡到 300s 上限**
 #   （实证：check_gate_controls ≈18s 被硬编进跳过名单，只因它「自己会 spawn 一堆子进程」；
 #    可下一个同样重的器只能靠人记得改清单 ⇒ 切成「按实测耗时自动判」）。
+#   ⭐ QA219：慢器缓存加 7 天复核期（`SLOW_TTL_SECONDS`），且**只有时限≥60s 的超时**才可记慢器；
+#      剩余抽样预算不足（如 5s 兜底）造成的超时 ⛔ 不再写 61s（旧版会让 5s 的器被永久赶出抽样池）。
 SAMPLE_SKIP_SELF = {"check_tier_parity.py"}   # 自指：自己跑自己＝递归，必须跳
 SLOW_SECONDS = 60.0
-PER_CHECK_TIMEOUT = 120                       # 单个器直接跑的墙钟上限（超时＝记慢、跳过）
+SLOW_TTL_SECONDS = 7 * 24 * 3600              # 慢器缓存复核期：7 天后重新抽一次
+MIN_PAIR_REMAIN = 5.0                         # 配对腿最低剩余预算；低于它 ⛔ 不拼第二腿（不计违例）
+PER_CHECK_TIMEOUT = 120                       # 单个器直接跑的墙钟上限（≥60s 超时＝记慢器；短预算超时仅本轮跳过）
 SAMPLE_BUDGET_SECONDS = 60.0                  # 动态抽样总预算（超出即提前收尾，⛔ 不硬撑 300s）
 #  ⭐ 90 → 60（判据 35wk·补3）：本器要跑在父进程 `run_checks` 的 300s TIMEOUT 之内。
 #  最坏耗时≈预算 + 最后一条腿的两条子腿（各 ≤ 预算）⇒ 60+60+60＝180s，留 120s 余量给
@@ -154,11 +158,46 @@ def resolve_sample(cli_sample=None, tier_env=None):
     return SAMPLE_BY_TIER.get(tier_env, SAMPLE_BY_TIER["default"])
 
 
-def is_auto_skip(fname, durations):
-    """该器是否该被自动跳过：自指，或**实测耗时**已超 `SLOW_SECONDS`。"""
+def is_auto_skip(fname, durations, measured_at=None, now=None):
+    """该器是否该被自动跳过：自指；或**近期实测**耗时已超 `SLOW_SECONDS`。
+
+    QA219：慢器缓存不再永久有效——传入 `measured_at` 时按 `SLOW_TTL_SECONDS` 复核；
+    缺时戳的旧缓存（v1 可能混有「短预算超时误写 61s」）⇒ 判过期，重新抽样一次。
+    `measured_at is None` 保留旧调用语义（只按耗时判断）。
+    """
     if fname in SAMPLE_SKIP_SELF:
         return True
-    return float(durations.get(fname, 0.0) or 0.0) > SLOW_SECONDS
+    secs = float(durations.get(fname, 0.0) or 0.0)
+    if secs <= SLOW_SECONDS:
+        return False
+    if measured_at is None:
+        return True
+    ts = measured_at.get(fname)
+    if ts is None:
+        return False
+    now = time.time() if now is None else float(now)
+    return (now - float(ts)) <= SLOW_TTL_SECONDS
+
+
+def record_outcome(durations, measured_at, fname, secs, timed_out, limit, now=None):
+    """把一次直接腿结果写入缓存表，返回「是否按慢器缓存」（纯逻辑，供对照）。
+
+    QA219 分流规则：
+      · 正常跑完 ⇒ 记真实耗时＋时戳（超 60s 的器下轮自动跳过，7 天后复核）；
+      · 超时且时限 ≥ `SLOW_SECONDS` ⇒ 确实撞到慢阈值 ⇒ 记 ≥61s＋时戳；
+      · 超时但时限 < `SLOW_SECONDS`（抽样预算不足的兜底）⇒ ⛔ 不写耗时缓存，
+        只算本轮跳过 ⇒ 下次仍可抽到（旧版一律写 61s ⇒ 5s 的器一次超时就被永久移出）。
+    """
+    now = time.time() if now is None else float(now)
+    if timed_out:
+        if float(limit) < SLOW_SECONDS:
+            return False
+        durations[fname] = max(round(float(limit), 2), SLOW_SECONDS + 1.0)
+        measured_at[fname] = now
+        return True
+    durations[fname] = round(float(secs), 2)
+    measured_at[fname] = now
+    return True
 
 
 def _rotate_pool(items, cursor):
@@ -175,31 +214,38 @@ def _rotate_pool(items, cursor):
 
 
 def _load_cache(path=None):
-    """读缓存，返回 `(耗时表, 游标)`。兼容旧格式（纯耗时表）＋读不到／坏了都当空表。"""
+    """读缓存，返回 `(耗时表, 游标, 时戳表)`。兼容旧格式（纯耗时表／无 measured_at）＋读不到／坏了都当空表。"""
     path = path or DUR_CACHE
     try:
         with io.open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
     except Exception:
-        return {}, 0
+        return {}, 0, {}
+    measured_at = {}
     if isinstance(data, dict) and isinstance(data.get("durations"), dict):
         durs = data["durations"]
         try:
             cursor = int(data.get("cursor") or 0)
         except Exception:
             cursor = 0
+        raw_at = data.get("measured_at")
+        if isinstance(raw_at, dict):
+            try:
+                measured_at = {str(k): float(v) for k, v in raw_at.items()}
+            except Exception:
+                measured_at = {}
     elif isinstance(data, dict):
         durs, cursor = data, 0
     else:
-        return {}, 0
+        return {}, 0, {}
     try:
-        return {str(k): float(v) for k, v in durs.items()}, cursor
+        return {str(k): float(v) for k, v in durs.items()}, cursor, measured_at
     except Exception:
-        return {}, 0
+        return {}, 0, {}
 
 
-def _save_cache(durations, cursor, path=None):
-    """写耗时缓存 ＋ 抽样游标：走 `wb_io.write_checked()`（**写后自检**，判据 35ic／35hz），
+def _save_cache(durations, cursor, measured_at=None, path=None):
+    """写耗时缓存＋时戳＋抽样游标：走 `wb_io.write_checked()`（**写后自检**，判据 35ic／35hz），
     失败就 best-effort 放弃（⛔ 不让缓存把门禁卡住——缓存只是加速，不是判据本身）。
     """
     path = path or DUR_CACHE
@@ -210,7 +256,8 @@ def _save_cache(durations, cursor, path=None):
         if HERE not in sys.path:
             sys.path.insert(0, HERE)
         import wb_io  # 安全 IO 的唯一实现者（本仓惯例外：⛔ 不自己 open(w) 落盘）
-        payload = {"durations": durations, "cursor": int(cursor or 0)}
+        payload = {"version": 2, "durations": durations,
+                   "measured_at": measured_at or {}, "cursor": int(cursor or 0)}
         text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         wb_io.write_checked(path, text, "\n", backup_tag="tierparity")
         return True
@@ -441,6 +488,9 @@ def dynamic_checks(entries, sample, tools_dir=None):
     复核后一致 ⇒ 降级 info（留痕）；该器**自己两次直跑 rc 就不同** ⇒ 记 info 点名
     （是它依赖可变工作区状态，⛔ 不计违例）；复核仍不一致／仍起不来 ⇒ 真违例。
     病史与预算算法见 `SAMPLE_RETRY_BUDGET_SECONDS` 上方注释。
+    🔴 QA219：直接腿跑完但剩余预算不足（<`MIN_PAIR_REMAIN`）或任一条腿超时/起不来
+    ⇒ 只能算「本轮未完成配对（无法取证）」，⛔ 不得计违例（否则 55s 的重器会被误判
+    成「分档不自洽」；实见收尾档 16 路并发下 70.8s 假红）。
     """
     viol, infos = [], []
     tools_dir = tools_dir or HERE
@@ -453,7 +503,7 @@ def dynamic_checks(entries, sample, tools_dir=None):
         infos.append("本轮总预算 %.0fs（并发 jobs=%s ⇒ 自适应；基准 %.0fs＠16 路）"
                      % (budget, os.environ.get("YYZA_RUN_JOBS") or "16",
                         SAMPLE_BUDGET_SECONDS))
-    durations, cursor = _load_cache()
+    durations, cursor, measured_at = _load_cache()
     pool, auto_skipped = [], []
     for e in entries:
         f = e.get("file")
@@ -461,7 +511,7 @@ def dynamic_checks(entries, sample, tools_dir=None):
             continue
         if not f or not os.path.isfile(os.path.join(tools_dir, f)):
             continue
-        if is_auto_skip(f, durations):
+        if is_auto_skip(f, durations, measured_at):
             auto_skipped.append((f, durations.get(f)))
             continue
         pool.append(e)
@@ -469,8 +519,8 @@ def dynamic_checks(entries, sample, tools_dir=None):
         _slow = [(f, d) for f, d in auto_skipped if d]
         _self = [f for f, d in auto_skipped if not d]
         if _slow:
-            infos.append("按实测耗时自动跳过 %d 个慢器（>%ss）：%s"
-                         % (len(_slow), int(SLOW_SECONDS),
+            infos.append("按实测耗时自动跳过 %d 个慢器（>%ss，%d 天内实测；到期自动复核）：%s"
+                         % (len(_slow), int(SLOW_SECONDS), SLOW_TTL_SECONDS // 86400,
                             "、".join("%s(%.1fs)" % (f, d) for f, d in _slow)))
         if _self:
             infos.append("自指跳过 %d 个：%s（自己跑自己＝递归）"
@@ -493,7 +543,7 @@ def dynamic_checks(entries, sample, tools_dir=None):
             break
         used = time.time() - t_budget
         remain = budget - used
-        if remain < 5.0:
+        if remain < MIN_PAIR_REMAIN:
             infos.append("动态抽样提前收尾：已用 %.1fs > 预算 %.0fs（已抽 %d 个，"
                          "余 %d 个未抽）"
                          % (used, budget, picked, len(pool) - picked))
@@ -504,16 +554,33 @@ def dynamic_checks(entries, sample, tools_dir=None):
         #    在 16 路并发的 closeout 档能把父进程顶穿 300s（实测已发生过一次）。
         leg = _leg_timeout(remain)
         rc, secs, timed_out = _direct_rc(os.path.join(tools_dir, f), timeout=leg)
-        # 记耗时：超时的按 ESCALATE（大于慢阈值 ⇒ 下次直接跳过）
-        durations[f] = (SLOW_SECONDS + 1.0) if timed_out else round(secs, 2)
+        # QA219：正常跑完记真实耗时；只有时限 ≥60s 的超时才记为慢器；
+        #        剩余预算不足（<60s 兜底）的超时 ⛔ 不写缓存，避免把快器永久赶出抽样池。
+        cached_slow = record_outcome(durations, measured_at, f, secs, timed_out, leg) \
+            if (timed_out or rc is not None) else False
         picked += 1
         if timed_out:
-            infos.append("跳过（超时 >%ss）：%s ⇒ 已记入耗时缓存，下次不再抽它"
-                         % (int(leg), f))
+            if cached_slow:
+                infos.append("跳过（超时 ≥%ss）：%s ⇒ 记入慢器缓存（%d 天后复核）"
+                             % (int(SLOW_SECONDS), f, SLOW_TTL_SECONDS // 86400))
+            else:
+                infos.append("本轮跳过（剩余预算仅 %.1fs 内未跑完）：%s ⇒ ⛔ 不计慢器，下次仍可抽到"
+                             % (leg, f))
+            continue
+        if rc is None:
+            infos.append("直接腿未起来：%s ⇒ ⛔ 不计违例（无法取证，本轮跳过）" % f)
             continue
         remain = budget - (time.time() - t_budget)
+        if remain < MIN_PAIR_REMAIN:
+            infos.append("预算余 %.1fs 不足，未跑 run_checks 配对腿：%s"
+                         "（直接腿 rc=%d，%.1fs）⇒ ⛔ 不计违例"
+                         % (remain, f, rc, secs))
+            continue
         via_fail, via_env, _ = _via_run_checks(
             f, timeout=_leg_timeout(remain))
+        if via_fail is None or via_env is None:
+            infos.append("run_checks 配对腿未完成（超时/起不来）：%s ⇒ ⛔ 不计违例（无法取证）" % f)
+            continue
         verdict, detail = _judge(rc, via_fail, via_env, ok_rc)
         if verdict == "ok":
             infos.append("对齐 OK：%-46s rc=%d（%.1fs）⇒ %s（两路径一致）"
@@ -535,6 +602,10 @@ def dynamic_checks(entries, sample, tools_dir=None):
         retry_remain = SAMPLE_RETRY_BUDGET_SECONDS - (time.time() - t_retry)
         via_fail2, via_env2, _ = _via_run_checks(
             f, timeout=_leg_timeout(max(2.0, retry_remain)))
+        if rc2 is None or via_fail2 is None or via_env2 is None:
+            infos.append("复核腿未完成（超时/起不来）：%s（首判：%s）⇒ ⛔ 不计违例"
+                         % (f, detail))
+            continue
         verdict2, detail2 = _judge(rc2, via_fail2, via_env2, ok_rc)
         action, note = _confirm_verdict(f, rc, detail, rc2, verdict2, detail2)
         if action == "viol":
@@ -542,7 +613,7 @@ def dynamic_checks(entries, sample, tools_dir=None):
                         % (f, note, rc, rc2, secs, secs2))
         else:
             infos.append("复核降级：%s" % note)
-    _save_cache(durations, (cursor + picked) % max(1, len(pool)))
+    _save_cache(durations, (cursor + picked) % max(1, len(pool)), measured_at)
     return viol, infos
 
 
