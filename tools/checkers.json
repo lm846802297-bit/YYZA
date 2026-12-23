@@ -3914,6 +3914,34 @@
       "review_rc": [],
       "desc": "文件25嫁祸对矩阵一致性审计：P/Q 卡存在性、支点 token 落卡、§25.5↔§25.3 结构与关键方向不变量",
       "note": "★ 2026-12-23 QA217 升 gate（此前只在 accept 档 verify_file25.py 内跑，默认回归不覆盖，导致 3 项旧线索号 FAIL 长期潜伏）。本轮把文件25 第204/205/212行的旧号（R08→R16、H30＋H20→H31＋R19，P2 保留 R20 概要支点）与运行时 attribution_matrix.rpy／生成物同步，并把 truth bible 中 P2/Q9 的旧线索标签一并校正。新增 ctrl_audit_attribution_matrix.py：基线 PASS 27/0/0，注入 P1 旧 R08 与 P2 旧 H30＋H20 均 rc=1 且逐项点名，沙箱走 YYZA_CHECK_ROOT，真仓库 md5 不变。"
+    },
+    {
+      "file": "check_audio_cue_wiring.py",
+      "kind": "gate",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [],
+      "env_rc": [
+        3
+      ],
+      "desc": "章节/结局 UI 音效接线门禁：CHAPTER_START_PASSES 每键恰 1 处字面 play_bg；CHAPTER_ENDING_PASSES 每键≥1 处且同一收束路径不得重复触发 ending_reveal（QA235–237 规则固化）",
+      "note": "★ 2026-12-23 QA238 新增（主人「继续」落实 QA237 后续建议）。为什么需要：QA235 曾因 CHAPTER_START_PASSES 写策划 passage 名而剧本实际调用 scene 键，25/26 章 chapter_start 零触发；QA237 主线 n3_agree／n4_stuck 在入口与 outro 重复 play_bg，同一收束 ending_reveal 响两遍。两坑 lint/回归都抓不到。判据：rc=0 全部通过；rc=1 点名键/文件:行号/路径并给修法；rc=3 缺 audio_map.rpy 或两表缺失/解析失败。路径可达沿 jump/call/非终止顺序流，menu 标签当边界（防 n3_stuck 三处分属不同选择分支被误伤）。阳性对照 tools/ctrl_audio_cue_wiring.py（6 情形全绿：干净/章首零调用/结局零调用/同路径重复/menu 分叉不误伤/缺表 ENV）。本轮同步清掉 CHAPTER_START_PASSES 的死键 ch01_start（2026-10-12 已删孤儿 label，第 1 日章首由 d1_arrival.rpy:34 手动 play_ui_sfx）。"
+    },
+    {
+      "file": "ctrl_audio_cue_wiring.py",
+      "kind": "screen",
+      "ok_rc": [
+        0
+      ],
+      "review_rc": [
+        1
+      ],
+      "env_rc": [
+        3
+      ],
+      "desc": "check_audio_cue_wiring.py 的阳性对照：临时目录造迷你项目根，断言章首/结局零调用被抓且点名、同路径重复 play_bg 被抓并点名路径、menu 枢纽分叉不误伤、缺 audio_map 判 ENV",
+      "note": "★ 2026-12-23 QA238 新建（项目惯例：新器必配 ctrl）。6 情形：① 章首/结局键各 1 处接线 ⇒ rc=0 ② 章首键仅出现在注释 ⇒ rc=1 且点名「零调用」③ 结局键零调用 ⇒ rc=1 且点名 ④ 入口 call outro 两次 play_bg 同一结局键 ⇒ rc=1 且点名 outro 与「重复触发」⑤ 两分支共用结局键、中间隔 menu 枢纽 ⇒ rc=0（防误伤 n3_stuck 形态）⑥ 缺 audio_map.rpy ⇒ rc=3 ENV。只写 tempfile.mkdtemp，不碰真仓库。"
     }
   ]
 }
