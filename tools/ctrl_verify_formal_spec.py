@@ -97,6 +97,18 @@ SCENARIOS = [
             "VERIFY_FORMAL_SPEC FAIL (1)",
         ],
     },
+    {
+        "note": "追加全角括号命名空间非法卡 QQ-1（变体）⇒ A-26 必须点名（旧 [\\w\\-]+ 会漏）",
+        "injections": [{
+            "rel": "YYZA/game/data/solution_cards.rpy",
+            "append": ('    "QQ-1（变体）": dict(case="ctrl", nature="ctrl", summary="ctrl", '
+                       'rebuttals=["ctrl"], drive=[]),\n'),
+        }],
+        "expect": [
+            "FAIL A-26 卡库命名空间（AP-/P-P/U- 前缀） ['QQ-1（变体）']",
+            "VERIFY_FORMAL_SPEC FAIL (1)",
+        ],
+    },
 ]
 
 if __name__ == "__main__":

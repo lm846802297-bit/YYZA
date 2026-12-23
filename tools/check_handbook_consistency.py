@@ -62,7 +62,8 @@ def parse_cards():
     src = read(os.path.join(ROOT, "data", "solution_cards.rpy"))
     cards = {}
     for line in src.splitlines():
-        m = re.match(r'\s*"([A-Za-z0-9\-]+)": dict\(', line)
+        # QA215：卡号允许全角括号变体（如 P-P5（P5-b）），⛔ 只用 [A-Za-z0-9\-] 会静默漏掉它
+        m = re.match(r'\s*"([^"]+)": dict\(', line)
         if not m:
             continue
         d = re.search(r'drive=\[([^\]]*)\]', line)
@@ -113,16 +114,16 @@ def _block(src, name):
 
 def parse_gates():
     src = read(os.path.join(ROOT, "systems", "hypothesis_system.rpy"))
-    exempt = set(re.findall(r'"([A-Za-z0-9\-]+)"', _block(src, "HS_SUPPORT_ONLY")))
-    answers = set(re.findall(r'"([A-Za-z0-9\-]+)"', _block(src, "HS_ANSWER_CARDS")))
-    late = set(re.findall(r'"([A-Za-z0-9\-]+)"\s*:', _block(src, "HS_LATE_MIN_LAYER")))
+    exempt = set(re.findall(r'"([^"]+)"', _block(src, "HS_SUPPORT_ONLY")))
+    answers = set(re.findall(r'"([^"]+)"', _block(src, "HS_ANSWER_CARDS")))
+    late = set(re.findall(r'"([^"]+)"\s*:', _block(src, "HS_LATE_MIN_LAYER")))
     arrival, gate = {}, {}
     for line in _block(src, "HS_CASE_ARRIVAL").splitlines():
-        m = re.match(r'\s*"([A-Za-z0-9\-]+)"\s*:\s*\(([^)]*)\)', line)
+        m = re.match(r'\s*"([^"]+)"\s*:\s*\(([^)]*)\)', line)
         if m:
             arrival[m.group(1)] = re.findall(r'"([A-Z]\d+)"', m.group(2))
     for line in _block(src, "HS_CARD_GATE").splitlines():
-        m = re.match(r'\s*"([A-Za-z0-9\-]+)"\s*:\s*\(([^)]*)\)', line)
+        m = re.match(r'\s*"([^"]+)"\s*:\s*\(([^)]*)\)', line)
         if m:
             gate[m.group(1)] = re.findall(r'"([A-Z]\d+)"', m.group(2))
     return exempt, answers, late, arrival, gate

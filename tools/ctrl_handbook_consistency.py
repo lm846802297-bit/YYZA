@@ -69,8 +69,8 @@ def main():
     before = {p: md5(p) for p in KEY_FILES}
 
     rc0, out0 = run()
-    ok0 = rc0 == 0 and "三表一致" in out0
-    print("① 基线    rc=%d  三表一致=%s  %s" % (rc0, "三表一致" in out0, "PASS" if ok0 else "FAIL"))
+    ok0 = rc0 == 0 and "三表一致" in out0 and "卡 400" in out0
+    print("① 基线    rc=%d  三表一致=%s  卡400=%s  %s" % (rc0, "三表一致" in out0, "卡 400" in out0, "PASS" if ok0 else "FAIL"))
 
     tmp = tempfile.mkdtemp(prefix="yyza_hb_")
     game = os.path.join(tmp, "game")
@@ -88,7 +88,7 @@ def main():
     cards = os.path.join(game, "data", "solution_cards.rpy")
     ctxt = open(cards, encoding="utf-8").read()
     idx = ctxt.rfind("}")
-    fake = ('    "U9-X1": dict(case="U9", fam="X", title="注入卡", nature="⭕ 伪解答", '
+    fake = ('    "U9-X1（变体）": dict(case="U9", fam="X", title="注入卡", nature="⭕ 伪解答", '
             'summary="注入", rebuttals=["注入"], drive=["H99"], layer=0, status="已实装"),\n')
     open(cards, "w", encoding="utf-8", newline="").write(ctxt[:idx] + fake + ctxt[idx:])
 

@@ -192,13 +192,17 @@ check(game_gates == spec_gates, "游戏 LAYER_CONFIRMATION_GROUPS ↔ 规范 §7
 
 # 卡库
 cards_txt = CARDS.read_text(encoding="utf-8")
-card_keys = re.findall(r'^    "([\w\-]+)": dict\(', cards_txt, re.M)
+# QA215：卡号键允许全角括号变体（如 P-P5（P5-b））；⛔ 用 [\w\-]+ 会静默漏掉它
+card_keys = re.findall(r'^    "([^"]+)": dict\(', cards_txt, re.M)
 # 🆕 2026-10-16 · `C1-` ＝ 鸦 DLC 谱独立 case 域（整合方案 §2.3：⛔ 不复用主线 U 域）。
 #     A-26 射程＝主线规范（AP-/P-P/U- 三域）；鸦卡为新增独立域，在此显式开洞。
 bad_ns = [k for k in card_keys if not re.match(
-    r"^(AP-[A-G]\d{1,2}|AP-X\d|P-P\d{1,2}|U\d+-[A-Za-z0-9\-]+|C1-[A-Za-z0-9\-]+)$", k)]
+    r"^(AP-[A-G]\d{1,2}|AP-X\d|P-P\d{1,2}(?:（P5-b）)?|U\d+-[A-Za-z0-9\-]+|C1-[A-Za-z0-9\-]+)$", k)]
 check(not bad_ns, "A-26 卡库命名空间（AP-/P-P/U- 前缀）", bad_ns)
 check("P-P6" not in card_keys, "P6 空号不成卡")
+_cards_all_keys = set(re.findall(r'(?m)^    "([^"]+)": dict\(case=', cards_txt))
+check(set(card_keys) == _cards_all_keys and "P-P5（P5-b）" in card_keys,
+      "卡库键解析完整（含全角括号 P-P5（P5-b））", sorted(_cards_all_keys - set(card_keys))[:5])
 
 def card_field(kid, field):
     m = re.search(rf'"{kid}": dict\((.*?)\),?\n', cards_txt, re.S)
@@ -211,7 +215,7 @@ def card_field(kid, field):
 #   丙型卡（nature 含「不可证伪」）的可见性门槛一律走 `gate` 字段，⛔ 不得借 `drive`
 #   （drive 空 ⇒ hs_submit 永为 thought ⇒ 永不裁定）；新增丙型卡（任何 case 域）自动纳入。
 proto_ids = re.findall(
-    r'^    "([\w\-]+)": dict\(.*?nature="[^"]*不可证伪[^"]*"', cards_txt, re.M)
+    r'^    "([^"]+)": dict\(.*?nature="[^"]*不可证伪[^"]*"', cards_txt, re.M)
 proto_bad = [(k, card_field(k, "drive")) for k in proto_ids
              if card_field(k, "drive") != "[]"]
 check(not proto_bad, "丙型卡 drive=[]（全库 %d 张·永不 rejected）" % len(proto_ids), proto_bad)
@@ -221,7 +225,7 @@ x_no_refute = [k for k in proto_ids
 check(not x_no_refute, "丙型卡反证须保留「不可证伪」语义", x_no_refute)
 # 判据 35vk·补（2026-10-27）：`gate` 只属于**丙型卡** —— 普通卡的可见性由 `layer`/`status` 决定，
 #   若有人在普通卡上加 `gate`，等于又把「可见性门槛」塞回了一个本该管裁定的位置（同一个坑的第二形态）。
-gate_ids = re.findall(r'^    "([\w\-]+)": dict\(.*?, gate=\[', cards_txt, re.M)
+gate_ids = re.findall(r'^    "([^"]+)": dict\(.*?, gate=\[', cards_txt, re.M)
 gate_non_proto = [k for k in gate_ids if k not in set(proto_ids)]
 check(not gate_non_proto, "gate 字段只用于丙型卡（非丙型卡带 gate）", gate_non_proto)
 
