@@ -135,17 +135,41 @@ def test_import(module):
 
 
 # 🔴 判据 35hx（2026-10-14）：「主解释器没有」≠「本机没装」。
-#    本项目实测 `cv2`/`numpy` 等早就装好了，只是装在 **WorkBuddy 的 env** 里
+#    本项目实测 `cv2`/`numpy` 等早就装好了，只是装在别的 Python env 里
 #    ⇒ 缺库时正确动作是「用那个解释器跑脚本」，⛔ 不是往主解释器重复装一份。
 #    ⇒ 故本器对「主解释器缺失」的库，必须**先去辅助解释器里找一遍**再下结论。
+# ⚠️ 2026-12-23 QA226：旧 WorkBuddy env 目录已不存在（2026-11-22 实测仅 TTS env 可用）。
+#    旧 glob 保留兼容；当前实际可用的 TTS env 必须显式纳入，否则主解释器运行本器会把
+#    TTS 已装的 Pillow/numpy/cv2/scipy 误报为「本机真的没有（全环境均无）」。
 AUX_ENV_GLOB = os.path.join(
     os.path.expanduser("~"), ".workbuddy", "binaries", "python", "envs",
     "*", "Scripts", "python.exe")
+AUX_EXPLICIT_PYTHONS = [
+    r"C:\yyza_tts\.venv\Scripts\python.exe",
+]
+
+
+def _env_label(py):
+    """从解释器路径推环境名：.../envs/wm/Scripts/python.exe → wm；
+    .../.venv/Scripts/python.exe → 项目目录名（yyza_tts）。"""
+    env_dir = os.path.dirname(os.path.dirname(py))
+    name = os.path.basename(env_dir)
+    if name == ".venv":
+        return os.path.basename(os.path.dirname(env_dir))
+    return name
 
 
 def _list_aux_pythons():
-    """列出本机 WorkBuddy 辅助解释器（按名排序）。"""
-    return sorted(glob.glob(AUX_ENV_GLOB))
+    """列出本机辅助解释器（旧 WorkBuddy glob ＋ 显式当前 env；去重按路径排序）。"""
+    cand = sorted(glob.glob(AUX_ENV_GLOB)) + [
+        p for p in AUX_EXPLICIT_PYTHONS if os.path.isfile(p)]
+    seen, out = set(), []
+    for p in cand:
+        k = os.path.normcase(os.path.abspath(p))
+        if k not in seen:
+            seen.add(k)
+            out.append(p)
+    return sorted(out)
 
 
 def probe_aux(module, timeout=60):
@@ -169,8 +193,7 @@ def probe_aux(module, timeout=60):
     with ThreadPoolExecutor(max_workers=8) as ex:
         for py, ok in zip(pys, ex.map(_one, pys)):
             if ok:
-                env = os.path.basename(os.path.dirname(os.path.dirname(py)))
-                hit.append((env, py))
+                hit.append((_env_label(py), py))
     return hit
 
 
