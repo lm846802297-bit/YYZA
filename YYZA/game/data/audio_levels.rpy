@@ -48,35 +48,35 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_lament.mp3": 0.9016,  # I=-17.6 TP=-0.1 → -18.5/-1.0
     "audio/bgm/bgm_meta_space.flac": 1.3964,  # I=-20.9 TP=-8.0 → -18.0/-5.1
     "audio/bgm/bgm_mystery_escape.mp3": 0.9120,  # I=-20.1 TP=-0.2 → -20.9/-1.0
-    "audio/bgm/bgm_nohu_confront_low.ogg": 0.7244,  # I=-15.2 TP=-1.0 → -18.0/-3.8
+    "audio/bgm/bgm_nohu_confront_low.ogg": 0.7499,  # I=-15.5 TP=-1.0 → -18.0/-3.5
     "audio/bgm/bgm_nohu_crows_swarm.ogg": 0.9333,  # I=-22.9 TP=-0.4 → -23.5/-1.0
-    "audio/bgm/bgm_nohu_death.ogg": 0.9886,  # I=-18.9 TP=-0.9 → -19.0/-1.0
-    "audio/bgm/bgm_nohu_deduction.ogg": 0.7674,  # I=-15.7 TP=-0.8 → -18.0/-3.1
-    "audio/bgm/bgm_nohu_doll.ogg": 0.7762,  # I=-15.8 TP=-0.9 → -18.0/-3.1
-    "audio/bgm/bgm_nohu_dread.ogg": 0.8511,  # I=-17.4 TP=+0.4 → -18.8/-1.0
+    "audio/bgm/bgm_nohu_death.ogg": 1.0000,  # I=-19.2 TP=-1.0 → -19.2/-1.0
+    "audio/bgm/bgm_nohu_deduction.ogg": 0.6683,  # I=-14.5 TP=-0.9 → -18.0/-4.4
+    "audio/bgm/bgm_nohu_doll.ogg": 0.7943,  # I=-16.0 TP=-1.1 → -18.0/-3.1
+    "audio/bgm/bgm_nohu_dread.ogg": 0.6918,  # I=-14.8 TP=+0.4 → -18.0/-2.8
     "audio/bgm/bgm_nohu_fire.ogg": 1.0233,  # I=-18.3 TP=-1.2 → -18.1/-1.0
-    "audio/bgm/bgm_nohu_forest.ogg": 0.8035,  # I=-16.1 TP=-1.1 → -18.0/-3.0
-    "audio/bgm/bgm_nohu_funeral_rain.ogg": 0.8913,  # I=-17.0 TP=-1.1 → -18.0/-2.1
-    "audio/bgm/bgm_nohu_grief.ogg": 0.9886,  # I=-18.0 TP=-0.9 → -18.1/-1.0
+    "audio/bgm/bgm_nohu_forest.ogg": 0.6761,  # I=-14.6 TP=-0.7 → -18.0/-4.1
+    "audio/bgm/bgm_nohu_funeral_rain.ogg": 0.9120,  # I=-17.2 TP=-0.7 → -18.0/-1.5
+    "audio/bgm/bgm_nohu_grief.ogg": 0.9886,  # I=-18.3 TP=-0.9 → -18.4/-1.0
     "audio/bgm/bgm_nohu_kagura.ogg": 0.6761,  # I=-14.6 TP=+0.3 → -18.0/-3.1
-    "audio/bgm/bgm_nohu_massacre.ogg": 1.0839,  # I=-24.0 TP=-1.7 → -23.3/-1.0
-    "audio/bgm/bgm_nohu_matsuri.ogg": 0.9120,  # I=-21.1 TP=-0.2 → -21.9/-1.0
-    "audio/bgm/bgm_nohu_memory.ogg": 0.8511,  # I=-16.6 TP=-1.0 → -18.0/-2.4
-    "audio/bgm/bgm_nohu_mercator.ogg": 0.8414,  # I=-16.5 TP=-0.9 → -18.0/-2.4
-    "audio/bgm/bgm_nohu_mirror.ogg": 0.9120,  # I=-17.2 TP=-0.9 → -18.0/-1.7
-    "audio/bgm/bgm_nohu_mountain.ogg": 0.9886,  # I=-17.9 TP=-1.0 → -18.0/-1.1
-    "audio/bgm/bgm_nohu_night_creep.ogg": 0.9772,  # I=-17.9 TP=-0.8 → -18.1/-1.0
-    "audio/bgm/bgm_nohu_noh_mask.ogg": 0.7161,  # I=-15.1 TP=-0.9 → -18.0/-3.8
-    "audio/bgm/bgm_nohu_ritual_build.ogg": 0.9441,  # I=-21.8 TP=-0.5 → -22.3/-1.0
-    "audio/bgm/bgm_nohu_ruin.ogg": 0.8222,  # I=-16.3 TP=-0.9 → -18.0/-2.6
-    "audio/bgm/bgm_nohu_sakura.ogg": 0.7943,  # I=-16.0 TP=-1.0 → -18.0/-3.0
-    "audio/bgm/bgm_nohu_shrine_far.ogg": 0.9333,  # I=-17.4 TP=-1.1 → -18.0/-1.7
+    "audio/bgm/bgm_nohu_massacre.ogg": 1.1220,  # I=-22.9 TP=-2.0 → -21.9/-1.0
+    "audio/bgm/bgm_nohu_matsuri.ogg": 0.9016,  # I=-21.1 TP=-0.1 → -22.0/-1.0
+    "audio/bgm/bgm_nohu_memory.ogg": 0.8222,  # I=-16.3 TP=-1.0 → -18.0/-2.7
+    "audio/bgm/bgm_nohu_mercator.ogg": 0.9441,  # I=-17.5 TP=-1.2 → -18.0/-1.7
+    "audio/bgm/bgm_nohu_mirror.ogg": 0.8414,  # I=-16.5 TP=-0.8 → -18.0/-2.3
+    "audio/bgm/bgm_nohu_mountain.ogg": 0.9016,  # I=-17.1 TP=-1.0 → -18.0/-1.9
+    "audio/bgm/bgm_nohu_night_creep.ogg": 0.8610,  # I=-16.7 TP=-0.5 → -18.0/-1.8
+    "audio/bgm/bgm_nohu_noh_mask.ogg": 0.6531,  # I=-14.3 TP=-0.8 → -18.0/-4.5
+    "audio/bgm/bgm_nohu_ritual_build.ogg": 0.9333,  # I=-20.1 TP=-0.4 → -20.7/-1.0
+    "audio/bgm/bgm_nohu_ruin.ogg": 0.6683,  # I=-14.5 TP=-0.8 → -18.0/-4.3
+    "audio/bgm/bgm_nohu_sakura.ogg": 0.7586,  # I=-15.6 TP=-1.0 → -18.0/-3.4
+    "audio/bgm/bgm_nohu_shrine_far.ogg": 0.9661,  # I=-17.7 TP=-0.8 → -18.0/-1.1
     "audio/bgm/bgm_nohu_truth.ogg": 1.9953,  # I=-24.0 TP=-11.8 → -18.0/-5.8
-    "audio/bgm/bgm_nohu_unease.ogg": 0.9886,  # I=-18.1 TP=-0.9 → -18.2/-1.0
-    "audio/bgm/bgm_nohu_village_calm.ogg": 0.7244,  # I=-15.2 TP=-0.8 → -18.0/-3.6
-    "audio/bgm/bgm_nohu_water_still.ogg": 0.9886,  # I=-18.0 TP=-0.9 → -18.1/-1.0
-    "audio/bgm/bgm_nohu_well.ogg": 0.9772,  # I=-21.1 TP=-0.8 → -21.3/-1.0
-    "audio/bgm/bgm_nohu_workshop.ogg": 0.7852,  # I=-15.9 TP=-0.9 → -18.0/-3.0
+    "audio/bgm/bgm_nohu_unease.ogg": 0.7852,  # I=-15.9 TP=-0.7 → -18.0/-2.8
+    "audio/bgm/bgm_nohu_village_calm.ogg": 0.7586,  # I=-15.6 TP=-0.8 → -18.0/-3.2
+    "audio/bgm/bgm_nohu_water_still.ogg": 0.8610,  # I=-16.7 TP=-0.9 → -18.0/-2.2
+    "audio/bgm/bgm_nohu_well.ogg": 1.0000,  # I=-20.1 TP=-1.0 → -20.1/-1.0
+    "audio/bgm/bgm_nohu_workshop.ogg": 0.7586,  # I=-15.6 TP=-1.0 → -18.0/-3.4
     "audio/bgm/bgm_op.mp3": 0.9016,  # I=-17.9 TP=-0.1 → -18.8/-1.0
     "audio/bgm/bgm_piano_horror.mp3": 0.8710,  # I=-16.8 TP=-0.1 → -18.0/-1.3
     "audio/bgm/bgm_queen.mp3": 0.9661,  # I=-17.7 TP=-1.1 → -18.0/-1.4

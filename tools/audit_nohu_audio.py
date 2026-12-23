@@ -36,7 +36,9 @@ FFPROBE = r"C:\yyza_vendor\ffmpeg-master-latest-win64-gpl\bin\ffprobe.exe"
 SR = 22050        # 分析用采样率（够覆盖到 11kHz）
 
 # 一次性播放（不 loop）的曲目：接缝指标对它不适用
-NON_LOOP = {"bgm_nohu_ritual_build.ogg"}
+#   bgm_nohu_ritual_build：祭仪前兆渐强太鼓（60s 单次）
+#   bgm_nohu_crows_swarm：鸦群袭来（60s 单次；曲式是渐强，循环会从高潮跳回起点）
+NON_LOOP = {"bgm_nohu_ritual_build.ogg", "bgm_nohu_crows_swarm.ogg"}
 
 # 「设计上就该近不可闻」的素材：不该按常规静音阈值报警
 #   sfx_breath_thin：ch23 掐杀段呼吸层，-26 dBFS，大部分时间低于 -50 dBFS 是刻意的
@@ -140,7 +142,8 @@ def analyze(x, sr=SR):
                 longest_silence=longest_sec, centroid=centroid,
                 sub=band(20, 80), low=band(80, 250), mid=band(250, 2000),
                 hi=band(2000, 6000), air=band(6000, 11000),
-                loop_ratio=loop_ratio, seam_jump=jump, seam_p99=p99,
+                loop_ratio=loop_ratio, tail_db=20 * np.log10(tail + 1e-9),
+                seam_jump=jump, seam_p99=p99,
                 pitch=pitch, variation=var)
 
 
@@ -177,17 +180,24 @@ def main():
     print("-" * 104)
     for r in rows:
         flags = []
+        # 2026-12-23 QA231：一次性 sfx_* 不参与 loop/接缝/频段重心判定（拿 0.3~1.6s 的
+        # 单发音效去量「首尾循环比」「频谱重心」恒报假阳性：sfx_crow_cry/hyoshigi/taiko_hit）。
+        is_loop = r["name"].startswith(("bgm_", "ambience_")) and r["name"] not in NON_LOOP
+        is_bgm = r["name"].startswith("bgm_")
         if r["clip_ratio"] > 0.001:
             flags.append("🔴削波")
         if r["longest_silence"] > 0.8 and r["name"] not in QUIET_BY_DESIGN:
             flags.append("🔴长静音")
-        if r["loop_ratio"] < 0.35:
+        # 2026-12-23 QA231：原判据只看首尾 RMS 比，凡「首拍即重击」的节奏曲（死、祭典、樱）
+        # 都会头部 RMS 远高于收尾 ⇒ 恒报 loop 差，是假阳性。真正伤循环的是「收尾近静音」；
+        # 故加尾段绝对电平门槛（< -45 dBFS 才算断流），首尾比仍保留作参考列。
+        if is_loop and r["loop_ratio"] < 0.35 and r["tail_db"] < -45.0:
             flags.append("⚠️loop差")
-        if r["seam_jump"] > max(r["seam_p99"] * 3, 1e-4):
+        if is_loop and r["seam_jump"] > max(r["seam_p99"] * 3, 1e-4):
             flags.append("⚠️接缝跳")
-        if r["centroid"] < 400:
+        if is_bgm and r["centroid"] < 400:
             flags.append("⚠️过闷")
-        if r["centroid"] > 10000:
+        if is_bgm and r["centroid"] > 10000:
             flags.append("⚠️过亮")
         r["flags"] = flags
         print("%-30s %6.1f %6.1f %5.2f %5.2f %5.0f %5.2f %6.1f %5.2f %5.2f %s"

@@ -29,6 +29,10 @@
   python tools/synth_nohu_audio.py --list          # 列清单不生成
 
 输出落点：YYZA/game/audio/{bgm,sfx}/  44.1kHz 16-bit mono
+
+⚠️ 2026-12-23 QA231 注：实际入库的 bgm_nohu_kagura / bgm_nohu_truth 是 OGA 下载曲
+（时长与波形同本脚本 builder 不同），bgm_nohu_fire 另有 loudnorm dynamic 后处理
+（提交 de4a3624）；⛔ 勿用本脚本 --force 覆盖这三项。
 """
 import sys
 
@@ -336,15 +340,29 @@ def inst_musicbox(freq, dur, vel=0.7, seed=0, out_of_tune=0.008):
 
 
 def inst_drone(freq, dur, vel=0.5, seed=0, beats=0.35):
-    """持续低音：两个微失谐正弦产生缓慢拍频 + 极慢 LFO。"""
+    """持续低音：两个微失谐正弦产生缓慢拍频 + 极慢 LFO。
+
+    ⚠️ 2026-12-23 QA231：旧版套 env_adsr(hold=0.72, r=0.25) ⇒ 48s 曲最后 1.4s
+    是纯静音、且低音从 72% 处开始衰减 12s ⇒ 循环回跳时低音整层消失（audit 报
+    「loop差」19 首＋6 首长静音）。循环曲要求底噪型持续音首尾无断层 ⇒ 把基频、
+    拍频、二次谐波与 LFO 全部量化到整数周期/曲长，相位在 dur 处严格闭合；
+    不再套长释放包络（首尾 15ms 防爆音由 emit() 的总线边缘淡化负责）。
+    """
     n = int(dur * SR)
+    if n <= 0:
+        return np.zeros(0)
     t = np.arange(n) / SR
-    a = np.sin(2 * np.pi * freq * t)
-    b = np.sin(2 * np.pi * (freq + beats) * t)
-    lfo = 0.85 + 0.15 * np.sin(2 * np.pi * 0.06 * t)
+    def _q(f):
+        return max(1, round(f * dur)) / dur
+    f1 = _q(freq)
+    f2 = _q(freq + beats)
+    f3 = _q(freq * 2)
+    fl = _q(0.06)
+    a = np.sin(2 * np.pi * f1 * t)
+    b = np.sin(2 * np.pi * f2 * t)
+    lfo = 0.85 + 0.15 * np.sin(2 * np.pi * fl * t)
     y = (a + b) * 0.5 * lfo
-    y += 0.16 * np.sin(2 * np.pi * freq * 2 * t)
-    y *= env_adsr(n, a=0.18, d=0.2, s=0.85, r=0.25, hold=0.72)
+    y += 0.16 * np.sin(2 * np.pi * f3 * t)
     return y * vel
 
 
@@ -443,6 +461,22 @@ def loopfit(buf, dur):
     if len(buf) >= n:
         return buf[:n]
     return np.concatenate([buf, np.zeros(n - len(buf))])
+
+
+def edge_fade(x, ms=15):
+    """总线首尾极短等增益淡化，消掉母带 IIR/FFT 在端点留下的接缝跳变。
+
+    2026-12-23 QA231：15ms 对听感无影响；母带之后再施加（调用点见 emit），
+    否则 master() 的高通/搁架会重新引入首尾非零。
+    """
+    y = np.asarray(x, dtype=np.float64).copy()
+    n = int(SR * ms / 1000.0)
+    if n * 2 >= len(y) or n <= 0:
+        return y
+    ramp = np.linspace(0.0, 1.0, n)
+    y[:n] *= ramp
+    y[-n:] *= ramp[::-1]
+    return y
 
 
 def melody(buf, notes, scale, base=BASE_HZ, octave=0, gain=1.0, seed=0, inst="koto", **kw):
@@ -551,7 +585,9 @@ def bgm_sakura():
     # 快一点的筝型（少年跑动）
     fig = [0, 2, 3, 4, 3, 2, 0]
     for rep in range(12):
-        off = rep * 3.9
+        # 2026-12-23 QA231：原 3.9s×12=46.8s，末音 46.3s 就衰减完 ⇒ 尾部 0.5s 纯静音、
+        # 循环接缝掉能量。改成 4.0s×12=48.0s，让末音持续跨过循环点。
+        off = rep * 4.0
         for k, st in enumerate(fig):
             place(b, inst_koto(note_hz(st, S, octave=1), 2.2, vel=0.5, seed=600 + rep * 7 + k),
                   off + k * 0.42, 0.25)
@@ -648,7 +684,10 @@ def bgm_kagura():
     b = np.zeros(int(dur * SR))
     # 太鼓：基本 8 拍循环
     beat = 1.15
-    times = [i * beat for i in range(int(dur / beat))]
+    # 2026-12-23 QA231：旧 grid 1.15s×41=47.15 不到 48s（第 42 拍越界）⇒ 尾部只剩低音、
+    # 鼓点在循环点断拍。把拍长量化到整曲可整除，保证拍网格跨循环连续。
+    beat = dur / round(dur / beat)
+    times = [i * beat for i in range(int(round(dur / beat)))]
     taiko_pattern(b, times, gain=0.42, low=66.0, accented=(0, 4))
     # 第二层：更慢的大鼓（每 4 拍）
     for k in range(int(dur / (beat * 4))):
@@ -668,7 +707,10 @@ def bgm_matsuri():
     dur = 48.0
     b = np.zeros(int(dur * SR))
     beat = 0.92
-    times = [i * beat for i in range(int(dur / beat))]
+    # 2026-12-23 QA231：旧 grid 0.92s×52 最后一拍在 46.92s，47.82s 后到循环点前
+    # 只剩人群底噪 ⇒ loop 比 0.05。量化拍长到整曲可整除，让末拍延续到循环点。
+    beat = dur / round(dur / beat)
+    times = [i * beat for i in range(int(round(dur / beat)))]
     taiko_pattern(b, times, gain=0.38, low=72.0, accented=(0, 3, 6))
     # 笛：琉球音阶，短促反复（祭典的欢快，但因为「空」而显得诡异）
     for rep in range(12):
@@ -809,7 +851,9 @@ def bgm_mercator():
     # 用筝的泛音列模拟大键琴的金属感（bright 拉高）
     pat = [0, 3, 2, 4, 3, 0, 2, 3]
     for rep in range(12):
-        off = rep * 3.95
+        # 2026-12-23 QA231：原 3.95s×12=47.4s，句末空 0.6s 且末音 46.8s 起衰减完 ⇒
+        # 循环接缝只剩低音（loop 比 0.19）。改成 4.0s×12=48.0s 对齐整曲。
+        off = rep * 4.0
         for k, st in enumerate(pat):
             place(b, inst_koto(note_hz(st, S, octave=1), 1.6, vel=0.46, bright=1.8,
                                seed=2300 + rep * 8 + k), off + k * 0.48, 0.24)
@@ -1416,7 +1460,8 @@ def write_wav(path, samples, sr=SR):
         w.writeframes(pcm.tobytes())
 
 
-def emit(name, builder, outdir, force=False, ext="wav", low_cut_db=None, peak_db=-1.0):
+def emit(name, builder, outdir, force=False, ext="wav", low_cut_db=None, peak_db=-1.0,
+         edge_fade_ms=0.0):
     path = os.path.join(outdir, name + "." + ext)
     if os.path.exists(path) and not force:
         print("  [skip] %s（已存在）" % (name + "." + ext))
@@ -1428,6 +1473,8 @@ def emit(name, builder, outdir, force=False, ext="wav", low_cut_db=None, peak_db
     #    的音效（如 sfx_breath_thin 峰值 0.06）必须显式传更低的目标，
     #    否则 master() 会把它归一化抬到 -1 dBFS ⇒ 设计意图被母带覆盖。
     sig = master(sig, low_cut_db=low_cut_db, peak_db=peak_db)
+    if edge_fade_ms:
+        sig = edge_fade(sig, edge_fade_ms)
     write_wav(path, sig)
     secs = len(sig) / float(SR)
     size = os.path.getsize(path)
@@ -1493,7 +1540,8 @@ def main():
         for name, b in specs.items():
             _, did = emit(name, b, outdir, force=args.force,
                           low_cut_db=LOW_CUT.get(name),
-                          peak_db=PEAK_OVERRIDE.get(name, -1.0))
+                          peak_db=PEAK_OVERRIDE.get(name, -1.0),
+                          edge_fade_ms=15.0 if title == "BGM" else 0.0)
             if did:
                 made += 1
     print("\n完成：新生成 %d 个文件" % made)
