@@ -1732,7 +1732,8 @@ label e4_outro:
     # 关键：Q11（砒霜两年=绢代下毒）为主线 P0 必带补注，L5 追加句「接过的不是一份完整剧本——是一具已经被毒死、正在等人落刀的尸体」
     # ⛔ 不重复 R13「——闭幕。」；无系统腔/数字分母（A.5）
     # 素材：n4_stuck bg · 覆灰 · 钥匙 · 额发
-    $ play_bg("n4_stuck")
+    # QA237：步骤「n4_stuck」入口已 play_bg("n4_stuck") 并触发过 ending_reveal；
+    #   此处不再重复 play_bg（MUSIC/AMBIENCE 均为 None，重复只会双响 ending_reveal）。
     scene bg_chapel_night_33 with fade
     pause 1.0
     "（那个名字，我始终没能说出口。）"

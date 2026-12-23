@@ -465,7 +465,8 @@ label e3_outro:
     # 关键裂缝：R25（神经再生）是"会从内部腐烂的钥匙"；R08（不识日语）是L4武器
     # ⛔ 不揭示R08；不重复R13「——闭幕。」；无系统腔/数字分母（A.5）
     # 素材：U-7 麦卡托之死 · 神经再生 · 降达摩 · 神之圣手
-    $ play_bg("n3_agree")
+    # QA237：步骤「n3_agree」入口已 play_bg("n3_agree") 并触发过 ending_reveal；
+    #   此处不再重复 play_bg（MUSIC/AMBIENCE 均为 None，重复只会双响 ending_reveal）。
     # N3 E3附和结局视频（P1）
     #   特效：飘雪（雪夜宅邸）+ 雾（烛光渐灭的朦胧感）
     # ⛔ 2026-10-15 vfx 接线清理：原 $ vfx_snow_on(count=80, speed=(35, 85))——挂在全屏视频/movie 之前＝movie_cutscene 独立渲染、视频期间粒子不存在 ⇒ 从未显示；视频画面自带氛围。1:1 保行号零漂移（判据：看板 §五百三十九）
