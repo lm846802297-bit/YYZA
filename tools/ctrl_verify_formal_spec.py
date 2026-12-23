@@ -6,9 +6,10 @@
           `tools/check_rpy.py`、`tools/check_zero_denominator.py` ＋
           全部 `YYZA/game/**/*.rpy`（304 个 · 5.33 MB · **纯文本**，⛔ 无图片/音频）。
 
-注入：往 `YYZA/game/data/solution_cards.rpy` 末尾追加一条**命名空间非法**的卡
-      `"QQ-1"`（合法前缀只有 AP- / P-P / U-）。
-期望：只触发 `A-26 卡库命名空间（AP-/P-P/U- 前缀）` 一条 FAIL，并列出 `['QQ-1']`。
+两场景注入（各自独立沙箱，⛔ 只改沙箱副本）：
+  ① 往 `YYZA/game/data/solution_cards.rpy` 末尾追加一条**命名空间非法**的卡
+     `"QQ-1"`（合法前缀只有 AP- / P-P / U-）⇒ 只触发 A-26；
+  ② 把 AP-G3 的 `nature` 改回误标的 `⛔ 边界条款` ⇒ 触发「AP 卡 nature「边界条款」↔ proof kind=boundary」一条 FAIL。
 
 ⛔ 本文件只在 `_st_ctrl/` 沙箱里操作副本，不触碰真实 .rpy / .md。
 """
@@ -55,18 +56,38 @@ def _all_rpy():
 
 FILES = DATA + [r for r in _all_rpy() if r not in DATA]
 
-INJECTIONS = [{
-    "rel": "YYZA/game/data/solution_cards.rpy",
-    "append": ('    "QQ-1": dict(case="ctrl", nature="ctrl", summary="ctrl", '
-               'rebuttals=["ctrl"], drive=[]),\n'),
-}]
-
-EXPECT = [
-    "FAIL A-26 卡库命名空间（AP-/P-P/U- 前缀） ['QQ-1']",  # 断言名 ＋ 违规键清单
-    "VERIFY_FORMAL_SPEC FAIL (1)",                          # 只此一条 FAIL
+SCENARIOS = [
+    {
+        "note": "卡库追加命名空间非法的 QQ-1 ⇒ 只触发 A-26",
+        "injections": [{
+            "rel": "YYZA/game/data/solution_cards.rpy",
+            "append": ('    "QQ-1": dict(case="ctrl", nature="ctrl", summary="ctrl", '
+                       'rebuttals=["ctrl"], drive=[]),\n'),
+        }],
+        "expect": [
+            "FAIL A-26 卡库命名空间（AP-/P-P/U- 前缀） ['QQ-1']",
+            "VERIFY_FORMAL_SPEC FAIL (1)",
+        ],
+    },
+    {
+        "note": "AP-G3 卡面误标「边界条款」⇒ nature ↔ proof kind 不一致",
+        "injections": [{
+            "rel": "YYZA/game/data/solution_cards.rpy",
+            "old": '    "AP-G3": dict(case="AP", fam="G", title="共犯假设对排除法的摧毁（F31）", nature="🔵 叠加解",',
+            "new": '    "AP-G3": dict(case="AP", fam="G", title="共犯假设对排除法的摧毁（F31）", nature="⛔ 边界条款",',
+        }],
+        "expect": [
+            "FAIL AP 卡 nature「边界条款」↔ proof kind=boundary（仅 AP-A10）",
+            "VERIFY_FORMAL_SPEC FAIL (1)",
+        ],
+    },
 ]
 
 if __name__ == "__main__":
-    sys.exit(run_control(gate=GATE, files=FILES, injections=INJECTIONS,
-                         expect=EXPECT, base_rc=0, mut_rc=1,
-                         note="卡库追加命名空间非法的 QQ-1 ⇒ 只触发 A-26"))
+    rcs = []
+    for i, sc in enumerate(SCENARIOS, 1):
+        print(f"\n[场景 {i}/{len(SCENARIOS)}] {sc['note']}")
+        rcs.append(run_control(gate=GATE, files=FILES, injections=sc["injections"],
+                               expect=sc["expect"], base_rc=0, mut_rc=1,
+                               note=sc["note"]))
+    sys.exit(1 if 1 in rcs else (2 if 2 in rcs else 0))

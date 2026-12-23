@@ -20,6 +20,8 @@
      axioms/derivation/conclusion 中至少出现一次（防死符号）。
  12. A+ 解答证明（SOLUTION_PROOFS）每条 proof.axioms 中每个 "A<数字>:" 公理都必须在
      derivation 中至少被引用一次（支持 A1–A5 区间写法）。
+ 13. A+ 解答证明（SOLUTION_PROOFS）schema 完整性：必填字段齐备、truth_table 为 bool、
+     symbols/axioms/derivation/steps 非空、derivation 以 "S<数字>:" 开头、conclusion 含 "∎"。
 输出：逐条 PASS/FAIL ＋ 汇总；有 FAIL 则 exit 1。
 """
 import ast
@@ -248,12 +250,45 @@ def main():
 
     sp_dead_symbol_hits = 0
     sp_unused_axiom_hits = 0
+    sp_schema_hits = 0
     proof_txt = PROOFS.read_text(encoding="utf-8")
     sproofs = _load_solution_proofs(proof_txt, fails)
+    sp_required = ("title", "kind", "symbols", "axioms", "derivation",
+                   "steps", "truth_table", "conclusion")
+    sp_kinds = {"refuted", "open", "unfalsifiable", "pending", "trap", "fact", "boundary"}
     for sid, pf in sproofs.items():
         if not isinstance(pf, dict):
             fails.append(f"{sid}: SOLUTION_PROOFS 条目不是 dict")
             continue
+        schema_issues = []
+        missing = [f for f in sp_required if f not in pf]
+        if missing:
+            schema_issues.append("缺字段 " + "/".join(missing))
+        if not isinstance(pf.get("truth_table"), bool):
+            schema_issues.append("truth_table 不是 bool")
+        if not isinstance(pf.get("title"), str) or not pf.get("title", "").strip():
+            schema_issues.append("title 为空")
+        if not isinstance(pf.get("kind"), str) or pf.get("kind") not in sp_kinds:
+            schema_issues.append("kind 非法")
+        if not isinstance(pf.get("symbols"), dict) or not pf.get("symbols"):
+            schema_issues.append("symbols 为空或非 dict")
+        if not isinstance(pf.get("axioms"), list) or not pf.get("axioms"):
+            schema_issues.append("axioms 为空或非 list")
+        if not isinstance(pf.get("derivation"), list) or not pf.get("derivation"):
+            schema_issues.append("derivation 为空或非 list")
+        if not isinstance(pf.get("steps"), list) or not pf.get("steps"):
+            schema_issues.append("steps 为空或非 list")
+        if not isinstance(pf.get("conclusion"), str) or "∎" not in pf.get("conclusion", ""):
+            schema_issues.append("conclusion 缺 ∎")
+        bad_sp_steps = [
+            s for s in (pf.get("derivation") or [])
+            if not isinstance(s, str) or not re.match(r"^S\d+:", s.strip())
+        ]
+        if bad_sp_steps:
+            schema_issues.append("derivation 步骤未以 S<数字>: 开头")
+        for issue in schema_issues:
+            sp_schema_hits += 1
+            fails.append(f"{sid}: proof {issue}")
         syms = pf.get("symbols") or {}
         hay = "\n".join(str(x) for x in _iter_strings({
             "axioms": pf.get("axioms") or [],
@@ -279,7 +314,7 @@ def main():
     for cid, s, p in main_chains:
         print(f"  {'✅' if s and p else '❌'} {cid}  steps={s} proof={p}")
     print(f"线索引用越界 = {extra_ref_hits} ｜ L3 剧透标记 = {leak_hits} ｜ 死符号 = {dead_symbol_hits} ｜ 未用公理 = {unused_axiom_hits}")
-    print(f"A+ 解答证明 = {len(sproofs)} ｜ 死符号 = {sp_dead_symbol_hits} ｜ 未用公理 = {sp_unused_axiom_hits}")
+    print(f"A+ 解答证明 = {len(sproofs)} ｜ 死符号 = {sp_dead_symbol_hits} ｜ 未用公理 = {sp_unused_axiom_hits} ｜ 结构违规 = {sp_schema_hits}")
     print()
     if fails:
         print(f"⛔ CHAIN_PROOFS FAIL（{len(fails)}）")

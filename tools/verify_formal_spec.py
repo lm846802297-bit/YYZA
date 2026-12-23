@@ -284,6 +284,22 @@ check(len(no_card) == 24 and len(h_no) == 20,
 check("solution_proofs_without_card" in proofs_txt and "solution_proofs_by_kind" in proofs_txt,
       "solution_proofs.rpy 暴露档案页查询函数（without_card／by_kind）")
 
+# ════════ ⑩ 卡面 nature ↔ proof kind 语义对齐（2026-12-23 QA212 · 防 AP-G3 误标边界条款）════════
+def _card_nature(cid):
+    return card_field(cid, "nature") or ""
+
+ap_proto_cards = [k for k in ap_cards if "不可证伪" in _card_nature(k)]
+ap_proto_bad = [(k, kinds.get(_card_to_proof(k))) for k in ap_proto_cards
+                if kinds.get(_card_to_proof(k)) != "unfalsifiable"]
+check(not ap_proto_bad and len(ap_proto_cards) == 6,
+      "AP 卡 nature「不可证伪」↔ proof kind=unfalsifiable（6 张）", ap_proto_bad)
+ap_boundary_cards = [k for k in ap_cards if "边界条款" in _card_nature(k)]
+ap_boundary_bad = [(k, _card_nature(k), kinds.get(_card_to_proof(k)))
+                   for k in ap_boundary_cards
+                   if kinds.get(_card_to_proof(k)) != "boundary"]
+check(not ap_boundary_bad and len(ap_boundary_cards) == 1,
+      "AP 卡 nature「边界条款」↔ proof kind=boundary（仅 AP-A10）", ap_boundary_bad)
+
 # ════════ §8.3 结局规格约束（2026-10-10 补 · 规范自称「机器可校验」但此前零实现）════════
 # 规范 §8.3：ValidEnding(e) ⟹ ¬ContainsDenominator(text(e)) ∧ HasButton(e,「就这样结束」)
 #                              ∧ Text(e) ∉ 本文档

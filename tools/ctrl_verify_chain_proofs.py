@@ -15,10 +15,11 @@
     ⇒ `<cid>: proof 符号「Q」定义后从未使用`
   · 主链 proof.axioms 的 A<数字> 公理定义后未被 derivation 引用
     ⇒ `<cid>: 公理「A9」定义后未被推导引用`
-  · A+ 解答证明（SOLUTION_PROOFS）的死符号与未用公理
+  · A+ 解答证明（SOLUTION_PROOFS）的死符号、未用公理与 schema／truth_table 口径
     ⇒ `<sid>: proof 符号「Q」定义后从未使用` / `<sid>: 公理「A9」定义后未被推导引用`
+    ⇒ `<sid>: proof truth_table 不是 bool`
 
-阳性对照七场景（各自独立沙箱，⛔ 只改沙箱副本 `_st_ctrl/_verify_chain_proofs/`，
+阳性对照八场景（各自独立沙箱，⛔ 只改沙箱副本 `_st_ctrl/_verify_chain_proofs/`，
 不触碰真实工程文件）：
   ① RC_L5_002 证明结论尾部 `∎` 删掉；
   ② RC_L3_002 步骤里加一个不在 required_clues 的 H08；
@@ -26,7 +27,8 @@
   ④ RC_L3_001 proof.symbols 注入一个从未使用的死符号 Q；
   ⑤ RC_L3_001 proof.axioms 注入一个从未被推导引用的公理 A9；
   ⑥ H13 proof.symbols 注入一个从未使用的死符号 Q；
-  ⑦ L1 proof.axioms 注入一个从未被推导引用的公理 A9。
+  ⑦ L1 proof.axioms 注入一个从未被推导引用的公理 A9；
+  ⑧ H13 proof.truth_table 从 bool 改为字符串。
 """
 import os
 import sys
@@ -108,6 +110,15 @@ SCENARIOS = [
             "new": '"A3: C（L5600）", "A9: 从未被推导引用的公理"],',
         }],
         "expect": ["L1: 公理「A9」定义后未被推导引用"],
+    },
+    {
+        "note": "违规＝A+ H13 proof.truth_table 改为非 bool",
+        "injections": [{
+            "rel": PROOFS,
+            "old": '        steps=[\n            "推理：苍鸦＝死神 → 重解首案",\n            "推翻条件：🔴 只处理 1/11 案",\n            "证伪：已观察（覆盖率不足）",\n        ],\n        truth_table=False,',
+            "new": '        steps=[\n            "推理：苍鸦＝死神 → 重解首案",\n            "推翻条件：🔴 只处理 1/11 案",\n            "证伪：已观察（覆盖率不足）",\n        ],\n        truth_table="否",',
+        }],
+        "expect": ["H13: proof truth_table 不是 bool"],
     },
 ]
 
