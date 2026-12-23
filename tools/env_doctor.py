@@ -34,8 +34,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #   ⚠️ 本器**非 checkers.json 门禁**（纯探测，无 PASS/FAIL 语义），此处只打印自检行，
 #       ⛔ 不改变退出码（探针失败也不许 raise）。
 ANCHOR_AUX = {
-    r"C:\Users\84680\.workbuddy\binaries\python\envs\wm\Scripts\python.exe": "去水印族",
-    r"C:\Users\84680\.workbuddy\binaries\python\envs\ocr\Scripts\python.exe": "OCR族",
+    r"C:\Users\84680\.workbuddy\binaries\python\envs\wm\Scripts\python.exe": "去水印族（旧 env，仅保留兼容）",
+    r"C:\Users\84680\.workbuddy\binaries\python\envs\ocr\Scripts\python.exe": "OCR族（旧 env，仅保留兼容）",
+    r"C:\yyza_tts\.venv\Scripts\python.exe": "TTS 现役 env（2026-12-23 QA228 纳入锚点）",
 }
 ANCHOR_AUX_LABEL = "辅助解释器"
 _ANCHOR_UNLABELED = "未分类"

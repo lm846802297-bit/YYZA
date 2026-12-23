@@ -88,6 +88,13 @@ def check_self_check_logic():
     ck("⑤ 沙箱侧跳过", not f and line is None,
        "line=%r" % (line,))
 
+    # ⑥ 现役 TTS 锚点（2026-12-23 QA228）：删掉 TTS env 行 ⇒ 必红且点名 TTS 现役 env
+    tts = r"C:\yyza_tts\.venv\Scripts\python.exe"
+    no_tts = [p for p in good_aux if p != tts]
+    f, _ = sc(no_tts, good_probe, True)
+    tts_hit = any(tts in x and "TTS" in x for x in f)
+    ck("⑥ TTS 现役锚点丢失必红且点名", tts_hit, "命中=%s" % tts_hit)
+
     return n, fail, d
 
 
