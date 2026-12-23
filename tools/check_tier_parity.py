@@ -355,6 +355,28 @@ def _leg_timeout(remain=None):
     return min(PER_CHECK_TIMEOUT, max(5.0, float(remain)))
 
 
+_CHECK_PY = None
+
+
+def _resolved_python():
+    """两条腿统一使用的解释器（QA218）。
+
+    直接腿过去用 `sys.executable`，而 `run_checks --only` 入口在缺 Pillow 时会
+    自动切到辅助 env ⇒ 主解释器缺库时同一检查器被跑成「直跑 rc=3／run_checks PASS」，
+    本器误报「ENV 判定不一致」。改为在首次调用时向 run_checks 的同一函数取解释器。
+    """
+    global _CHECK_PY
+    if _CHECK_PY is None:
+        try:
+            if HERE not in sys.path:
+                sys.path.insert(0, HERE)
+            import run_checks
+            _CHECK_PY = run_checks.find_deps_python()
+        except Exception:
+            _CHECK_PY = sys.executable
+    return _CHECK_PY
+
+
 def _direct_rc(path, timeout=None):
     """直接跑一个检查器，返回 `(rc, 耗时秒, 是否超时)`；起不来 ⇒ rc=None。
 
@@ -367,7 +389,7 @@ def _direct_rc(path, timeout=None):
     t0 = time.time()
     limit = _leg_timeout(timeout)
     try:
-        r = subprocess.run([sys.executable, path], cwd=ROOT, env=UTF8_ENV,
+        r = subprocess.run([_resolved_python(), path], cwd=ROOT, env=UTF8_ENV,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                            timeout=limit)
         return r.returncode, time.time() - t0, False
@@ -379,7 +401,7 @@ def _direct_rc(path, timeout=None):
 
 def _via_run_checks(fname, timeout=None):
     """经 run_checks --only 跑同一个器，返回 (是否 FAIL, 是否 ENV, rc)。"""
-    cmd = [sys.executable, os.path.join(HERE, "run_checks.py"),
+    cmd = [_resolved_python(), os.path.join(HERE, "run_checks.py"),
            "--only", fname, "--summary-json"]
     limit = _leg_timeout(timeout)
     try:
@@ -422,6 +444,9 @@ def dynamic_checks(entries, sample, tools_dir=None):
     """
     viol, infos = [], []
     tools_dir = tools_dir or HERE
+    _py = _resolved_python()
+    if os.path.normcase(os.path.abspath(_py)) != os.path.normcase(os.path.abspath(sys.executable)):
+        infos.append("解释器对齐：当前缺 Pillow ⇒ 两条腿统一用 %s（与 run_checks 同口径）" % _py)
     # ⭐ 判据 35wk·补5：预算按本轮并发度自适应（父进程经 `YYZA_RUN_JOBS` 传入）
     budget = resolve_budget(os.environ.get("YYZA_RUN_JOBS"))
     if budget != SAMPLE_BUDGET_SECONDS:

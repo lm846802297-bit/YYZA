@@ -319,6 +319,25 @@ def layer5():
                   "_confirm_verdict 4 例全对（cleared／volatile／viol×2）")
 
 
+def layer6():
+    """层 6：两条腿的解释器必须同口径（QA218）——缺 Pillow 时不得一条 rc=3、一条 PASS。"""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import run_checks as runner
+    py = main_checker._resolved_python()
+    want = runner.find_deps_python()
+    if os.path.normcase(os.path.abspath(py)) != os.path.normcase(os.path.abspath(want)):
+        return False, "两处解释器解析不一致：check_tier_parity=%s／run_checks=%s" % (py, want)
+    if not os.path.isfile(py):
+        return False, "解析出的解释器不存在：%s" % py
+    probe = subprocess.run([py, "-c", "import PIL"], capture_output=True,
+                           timeout=60, env=UTF8_ENV)
+    if probe.returncode != 0:
+        return False, "解析出的解释器不能 import PIL：%s" % py
+    tag = "本解释器已含 PIL" if runner._has_module("PIL") else "本解释器缺 PIL，已随 run_checks 切到辅助 env"
+    return True, "直接腿与 run_checks 腿统一用 %s（%s）" % (os.path.basename(py), tag)
+
+
 def main():
     print("=" * 78)
     print("阳性对照  ctrl_tier_parity.py（对照 check_tier_parity.py ＋ run_checks 注册期校验）")
@@ -327,7 +346,8 @@ def main():
     for name, fn in (("层1 static_checks", layer1), ("层2 CLI 端到端", layer2),
                      ("层3 run_checks 注册期硬拒", layer3),
                      ("层4 抽样自适应/慢器自动跳过", layer4),
-                     ("层5 判红前复核裁决（补6）", layer5)):
+                     ("层5 判红前复核裁决（补6）", layer5),
+                     ("层6 两条腿解释器同口径", layer6)):
         try:
             ok, msg = fn()
         except Exception as exc:

@@ -1189,13 +1189,19 @@ def _has_module(name):
         return False
 
 
-def _reexec_with_deps():
-    """缺 Pillow ⇒ 换辅助解释器重跑本脚本。返回 None＝未切换；返回 int＝子进程退出码。"""
-    if os.environ.get(_REEXEC_ENV):        # ⛔ 防环：二次进入不再切换
-        return None
+def find_deps_python():
+    """返回「会用来实际跑检查器」的解释器（判据 36bm·补 单一来源）。
+
+    当前解释器能 import PIL ⇒ 返回 ``sys.executable``（不切换）；
+    否则按 ``_AUX_PYS`` 顺序找本机首个能 import PIL 的辅助解释器 ⇒ 返回它；
+    都找不到 ⇒ 返回 ``sys.executable``（调用方按 ENV 盲区处理，⛔ 不假装已验）。
+
+    ⭐ QA218：``check_tier_parity.py`` 的直接腿也调本函数取同一解释器——
+    否则「主解释器缺 Pillow」时，直跑腿得 rc=3（ENV）、``run_checks`` 腿却
+    自动切到辅助 env 跑成 PASS，分档自洽器会把同一检查器误判成「ENV 判定不一致」。
+    """
     if _has_module("PIL"):
-        return None
-    diag = sys.stderr if {"--json", "--summary-json"}.intersection(sys.argv[1:]) else sys.stdout
+        return sys.executable
     for cand in _AUX_PYS:
         if not os.path.isfile(cand):
             continue
@@ -1204,8 +1210,20 @@ def _reexec_with_deps():
                                    timeout=60)
         except (OSError, subprocess.SubprocessError):
             continue
-        if probe.returncode != 0:
-            continue
+        if probe.returncode == 0:
+            return cand
+    return sys.executable
+
+
+def _reexec_with_deps():
+    """缺 Pillow ⇒ 换辅助解释器重跑本脚本。返回 None＝未切换；返回 int＝子进程退出码。"""
+    if os.environ.get(_REEXEC_ENV):        # ⛔ 防环：二次进入不再切换
+        return None
+    if _has_module("PIL"):
+        return None
+    diag = sys.stderr if {"--json", "--summary-json"}.intersection(sys.argv[1:]) else sys.stdout
+    cand = find_deps_python()
+    if cand != sys.executable:
         env = dict(os.environ)
         env[_REEXEC_ENV] = "1"
         print("ℹ️ 当前解释器缺 Pillow ⇒ 自动切到辅助解释器整跑（判据 36bm·补）：%s" % cand, file=diag)
