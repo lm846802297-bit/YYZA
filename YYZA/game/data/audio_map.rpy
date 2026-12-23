@@ -142,39 +142,6 @@ init python:
         "nohu_ch03_village": "bgm_nohu_village_calm.ogg",   # bg_nohu_village（自动补全 · nohu_ch03.rpy）
         "nohu_ch03_river": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch03.rpy）
         "nohu_ch09_senbon": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon（自动补全 · nohu_ch09.rpy）
-        "nohu_ch0001_senbon_veranda_2": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch00-01.rpy）
-        "nohu_ch02_village_in_2": "bgm_nohu_village_calm.ogg",   # bg_nohu_village_in（自动补全 · nohu_ch02.rpy）
-        "nohu_ch02_villagers_lane_2": "bgm_nohu_village_calm.ogg",   # bg_nohu_villagers_lane（自动补全 · nohu_ch02.rpy）
-        "nohu_ch03_ruin_kitchen_2": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin_kitchen（自动补全 · nohu_ch03.rpy）
-        "nohu_ch03_ruin_lab_2": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin_lab（自动补全 · nohu_ch03.rpy）
-        "nohu_ch03_ruin_lab_3": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin_lab（自动补全 · nohu_ch03.rpy）
-        "nohu_ch03_ruin_2": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin（自动补全 · nohu_ch03.rpy）
-        "nohu_ch03_ruin_lab_4": "bgm_nohu_ruin.ogg",   # bg_nohu_ruin_lab（自动补全 · nohu_ch03.rpy）
-        "nohu_ch04_senbon_2": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon（自动补全 · nohu_ch04.rpy）
-        "nohu_ch05_sakura_riverbank_2": "bgm_nohu_sakura.ogg",   # bg_nohu_sakura_riverbank（自动补全 · nohu_ch05.rpy）
-        "nohu_ch07_storehouse_2": "bgm_nohu_doll.ogg",   # bg_nohu_storehouse（自动补全 · nohu_ch07.rpy）
-        "nohu_ch07_palace_naiden_2": "bgm_nohu_mirror.ogg",   # bg_nohu_palace_naiden（自动补全 · nohu_ch07.rpy）
-        "nohu_ch07_kamiyashiro_stage_2": "bgm_nohu_kagura.ogg",   # bg_nohu_kamiyashiro_stage（自动补全 · nohu_ch07.rpy）
-        "nohu_ch07_kamiyashiro_stage_3": "bgm_nohu_kagura.ogg",   # bg_nohu_kamiyashiro_stage（自动补全 · nohu_ch07.rpy）
-        "nohu_ch07_kamiyashiro_stage_4": "bgm_nohu_kagura.ogg",   # bg_nohu_kamiyashiro_stage（自动补全 · nohu_ch07.rpy）
-        "nohu_ch08_storehouse_2": "bgm_nohu_doll.ogg",   # bg_nohu_storehouse（自动补全 · nohu_ch08.rpy）
-        "nohu_ch08_senbon_veranda_2": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch08.rpy）
-        "nohu_ch09_mountain_path_2": "bgm_nohu_mountain.ogg",   # bg_nohu_mountain_path（自动补全 · nohu_ch09.rpy）
-        "nohu_ch09_attic_2": "bgm_nohu_night_creep.ogg",   # bg_nohu_attic（自动补全 · nohu_ch09.rpy）
-        "nohu_ch13_villagers_paddy_2": "bgm_nohu_village_calm.ogg",   # bg_nohu_villagers_paddy（自动补全 · nohu_ch13.rpy）
-        "nohu_ch14_storehouse_2": "bgm_nohu_doll.ogg",   # bg_nohu_storehouse（自动补全 · nohu_ch14.rpy）
-        "nohu_ch14_backyard_night_2": "bgm_nohu_night_creep.ogg",   # bg_nohu_backyard_night（自动补全 · nohu_ch14.rpy）
-        "nohu_ch17_senbon_veranda_2": "bgm_nohu_village_calm.ogg",   # bg_nohu_senbon_veranda（自动补全 · nohu_ch17.rpy）
-        "nohu_ch18_villagers_lane_2": "bgm_nohu_village_calm.ogg",   # bg_nohu_villagers_lane（自动补全 · nohu_ch18.rpy）
-        "nohu_ch20_senbon_room_2": "bgm_nohu_unease.ogg",   # bg_nohu_senbon_room（自动补全 · nohu_ch20.rpy）
-        "nohu_ch23_river_2": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch23.rpy）
-        "nohu_ch26_river_rain_2": "bgm_nohu_funeral_rain.ogg",   # bg_nohu_river_rain（自动补全 · nohu_ch26.rpy）
-        "nohu_ch26_river_rain_3": "bgm_nohu_funeral_rain.ogg",   # bg_nohu_river_rain（自动补全 · nohu_ch26.rpy）
-        "nohu_ch26_palace_naiden_2": "bgm_nohu_mirror.ogg",   # bg_nohu_palace_naiden（自动补全 · nohu_ch26.rpy）
-        "nohu_ch26_river_5": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch26.rpy）
-        "nohu_ch26_river_2": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch26.rpy）
-        "nohu_ch26_river_3": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch26.rpy）
-        "nohu_ch26_river_4": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch26.rpy）
         "nohu_ch13_senbon_room": "bgm_nohu_unease.ogg",   # bg_nohu_senbon_room（自动补全 · nohu_ch13.rpy）
         "nohu_ch24_kouyou_road": "bgm_nohu_mountain.ogg",   # bg_nohu_kouyou_road（自动补全 · nohu_ch24.rpy）
         "nohu_ch0001_senbon_room": "bgm_nohu_unease.ogg",   # bg_nohu_senbon_room（自动补全 · nohu_ch00-01.rpy）
@@ -253,7 +220,6 @@ init python:
         "nohu_ch14_backyard_cg": "bgm_nohu_night_creep.ogg",   # cg_nohu_backyard_cg（自动补全 · nohu_ch14.rpy）
         "nohu_ch14_storehouse": "bgm_nohu_doll.ogg",   # bg_nohu_storehouse（自动补全 · nohu_ch14.rpy）
         "nohu_ch14_village_night_cg": "bgm_nohu_night_creep.ogg",   # cg_nohu_village_night_cg（自动补全 · nohu_ch14.rpy）
-        "nohu_ch14_body_lighter": "bgm_nohu_death.ogg",   # cg_nohu_body_lighter（自动补全 · nohu_ch14.rpy）
         "nohu_ch15_road_end": "bgm_nohu_dread.ogg",   # bg_nohu_road_end（自动补全 · nohu_ch15.rpy）
         "nohu_ch15_river": "bgm_nohu_water_still.ogg",   # bg_nohu_river（自动补全 · nohu_ch15.rpy）
         "nohu_ch15_ruin_exterior": "bgm_nohu_ruin.ogg",   # cg_nohu_ruin_exterior（自动补全 · nohu_ch15.rpy）
@@ -291,7 +257,6 @@ init python:
         "nohu_ch23_strangle_from_behind": None,   # cg_nohu_strangle_from_behind（自动补全 · nohu_ch23.rpy）
         "nohu_ch24_maple_road": "bgm_nohu_mountain.ogg",   # cg_nohu_maple_road（自动补全 · nohu_ch24.rpy）
         "nohu_ch24_senbon_rain": "bgm_nohu_funeral_rain.ogg",   # bg_nohu_senbon_rain（自动补全 · nohu_ch24.rpy）
-        "nohu_ch24_body": "bgm_nohu_death.ogg",   # cg_nohu_body（自动补全 · nohu_ch24.rpy）
         "nohu_ch24_storehouse": "bgm_nohu_doll.ogg",   # bg_nohu_storehouse（自动补全 · nohu_ch24.rpy）
         "nohu_ch24_attic": "bgm_nohu_night_creep.ogg",   # bg_nohu_attic（自动补全 · nohu_ch24.rpy）
         "nohu_ch24_shaft": "bgm_nohu_well.ogg",   # cg_nohu_shaft（自动补全 · nohu_ch24.rpy）
@@ -331,67 +296,19 @@ init python:
         #   因项目既有 42 首都节律/西洋哥特风，直接复用会让鸦听起来像主线。
         # ============================================================================
         # ---- 序 ＋ 第一章 ----
-        "nohu_ch00_gate":          "bgm_dark_shadows.mp3",     # 都市门卫室·雪夜：冷疏离
-        "nohu_ch00_mountain":      "bgm_nohu_mountain.ogg",    # 山路：旅途渐入封闭
-        "nohu_ch01_road":          "bgm_suspense_piano.mp3",   # 路面坑洞：违和
-        "nohu_ch01_black":         None,                       # 黑场：静（换幕）
-        "nohu_ch01_veranda":       "bgm_nohu_village_calm.ogg",# 缘侧庭院：夏末日常
-        "nohu_ch01_toi":           "bgm_nohu_unease.ogg",      # 头仪登场：被审视
         # ---- 第二章 ----
-        "nohu_ch02_veranda":       "bgm_nohu_village_calm.ogg",
-        "nohu_ch02_flashback":     "bgm_nohu_memory.ogg",      # 童年闪回：暖中带涩
-        "nohu_ch02_reversal":      "bgm_nohu_unease.ogg",      # 高中反转：违和
-        "nohu_ch02_paddy":         "bgm_nohu_village_calm.ogg",
-        "nohu_ch02_footprints":    "bgm_suspense_piano.mp3",
         "nohu_ch02_palace_far":    "bgm_nohu_shrine_far.ogg",  # 远望宫殿：远方权威
-        "nohu_ch02_heron":         "bgm_nohu_water_still.ogg", # 鹭之池：静水不祥
-        "nohu_ch02_semiko":        "bgm_nohu_unease.ogg",
-        "nohu_ch02_return":        "bgm_nohu_village_calm.ogg",
         # ---- 第三章 · 村侧 ----
-        "nohu_ch03_morning":       "bgm_nohu_village_calm.ogg",
-        "nohu_ch03_lane":          "bgm_nohu_village_calm.ogg",
         "nohu_ch03_ruin":          "bgm_nohu_ruin.ogg",        # 野长濑废屋：腐坏
         "nohu_ch03_ruin_kitchen":  "bgm_nohu_ruin.ogg",
-        "nohu_ch03_body":          "bgm_nohu_death.ogg",       # 尸体
-        "nohu_ch03_knife":         "bgm_nohu_dread.ogg",       # 刀·无血：恐怖逼近
-        "nohu_ch03_sakura":        "bgm_nohu_sakura.ogg",      # 樱花·河堤：少年压抑
         # ---- 第四章 ----
-        "nohu_ch04_city":          "bgm_nohu_memory.ogg",      # 都市回忆
-        "nohu_ch04_otsukuni":      "bgm_nohu_workshop.ogg",    # 乙骨工作室：匠人人偶
-        "nohu_ch04_mercator":      "bgm_nohu_mercator.ogg",    # 麦卡托：名侦探异质
-        "nohu_ch04_palace":        "bgm_nohu_shrine_far.ogg",
-        "nohu_ch04_ushimitsu":     "bgm_nohu_dread.ogg",       # 丑三时：深夜不祥
         # ---- 第五章 ----
-        "nohu_ch05_hill":          "bgm_nohu_village_calm.ogg",
-        "nohu_ch05_rumor":         "bgm_nohu_unease.ogg",
-        "nohu_ch05_dream":         "bgm_nohu_sakura.ogg",
-        "nohu_ch05_madara":        "bgm_nohu_unease.ogg",
-        "nohu_ch05_dinner":        "bgm_nohu_village_calm.ogg",
         # ---- 第六章 ----
-        "nohu_ch06_gate_open":     "bgm_nohu_unease.ogg",      # 不锁门的村子
-        "nohu_ch06_endo":          "bgm_nohu_confront_low.ogg",# 远臣闯门：压迫
-        "nohu_ch06_semiko":        "bgm_nohu_unease.ogg",
-        "nohu_ch06_atsuro":        "bgm_nohu_confront_low.ogg",# 笃郎责难
         "nohu_ch06_kagura_announce":"bgm_nohu_ritual_build.ogg", # 宣布薪能：祭仪前兆
         # ---- 第七章 · 薪能祭典 ----
-        "nohu_ch07_stage":         "bgm_nohu_kagura.ogg",      # 薪能开场：祭仪太鼓
-        "nohu_ch07_crowd":         "bgm_nohu_kagura.ogg",
-        "nohu_ch07_mirror":        "bgm_nohu_mirror.ogg",      # 本殿开门·大镜：神圣威压
-        "nohu_ch07_okina":         "bgm_nohu_noh_mask.ogg",    # 「翁」白色尉面具：能面诡异
         "nohu_ch07_crows":         "bgm_nohu_crows_swarm.ogg", # 🔴 F 鸦群袭来：群袭
-        "nohu_ch07_home":          "bgm_nohu_unease.ogg",
-        "nohu_ch07_cry":           "bgm_nohu_night_creep.ogg", # 夜里的啜泣·潜入仓库
-        "nohu_ch07_attic_woman":   "bgm_nohu_doll.ogg",        # 阁楼上那个「女人」
         # ---- 第八章 ----
-        "nohu_ch08_death_news":    "bgm_nohu_death.ogg",       # 远臣死讯
-        "nohu_ch08_kids":          "bgm_nohu_sakura.ogg",      # 村侧三小孩结盟
-        "nohu_ch08_doll_day":      "bgm_nohu_doll.ogg",        # 白天的人偶
-        "nohu_ch08_toi":           "bgm_nohu_confront_low.ogg",# 头仪逼问
         # ---- 第九章 ----
-        "nohu_ch09_funeral":       "bgm_nohu_funeral_rain.ogg",# 雨中的葬礼
-        "nohu_ch09_grief":         "bgm_nohu_grief.ogg",       # 蝉子憔悴／笃郎拦路
-        "nohu_ch09_doll_night":    "bgm_nohu_doll.ogg",        # 仓库的夜·烛光人偶
-        "nohu_ch09_kisarazu":      "bgm_nohu_deduction.ogg",   # 菅平家·芹槻对谈
         # ---- 第十章 ----
         "nohu_ch10_basket":        "bgm_nohu_village_calm.ogg",# 村侧编竹笼
         "nohu_ch10_report":        "bgm_nohu_unease.ogg",      # 废屋里的报告
@@ -399,102 +316,25 @@ init python:
         "nohu_ch10_mercator":      "bgm_nohu_mercator.ogg",    # 麦卡托背对夕阳
         "nohu_ch10_dusk_red":      "bgm_nohu_dread.ogg",       # 血红的暮色
         # ---- 第十一章 ----
-        "nohu_ch11_flashback":     "bgm_nohu_memory.ogg",      # 闪回·卖场白光
-        "nohu_ch11_minookiya":     "bgm_nohu_unease.ogg",      # 蓑绪屋·中庭
-        "nohu_ch11_kuzu":          "bgm_nohu_grief.ogg",       # 葛·松虫婚约
         # ---- 第十二章 ----
-        "nohu_ch12_climb":         "bgm_nohu_mountain.ogg",    # 传召上山
-        "nohu_ch12_corridor":      "bgm_nohu_shrine_far.ogg",  # 前殿与长廊
-        "nohu_ch12_tsuchimikado":  "bgm_nohu_deduction.ogg",   # 持统院对谈
         # ---- 第十三章 ----
-        "nohu_ch13_doll_room":     "bgm_nohu_doll.ogg",        # 幽暗房间·姊姊人偶
-        "nohu_ch13_hill":          "bgm_nohu_village_calm.ogg",# 千原之丘
-        "nohu_ch13_no_path":       "bgm_nohu_dread.ogg",       # 道路尽头·没有小径
-        "nohu_ch13_stone":         "bgm_nohu_dread.ogg",       # 当夜投石
         # ---- 第十四章 ----
-        "nohu_ch14_islet":         "bgm_nohu_water_still.ogg", # 镜川中州三人
-        "nohu_ch14_sakura":        "bgm_nohu_sakura.ogg",      # 樱花·芋头田
-        "nohu_ch14_quilt":         "bgm_nohu_unease.ogg",      # 棉被外的那一趟
-        "nohu_ch14_hand":          "bgm_nohu_dread.ogg",       # 隔间门后的一只手
-        "nohu_ch14_note":          "bgm_nohu_dread.ogg",       # 纸门外的字条
         # ---- 第十五章 ----
-        "nohu_ch15_body":          "bgm_nohu_death.ogg",       # 尸体
-        "nohu_ch15_kisarazu":      "bgm_nohu_deduction.ogg",   # 芹槻和室问话
-        "nohu_ch15_lab":           "bgm_nohu_ruin.ogg",        # 废屋·红蓝绿
-        "nohu_ch15_yokusankai":    "bgm_nohu_confront_low.ogg",# 南桥·翼赞会
-        "nohu_ch15_reveal":        "bgm_nohu_truth.ogg",       # 揭穿蝉子：揭示
         # ---- 第十六章 ----
-        "nohu_ch16_bucket":        "bgm_nohu_sakura.ogg",      # 村侧水桶旁
-        "nohu_ch16_corridor":      "bgm_nohu_unease.ogg",      # 蓑绪屋后院回廊
-        "nohu_ch16_torizo":        "bgm_nohu_forest.ogg",      # 橡木林·鸟藏
-        "nohu_ch16_fujinomiya":    "bgm_nohu_confront_low.ogg",# 藤之宫家
-        "nohu_ch16_mercator":      "bgm_nohu_mercator.ogg",    # 龙树家废屋与麦卡托
         # ---- 第十七章 ----
-        "nohu_ch17_moon":          "bgm_nohu_doll.ogg",        # 满月之夜·仓库松虫
-        "nohu_ch17_toi_candle":    "bgm_nohu_dread.ogg",       # 头仪持烛闯入
-        "nohu_ch17_lock":          "bgm_nohu_unease.ogg",      # 隔晨的锁·堵住葛
-        "nohu_ch17_madness":       "bgm_nohu_dread.ogg",       # 「松虫是鬼子」与妄界
-        "nohu_ch17_end":           "bgm_nohu_grief.ogg",       # 回程·玄关头仪
         # ---- 第十八章 ----
-        "nohu_ch18_islet":         "bgm_nohu_water_still.ogg", # 中州商量
-        "nohu_ch18_festival":      "bgm_nohu_matsuri.ogg",     # 火祭与木祭·空街
-        "nohu_ch18_dorm":          "bgm_nohu_night_creep.ogg", # 宿舍土间
-        "nohu_ch18_board":         "bgm_nohu_mirror.ogg",      # 菱形板·背面大镜
-        "nohu_ch18_talk":          "bgm_nohu_deduction.ogg",   # 对谈·火祭竹笼信
         # ---- 第十九章 ----
-        "nohu_ch19_growth":        "bgm_nohu_memory.ogg",      # 成长·对象是母亲
         "nohu_ch19_palace":        "bgm_nohu_shrine_far.ogg",  # 宫殿·筐雪与持统院
-        "nohu_ch19_doctrine":      "bgm_nohu_mirror.ogg",      # 教义·大镜与鬼子
-        "nohu_ch19_descent":       "bgm_nohu_dread.ogg",       # 下山·暗红云
-        "nohu_ch19_sakura_night":  "bgm_nohu_sakura.ogg",      # 村侧·樱花的夜
         # ---- 第二十章 ----
-        "nohu_ch20_bandage":       "bgm_nohu_unease.ogg",      # 缠到手腕的布条
-        "nohu_ch20_mother":        "bgm_nohu_grief.ogg",       # 村侧·母亲的声音
         # ---- 第二十一章 ----
-        "nohu_ch21_confront":      "bgm_nohu_confront_low.ogg",# 门外怒吼·笃郎对峙
-        "nohu_ch21_street":        "bgm_nohu_unease.ogg",      # 换上和服·街上三人
-        "nohu_ch21_farewell":      "bgm_nohu_grief.ogg",       # 仓库二楼·告别
-        "nohu_ch21_rice":          "bgm_nohu_dread.ogg",       # 门前头仪·十个饭团
         # ---- 第二十二章 ----
-        "nohu_ch22_first_night":   "bgm_nohu_night_creep.ogg", # 废屋第一夜
-        "nohu_ch22_visitor":       "bgm_nohu_mercator.ogg",    # 隔天的访客
-        "nohu_ch22_closet":        "bgm_nohu_dread.ogg",       # 第二个脚步声·壁橱
-        "nohu_ch22_kikka":         "bgm_nohu_sakura.ogg",      # 橘花
-        "nohu_ch22_dream":         "bgm_nohu_grief.ogg",       # 橘花的梦想
         # ---- 第二十三章 · 掐杀（🔴 宪法 C1：零操作权）----
         "nohu_ch23_river":         "bgm_nohu_water_still.ogg", # 河堤深呼吸：最后的平静
-        "nohu_ch23_dream":         "bgm_nohu_sakura.ogg",      # 叔叔的梦想·中州四方形
-        "nohu_ch23_door":          "bgm_nohu_unease.ogg",      # 家门口的哥哥
-        "nohu_ch23_forest":        "bgm_nohu_forest.ogg",      # 森林中的钓鱼场
         # 🔴 E 段掐杀：静默。音乐会把暴力审美化；本项目死亡演出法一贯走静
         #   （对照 n1_wrong／accept_ending 均为 None）。⛔ 此处不得加任何交互反馈音（C1/C17）。
-        "nohu_ch23_strangle":      None,
-        "nohu_ch23_after":         "bgm_nohu_death.ogg",       # 死后：静→极轻死亡曲
         # ---- 第二十四章 ----
-        "nohu_ch24_night":         "bgm_nohu_night_creep.ogg", # 夜·废屋·虫鸣
-        "nohu_ch24_think":         "bgm_nohu_deduction.ogg",   # 通宵思索
-        "nohu_ch24_maple":         "bgm_nohu_mountain.ogg",    # 清晨红叶之道
-        "nohu_ch24_rain":          "bgm_nohu_funeral_rain.ogg",# 中午雨
-        "nohu_ch24_message":       "bgm_nohu_dread.ogg",       # 橘花冒雨报信
-        "nohu_ch24_massacre":      "bgm_nohu_massacre.ogg",    # 千本家惨案
-        "nohu_ch24_last":          "bgm_nohu_death.ogg",       # 头仪与葛断气
-        "nohu_ch24_semiko":        "bgm_nohu_grief.ogg",       # 蝉子死在怀中
         # ---- 第二十五章 ----
-        "nohu_ch25_reflect":       "bgm_nohu_grief.ogg",       # 蝉子与松虫的省思
-        "nohu_ch25_wetland":       "bgm_nohu_water_still.ogg", # 雨停·河岸湿地
-        "nohu_ch25_palace_gate":   "bgm_nohu_shrine_far.ogg",  # 宫殿门前
-        "nohu_ch25_tsuchimikado":  "bgm_nohu_mirror.ogg",      # 五坪房间·持统院
-        "nohu_ch25_accuse":        "bgm_nohu_truth.ogg",       # 自陈与指控
-        "nohu_ch25_colors":        "bgm_nohu_deduction.ogg",   # 辨红绿
-        "nohu_ch25_well":          "bgm_nohu_well.ogg",        # 井底密室与弟弟
-        "nohu_ch25_recap":         "bgm_nohu_mirror.ogg",      # 远臣与乙骨复盘
         # ---- 第二十六章 · 终局 ----
-        "nohu_ch26_doll":          "bgm_nohu_doll.ogg",        # 无脸人偶
-        "nohu_ch26_fire":          "bgm_nohu_fire.ogg",        # 点火·宫殿火海
-        "nohu_ch26_past":          "bgm_nohu_memory.ogg",      # 大镜已死·半年前雪夜
-        "nohu_ch26_turn":          "bgm_nohu_grief.ogg",       # 转变的契机·断指
-        "nohu_ch26_two":           "bgm_nohu_deduction.ogg",   # 两个知情者
-        "nohu_ch26_truth":         "bgm_nohu_truth.ogg",       # 人偶替身与乌鸦·真相
 
 
         # ---- 第一章（序章 → N1）----

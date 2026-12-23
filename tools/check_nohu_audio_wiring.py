@@ -5,7 +5,8 @@
   1. QA234 教训：4 首 `bgm_nohu_*.ogg` 在盘上存在但没有任何剧本 passage 指向，
      玩家实际听不到；只看「MUSIC 表有值」看不出来，必须从**剧本字面调用**反推。
   2. QA235 教训：旧策划 passage 键与实际 scene 键是两套体系。`MUSIC` 里至今仍留着
-     160 个历史蓝图键（脚本零调用），如果拿旧埋点表对账会误以为「已接线」。
+     160 个历史蓝图键（脚本零调用），如果拿旧埋点表对账会误以为「已接线」
+     （QA242 已把这 160 键清理归零；保留「零调用仅信息汇报」口径防将来误伤）。
   3. QA239 收口：`apply_nohu_audio_cues.py`（段标记策划键，132 键仅 11 键现役）
      与 `fill_nohu_audio_gaps.py`（背景语义补全，计划 92 项里 47 键已调用）均已退役；
      现役唯一入口＝本门禁（只读）。新换景接线按现役 scene 语义直接写 `play_bg`，
@@ -18,8 +19,8 @@
   · 规则 2：盘上每个 `YYZA/game/audio/bgm/bgm_nohu_*.ogg` 必须被至少一个
     **实际被剧本调用**的 nohu passage 经 `MUSIC` 指向——否则是「盘上有曲、玩家听不到」。
     （`bgm_yyza_nohu_*.ogg` 属曲库/音乐鉴赏 `music_extra.rpy`，不在本器射程。）
-  · 历史零调用蓝图键只作信息汇报（默认 PASS，不拦门禁；`--show-legacy` 可列清单），
-    是否清理尚未裁定。
+  · 历史零调用键仍只作信息汇报（默认 PASS，不拦门禁；`--show-legacy` 可列清单；
+    现役为 0，保留该口径防将来误伤）。
 
 退出码：0 PASS／1 FAIL（点名 key、文件:行号或曲名与修法）／3 ENV（缺表、缺目录、
 表解析失败或扫描面为空）。
@@ -231,8 +232,9 @@ def main(argv=None):
     legacy = sorted(k for k in music if isinstance(k, str) and k.startswith("nohu_") and k not in calls)
     nohu_music = [k for k in music if isinstance(k, str) and k.startswith("nohu_")]
     called_nohu = [k for k in nohu_music if k in calls]
-    print("  ℹ️ MUSIC 表共 %d 键｜nohu_* 键 %d（已调用 %d／历史零调用 %d，保留未裁）"
-          % (len(music), len(nohu_music), len(called_nohu), len(legacy)))
+    legacy_note = "已清零" if not legacy else "保留未裁"
+    print("  ℹ️ MUSIC 表共 %d 键｜nohu_* 键 %d（已调用 %d／历史零调用 %d，%s）"
+          % (len(music), len(nohu_music), len(called_nohu), len(legacy), legacy_note))
 
     if args.show_legacy and legacy:
         print("  -- 历史零调用蓝图键 --")

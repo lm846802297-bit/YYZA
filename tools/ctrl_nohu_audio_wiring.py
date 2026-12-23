@@ -3,7 +3,7 @@
 
 为什么必须有它（判据 35km／35ny：恒绿的门禁＝没有门禁）：
   本器保证新建的 `check_nohu_audio_wiring.py` 真能抓红、且不误伤：
-    ① 干净迷你仓：调用键都在 MUSIC、盘上 nohu BGM 均可达、历史零调用键保留 ⇒ rc=0 PASS
+    ① 干净迷你仓：调用键都在 MUSIC、盘上 nohu BGM 均可达、零调用键不误伤 ⇒ rc=0 PASS
     ② 剧本调用 `nohu_typo` 不在 MUSIC ⇒ rc=1 且点名 key 与 文件:行号
     ③ 盘上有 `bgm_nohu_orphan.ogg` 但无被调用 passage 指向 ⇒ rc=1 且点名曲名
     ④ 缺失键只出现在注释里（`# $ play_bg("nohu_ghost")`）⇒ rc=0 不误伤
@@ -36,7 +36,7 @@ init python:
     MUSIC = {
         "nohu_a": "bgm_nohu_a.ogg",       # 正常键
         "nohu_b": None,                   # 进段停乐也合法
-        "nohu_legacy": "bgm_nohu_legacy.ogg",  # 历史蓝图键，零调用不拦门禁
+        "nohu_legacy": "bgm_nohu_legacy.ogg",  # 零调用键（信息汇报，不拦门禁；QA242 后真仓为 0）
     }
 '''
 
@@ -81,10 +81,10 @@ def main():
     tmp = tempfile.mkdtemp(prefix="ctrl_nohu_audio_wiring_")
     results = []
     try:
-        # ① 干净迷你仓 ⇒ PASS（历史零调用键不误伤）
+        # ① 干净迷你仓 ⇒ PASS（零调用键不误伤）
         r = build(os.path.join(tmp, "clean"))
         rc, out = run(r)
-        results.append(("① 干净接线（含历史零调用键）⇒ rc=0/PASS",
+        results.append(("① 干净接线（含零调用键）⇒ rc=0/PASS",
                         rc == 0 and "RESULT: PASS" in out, "rc=%d" % rc))
 
         # ② 剧本调用键不在 MUSIC ⇒ FAIL 点名 key 与文件

@@ -3954,7 +3954,7 @@
         3
       ],
       "desc": "《鸦》DLC 音频接线门禁：nohu_*.rpy 每个字面 play_bg passage 必须在 MUSIC 表；盘上每首 bgm_nohu_*.ogg 必须被实际调用的 passage 指向（QA234/QA235 规则固化；QA239 收口为唯一只读入口）",
-      "note": "★ 2026-12-24 QA239 新增（主人「继续」落实 QA239 收口建议）。为什么需要：QA234 曾漏接 4 首 bgm_nohu_*.ogg（盘上有曲、剧本无 passage 指向）；QA235 发现 160 个 MUSIC 历史蓝图键与现役 scene 键两套体系并存，旧埋点表会误报已接线。判据：规则1 213 个 nohu 字面 play_bg 键全部在 MUSIC（缺一即 FAIL，点名 key 与 文件:行号）；规则2 盘上 29 首 bgm_nohu_*.ogg 全部经被调用 passage 可达（bgm_yyza_nohu_* 属 music_extra 不在射程）；历史零调用 160 键仅作信息汇报不拦门禁（--show-legacy 可列）。rc=0 PASS／rc=1 FAIL／rc=3 ENV。同期把 apply_nohu_audio_cues.py（旧策划键 132→仅 11 现役）与 fill_nohu_audio_gaps.py（旧计划 92 项→47 键已调用、23 处 cicada 季节性错误）退役为禁写占位。阳性对照 tools/ctrl_nohu_audio_wiring.py（6 情形全绿）。"
+      "note": "★ 2026-12-24 QA239 新增（主人「继续」落实 QA239 收口建议）。为什么需要：QA234 曾漏接 4 首 bgm_nohu_*.ogg（盘上有曲、剧本无 passage 指向）；QA235 发现 160 个 MUSIC 历史蓝图键与现役 scene 键两套体系并存，旧埋点表会误报已接线。判据：规则1 213 个 nohu 字面 play_bg 键全部在 MUSIC（缺一即 FAIL，点名 key 与 文件:行号）；规则2 盘上 29 首 bgm_nohu_*.ogg 全部经被调用 passage 可达（bgm_yyza_nohu_* 属 music_extra 不在射程）；历史零调用 160 键仅作信息汇报不拦门禁（--show-legacy 可列）。rc=0 PASS／rc=1 FAIL／rc=3 ENV。同期把 apply_nohu_audio_cues.py（旧策划表 132 条表项/去重 130 键→仅 11 现役）与 fill_nohu_audio_gaps.py（旧计划 92 项→47 键已调用、23 处 cicada 季节性错误）退役为禁写占位。阳性对照 tools/ctrl_nohu_audio_wiring.py（6 情形全绿）。★ 2026-12-24 QA242 清理：经主人「继续」授权，把 160 个历史零调用 nohu_* MUSIC 键整行删除（513→353 键，nohu_* 373→213，零调用 160→0；全部 155 键指向的曲目仍由现役调用键可达，2 键 None/3 键主线 BGM 旧蓝图一并清），`--show-legacy` 现为空；规则1/2 仍 PASS。"
     },
     {
       "file": "ctrl_nohu_audio_wiring.py",
