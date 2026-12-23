@@ -20,10 +20,15 @@ check_staged_baseline.py —— pre-commit 钩子：改了基线覆盖的生产�
     python check_staged_baseline.py            # 常规
     python check_staged_baseline.py --selftest # 自检：造一次真拦截再撤销
 """
+import ctypes
 import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
+
+from contextlib import contextmanager
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -31,6 +36,35 @@ VERIFY = os.path.join(ROOT, "tools", "_verify_progress_doc.py")
 SDK = os.environ.get("RENPY_SDK", r"C:\Renpy\renpy-8.5.3-sdk\renpy.exe")
 YYZA = os.path.join(ROOT, "YYZA")
 BIG_DELETE_WARN = 100   # 净删除行数超过此值 ⇒ WARN（不拦）
+
+# 🔴 2026-12-23 QA222：本仓所有 `renpy.exe lint` 共用命名互斥量（与 tools/check_lint.py 同源）。
+#    并行会话同时 lint 会抢 Ren'Py 缓存/线程 ⇒ 本档曾偶发空输出假红（同一提交重跑即过）。
+RENPY_LINT_MUTEX = "Local\\YYZA_renpy_lint"
+LINT_ERR_HINTS = ("Traceback", "SyntaxError", "IndentationError", "NameError",
+                  "expected statement", "duplicate", "invalid character")
+
+
+@contextmanager
+def renpy_lint_mutex(timeout_ms=180000):
+    """串行化本仓所有 `renpy.exe lint` 调用（命名互斥量，跨进程）。"""
+    if os.name != "nt":
+        yield
+        return
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    h = k32.CreateMutexW(None, False, RENPY_LINT_MUTEX)
+    if not h:
+        yield
+        return
+    try:
+        rc = k32.WaitForSingleObject(h, timeout_ms)
+        if rc not in (0x0, 0x80):  # WAIT_OBJECT_0 / WAIT_ABANDONED
+            raise TimeoutError("renpy lint mutex timeout")
+        yield
+    finally:
+        k32.ReleaseMutex(h)
+        k32.CloseHandle(h)
+
 
 # 基线覆盖的生产文件（与 _verify_progress_doc.py 的 script/ 段 + systems/ 段对应）
 BASELINE_FILES = {
@@ -120,17 +154,33 @@ def gate_lint():
     #   本档若不覆盖 SDL_VIDEODRIVER 就恒误报「lint 未通过」⇒ 与 check_lint.py 同口径用 offscreen。
     lint_env = dict(os.environ)
     lint_env["SDL_VIDEODRIVER"] = "offscreen"
-    try:
-        pr = subprocess.run([SDK, YYZA, "lint"], capture_output=True, timeout=600, env=lint_env)
-        out = pr.stdout.decode("utf-8", "replace") + pr.stderr.decode("utf-8", "replace")
-    except Exception as e:
-        print("[pre-commit] ⚠️ lint 自身异常 %r ⇒ 保守放行（判据 35ah）" % (e,))
-        return 0
+    pr = None
+    out = ""
+    for attempt in range(1, 4):
+        try:
+            # Ren'Py initializes save tokens even for lint. Never use player saves.
+            with renpy_lint_mutex(), tempfile.TemporaryDirectory(
+                    prefix="yyza-lint-", ignore_cleanup_errors=True) as saves:
+                lint_env["RENPY_PATH_TO_SAVES"] = saves
+                pr = subprocess.run([SDK, YYZA, "lint"], capture_output=True,
+                                    timeout=600, env=lint_env)
+                out = ((pr.stdout or b"").decode("utf-8", "replace")
+                       + (pr.stderr or b"").decode("utf-8", "replace"))
+        except TimeoutError:
+            print("[pre-commit] ⚠️ 等待 renpy lint 互斥量超时 ⇒ 保守放行（判据 35ah）")
+            return 0
+        except Exception as e:
+            print("[pre-commit] ⚠️ lint 自身异常 %r ⇒ 保守放行（判据 35ah）" % (e,))
+            return 0
+        # 并行 lint 偶发空输出（既无 report 尾句也无硬错提示）⇒ 重试最多 3 次
+        if "Lint is not a substitute" in out or any(k in out for k in LINT_ERR_HINTS):
+            break
+        if attempt < 3:
+            print("[pre-commit] ⓘ lint 第 %d 次输出不完整（疑似并行竞争），重试..." % attempt)
+            time.sleep(1.0)
     ok = (pr.returncode == 0
           and "Lint is not a substitute" in out
-          and not any(k in out for k in ("Traceback", "SyntaxError",
-                                         "IndentationError", "NameError",
-                                         "expected statement", "duplicate")))
+          and not any(k in out for k in LINT_ERR_HINTS))
     if ok:
         print("[pre-commit] ✅ lint PASS（语法/引用/重复定义均无误）")
         return 0
