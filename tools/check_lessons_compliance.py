@@ -1253,7 +1253,6 @@ FINAL_RMTREE_EXEMPT = {
     "check_output_contract.py": 2,
     "ctrl_screen_exit_codes.py": 2,
     "ctrl_archive_manifest.py": 1,
-    "ctrl_audio_levels.py": 1,
     "ctrl_audio_mixers.py": 1,
     "ctrl_bg_stock_dangling.py": 1,
     "ctrl_branches_reread.py": 1,
