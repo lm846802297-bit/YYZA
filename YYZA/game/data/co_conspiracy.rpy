@@ -24,9 +24,9 @@ init -1 python:
     # 11.3 上三角「已入库解」稀疏表（生成器 gen_co_conspiracy.py 维护，勿手改）
     COCONSPIRACY_EDGES = {
         (1, 1): {"type": "独", "ref": "L5", "status": "ok", "label": "香月（独·主谋）", "evidence": ["L5", "R08", "R14"], "note": "主线最强"},
-        (1, 3): {"type": "证", "ref": "P1/Q6", "status": "ok", "label": "香月×麦卡托（互为 alibi）", "evidence": ["R08", "R14"], "note": "P1 双胞胎共谋"},
+        (1, 3): {"type": "证", "ref": "P1/Q6", "status": "ok", "label": "香月×麦卡托（互为 alibi）", "evidence": ["R16", "R14"], "note": "P1 双胞胎共谋"},
         (1, 4): {"type": "接", "ref": "Q3", "status": "ok", "label": "香月×多侍摩（接力）", "evidence": ["R22"], "note": "死后布置→执行"},
-        (1, 6): {"type": "=", "ref": "P2", "status": "ok", "label": "香月×夕颜（平等共谋）", "evidence": ["H30", "H20", "R20"], "note": "P2 夕颜共谋"},
+        (1, 6): {"type": "=", "ref": "P2", "status": "ok", "label": "香月×夕颜（平等共谋）", "evidence": ["H31", "R19", "R20"], "note": "P2 夕颜共谋"},
         (1, 7): {"type": "M", "ref": "Q4", "status": "ok", "label": "香月×雾绘（主谋+执行）", "evidence": ["11.2"], "note": "Q4 完美替罪羊"},
         (2, 2): {"type": "独", "ref": "L2", "status": "ok", "label": "木更津（独·状况构筑）", "evidence": ["L2"], "note": "主线（已被 L3 推翻）"},
         (2, 11): {"type": "=", "ref": "Q1", "status": "ok", "label": "木更津×菅彦（共犯）", "evidence": ["L2"], "note": "Q1 L2 明指共犯"},
@@ -39,7 +39,7 @@ init -1 python:
         (4, 11): {"type": "接", "ref": "", "status": "ok", "label": "多侍摩×菅彦（接力）", "evidence": ["R22"], "note": "○接（死者设计）"},
         (4, 12): {"type": "接", "ref": "", "status": "ok", "label": "多侍摩×宫古（接力）", "evidence": ["R22"], "note": "○接（死者设计）"},
         (5, 6): {"type": "=", "ref": "Q7", "status": "ok", "label": "御诸×夕颜（共谋）", "evidence": ["Q7"], "note": "Q7（御诸三年前死→仅前史接力）"},
-        (6, 6): {"type": "独", "ref": "Q9", "status": "ok", "label": "夕颜（独·彩蛋）", "evidence": ["H30", "H20"], "note": "二周目隐藏"},
+        (6, 6): {"type": "独", "ref": "Q9", "status": "ok", "label": "夕颜（独·彩蛋）", "evidence": ["R18", "R20", "H31"], "note": "二周目隐藏"},
         (7, 7): {"type": "独", "ref": "L3", "status": "ok", "label": "雾绘（独·比拟杀人）", "evidence": ["L3"], "note": "主线（已被推翻）"},
     }
 

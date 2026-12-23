@@ -147,14 +147,14 @@ init -2 python:
         (12, 12): {"type": None, "status": '—'},
     }
     ATTRIBUTION_EDGES_GENERATED = {
-        (1, 3): {"type": '共', "label": '香月→麦卡托', "evidence": ['R08', 'R14', 'U06']},
-        (1, 6): {"type": '共', "label": '香月→夕颜', "evidence": ['H30', 'H20', 'R20']},
+        (1, 3): {"type": '共', "label": '香月→麦卡托', "evidence": ['R16', 'R14', 'U06']},
+        (1, 6): {"type": '共', "label": '香月→夕颜', "evidence": ['H31', 'R19', 'R20']},
         (1, 7): {"type": '替', "label": '香月→雾绘', "evidence": ['11.2']},
         (1, 8): {"type": '替', "label": '香月→日纱', "evidence": ['11.6']},
         (1, 9): {"type": '影', "label": '香月→椎月', "evidence": ['L8368']},
         (1, 11): {"type": '共', "label": '香月→菅彦', "evidence": ['L2']},
         (1, 12): {"type": '误', "label": '香月→宫古', "evidence": ['L3561', 'L3565']},
-        (3, 1): {"type": '互', "label": '麦卡托→香月', "evidence": ['R08', 'R14']},
+        (3, 1): {"type": '互', "label": '麦卡托→香月', "evidence": ['R16', 'R14']},
         (3, 2): {"type": '指', "label": '麦卡托→木更津', "evidence": ['L2']},
         (3, 7): {"type": '共', "label": '麦卡托→雾绘', "evidence": ['L8096']},
         (4, 1): {"type": '接', "label": '多侍摩→香月', "evidence": ['R22']},

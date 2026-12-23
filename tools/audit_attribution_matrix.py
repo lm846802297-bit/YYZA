@@ -19,6 +19,7 @@
 """
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -27,10 +28,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attribution_matrix_qmap as qmap
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get("YYZA_CHECK_ROOT") or Path(__file__).resolve().parents[1]).resolve()
 MATRIX = ROOT / "脚本/真相圣经/有翼之暗_嫁祸对矩阵_文件25_20260929.md"
 CARDS = ROOT / "YYZA/game/data/solution_cards.rpy"
 P_DOC = ROOT / "脚本/真相圣经/有翼之暗_伪解答库_P系列.md"
+BIBLE = ROOT / "脚本/真相圣经/有翼之暗_真相圣经_开发版.md"
 
 # 必须存在且映射到嫁祸矩阵的 P 卡（运行时键, 主类型码）
 EXPECTED = {
@@ -101,7 +103,7 @@ def main():
     mt = MATRIX.read_text(encoding="utf-8")
     ct = CARDS.read_text(encoding="utf-8")
     pt = P_DOC.read_text(encoding="utf-8")
-    bt = qmap.BIBLE_DOC.read_text(encoding="utf-8")
+    bt = BIBLE.read_text(encoding="utf-8")
 
     rows = qmap.parse_mapping(mt)
     mat = qmap.parse_matrix(mt)

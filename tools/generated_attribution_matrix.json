@@ -10,14 +10,14 @@
       "type": "共",
       "label": "香月→麦卡托",
       "evidence": [
-        "R08",
+        "R16",
         "R14",
         "U06"
       ],
       "cards": [
         "P1"
       ],
-      "anchors_raw": "R08 孪生＋R14 咖啡馆 alibi＋U06"
+      "anchors_raw": "R16 孪生＋R14 咖啡馆 alibi＋U06"
     },
     {
       "subject": 1,
@@ -25,14 +25,14 @@
       "type": "共",
       "label": "香月→夕颜",
       "evidence": [
-        "H30",
-        "H20",
+        "H31",
+        "R19",
         "R20"
       ],
       "cards": [
         "P2"
       ],
-      "anchors_raw": "H30＋H20＋R20 香月为夕颜造 alibi"
+      "anchors_raw": "H31＋R19＋R20 香月为夕颜造 alibi"
     },
     {
       "subject": 1,
@@ -107,13 +107,13 @@
       "type": "互",
       "label": "麦卡托→香月",
       "evidence": [
-        "R08",
+        "R16",
         "R14"
       ],
       "cards": [
         "P1"
       ],
-      "anchors_raw": "R08 孪生＋R14"
+      "anchors_raw": "R16 孪生＋R14"
     },
     {
       "subject": 3,
