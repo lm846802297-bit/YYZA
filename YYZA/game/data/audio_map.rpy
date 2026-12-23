@@ -1007,16 +1007,21 @@ init python:
     # 章节开头/结尾触发 UI 音效的 passage 集合（2026-09-16）
     # 集中定义，play_bg 入口自动触发 UI_SFX；剧本零改动
     CHAPTER_START_PASSES = {"prologue", "ch01_start", "ch02_start", "ch03_start",
-                            # ---- 《鸦》DLC（2026-10-25）：改造前 27 章一次章首音效都没响过 ----
-                            "nohu_ch00_gate", "nohu_ch02_veranda", "nohu_ch03_morning",
-                            "nohu_ch04_city", "nohu_ch05_hill", "nohu_ch06_gate_open",
-                            "nohu_ch07_stage", "nohu_ch08_death_news", "nohu_ch09_funeral",
-                            "nohu_ch10_basket", "nohu_ch11_flashback", "nohu_ch12_climb",
-                            "nohu_ch13_doll_room", "nohu_ch14_islet", "nohu_ch15_body",
-                            "nohu_ch16_bucket", "nohu_ch17_moon", "nohu_ch18_islet",
-                            "nohu_ch19_growth", "nohu_ch20_bandage", "nohu_ch21_confront",
-                            "nohu_ch22_first_night", "nohu_ch23_river", "nohu_ch24_night",
-                            "nohu_ch25_reflect", "nohu_ch26_doll"}
+                            # ---- 《鸦》DLC（2026-12-23 QA235）：对齐各章**首个实际字面 play_bg** 的 scene 键 ----
+                            # 2026-10-25 原表写的是 26 个策划 passage 名；但它们从未被剧本调用，
+                            # 实测只有 ch10 巧合命中（策划键与 scene 键同名），其余 25 章章首音效不响。
+                            "nohu_ch0001_mountain_path", "nohu_ch02_senbon_veranda",
+                            "nohu_ch03_village", "nohu_ch04_senbon",
+                            "nohu_ch05_sakura_riverbank", "nohu_ch06_villagers_lane",
+                            "nohu_ch07_kamiyashiro_stage", "nohu_ch08_senbon_room",
+                            "nohu_ch09_senbon_gate_rain", "nohu_ch10_basket",
+                            "nohu_ch11_bookstore_kayoko", "nohu_ch12_kasumi",
+                            "nohu_ch13_senbon_room", "nohu_ch14_river",
+                            "nohu_ch15_senbon_room", "nohu_ch16_villagers_lane",
+                            "nohu_ch17_attic", "nohu_ch18_river", "nohu_ch19_village",
+                            "nohu_ch20_senbon", "nohu_ch21_villagers_gather",
+                            "nohu_ch22_ruin", "nohu_ch23_sakura_riverbank",
+                            "nohu_ch24_ruin", "nohu_ch25_ruin", "nohu_ch26_palace_naiden"}
     CHAPTER_ENDING_PASSES = {
         "accept_ending",       # N1 接受 → 谱系图
         "ch2_accept_ending",   # N2 接受 → 谱系图
@@ -1056,6 +1061,9 @@ init python:
         🔄 2026-11-08 订正：本入口**只覆盖**上表 passage（prologue/ch01_start/ch02_start/ch03_start ＋ 鸦 DLC）；
         主线章首的 passage（d2_morning/d3_start/d4_morning/ch2_blank_lv2/ch2_d7_return）**不在**表内 ⇒ 那 7 处
         原写作 play_sfx("chapter_start")（查 SFX 表、无此 id ⇒ no-op、章首提示音全程不响），已改为 play_ui_sfx。
+        🔄 2026-12-23 QA235：鸦 DLC 的 26 个章首键从策划 passage 名改为各章首个实际字面
+        `play_bg` 的 scene 键（原策划键零调用 ⇒ 26 条里只有 ch10 巧合命中，余 25 章章首音效不响）；
+        26 键在各自章节文件内均只出现 1 次，不会在章内重复触发 chapter_start。
         """
         p = None
         if passage in CUE_PATHS:
