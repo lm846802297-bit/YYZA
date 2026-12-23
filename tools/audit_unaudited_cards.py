@@ -20,7 +20,8 @@ def read_cards():
     i = 0
     while i < len(lines):
         line = lines[i]
-        m = re.match(r'\s*"([A-Z]\d+-\w+)":\s*dict\(', line)
+        # QA216：卡号统一全键捕获（含 U1-P-01／AP-*／P-P*／全角括号变体）
+        m = re.match(r'\s*"([^"]+)":\s*dict\(', line)
         if m:
             sid = m.group(1)
             # Collect full dict content (may span multiple lines)
@@ -123,7 +124,8 @@ def main():
     matched_count = sum(1 for _, _, matched, _ in results if matched)
     print(f"\n=== Summary ===")
     print(f"Total unaudited: {len(results)}")
-    print(f"Matched in scripts: {matched_count} ({100*matched_count/len(results):.0f}%)")
+    pct = (100 * matched_count / len(results)) if results else 0
+    print(f"Matched in scripts: {matched_count} ({pct:.0f}%)")
     print(f"Unmatched: {len(results) - matched_count}")
     
     # Breakdown by U-series

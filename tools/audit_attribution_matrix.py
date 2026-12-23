@@ -49,11 +49,13 @@ def p_card_text(cards_text: str, pid: str) -> str | None:
 
     P5-b 的运行时键是 "P-P5（P5-b）"，做别名处理。
     """
-    keys = [f'"P-{pid}"']
+    keys = {f'"P-{pid}"'}
     if pid.endswith("-b"):
-        keys.insert(0, f'"P-{pid[:-2]}（P5-b）"')
+        keys.add(f'"P-{pid[:-2]}（P5-b）"')
     for line in cards_text.splitlines():
-        if any(k in line for k in keys):
+        # QA216：按顶层键精确匹配，⛔ 子串命中会 P-P1 误吃 P-P10
+        m = re.match(r'\s*"([^"]+)":\s*dict\(', line)
+        if m and f'"{m.group(1)}"' in keys:
             return line
     return None
 

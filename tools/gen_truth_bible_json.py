@@ -188,7 +188,8 @@ if ax_count != 6:
 kind_map = {}
 cur = None
 for ln in PROOFS.read_text(encoding="utf-8").splitlines():
-    km = re.match(r'^    "([\w\-]+)": dict\($', ln)
+    # QA216：proof 键统一全键捕获，⛔ 窄正则静默漏非 ASCII 变体
+    km = re.match(r'^    "([^"]+)": dict\($', ln)
     if km:
         cur = km.group(1)
         continue

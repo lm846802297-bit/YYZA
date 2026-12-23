@@ -53,15 +53,19 @@ if __name__ == "__main__":
                 "    def zzz_ic5_collide():\n"
                 "        return 1\n"
                 "default zzz_ic5_collide = 1\n"
+                "\n"
+                '    "P-P5（P5-b）": dict(),\n'
+                '    "P-P5（P5-b）": dict(),\n'
             ),
         }],
         # ⚠️ 2026-10-12 修：门禁的分节标题实际是「IC-2/IC-4 同一 ID 重复定义」
         #    （原写「IC-2 同一 ID 重复定义」⇒ 子串判定未命中，rc 已对但对照判负）
         expect=[
             "IC-2/IC-4 同一 ID 重复定义", "被**定义 2 次**",
+            "P-P5（P5-b）",
             "IC-5 store 槽位冲突", "zzz_ic5_collide",
             "存在硬错（IC-2/IC-5）",
         ],
-        note="编号撞名门禁：H01 定义写两遍（IC-2）＋ def/default 同名双定义（IC-5）⇒ 硬错应红灯",
+        note="编号撞名门禁：H01 定义写两遍（IC-2）＋全角卡号重复（QA216）＋ def/default 同名双定义（IC-5）⇒ 硬错应红灯",
 
-    base_rc=None, mut_rc_delta=1, base_allow_fail=True,))
+    base_rc=None, mut_rc=1, base_allow_fail=True,))

@@ -112,8 +112,9 @@ def _r5_open_proofs():
         return []
     t = p.read_text(encoding="utf-8")
     out = []
-    for b in re.split(r'(?=^\s{4}"[A-Za-z0-9\-]+":\s*dict\()', t, flags=re.M):
-        m = re.match(r'\s{4}"([A-Za-z0-9\-]+)":\s*dict\(', b)
+    # QA216：proof 键用全键捕获（含全角括号等非 ASCII），⛔ 窄正则会让 open 条目静默漏检
+    for b in re.split(r'(?=^\s{4}"[^"]+":\s*dict\()', t, flags=re.M):
+        m = re.match(r'\s{4}"([^"]+)":\s*dict\(', b)
         if not m:
             continue
         k = re.search(r'kind="([^"]*)"', b)

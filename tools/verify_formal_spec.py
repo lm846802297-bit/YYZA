@@ -72,7 +72,8 @@ check(len(cons) == 5, "规范 §2.2 禁区 C-1~C-5 齐", len(cons))
 rp = PROOFS.read_text(encoding="utf-8").splitlines()
 kinds, cur = {}, None
 for l in rp:
-    m = re.match(r'^    "([\w\-]+)": dict\($', l)
+    # QA216：proof 键与卡号键统一全键捕获（⛔ 窄正则静默漏非 ASCII 变体）
+    m = re.match(r'^    "([^"]+)": dict\($', l)
     if m:
         cur = m.group(1)
         continue

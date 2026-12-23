@@ -279,7 +279,7 @@
         1
       ],
       "desc": "编号撞名（IC-1 易混提示 / IC-2 重复定义硬错 / IC-3 提示 / IC-5 store 槽位冲突硬错）",
-      "note": "⚠️ 语义特殊：rc=2＝「仅 IC-1/IC-3 提示」⇒ 通过；rc=1＝有硬错 ⇒ 须复核 ｜ 🔴 2026-10-17 新增 IC-5（实测 P0）：`default X`／`define X`（数据变量）与 `def X(`（函数）同名——游戏开局 default **无条件覆盖** store 同名槽位（SDK renpy/ast.py:2589 实证 `if start or ...: d[name]=<默认值>`）⇒ 函数被顶掉、全会话期 `'str' object is not callable`。实例＝`nohu_place` 双定义（`default nohu_place` nohu_explore.rpy:37 ↔ `def nohu_place` nohu_places.rpy:129）⇒ DLC 地图屏 nohu_map_screen.rpy:31/52/70 必崩（runtime 探针 screen_sweep 复现 `OTHER|nohu_map_screen|TypeError`；修复＝数据侧改名 `nohu_cur_place` 5 处，A/B 对拍：修复前渲染 163+OTHER1 → 修复后渲染 164+OTHER0）。射程＝default/define ↔ def（screen 名走 store.screens 与 def 不冲突，⛔ 不在射程；跨文件 def-def 重复未实测不进规则）。对照 `ctrl_id_collision.py` 扩为双注入（IC-2＋IC-5），5/5 命中 Δ=+1。⚠️ 落地前全库量测＝恰好 1 例（`tools/_scan_store_collisions_20261017.py`），修后归零。"
+      "note": "⚠️ 语义特殊：rc=2＝「仅 IC-1/IC-3 提示」⇒ 通过；rc=1＝有硬错 ⇒ 须复核 ｜ 🔴 2026-10-17 新增 IC-5（实测 P0）：`default X`／`define X`（数据变量）与 `def X(`（函数）同名——游戏开局 default **无条件覆盖** store 同名槽位（SDK renpy/ast.py:2589 实证 `if start or ...: d[name]=<默认值>`）⇒ 函数被顶掉、全会话期 `'str' object is not callable`。实例＝`nohu_place` 双定义（`default nohu_place` nohu_explore.rpy:37 ↔ `def nohu_place` nohu_places.rpy:129）⇒ DLC 地图屏 nohu_map_screen.rpy:31/52/70 必崩（runtime 探针 screen_sweep 复现 `OTHER|nohu_map_screen|TypeError`；修复＝数据侧改名 `nohu_cur_place` 5 处，A/B 对拍：修复前渲染 163+OTHER1 → 修复后渲染 164+OTHER0）。射程＝default/define ↔ def（screen 名走 store.screens 与 def 不冲突，⛔ 不在射程；跨文件 def-def 重复未实测不进规则）。对照 `ctrl_id_collision.py` 扩为双注入（IC-2＋IC-5），5/5 命中 Δ=+1。⚠️ 落地前全库量测＝恰好 1 例（`tools/_scan_store_collisions_20261017.py`），修后归零。★ 2026-12-23 QA216：IC-2 卡号正则补全角括号变体 `P-P5（P5-b）` 与 `C1-` 域；IC-3 proof 解析原只认 `{` 对 `dict(` 恒 0 条（空转），改为同时认 dict( 与 { 后恢复读出 20 个 H 号并报 H10–H20 字面提示（rc=2 通过）；`ctrl_id_collision.py` 加全角卡号重复注入 6/6 命中。"
     },
     {
       "file": "check_zero_denominator.py",
@@ -378,7 +378,7 @@
       ],
       "review_rc": [],
       "desc": "R2／R5／R7 三条红线机器筛查（驳回走现象层／乙型不写否证／悬置不回收）",
-      "note": "★ 2026-10-26 判据 29ey·补2（普查 §三 第 11 条）：R7 的 `id`／`question` 从「解析了但没人断言」升为 **5 条进退出码的数据面判据**——① id 非空（堵住假绿通道：id 空 ⇒ `if core and core in ln` 整条跳过 ⇒ 全跳过即打印「✅ 零命中」且 rc=0，实证旧版同注入 rc=0／新版 rc=1）② id 互异（重名 ⇒ 两条用同一话题词扫剧本、命中互相遮蔽 35ek）③ question 非空（玩家面正本，旧码 `zip` 后 `q` 从未被用过）④ question 含「？」（只对非空问句判，⛔ 不让同一缺陷计两次）⑤ 扫描面 ≥1 条（解析到 0 条 ⇒ dead+=1 ⇒ rc>0，⛔ 不许静默通过）。并顺手修掉同源静默通道：旧 `_r7_mysteries()` 是「两个正则各自 findall 再 zip」⇒ 某条缺字段时**错位配对**（第 N+1 条的 question 配给第 N 条的 id），已改为按块逐条解析。实扫：id 8/8 非空（3–7 字）／8 唯一值／question 8/8 非空（19–34 字）且 8/8 以全角「？」结尾 ⇒ 语料零真 bug、未改数据。阳性对照 `tools/ctrl_redlines_r257.py`（新建，5 组差分式全过，锚点运行时取值并自断言唯一）。⚠️ **已升 gate**（2026-10-26 主人 m01063 授权）：判据全部进退出码、语料零真 bug、阳性对照齐备 ⇒ `kind=screen→gate`、`review_rc=[1]→[]`（rc=1 由「候选」改判「门禁红」）。原文留痕：「仍是 kind=screen，升 gate 待主人裁定」。"
+      "note": "★ 2026-10-26 判据 29ey·补2（普查 §三 第 11 条）：R7 的 `id`／`question` 从「解析了但没人断言」升为 **5 条进退出码的数据面判据**——① id 非空（堵住假绿通道：id 空 ⇒ `if core and core in ln` 整条跳过 ⇒ 全跳过即打印「✅ 零命中」且 rc=0，实证旧版同注入 rc=0／新版 rc=1）② id 互异（重名 ⇒ 两条用同一话题词扫剧本、命中互相遮蔽 35ek）③ question 非空（玩家面正本，旧码 `zip` 后 `q` 从未被用过）④ question 含「？」（只对非空问句判，⛔ 不让同一缺陷计两次）⑤ 扫描面 ≥1 条（解析到 0 条 ⇒ dead+=1 ⇒ rc>0，⛔ 不许静默通过）。并顺手修掉同源静默通道：旧 `_r7_mysteries()` 是「两个正则各自 findall 再 zip」⇒ 某条缺字段时**错位配对**（第 N+1 条的 question 配给第 N 条的 id），已改为按块逐条解析。实扫：id 8/8 非空（3–7 字）／8 唯一值／question 8/8 非空（19–34 字）且 8/8 以全角「？」结尾 ⇒ 语料零真 bug、未改数据。阳性对照 `tools/ctrl_redlines_r257.py`（新建，5 组差分式全过，锚点运行时取值并自断言唯一）。⚠️ **已升 gate**（2026-10-26 主人 m01063 授权）：判据全部进退出码、语料零真 bug、阳性对照齐备 ⇒ `kind=screen→gate`、`review_rc=[1]→[]`（rc=1 由「候选」改判「门禁红」）。原文留痕：「仍是 kind=screen，升 gate 待主人裁定」。★ 2026-12-23 QA216：R5 `_r5_open_proofs` 的 proof 键正则改为全键捕获（原 ASCII 窄正则会静默漏全角括号键块）；`ctrl_redlines_r257.py` 扩为 6 枪（新增全角键 open proof 缺开放标记必被抓）。"
     },
     {
       "file": "ctrl_redlines_r257.py",
@@ -387,8 +387,8 @@
         0
       ],
       "review_rc": [],
-      "desc": "check_redlines_r257.py 的阳性对照（判据 29ey·补2：id/question 数据面 5 枪）",
-      "note": "2026-10-26 新建。5 组差分式（`ctrl_gate_common.run_control`，镜像 permanent_mysteries.rpy）：① id 置空——**核心枪**，同注入下旧版 rc=0 并打印「✅ 零命中」（假绿通道实证）、新版 rc=1 ② id 重名 ③ question 置空 ④ 问句缺「？」 ⑤ 整表清空 ⇒ 扫描面异常。锚点运行时从真实文件取值并自断言命中 1 次；负侧断言 4 条判据在未注入基线全 PASS（35jg）。rc=0、5/5 对照成立，真实工程 md5 零改动。默认不纳入一键回归（--all 才跑）。"
+      "desc": "check_redlines_r257.py 的阳性对照（判据 29ey·补2：id/question 数据面 5 枪＋QA216 全角 proof 键 1 枪）",
+      "note": "2026-10-26 新建。5 组差分式（`ctrl_gate_common.run_control`，镜像 permanent_mysteries.rpy）：① id 置空——**核心枪**，同注入下旧版 rc=0 并打印「✅ 零命中」（假绿通道实证）、新版 rc=1 ② id 重名 ③ question 置空 ④ 问句缺「？」 ⑤ 整表清空 ⇒ 扫描面异常。锚点运行时从真实文件取值并自断言命中 1 次；负侧断言 4 条判据在未注入基线全 PASS（35jg）。rc=0、5/5 对照成立，真实工程 md5 零改动。★ 2026-12-23 QA216：加第 ⑥ 枪（镜像 solution_proofs.rpy，追加全角键 `测试（全角）` open proof 且缺开放标记 ⇒ 必须点名）⇒ 6/6 对照成立。默认不纳入一键回归（--all 才跑）。"
     },
     {
       "file": "ctrl_investigation_sites.py",

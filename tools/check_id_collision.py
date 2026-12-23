@@ -145,13 +145,14 @@ def check_ic2(files, verbose=False):
 
     判据（保守，宁漏不误报）：
       ① 键名形如编号式 ID：`H01`/`R01`/`U01`/`KG_xxx_NNN`/`P-P9`/`AP-X1`；
+         QA216：卡号允许全角括号变体 `P-P5（P5-b）` 与鸦 DLC `C1-` 域，⛔ 不被窄正则静默漏掉；
       ② 或键名在同文件内**出现在不同顶层容器**里（缩进 ≤4）。
     """
     ID_PAT = re.compile(
         r'"('
         r'(?:H|R|U)\d{2,3}'          # H01 / R32 / U135
         r'|[A-Z]{1,4}_[A-Za-z]+_\d{2,3}'   # KG_mitsue_010
-        r'|(?:P-P|AP-|U\d-)[A-Za-z0-9\-]+' # P-P9 / AP-X1 / U2-P13
+        r'|(?:P-P|AP-|U\d-|C1-)[A-Za-z0-9\-]+(?:（[^"）]+）)?' # P-P9 / P-P5（P5-b） / AP-X1 / U2-P13 / C1-A1
         r')"\s*:\s*(?:dict\(|\{)')
     issues = []
     for rel, t in files:
@@ -180,7 +181,8 @@ def check_ic3(verbose=False):
     clue_ids = set(re.findall(r'"(H\d{2}|R\d{2}|U\d{2})"\s*:\s*dict\(', clues))
     # proof 表（外部假说 H1–H20 不补零）
     proofs = _read(os.path.join(G, "data", "solution_proofs.rpy")) or ""
-    proof_ids = set(re.findall(r'"(H\d{1,2})"\s*:\s*\{', proofs))
+    # QA216：solution_proofs.rpy 用 `dict(` 而非 `{`——旧正则恒 0 条，IC-3 空转
+    proof_ids = set(re.findall(r'"(H\d{1,2})"\s*:\s*(?:dict\(|\{)', proofs))
     # 撞名：H1..H20 同时出现在两表
     both = sorted(clue_ids & proof_ids)
     if both:

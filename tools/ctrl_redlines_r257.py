@@ -6,7 +6,7 @@
 全部跳过时照旧打印「✅ 零命中」并 rc=0。另 `question` 是**玩家面正本**，
 旧代码 `zip` 进来后只打印 id，`q` 一次没用过。
 
-本对照 5 枪（每枪都只打自己那条判据，35ek 注入互遮蔽）：
+本对照 6 枪（每枪都只打自己那条判据，35ek 注入互遮蔽）：
 
   ① **核心枪**：把第 1 条 `"id"` 置空 ⇒ `FAIL id 非空` ＋ rc 0→1
      （＝假绿通道的直接复现：旧器对同一注入会「零命中 ＋ rc=0」）
@@ -15,6 +15,8 @@
   ④ 把第 4 条问句末尾的「？」删掉 ⇒ `FAIL question 含「？」`（形态异常）
   ⑤ 把整个 `U_PERMANENT_MYSTERIES` 清成 `[]` ⇒ `FAIL 扫描面异常：… 解析到 0 条`
      （零候选 ≠ 通过：dead += 1 ⇒ rc>0，⛔ 不许静默通过）
+  ⑥（QA216）追加全角括号键的 open proof（缺开放标记）⇒ R5 必须抓到；
+     旧 ASCII 窄正则会静默漏掉该块而假绿。
 
 🔴 锚点全部**运行时从真实文件取值**（id／question 是中文短语，⛔ 不硬编码），
    并在注入前自断言「锚点恰好 1 次」——文件被并行会话改名时立刻显式失败，⛔ 不静默空转。
@@ -25,7 +27,7 @@
    即「新判据不会误伤现有语料」。
 
 用法：python tools/ctrl_redlines_r257.py
-退出码：0 ＝ 五组对照全部成立。
+退出码：0 ＝ 六组对照全部成立。
 """
 import os
 import re
@@ -153,7 +155,27 @@ def main():
         args=["r7"],
         note="整表清空 ⇒ 扫描面 0 条 ⇒ dead += 1 ⇒ rc>0（零候选 ≠ 通过）",
     )
-    return rc1 or rc2 or rc3 or rc4 or rc5
+    # ⑥ QA216：全角 proof 键必须被解析，不能静默漏掉 open 条目
+    rc6 = run_control(
+        GATE,
+        files=["YYZA/game/data/solution_proofs.rpy"],
+        injections=[{
+            "rel": "YYZA/game/data/solution_proofs.rpy",
+            "append": (
+                '\n    "测试（全角）": dict(\n'
+                '        title="全角键测试",\n'
+                '        kind="open",\n'
+                '        conclusion="此条目为一个临时测试占位。",\n'
+                '    ),\n'
+            ),
+        }],
+        expect=["测试（全角）", "缺开放标记", "三条红线：共 1 处待处理"],
+        base_rc=None, mut_rc_delta=1, base_allow_fail=True,
+        base_expect=["7 条均合规（含正式开放码／无判定词）"],
+        args=["r5"],
+        note="QA216：追加全角括号键 open proof（缺开放标记）⇒ R5 必须点名，旧正则曾静默漏块",
+    )
+    return rc1 or rc2 or rc3 or rc4 or rc5 or rc6
 
 
 if __name__ == "__main__":
