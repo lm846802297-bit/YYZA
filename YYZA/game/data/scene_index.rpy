@@ -190,9 +190,15 @@ init python:
         命中条件：day 相等 且 place 相等 且 **指定者 ∈ 在场者列表**（cast 单选）。
         ⛔ 「谁在场」是**单人选**（指认一个人），命中＝该人确实在场；
            规格 §1.5 的 cast 数据侧是在场者**列表**，旋钮侧选**一人**。
-        ⛔ 只匹配已解锁条目（unlock_by 未持有则不命中——「没钥匙不提示」）。
+        ⛔ 只匹配当前已达到日的已解锁条目（「三重编码都要已知」＋「没钥匙不提示」）；
+           未来日不命中，未解锁条目继续找后续匹配（不提前 return）。
         """
-        if cast is None:
+        if cast is None or not day:
+            return None
+        try:
+            if int(day) > scene_index_current_day():
+                return None
+        except Exception:
             return None
         for eid, entry in SCENE_INDEX.items():
             if entry.get("day") != day:
@@ -203,7 +209,7 @@ init python:
             if cast not in (entry.get("cast") or []):
                 continue
             if not scene_index_unlocked(entry):
-                return None
+                continue
             return entry
         return None
 
@@ -225,20 +231,53 @@ init python:
             }.get(cid) or "一位来客")
         return names
 
-    def scene_index_all_days():
-        """可选项：全部出现的 day（去重排序）。"""
-        days = sorted({e.get("day") for e in SCENE_INDEX.values() if e.get("day")})
+    def scene_index_current_day():
+        """当前进度日（复用地图屏的 estate_current_day，单一事实源）。"""
+        try:
+            return int(estate_current_day())
+        except Exception:
+            return 1
+
+    def scene_index_known_entries():
+        """当前已达到日（day ≤ 当前日）的条目。
+        ⛔ 未来日不参与旋钮（C1 不剧透 /「三重编码都要已知」）；不统计数量（C3 零分母）。
+        """
+        _today = scene_index_current_day()
+        out = []
+        for e in SCENE_INDEX.values():
+            try:
+                if int(e.get("day") or 0) <= _today:
+                    out.append(e)
+            except Exception:
+                continue
+        return out
+
+    def scene_index_known_days():
+        """可选项：当前已达到日的 day（去重排序）。"""
+        days = sorted({int(e.get("day")) for e in scene_index_known_entries() if e.get("day")})
         return days
 
-    def scene_index_all_places():
-        """可选项：全部出现的 place id（去重）。"""
-        return sorted({e.get("place") for e in SCENE_INDEX.values() if e.get("place")})
+    def scene_index_known_places():
+        """可选项：当前已达到日出现、且地图当前可见的 place id。
+        ⛔ 可见性复用 `estate_visible_places()`（与地图同一事实源）——
+           未来房间（如日纱自室）不得提前出现在旋钮里（C1）。
+        """
+        try:
+            _vis = estate_visible_places()
+        except Exception:
+            _vis = set()  # fail-closed：地图可见性不可得时不露地点
+        out = set()
+        for e in scene_index_known_entries():
+            _p = e.get("place")
+            if _p and _p in _vis:
+                out.add(_p)
+        return sorted(out)
 
-    def scene_index_all_casts():
-        """可选项：全部出现的 cast id（去重排序，按 characters 顺序）。"""
+    def scene_index_known_casts():
+        """可选项：当前已达到日出场过的 cast id（去重，按 SCENE_INDEX 出现顺序）。"""
         seen = set()
         ordered = []
-        for e in SCENE_INDEX.values():
+        for e in scene_index_known_entries():
             for cid in (e.get("cast") or []):
                 if cid not in seen:
                     seen.add(cid)
@@ -246,12 +285,12 @@ init python:
         return ordered
 
     def scene_index_has_place(place):
-        """该 place 是否有 SCENE_INDEX 条目（地图入口显隐判定）。
-        ⛔ 只判存在性，不判解锁（地图上不显示「已解锁 N 处」——C3 零分母）。
+        """该 place 在当前进度下是否有可重看条目（地图入口显隐判定）。
+        ⛔ 只判当前已达到日是否有条目，不判 unlock_by、不显示「已解锁 N 处」——C3 零分母。
         """
         if not place:
             return False
-        return any(e.get("place") == place for e in SCENE_INDEX.values())
+        return any(e.get("place") == place for e in scene_index_known_entries())
 
     def scene_index_trigger(entry):
         """回放入口：call replay label（以 return 收束，回手帐）。
@@ -282,6 +321,8 @@ init python:
 #     ① 绝不显示「还剩 N 段未解锁」（C3 零分母）——本屏无任何计数/分母。
 #     ② 组合失败静默——未命中时按钮不反馈（与 has() 缺钥匙同纪律）。
 #     ③ 剪影→认人本轮不做（只编码回放）。
+#   ⛔ 三重编码都要已知：旋钮只列当前已达到日 × 地图可见地点 × 已出场角色
+#     （未来日/未来房间/未登场者不得提前上选项，C1 不剧透）。
 #   ⛔ 零分母：不显「可重看 N 段」「已解锁 x/y」。
 #   ⛔ 玩家面四不：不判对错、不剧透、不下结论、不代劳推理。
 # ============================================================================
@@ -321,7 +362,7 @@ screen scene_replay_screen():
             hbox:
                 spacing _sr_row_gap
                 text "哪一天：" size max(min(int(16 * _s), 22), 16) color "#cdbfa0" xalign 0.0 yalign 0.5
-                for _d in scene_index_all_days():
+                for _d in scene_index_known_days():
                     textbutton ("第%d天" % _d):
                         text_color ("#f3e2bc" if scene_replay_day == _d else "#888")
                         text_size max(min(int(16 * _s), 22), 16)
@@ -330,7 +371,7 @@ screen scene_replay_screen():
             hbox:
                 spacing _sr_row_gap
                 text "哪间房：" size max(min(int(16 * _s), 22), 16) color "#cdbfa0" xalign 0.0 yalign 0.5
-                for _p in scene_index_all_places():
+                for _p in scene_index_known_places():
                     $ _pn = ESTATE_PLACES.get(_p, {}).get("name") or "一处地方"
                     textbutton _pn:
                         text_color ("#f3e2bc" if scene_replay_place == _p else "#888")
@@ -340,7 +381,7 @@ screen scene_replay_screen():
             hbox:
                 spacing _sr_row_gap
                 text "谁在场：" size max(min(int(16 * _s), 22), 16) color "#cdbfa0" xalign 0.0 yalign 0.5
-                for _c in scene_index_all_casts():
+                for _c in scene_index_known_casts():
                     $ _cn = scene_index_cast_names([_c])[0]
                     textbutton _cn:
                         text_color ("#f3e2bc" if scene_replay_cast == _c else "#888")
@@ -402,5 +443,6 @@ init python:
         ⛔ 该 place 无 SCENE_INDEX 条目时不显示入口（由 scene_index_has_place 判定）。
         """
         scene_replay_reset_selection()
-        store.scene_replay_place = place or ""
+        if scene_index_has_place(place):
+            store.scene_replay_place = place or ""
         renpy.show_screen("scene_replay_screen")

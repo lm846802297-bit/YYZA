@@ -451,6 +451,30 @@ testsuite yyza_smoke:
         assert eval renpy.music.get_playing("music").endswith("bgm_yyza_arrival.ogg")
         $ stop_bg()
 
+    testcase scene_replay_knobs_follow_current_day:
+        description "场景重看只列当前已达到日、地图可见地点与已出场角色，不提前露出后续天数或房间"
+        $ _sr_day_before = store.ai_config.get("current_day", 1)
+        $ store.ai_config["current_day"] = 1
+        $ _sr_d1_days = scene_index_known_days()
+        $ _sr_d1_places = scene_index_known_places()
+        $ _sr_d1_casts = scene_index_known_casts()
+        assert eval _sr_d1_days == [1]
+        assert eval _sr_d1_places == ["hall"]
+        assert eval _sr_d1_casts == ["kisarazu", "tsujimura"]
+        assert eval scene_index_has_place("hall") is True
+        assert eval scene_index_has_place("corridor") is False
+        $ store.ai_config["current_day"] = 2
+        assert eval scene_index_known_places() == ["hall", "portrait_hall"]
+        assert eval "yugao" in scene_index_known_casts() and "makkato" not in scene_index_known_casts()
+        $ store.ai_config["current_day"] = 3
+        assert eval scene_index_has_place("corridor") is True
+        $ store.ai_config["current_day"] = 6
+        assert eval "hisae_room" in scene_index_known_places()
+        $ store.ai_config["current_day"] = 7
+        assert eval scene_index_known_days() == [1, 2, 3, 4, 5, 6, 7]
+        assert eval "makkato" in scene_index_known_casts()
+        $ store.ai_config["current_day"] = _sr_day_before
+
 
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:

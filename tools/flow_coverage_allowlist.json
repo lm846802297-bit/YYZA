@@ -113,37 +113,37 @@
   },
   "scene_replay_d1_hall": {
     "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
-    "ref": "YYZA/game/data/scene_index.rpy:62 \"replay\": \"scene_replay_d1_hall\"；:256-270 scene_index_trigger 内 :263 rl=entry.get(\"replay\") / :270 renpy.call_in_new_context(rl)",
+    "ref": "YYZA/game/data/scene_index.rpy:62 \"replay\": \"scene_replay_d1_hall\"；:295-309 scene_index_trigger 内 :302 rl=entry.get(\"replay\") / :309 renpy.call_in_new_context(rl)",
     "date": "2026-11-18"
   },
   "scene_replay_d7_lecture": {
     "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
-    "ref": "YYZA/game/data/scene_index.rpy:81 \"replay\": \"scene_replay_d7_lecture\"；:256-270 scene_index_trigger 内 :263 rl=entry.get(\"replay\") / :270 renpy.call_in_new_context(rl)",
+    "ref": "YYZA/game/data/scene_index.rpy:81 \"replay\": \"scene_replay_d7_lecture\"；:295-309 scene_index_trigger 内 :302 rl=entry.get(\"replay\") / :309 renpy.call_in_new_context(rl)",
     "date": "2026-11-18"
   },
   "scene_replay_d2_portraits": {
     "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
-    "ref": "YYZA/game/data/scene_index.rpy:97 \"replay\": \"scene_replay_d2_portraits\"；:256-270 scene_index_trigger 内 :263 rl=entry.get(\"replay\") / :270 renpy.call_in_new_context(rl)",
+    "ref": "YYZA/game/data/scene_index.rpy:97 \"replay\": \"scene_replay_d2_portraits\"；:295-309 scene_index_trigger 内 :302 rl=entry.get(\"replay\") / :309 renpy.call_in_new_context(rl)",
     "date": "2026-12-25"
   },
   "scene_replay_d3_amine_case": {
     "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
-    "ref": "YYZA/game/data/scene_index.rpy:113 \"replay\": \"scene_replay_d3_amine_case\"；:256-270 scene_index_trigger 内 :263 rl=entry.get(\"replay\") / :270 renpy.call_in_new_context(rl)",
+    "ref": "YYZA/game/data/scene_index.rpy:113 \"replay\": \"scene_replay_d3_amine_case\"；:295-309 scene_index_trigger 内 :302 rl=entry.get(\"replay\") / :309 renpy.call_in_new_context(rl)",
     "date": "2026-12-25"
   },
   "scene_replay_d6_hisae_room": {
     "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
-    "ref": "YYZA/game/data/scene_index.rpy:130 \"replay\": \"scene_replay_d6_hisae_room\"；:256-270 scene_index_trigger 内 :263 rl=entry.get(\"replay\") / :270 renpy.call_in_new_context(rl)",
+    "ref": "YYZA/game/data/scene_index.rpy:130 \"replay\": \"scene_replay_d6_hisae_room\"；:295-309 scene_index_trigger 内 :302 rl=entry.get(\"replay\") / :309 renpy.call_in_new_context(rl)",
     "date": "2026-12-25"
   },
   "scene_replay_d4_morning": {
     "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
-    "ref": "YYZA/game/data/scene_index.rpy:147 \"replay\": \"scene_replay_d4_morning\"；:256-270 scene_index_trigger 内 :263 rl=entry.get(\"replay\") / :270 renpy.call_in_new_context(rl)",
+    "ref": "YYZA/game/data/scene_index.rpy:147 \"replay\": \"scene_replay_d4_morning\"；:295-309 scene_index_trigger 内 :302 rl=entry.get(\"replay\") / :309 renpy.call_in_new_context(rl)",
     "date": "2026-12-25"
   },
   "scene_replay_d5_arrive": {
     "why": "数据驱动回放 label（非死内容）：SCENE_INDEX 条目的 replay 字段经 renpy.call_in_new_context(rl) 动态调用，静态扫描不可见",
-    "ref": "YYZA/game/data/scene_index.rpy:164 \"replay\": \"scene_replay_d5_arrive\"；:256-270 scene_index_trigger 内 :263 rl=entry.get(\"replay\") / :270 renpy.call_in_new_context(rl)",
+    "ref": "YYZA/game/data/scene_index.rpy:164 \"replay\": \"scene_replay_d5_arrive\"；:295-309 scene_index_trigger 内 :302 rl=entry.get(\"replay\") / :309 renpy.call_in_new_context(rl)",
     "date": "2026-12-25"
   },
   "rc_graduation_from_notebook": {
