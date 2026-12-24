@@ -1135,7 +1135,7 @@ init python:
         "nohu_ch21_senbon_veranda": "cicada",   # bg_nohu_senbon_veranda
         "nohu_ch22_ruin": "wind",   # bg_nohu_ruin
         "nohu_ch22_mountain_path": "wind",   # bg_nohu_mountain_path
-        "nohu_ch23_sakura_riverbank": "wind",   # bg_nohu_sakura_riverbank
+        "nohu_ch23_sakura_riverbank": "stream",   # bg_nohu_sakura_riverbank｜QA247→stream
         "nohu_ch23_riverbed": "stream",   # cg_nohu_riverbed｜QA245→stream
         "nohu_ch23_senbon_veranda": "wind",   # bg_nohu_senbon_veranda｜⛔ 2026-11-08 秋景改风（原 cicada）
         "nohu_ch23_village": "wind",   # bg_nohu_village｜⛔ 2026-11-08 秋景改风（原 cicada）
@@ -1229,14 +1229,14 @@ init python:
         "nohu_ch02_villagers_lane": "cicada",   # bg_nohu_villagers_lane
         "nohu_ch02_village_in": "cicada",   # bg_nohu_village_in
         "nohu_ch03_villagers_paddy": "cicada",   # bg_nohu_villagers_paddy
-        "nohu_ch03_sakura_riverbank": "wind",   # bg_nohu_sakura_riverbank
+        "nohu_ch03_sakura_riverbank": "stream",   # bg_nohu_sakura_riverbank｜QA247→stream
         "nohu_ch03_villagers_lane": "cicada",   # bg_nohu_villagers_lane
         "nohu_ch03_village_in": "cicada",   # bg_nohu_village_in
         "nohu_ch04_senbon": "cicada",   # bg_nohu_senbon
         "nohu_ch04_palace_stairs": "wind",   # bg_nohu_palace_stairs
         "nohu_ch04_palace_courtyard": "wind",   # bg_nohu_palace_courtyard
         "nohu_ch04_backyard_night": "night_insects",   # bg_nohu_backyard_night
-        "nohu_ch05_sakura_riverbank": "wind",   # bg_nohu_sakura_riverbank
+        "nohu_ch05_sakura_riverbank": "stream",   # bg_nohu_sakura_riverbank｜QA247→stream
         "nohu_ch05_village_night": "night_insects",   # bg_nohu_village_night
         "nohu_ch06_senbon": "cicada",   # bg_nohu_senbon
         "nohu_ch07_kamiyashiro_stage": "crowd_festival",   # bg_nohu_kamiyashiro_stage
