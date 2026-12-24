@@ -490,6 +490,23 @@ testsuite yyza_smoke:
         $ store.layer = _ash_layer_before
         $ store.archive_search_history[:] = _ash_hist_before
 
+    testcase archive_blank_search_keeps_prompt:
+        description "档案库空检索不进入已检索空态，也不写入历史"
+        $ _abs_hist_before = list(store.archive_search_history)
+        $ _abs_input_before = getattr(store, "archive_search_input", "")
+        $ _abs_searched_before = getattr(store, "archive_has_searched", False)
+        $ _abs_results_before = list(getattr(store, "archive_search_results", []))
+        $ store.archive_search_input = "   "
+        $ store.archive_has_searched = True
+        $ store.archive_search_results = [{"cid": "H01"}]
+        $ archive_do_search()
+        assert eval store.archive_has_searched is False
+        assert eval store.archive_search_results == []
+        assert eval len(store.archive_search_history) == len(_abs_hist_before)
+        $ store.archive_search_input = _abs_input_before
+        $ store.archive_has_searched = _abs_searched_before
+        $ store.archive_search_results = _abs_results_before
+
 
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:

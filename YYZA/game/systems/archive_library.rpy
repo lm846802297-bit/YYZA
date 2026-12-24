@@ -463,10 +463,12 @@ init python:
 
     def archive_do_search():
         """执行搜索（由输入框回调触发）。"""
-        query = getattr(store, "archive_search_input", "") or ""
-        store.archive_has_searched = True
-        if query:
-            archive_log_search(query)
-            store.archive_search_results = archive_search(query)
-        else:
+        query = (getattr(store, "archive_search_input", "") or "").strip()
+        if not query:
+            # 空/纯空白检索不算“已检索”：保留初始提示，也不写入检索历史。
+            store.archive_has_searched = False
             store.archive_search_results = []
+            return
+        store.archive_has_searched = True
+        archive_log_search(query)
+        store.archive_search_results = archive_search(query)
