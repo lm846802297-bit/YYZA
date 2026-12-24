@@ -1,20 +1,20 @@
-# 会话交接 · 有翼之暗开发项目（副本）／数据驱动回放 label 豁免补登（QA252）
+# 会话交接 · 有翼之暗开发项目（副本）／退役区与旧备份清理（QA253）
 
 > 下一个会话：先读本页「一句话状态」，再按需看当天日志与 `MEMORY.md`。
 
-## 一句话状态（2026-12-25 · QA252）
+## 一句话状态（2026-12-25 · QA253）
 
-补登 `tools/flow_coverage_allowlist.json`：SCENE_INDEX 新增的 5 个数据驱动回放 label（`scene_replay_d2_portraits`／`d3_amine_case`／`d6_hisae_room`／`d4_morning`／`d5_arrive`）已按既有 d1/d7 口径登记，原 d1/d7 行号证据同步校正到当前 `scene_index.rpy`；`check_flow_coverage.py` 由「未登记 5／rc=1」转为「未登记 0／rc=0」，豁免失效 0。
+按现行 14 天／60 天与 keep=3 规则清理：`trash_retire.py --apply` 清掉 3 个超期退役项（QA251 移入的两个重复旧草稿——已核对与 tracked references 等价；2026-10-31 旧 UI PNG 备份 `retired_ui_20261211`），`.trash/` 超期 0，仅余 60 天窗口的 `_retire_qa88_20261219`（3.45GB 可逆暂存）；`archive_baks.py --apply` 归档 20 个可动旧 `.bak`（707.8KB）到 `tools/_archive_bak_20261225`，二次干跑待归档 0，`check_archive_expiry.py` 无超期。
 
 ## 当前状态与基线
 
-- 本轮改动：仅 `tools/flow_coverage_allowlist.json`（新增 5 条、同步 2 条 ref 行号，保持原混合行尾）；未改游戏代码。
-- 验证：`check_flow_coverage.py` rc=0（FC-1a 35／未登记 0／豁免失效 0）；`run_checks.py --only flow_coverage --quiet` PASS 1；全量 `--closeout --quiet` rc=0、仅剩 `check_deps.py` 1 个既有筛查器候选（`check_flow_coverage.py` 已转 PASS）。
-- 上一轮 QA251 已完成并推送（`main ab356de0`／`public-full fdf92c73`）；本轮收尾提交后以最新 HEAD 为准。
-- 已知基线：本机 `renpy.exe ... lint` 启动崩溃 `3221225477`（既存环境问题）；`check_deps.py` 的 REVIEW 为真实缺可选包，未擅自装库。
+- 上一轮 QA252 已推送：`main a59412e0`／`public-full b7720fa0`（补登 5 个数据驱动场景回放 label 豁免，`check_flow_coverage.py` 已转 PASS）。
+- 本轮只清理 ignored 的 `.trash/` 与 `.bak` 归档区并更新日志／交接，不改游戏或门禁代码。
+- 验证：`trash_retire.py` 复查超期 0；`archive_baks.py` 二次干跑待归档 0；`check_archive_expiry.py` rc=0。
+- 已知基线：本机 `renpy.exe ... lint` 启动崩溃 `3221225477`（既存环境问题）；`check_deps.py` 仍为唯一筛查器候选（可选包全环境缺失，未擅自装库）。
 
 ## 下一步（未获授权前⛔ 不动手）
 
-1. **常规收尾**：按需跑 `python tools/run_checks.py --closeout --quiet`。
-2. **`check_deps.py`**：若要让 closeout 零 REVIEW，需主人批准安装缺失可选包（仅影响部分工具，非游戏运行）。
-3. **`.trash/`／旧备份**：`trash_retire.py` 与 `archive_baks.py` 均先干跑，确认无并行在途文件再决定是否清理。
+1. **`check_deps.py`**：若要让 closeout 零 REVIEW，需主人批准安装缺失可选包（仅影响部分工具，非游戏运行）。
+2. **`.trash/_retire_qa88_20261219`**：3.45GB 可逆暂存，按 60 天窗口保留，到期前不动。
+3. **后续新备份**：等并行会话结束或新 `.bak` 超 keep=3 后，再干跑 `archive_baks.py`。
