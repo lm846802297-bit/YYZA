@@ -7,24 +7,12 @@ disable-model-invocation: true
 
 # AI 生成图右下角水印批量清除
 
-## 🔴 运行环境：必须用 wm env 的解释器（2026-10-15 实测补 · 最常踩）
+## 🔴 运行环境
 
-本 skill 的**全部脚本都 `import cv2, numpy`**，而**主解释器没有它们**：
-
-| 解释器 | 版本 | `cv2` | 用途 |
-| --- | --- | --- | --- |
-| `C:\Python314\python.exe`（默认 `python`） | 3.14.7 | ❌ `ModuleNotFoundError: No module named 'cv2'` | ⛔ 跑不了本 skill 脚本 |
-| `C:\Users\84680\.workbuddy\binaries\python\envs\wm\Scripts\python.exe` | 3.13.14 | ✅ **cv2 5.0.0** | ✅ **去水印族一律用这个** |
-
-⇒ 本文档所有 `python scripts/xxx.py` 的示例，**实际执行时都要换成 wm env 的绝对路径**：
-
-```powershell
-& "C:\Users\84680\.workbuddy\binaries\python\envs\wm\Scripts\python.exe" `
-  scripts/clean_watermark.py --src ... --dst ...
-```
-
-⚠️ **别 `pip install opencv-python`**——cv2 早就装在 wm env 里了（判据 35hx：**「主解释器没有」≠「本机没装」**）。
-缺库时的正确顺序：① 跑 `python tools/env_doctor.py` 看【5】辅助解释器段 → ② 在 ⇒ 用那个解释器跑 → ③ ⛔ 不重复装。
+本 skill 的脚本依赖 `cv2`、`numpy`。主解释器缺库时，先跑 `python tools/env_doctor.py`【5】查可用辅助解释器；
+本机现仅 TTS env 可用（`C:\yyza_tts\.venv\Scripts\python.exe`，有 numpy/PIL/scipy，**无 cv2**）。
+需要 cv2 的步骤按 **ENV（rc=3）** 处理：⛔ 不自行 `pip install`，是否安装须主人批准。
+**「主解释器没有」≠「本机没装」**（判据 35hx）：先穷举候选环境再下结论。
 
 ## 适用场景
 

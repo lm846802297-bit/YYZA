@@ -94,30 +94,11 @@ agent_created: true
   把内容放进**脚本文件**（.py）再 `python <脚本>` 写；写完必须 grep 锚点（`expect_delta`／`_is_ignored_oneshot`）
   确认没被吃。同族 35kl（成功却长得像崩了）／35oe（临时文件＝新内容）。
 
-## 八、本仓 skill 现状（⛔ 别把退役的当可用能力引用）
+## 八、本仓 skill 现状
 
-> ⚠️ **本节是活清单，不是历史快照**——2026-10-25 主人指出本节曾停在 10-17 的「8 个」，实际已 12 个。
-> 🔴 **维护规则**：新增/退役 skill **必须同批更新本节**；本节的数字**只写「当前实况」**，
-> 历史演进另记下面「沿革」一格，⛔ 别把沿革混进「现役」列表。
-> 复核命令（⛔ 别手数）：`ls .dsh/skills | wc -l`
-
-- **现役 12 个**（2026-10-25 核，实跑 `ls .dsh/skills` 得 12）：
-  `e1-outro-expander`／`game-bug-hunt`／**`game-dev-expert-team`**／`reachability-audit`／
-  `renpy-dev-troubleshooting`／`renpy-multi-system-vn-workflow`／`session-handover`／
-  `skill-maintenance-audit`（本 skill）／`sprite-alpha-repair`／`u-series-scout`／
-  `watermark-remover`／`windows-recycle-delete`
-- **`game-dev-expert-team`＝组织形态**（2026-10-25 主人命新建）：1 主理人 ＋ 9 专家，
-  只管「多角色协同／冲突裁定／证据包」，⛔ 不抢上面各领域 skill 的所有权（边界见其 §十）。
-- **沿革**（⛔ 不是现役清单，仅供追溯）：2026-10-17 时点为 8 个 → 2026-10-25 主人命「把 WorkBuddy 侧
-  本项目 skill 移植到 DSH」，3 个**复役**（`sprite-alpha-repair`／`u-series-scout`／`e1-outro-expander`）
-  ⇒ 8 ＋ 3 ＝ 11 → 再加 `game-dev-expert-team` ＝ **12**。
-- **2026-10-15 主人裁定退役 11 个**（`scene-mode-guard`／`txt-novel-to-md`／`cn-novel-craft`／
-  `novel-deconstruction-pro`／`ai-portrait-ethnicity-fix`／`avg-artbook-pdf-pipeline`／
-  `vn-sprite-tone-repair`／`story-engine-for-creator` 等）＋更早 `novel-writing-agent`：
-  **目录已物理清理**，SKILL.md 与附带的 scripts/references 永久留在 git 史中；⛔ 别引用（判据 35kr）。
-  ⚠️ 其中 `sprite-alpha-repair`／`u-series-scout`／`e1-outro-expander` **已复役**（见上「沿革」），
-  ⛔ 别再按本段把它们当退役项排除。
-
+- **现役清单以目录实况为准**：`ls .dsh/skills`；每个可加载 skill 都必须有 `.dsh/skills/<名字>/SKILL.md`。
+- 当前中心组织形态：`game-dev-expert-team`（只管多角色协同／冲突裁定／证据包，⛔ 不抢领域 skill 的所有权）。
+- 历史退役目录已物理清理，⛔ 不再引用；新增/退役 skill 时同步本节即可，沿革不在此堆叠。
 
 ## 九、分工：判据该进 MEMORY 还是 skill？
 
