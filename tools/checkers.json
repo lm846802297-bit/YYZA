@@ -1361,8 +1361,8 @@
       "review_rc": [
         1
       ],
-      "desc": "跳转/标签/定义三维度门禁：①jump/call 引用的 label 是否存在 ②label 重复定义 ③define 重复定义",
-      "note": "★ 2026-10-12 Round 3（R26 重启）新增。维度①初跑 50 处候选全为误报（call screen→Ren'Py 关键字语法、jump expression→表达式语法已过滤）；维度② label _ 为 Ren'Py 默认入口名（每文件一个，引擎自动找第一个）已豁免；维度③ 0 候选。三维度均 0 实锤 ⇒ gate 类。判据＝35ff（检查器静默失效族）补充：扫描器自身必须可被回归验证"
+      "desc": "跳转/标签/定义四维度门禁：①jump/call 引用的 label 是否存在 ②label 重复定义 ③define 重复定义 ④tracked 脚本静态 jump/call 是否依赖仅由未跟踪/被忽略文件定义的 label",
+      "note": "★ 2026-10-12 Round 3（R26 重启）新增。维度①初跑 50 处候选全为误报（call screen→Ren'Py 关键字语法、jump expression→表达式语法已过滤）；维度② label _ 为 Ren'Py 默认入口名（每文件一个，引擎自动找第一个）已豁免；维度③ 0 候选。三维度均 0 实锤 ⇒ gate 类。判据＝35ff（检查器静默失效族）补充：扫描器自身必须可被回归验证；2026-12-25 QA250 新增维度④（防干净克隆 lint nonexistent label；无 git 工作树时跳过并在成功行标注）"
     },
     {
       "file": "check_modal_screen_return.py",
