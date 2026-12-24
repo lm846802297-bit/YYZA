@@ -161,7 +161,7 @@ RE_PROBE_LABEL = re.compile(
     re.I,
 )
 RE_LABEL = re.compile(r"^label\s+([A-Za-z_][A-Za-z0-9_]*)\s*:", re.M)
-RE_JUMP = re.compile(r"^\s*jump\s+([A-Za-z_][A-Za-z0-9_]*)", re.M)
+RE_JUMP = re.compile(r"""^\s*jump\s+(?:expression\s+["']([A-Za-z_][A-Za-z0-9_]*)["']|([A-Za-z_][A-Za-z0-9_]*))""", re.M)
 
 
 def strip_comments(text):
@@ -275,11 +275,11 @@ def main():
     start_jumps = []
     for m in RE_JUMP.finditer(seg):
         ln = s0 + seg.count("\n", 0, m.start())
-        start_jumps.append((m.group(1), ln))
+        start_jumps.append((m.group(1) or m.group(2), ln))
 
     # ---------- ② splashscreen 引用的探针 label ----------
     clean_splash = strip_comments(splash_t)
-    splash_jumps = set(m.group(1) for m in RE_JUMP.finditer(clean_splash))
+    splash_jumps = set((m.group(1) or m.group(2)) for m in RE_JUMP.finditer(clean_splash))
 
     # ---------- ②b 门控顺序审计（判据 38bt · 2026-11-08 加，只 WARN 不判红）----------
     #   38bt 实证：遗留 flag（tools/_kinuportrait_probe.flag）令排其前的 armed 门控
@@ -298,7 +298,7 @@ def main():
         _sn, s_sp, e_sp = _sp
         _body = "\n".join(clean_splash.split("\n")[s_sp - 1:e_sp])
         for m in RE_JUMP.finditer(_body):
-            gate_order.append((m.group(1), s_sp + _body.count("\n", 0, m.start())))
+            gate_order.append((m.group(1) or m.group(2), s_sp + _body.count("\n", 0, m.start())))
         pos_of = {}
         for i, (tgt, _ln) in enumerate(gate_order):
             pos_of.setdefault(tgt, i)

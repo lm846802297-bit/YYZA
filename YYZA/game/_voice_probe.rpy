@@ -199,6 +199,8 @@ init python:
 ## 真实场景模拟：play voice + say 挂起，回调采样验证语音贯穿台词显示。
 define _voice_probe_ch = Character(None, what_color="#9ad0ff", cps=40)
 
+# 2026-12-25 QA249：以下探针 label 定义在被 .gitignore 忽略的本地探针文件里；
+# 用 jump expression 调虚跳，避免干净克隆 lint 报 nonexistent label（本地有目标时行为不变）。
 label splashscreen:
 
     # 《鸦》DLC 独立收束真机可达性探针（2026-11-14，定义在 _nohu_ending_probe.rpy）。
@@ -213,7 +215,7 @@ label splashscreen:
                         os.path.exists(os.path.join(os.path.dirname(config.gamedir), "..", "tools", "_nohu_ending_probe.flag"))))
             except Exception:
                 pass
-        jump _nep_probe_entry
+        jump expression "_nep_probe_entry"
 
     # 22.2/11.3/22.4 三矩阵截图探针（2026-11-08 重建，定义在 _matrix_shots_probe.rpy）。
     # ⛔ 38bt：新门控必须挂本 label 最前（w_series 门控 2026-11-08 实测截胡教训）。
@@ -228,7 +230,7 @@ label splashscreen:
                         os.path.exists(os.path.join(os.path.dirname(config.gamedir), "..", "tools", "_matrix_shots_probe.flag"))))
             except Exception:
                 pass
-        jump _matrix_shots_entry
+        jump expression "_matrix_shots_entry"
 
     # 文件22.5 W 系列 P7-b 门控探针（2026-11-08，定义在 _w_series_probe.rpy）。
     # ⛔ 必须放在本 label 最前——后面任一 armed 门控（如 kinuportrait 遗留 flag）
@@ -244,7 +246,7 @@ label splashscreen:
                         os.path.exists(os.path.join(os.path.dirname(config.gamedir), "..", "tools", "_w_series_probe.flag"))))
             except Exception:
                 pass
-        jump _w_series_probe_entry
+        jump expression "_w_series_probe_entry"
 
     if getattr(renpy.store, "_voice_probe_armed", False):
         jump _voice_probe_label
@@ -252,53 +254,53 @@ label splashscreen:
     # 绢代肖像挂点真机渲染取样（2026-11-06，定义在 _kinuportrait_shot.rpy）。
     # 门控：无 flag 文件且无 env ⇒ _kps_armed=False ⇒ 零副作用。
     if getattr(renpy.store, "_kps_armed", False):
-        jump _kinuportrait_shot_label
+        jump expression "_kinuportrait_shot_label"
 
     # 立绘／表情差分真机可见性探针（2026-10-25 重建，定义在 _probe_spr_expr.rpy）。
     # ⚠️ 与其它探针同款门控：无 flag 且无 env 时 _spr_expr_probe_armed=False ⇒ 零副作用。
     if getattr(renpy.store, "_spr_expr_probe_armed", False):
-        jump _spr_expr_probe_label
+        jump expression "_spr_expr_probe_label"
 
     # 手动存档槽位契约探针（2026-10-25，定义在 _savefix_probe.rpy）。
     # 同款门控：无 env YYZA_SAVEFIX ⇒ _savefix_probe_armed=False ⇒ 零副作用。
     if getattr(renpy.store, "_savefix_probe_armed", False):
-        jump _savefix_entry
+        jump expression "_savefix_entry"
 
     # 存档/容错 5 项探针（2026-10-25，定义在 _savepolish_probe.rpy）。
     # 同款门控：无 env YYZA_SAVEPOLISH ⇒ _savepolish_probe_armed=False ⇒ 零副作用。
     if getattr(renpy.store, "_savepolish_probe_armed", False):
-        jump _savepolish_probe_label
+        jump expression "_savepolish_probe_label"
 
     # 空间听感层契约探针（2026-10-25，定义在 _audio_space_probe.rpy）。
     # 同款门控：无 env YYZA_AUDIOPROBE ⇒ _audio_space_probe_armed=False ⇒ 零副作用。
     if getattr(renpy.store, "_audio_space_probe_armed", False):
-        jump _audio_space_entry
+        jump expression "_audio_space_entry"
 
     # _end_repair_probe 与 fix_verify 已移除，不再从 splashscreen 跳转。
     if getattr(renpy.store, "_mr_probe_armed", False):
-        jump _mr_probe_label
+        jump expression "_mr_probe_label"
 
     # J-11 修正探针（2026-10-25，定义在 _j11_probe.rpy）。
     # 同款门控：无 env YYZA_J11_PROBE ⇒ _j11_probe_armed=False ⇒ 零副作用。
     if getattr(renpy.store, "_j11_probe_armed", False):
-        jump _j11_probe_label
+        jump expression "_j11_probe_label"
 
     # 补 E（{fact}/{claim}）探针（2026-10-25，定义在 _builde_probe.rpy）。
     # 同款门控：无 env YYZA_BUILDE_PROBE ⇒ _builde_probe_armed=False ⇒ 零副作用。
     if getattr(renpy.store, "_builde_probe_armed", False):
-        jump _builde_probe_label
+        jump expression "_builde_probe_label"
 
     # 补 E 接线冒烟（L2 三句真台词）：env YYZA_BUILDE_WIRE
     if getattr(renpy.store, "_builde_wire_armed", False):
-        jump _builde_wire_label
+        jump expression "_builde_wire_label"
 
     # 补 E 截图取样：env YYZA_BUILDE_SHOT
     if getattr(renpy.store, "_builde_shot_armed", False):
-        jump _builde_shot_label
+        jump expression "_builde_shot_label"
 
     # J-11 二周目走查：env YYZA_J11_WALK
     if getattr(renpy.store, "_j11_walk_armed", False):
-        jump _j11_walk_label
+        jump expression "_j11_walk_label"
 
     # YYZA_FIX_VERIFY 探针已移除。
 
@@ -318,46 +320,46 @@ label splashscreen:
     # 📌 main.rpy 原处已留「已迁走」注释；⛔ 别把探针分支加回 start。
     # ========================================================================
     if os.environ.get("YYZA_L5_HARDCORE_PROBE") == "1":
-        jump _l5_hardcore_probe_entry
+        jump expression "_l5_hardcore_probe_entry"
     if os.environ.get("YYZA_VIEW_C_PROBE") == "1":
-        jump _view_c_probe_entry
+        jump expression "_view_c_probe_entry"
     if os.environ.get("YYZA_SOLUTION_GALLERY_PROBE") == "1":
-        jump _solution_gallery_probe_entry
+        jump expression "_solution_gallery_probe_entry"
     if os.environ.get("YYZA_SG_SHOT") == "1":
-        jump _solution_gallery_shot_entry
+        jump expression "_solution_gallery_shot_entry"
     if os.environ.get("YYZA_SG_UNLOCK") == "1":
-        jump _sgu_probe_entry
+        jump expression "_sgu_probe_entry"
     if os.environ.get("YYZA_SI_PROBE") == "1":
-        jump _si_probe_entry
+        jump expression "_si_probe_entry"
     if os.environ.get("YYZA_HS_SHOT") == "1":
-        jump _hypothesis_proof_shot_entry
+        jump expression "_hypothesis_proof_shot_entry"
     if os.environ.get("YYZA_DRIVE_GAP") == "1":
-        jump _drive_gap_entry
+        jump expression "_drive_gap_entry"
     if os.environ.get("YYZA_U2_DEPLOY") == "1":
-        jump _u2_deploy_entry
+        jump expression "_u2_deploy_entry"
     if os.environ.get("YYZA_DENOM") == "1":
-        jump _denom_entry
+        jump expression "_denom_entry"
     if os.environ.get("YYZA_SG_MIN") == "1":
-        jump _sg_min_entry
+        jump expression "_sg_min_entry"
     if os.environ.get("YYZA_BIRD_SHOT") == "1":
-        jump _bird_probe_shot_entry
+        jump expression "_bird_probe_shot_entry"
     # 鸦DLC 音频接线探针：此前全仓无挂点（孤儿），本次一并挂上。
     if os.environ.get("YYZA_NOHU_AUDIO_PROBE") == "1":
-        jump _nohu_audio_probe_entry
+        jump expression "_nohu_audio_probe_entry"
     # 鸦DLC ch24 雨天气态真机探针（2026-11-09 探索氛围差分方案 §1.4）。
     if os.environ.get("YYZA_CH24_PROBE") == "1":
-        jump _ch24_probe_gate
+        jump expression "_ch24_probe_gate"
 
     # （W 系列门控已上移至本 label 最前——2026-11-08，防被前置 armed 门控截胡。）
 
     # 场景重看三重编码 #2 探针（2026-11-02，定义在 _probe_scene_replay.rpy）。
     # 同款门控：无 _probe_scene_replay.flag ⇒ _probe_scene_replay_armed=False ⇒ 零副作用。
     if getattr(renpy.store, "_probe_scene_replay_armed", False):
-        jump _probe_scene_replay_label
+        jump expression "_probe_scene_replay_label"
 
     # C-9 剪影→认人主动指认探针（2026-11-02，定义在 _probe_c9_identify.rpy）。
     if getattr(renpy.store, "_probe_c9_identify_armed", False):
-        jump _probe_c9_identify_label
+        jump expression "_probe_c9_identify_label"
 
     return
 

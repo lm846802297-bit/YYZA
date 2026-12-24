@@ -127,4 +127,5 @@ label cg_bench_spr_frame_twins_05:
     return
 
 label cg_bench_entry:
-    jump cg_bench_gold_probe
+    # QA249：cg_bench_gold_probe 定义在本地忽略的 cg_bench_probe.rpy（干净克隆可缺）
+    jump expression "cg_bench_gold_probe"

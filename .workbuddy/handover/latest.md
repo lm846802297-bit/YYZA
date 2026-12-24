@@ -1,19 +1,20 @@
-# 会话交接 · 有翼之暗开发项目（副本）／项目指令·技能·记忆精简（QA248）
+# 会话交接 · 有翼之暗开发项目（副本）／探针跳转清洁化（QA249）
 
-> 下一个会话：先读本页「一句话状态」，再按需看当天日志与 `MEMORY.md`；历史交接过程已下沉到各日日志，不在此堆叠。
+> 下一个会话：先读本页「一句话状态」，再按需看当天日志与 `MEMORY.md`。
 
-## 一句话状态（2026-12-25 · QA248）
+## 一句话状态（2026-12-25 · QA249）
 
-本轮做「减法」：`AGENTS.md` 由 210 行/16,470 字符压到 83 行/约 5.7K 字符，只保留每会话必用的路线图、总纲、收尾动作、权威源、红线与入口；`MEMORY.md` 由 8,532 字符/245 行压到 3,102 字符/46 行；清掉 `watermark-remover`、`sprite-alpha-repair`、`renpy-multi-system-vn-workflow` 中的失效 WorkBuddy env 旧路径，`skill-maintenance-audit` 的退役沿革长表压成 3 行；本交接页由 25K/482 行旧快照重写为当前薄交接。
+修复「干净克隆 lint 风险」：`YYZA/game/_voice_probe.rpy` 30 个 `jump` 与 `YYZA/game/main.rpy` `cg_bench_entry` 的 1 个 `jump` 原本指向被 `.gitignore` 忽略的本地探针 label；已全部改为 `jump expression "<label>"`（Ren'Py lint 对 expression 跳转不要求静态 label，本地有探针文件时行为不变）。`tools/check_probe_mount.py` 同步识别 `jump expression "label"`，`tools/ctrl_probe_mount.py` 新增 `expr_mount` 对照（9/9 PASS）。
 
 ## 当前状态与基线
 
-- 上一笔代码/资产修复：QA243–QA247（音频 river/riverbed 键统一为 stream、`run_nohu_audio_probe.py` 隔离夹具修复）已提交并推送 `public-full`；提交号见 `git log`。
-- 本轮改动文件：`.workbuddy/memory/MEMORY.md`、`AGENTS.md`、`.workbuddy/handover/latest.md`、`.workbuddy/memory/2026-12-25.md`、`.dsh/skills/watermark-remover/SKILL.md`、`.dsh/skills/skill-maintenance-audit/SKILL.md`、`.dsh/skills/sprite-alpha-repair/references/踩坑与验收闸门.md`、`.dsh/skills/renpy-multi-system-vn-workflow/references/章节生产与美术流程_15-27.md`。本轮收尾回归以当天日志 QA248 条目为准。
-- 写入纪律仍生效：中文 .md 用 `wb_io.write_checked` 保持原行尾；`AGENTS.md` 只在收尾改一次，改后跑 `python tools/gen_metrics_snapshot.py` 与 `python tools/verify_agents_inject.py`；提交用显式路径，⛔ 不用 `git add -A/-u/.`。
+- 当前修复文件：`YYZA/game/_voice_probe.rpy`、`YYZA/game/main.rpy`、`tools/check_probe_mount.py`、`tools/ctrl_probe_mount.py`、`.workbuddy/handover/latest.md`、`.workbuddy/memory/2026-12-25.md`；均先留 `.bak_qa249_20261225`。
+- 上轮 QA248 已完成项目做减法（`AGENTS.md` 83 行/5,681 字符、`MEMORY.md` 46 行/3,102 字符、交接与 skill 清理），已提交推送。
+- 本轮收尾读数以当天日志 QA249 条目为准；写中文文件保持原行尾，提交用显式路径。
+- 已知基线：`renpy.exe ... lint` 在本机启动报 `3221225477`（环境崩溃，非本次引入），故本轮用静态审计＋挂点门禁/对照验证，未以真机 lint 作证据。
 
-## 下一步（已留证据锚，未获授权前⛔ 不动手）
+## 下一步（未获授权前⛔ 不动手）
 
-1. **`_voice_probe.rpy` 探针悬空跳转（建议先审）**：该文件有 32 个 `jump`，其中 30 个目标 label 只存在于被 `.gitignore` 忽略的本地探针文件，另有 1 个 `_vmap_probe_label` 无定义；`_nohu_audio_probe.rpy` 被忽略但仍被挂载且 manifest 标 `retired_inplace`。干净克隆可能 lint 报未知 label——建议单列审计，再决定迁入/退役/条件挂载。
-2. **残余过时参考与巨型 DETAIL**：`.dsh/skills/reachability-audit/references/`、`windows-recycle-delete/references/`、`session-handover/references/crash-recovery.md` 仍见 2026-10 前后的旧 env/Python 路径（部分是历史记录，非现行命令）；`MEMORY_DETAIL.md` 约 1.55M 字符，大量门禁/编号依赖它，⛔ 不批量删，建议只随触及节做局部压缩。
-3. **常规维护**：`python tools/run_checks.py --closeout --quiet` 为收尾全量入口；若 `check_deps.py` 等既有 REVIEW 属存量，按登记表 `review_rc` 复核，不当作新 FAIL。
+1. **常规收尾**：按需跑 `python tools/run_checks.py --closeout --quiet`；`check_deps.py` 候选属既有存量。
+2. **残余过时参考**：skill references 仍有个别 2026-10 前后旧 env/Python 路径（部分为历史记录，非现行命令），建议只改现行命令。
+3. **`MEMORY_DETAIL.md`**：约 1.55M 字符，大量门禁/编号依赖，⛔ 不批量删，只随触及章节局部压缩。

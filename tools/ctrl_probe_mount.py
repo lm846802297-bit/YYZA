@@ -76,6 +76,13 @@ SPLASH_WITH_DEMO = """label splashscreen:
 """
 
 
+SPLASH_EXPR = """label splashscreen:
+    if os.environ.get("YYZA_L5_HARDCORE_PROBE") == "1":
+        jump expression "_l5_hardcore_probe_entry"
+    return
+"""
+
+
 # splashscreen 存在但**不含** _demo_probe_entry ⇒ 用于测「start 独挂＝永不执行」
 SPLASH_NO_DEMO = """label splashscreen:
     if getattr(renpy.store, "_other_probe_armed", False):
@@ -134,6 +141,8 @@ def main():
         #   以下两案证明「新鲜度只报 WARN（不拦 rc）」与「过期/从未都能被点名」。
         ("stale_warn",  MAIN_CLEAN, SPLASH_OK, 0, "过期", "stale"),
         ("never_warn",  MAIN_CLEAN, SPLASH_OK, 0, "从未产出", "never"),
+        # ---- QA249：jump expression "label" 必须也算挂载 ----
+        ("expr_mount",  MAIN_CLEAN, SPLASH_EXPR, 0, "OVERALL: PASS", "", "`_l5_hardcore_probe_entry` 未在 splashscreen 挂载"),
     ]
 
     fails = []
@@ -141,6 +150,7 @@ def main():
     for case in cases:
         name, m, s, want_rc, want_txt = case[0], case[1], case[2], case[3], case[4]
         mode = case[5] if len(case) > 5 else ""
+        forbid = case[6] if len(case) > 6 else None
         d = os.path.join(tmpdir, name)
         build(d, m, s)
         if mode == "stale":
@@ -161,13 +171,15 @@ def main():
             rc, out = run(d)
         ok_rc = (rc == want_rc)
         ok_txt = True if want_txt is None else (want_txt in out)
+        ok_forbid = True if forbid is None else (forbid not in out)
         print("   %s %-12s rc=%d(期望 %d)  点名「%s」%s"
-              % ("✅" if (ok_rc and ok_txt) else "❌", name, rc, want_rc,
-                 want_txt or "—", "" if ok_txt else "  ⛔ 未命中"))
-        if not (ok_rc and ok_txt):
+              % ("✅" if (ok_rc and ok_txt and ok_forbid) else "❌", name, rc, want_rc,
+                 want_txt or "—",
+                 "" if ok_txt else "  ⛔ 未命中"))
+        if not (ok_rc and ok_txt and ok_forbid):
             fails.append(name)
             for line in out.splitlines():
-                if "❌" in line or "OVERALL" in line:
+                if "❌" in line or "OVERALL" in line or (forbid and forbid in line):
                     print("        ↳ %s" % line.strip()[:96])
 
     print("\n" + "=" * 78)
