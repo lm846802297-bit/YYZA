@@ -313,11 +313,16 @@ def inst_taiko(dur=0.9, vel=1.0, low=68.0, seed=0):
     return y * vel
 
 
-def inst_bell(freq, dur, vel=0.8, seed=0):
-    """钟/铃：非谐泛音 + 长衰减（寺院梵钟的金属非谐性）。"""
+def inst_bell(freq, dur, vel=0.8, seed=0, bright=1.0, body=1.0):
+    """钟/铃：非谐泛音 + 长衰减（寺院梵钟的金属非谐性）。
+
+    bright/body（2026-12-25 QA243）：按比例调泛音/基频，只有 bgm_death 显式传；
+    默认 1.0，其余曲目输出保持不变。
+    """
     n = int(dur * SR)
     t = np.arange(n) / SR
-    partials = [(1.0, 1.00), (2.76, 0.50), (5.40, 0.28), (8.93, 0.14), (13.3, 0.07)]
+    partials = [(1.0, 1.00 * body), (2.76, 0.50 * bright), (5.40, 0.28 * bright),
+                (8.93, 0.14 * bright), (13.3, 0.07 * bright)]
     y = np.zeros(n)
     for mult, amp in partials:
         y += amp * np.sin(2 * np.pi * freq * mult * t) * exp_decay(n, dur * (0.45 / mult ** 0.4))
@@ -626,15 +631,22 @@ def bgm_ruin():
 
 
 def bgm_death():
-    """死亡：钟 + 静。不做煽情。"""
+    """死亡：钟 + 静。不做煽情。
+
+    2026-12-25 QA243：原曲重心 334（<80Hz 占 29.3%，audit 报「过闷」）。
+    保留原钟低音音高（D2）与段落结构，只降基频 body=0.52、提泛音 bright=1.8，
+    筝 0.16→0.22（vel .30→.34、bright 1.4）、drone .14→.10
+    ⇒ 重心 422、<80Hz 12.0%，过闷提示消除。
+    """
     dur = 40.0
     b = np.zeros(int(dur * SR))
     for k, tm in enumerate([0.0, 13.0, 26.0]):
-        place(b, inst_bell(note_hz(0, S) / 2, 12.0, vel=0.62, seed=900 + k), tm, 0.55)
-    drone_bed(b, note_hz(0, S) / 4, dur, gain=0.14, beats=0.09)
+        place(b, inst_bell(note_hz(0, S) / 2, 12.0, vel=0.62, seed=900 + k,
+                           bright=1.8, body=0.52), tm, 0.55)
+    drone_bed(b, note_hz(0, S) / 4, dur, gain=0.10, beats=0.09)
     # 极轻的筝点
     for k, (st, tm) in enumerate([(2, 6.0), (0, 19.0), (1, 32.0)]):
-        place(b, inst_koto(note_hz(st, S), 4.5, vel=0.30, seed=920 + k), tm, 0.16)
+        place(b, inst_koto(note_hz(st, S), 4.5, vel=0.34, bright=1.4, seed=920 + k), tm, 0.22)
     return loopfit(b, dur)
 
 

@@ -50,7 +50,7 @@ define AUDIO_LEVEL = {
     "audio/bgm/bgm_mystery_escape.mp3": 0.9120,  # I=-20.1 TP=-0.2 → -20.9/-1.0
     "audio/bgm/bgm_nohu_confront_low.ogg": 0.7499,  # I=-15.5 TP=-1.0 → -18.0/-3.5
     "audio/bgm/bgm_nohu_crows_swarm.ogg": 0.9333,  # I=-22.9 TP=-0.4 → -23.5/-1.0
-    "audio/bgm/bgm_nohu_death.ogg": 1.0000,  # I=-19.2 TP=-1.0 → -19.2/-1.0
+    "audio/bgm/bgm_nohu_death.ogg": 0.9772,  # I=-19.0 TP=-0.8 → -19.2/-1.0
     "audio/bgm/bgm_nohu_deduction.ogg": 0.6683,  # I=-14.5 TP=-0.9 → -18.0/-4.4
     "audio/bgm/bgm_nohu_doll.ogg": 0.7943,  # I=-16.0 TP=-1.1 → -18.0/-3.1
     "audio/bgm/bgm_nohu_dread.ogg": 0.6918,  # I=-14.8 TP=+0.4 → -18.0/-2.8
