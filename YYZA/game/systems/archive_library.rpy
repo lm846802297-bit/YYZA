@@ -114,12 +114,25 @@ init python:
         return [r for r in (results or []) if r.get("category") == cat]
 
     def archive_log_search(query):
-        """记录一次搜索行为（供 L6 收据系统调用）。"""
+        """记录一次搜索行为（供 L6 收据系统调用）。
+
+        2026-12-25 修：current_day 并非 store 变量（真实来源是 ai_config /
+        estate_current_day），current_layer 是函数而非数值——原 getattr 会
+        把 day 写成固定 1、把 layer 写成函数对象。改走同源取值并落成 int。
+        """
         if query and query.strip():
+            try:
+                _search_day = int(estate_current_day())
+            except Exception:
+                _search_day = 1
+            try:
+                _search_layer = int(current_layer())
+            except Exception:
+                _search_layer = int(getattr(store, "layer", 0) or 0)
             store.archive_search_history.append({
                 "query": query.strip(),
-                "day": getattr(store, 'current_day', 1),
-                "layer": getattr(store, 'current_layer', 1),
+                "day": _search_day,
+                "layer": _search_layer,
             })
 
     def archive_get_search_count():

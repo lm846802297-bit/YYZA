@@ -475,6 +475,21 @@ testsuite yyza_smoke:
         assert eval "makkato" in scene_index_known_casts()
         $ store.ai_config["current_day"] = _sr_day_before
 
+    testcase archive_search_history_records_current_day_and_layer:
+        description "档案库检索历史写入当前日与当前层整数，不写入固定占位值或函数对象"
+        $ _ash_day_before = store.ai_config.get("current_day", 1)
+        $ _ash_layer_before = getattr(store, "layer", 0)
+        $ _ash_hist_before = list(store.archive_search_history)
+        $ store.ai_config["current_day"] = 4
+        $ store.layer = 3
+        $ archive_log_search("  QA255  ")
+        assert eval archive_search_history[-1] == {"query": "QA255", "day": 4, "layer": 3}
+        assert eval type(archive_search_history[-1]["day"]) is int
+        assert eval type(archive_search_history[-1]["layer"]) is int
+        $ store.ai_config["current_day"] = _ash_day_before
+        $ store.layer = _ash_layer_before
+        $ store.archive_search_history[:] = _ash_hist_before
+
 
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
