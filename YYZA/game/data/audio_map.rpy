@@ -1291,7 +1291,7 @@ init python:
         "nohu_ch19_village": "cicada",   # bg_nohu_village
         "nohu_ch20_senbon": "cicada",   # bg_nohu_senbon
         "nohu_ch20_villagers_lane": "cicada",   # bg_nohu_villagers_lane
-        "nohu_ch20_river": "wind",   # bg_nohu_river
+        "nohu_ch20_river": "stream",   # bg_nohu_river（QA244：镜川河岸→溪流层，与 nohu_end/村景 river 同源）
         "nohu_ch20_village_in": "cicada",   # bg_nohu_village_in
         "nohu_ch21_attic": "night_insects",   # bg_nohu_attic
         "nohu_ch24_maple_road": "wind",   # cg_nohu_maple_road

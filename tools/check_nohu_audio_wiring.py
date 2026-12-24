@@ -19,6 +19,9 @@
   · 规则 2：盘上每个 `YYZA/game/audio/bgm/bgm_nohu_*.ogg` 必须被至少一个
     **实际被剧本调用**的 nohu passage 经 `MUSIC` 指向——否则是「盘上有曲、玩家听不到」。
     （`bgm_yyza_nohu_*.ogg` 属曲库/音乐鉴赏 `music_extra.rpy`，不在本器射程。）
+  · 规则 3（QA244）：`AMBIENCE_CALLS` 中每个 `nohu_*` 键指向的环境音名必须在
+    `AMBIENCE` 中有定义，且对应 `YYZA/game/audio/sfx/<file>` 实际存在——否则
+    `play_ambience()` 对未知名/缺文件静默 return，玩家听不到新环境音层。
   · 历史零调用键仍只作信息汇报（默认 PASS，不拦门禁；`--show-legacy` 可列清单；
     现役为 0，保留该口径防将来误伤）。
 
@@ -165,6 +168,11 @@ def main(argv=None):
     if music is None:
         print("ENV: audio_map.rpy 缺少 MUSIC 表或解析失败")
         return 3
+    ambience = extract_dict(map_text, "AMBIENCE")
+    amb_calls = extract_dict(map_text, "AMBIENCE_CALLS")
+    if ambience is None or amb_calls is None:
+        print("ENV: audio_map.rpy 缺少 AMBIENCE / AMBIENCE_CALLS 表或解析失败")
+        return 3
 
     files, calls = collect_nohu_calls(root)
     if files is None:
@@ -228,6 +236,38 @@ def main(argv=None):
     else:
         print("  ✅ [规则2] bgm_nohu_*.ogg 全部可由实际调用到达：%d/%d"
               % (len(disk_bgm), len(disk_bgm)))
+
+    # 规则 3：nohu_* 环境音层引用必须可解析且文件在盘
+    amb_sfx_dir = os.path.join(root, "YYZA", "game", "audio", "sfx")
+    nohu_amb_keys = [k for k in amb_calls if isinstance(k, str) and k.startswith("nohu_")]
+    bad_amb_name = {}
+    bad_amb_file = {}
+    for k in nohu_amb_keys:
+        val = amb_calls.get(k)
+        if val is None:
+            continue
+        fname = ambience.get(val)
+        if not isinstance(val, str) or not fname:
+            bad_amb_name[k] = val
+        elif not os.path.isfile(os.path.join(amb_sfx_dir, fname)):
+            bad_amb_file[k] = fname
+    if bad_amb_name or bad_amb_file:
+        fail_kinds += 1
+        if bad_amb_name:
+            failures.append("[规则3] %d 个 nohu passage 的 AMBIENCE_CALLS 值不在 AMBIENCE 表："
+                            % len(bad_amb_name))
+            for k in sorted(bad_amb_name):
+                failures.append("  - %s → %r" % (k, bad_amb_name[k]))
+        if bad_amb_file:
+            failures.append("[规则3] %d 个 nohu passage 的环境音文件在盘上不存在："
+                            % len(bad_amb_file))
+            for k in sorted(bad_amb_file):
+                failures.append("  - %s → audio/sfx/%s" % (k, bad_amb_file[k]))
+        failures.append("  修法：检查 audio_map.rpy 的 AMBIENCE / AMBIENCE_CALLS，"
+                        "确保环境音名有定义且 YYZA/game/audio/sfx/ 下文件存在。")
+    else:
+        print("  ✅ [规则3] nohu 环境音层全部可解析且文件存在：%d/%d"
+              % (len(nohu_amb_keys), len(nohu_amb_keys)))
 
     legacy = sorted(k for k in music if isinstance(k, str) and k.startswith("nohu_") and k not in calls)
     nohu_music = [k for k in music if isinstance(k, str) and k.startswith("nohu_")]
