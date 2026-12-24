@@ -1136,14 +1136,14 @@ init python:
         "nohu_ch22_ruin": "wind",   # bg_nohu_ruin
         "nohu_ch22_mountain_path": "wind",   # bg_nohu_mountain_path
         "nohu_ch23_sakura_riverbank": "wind",   # bg_nohu_sakura_riverbank
-        "nohu_ch23_riverbed": "wind",   # cg_nohu_riverbed
+        "nohu_ch23_riverbed": "stream",   # cg_nohu_riverbed｜QA245→stream
         "nohu_ch23_senbon_veranda": "wind",   # bg_nohu_senbon_veranda｜⛔ 2026-11-08 秋景改风（原 cicada）
         "nohu_ch23_village": "wind",   # bg_nohu_village｜⛔ 2026-11-08 秋景改风（原 cicada）
         "nohu_ch24_ruin": "wind",   # bg_nohu_ruin
         "nohu_ch25_ruin": "wind",   # bg_nohu_ruin
         "nohu_ch25_palace": "wind",   # bg_nohu_palace
         "nohu_ch26_noh_stage": "crowd_festival",   # cg_nohu_noh_stage
-        "nohu_ch26_riverbed": "wind",   # cg_nohu_riverbed
+        "nohu_ch26_riverbed": "stream",   # cg_nohu_riverbed｜QA245→stream
         "nohu_ch12_kasumi": "wind",   # bg_nohu_kasumi
         "nohu_ch13_senbon_veranda": "wind",   # bg_nohu_senbon_veranda｜⛔ 2026-11-08 秋景改风（原 cicada）
         "nohu_ch13_road_end": "wind",   # bg_nohu_road_end
@@ -1157,7 +1157,7 @@ init python:
         "nohu_ch16_south_ruin_mansion": "wind",   # bg_nohu_south_ruin_mansion
         "nohu_ch17_attic": "night_insects",   # bg_nohu_attic
         "nohu_ch17_village": "wind",   # bg_nohu_village｜⛔ 2026-11-08 秋景改风（原 cicada）
-        "nohu_ch18_river": "wind",   # bg_nohu_river
+        "nohu_ch18_river": "stream",   # bg_nohu_river｜QA245→stream
         "nohu_ch18_dorm_exterior": "night_insects",   # bg_nohu_dorm_exterior
         "nohu_ch0001_mountain_path": "wind",   # bg_nohu_mountain_path
         "nohu_ch04_backyard": "cicada",   # bg_nohu_backyard
@@ -1171,7 +1171,7 @@ init python:
         "nohu_ch02_senbon_veranda": "cicada",   # bg_nohu_senbon_veranda
         "nohu_ch02_heron_pond": "wind",   # bg_nohu_heron_pond
         "nohu_ch03_village": "cicada",   # bg_nohu_village
-        "nohu_ch03_river": "wind",   # bg_nohu_river
+        "nohu_ch03_river": "stream",   # bg_nohu_river｜QA245→stream
         "nohu_ch09_senbon": "cicada",   # bg_nohu_senbon
         "nohu_ch16_gate_wrongroom": "indoor_air",   # bg_nohu_gate_wrongroom 室内
         "nohu_end": "stream",   # 终局河床（水岸语境「让我到河里吧」+原文「河水潺潺流动」→ 连续水流比 wind 贴）
@@ -1260,7 +1260,7 @@ init python:
         "nohu_ch10_kasumi": "wind",   # bg_nohu_kasumi
         "nohu_ch10_senbon_veranda": "wind",   # bg_nohu_senbon_veranda｜⛔ 2026-11-08 秋景改风（原 cicada）
         "nohu_ch10_villagers_lane": "wind",   # bg_nohu_villagers_lane｜⛔ 2026-11-08 秋景改风（原 cicada）
-        "nohu_ch10_river": "wind",   # bg_nohu_river
+        "nohu_ch10_river": "stream",   # bg_nohu_river｜QA245→stream
         "nohu_ch10_heron_pond_rain": "rain",   # bg_nohu_heron_pond_rain
         "nohu_ch10_heron_pond_dusk": "wind",   # bg_nohu_heron_pond_dusk
         "nohu_ch11_beyond_fence": "cicada",   # cg_nohu_beyond_fence
@@ -1269,23 +1269,23 @@ init python:
         "nohu_ch12_palace": "wind",   # bg_nohu_palace
         "nohu_ch13_village": "wind",   # bg_nohu_village｜⛔ 2026-11-08 秋景改风（原 cicada）
         "nohu_ch13_villagers_paddy": "wind",   # bg_nohu_villagers_paddy｜⛔ 2026-11-08 秋景改风（原 cicada）
-        "nohu_ch14_riverbed": "wind",   # cg_nohu_riverbed
-        "nohu_ch14_river": "wind",   # bg_nohu_river
+        "nohu_ch14_riverbed": "stream",   # cg_nohu_riverbed｜QA245→stream
+        "nohu_ch14_river": "stream",   # bg_nohu_river｜QA245→stream
         "nohu_ch14_village_night": "night_insects",   # bg_nohu_village_night
         "nohu_ch14_villagers_lane": "cicada",   # bg_nohu_villagers_lane
         "nohu_ch14_backyard_night": "night_insects",   # bg_nohu_backyard_night
         "nohu_ch14_backyard_cg": "night_insects",   # cg_nohu_backyard_cg
         "nohu_ch14_village_night_cg": "night_insects",   # cg_nohu_village_night_cg
         "nohu_ch15_road_end": "wind",   # bg_nohu_road_end
-        "nohu_ch15_river": "wind",   # bg_nohu_river
+        "nohu_ch15_river": "stream",   # bg_nohu_river｜QA245→stream
         "nohu_ch15_ruin_exterior": "wind",   # cg_nohu_ruin_exterior
         "nohu_ch15_jar_well": "water_well",   # cg_nohu_jar_well
         "nohu_ch15_ruin_well": "water_well",   # bg_nohu_ruin_well
-        "nohu_ch16_river_dusk": "wind",   # bg_nohu_river_dusk
+        "nohu_ch16_river_dusk": "stream",   # bg_nohu_river_dusk｜QA245→stream
         "nohu_ch16_south_ruin_mansion_dusk": "wind",   # bg_nohu_south_ruin_mansion_dusk
         "nohu_ch16_senbon": "cicada",   # bg_nohu_senbon
         "nohu_ch17_senbon_veranda": "wind",   # bg_nohu_senbon_veranda｜⛔ 2026-11-08 秋景改风（原 cicada）
-        "nohu_ch17_river": "wind",   # bg_nohu_river
+        "nohu_ch17_river": "stream",   # bg_nohu_river｜QA245→stream
         "nohu_ch17_burial_well": "water_well",   # cg_nohu_burial_well
         "nohu_ch18_villagers_lane": "wind",   # bg_nohu_villagers_lane｜⛔ 2026-11-08 秋景改风（原 cicada）
         "nohu_ch19_village": "cicada",   # bg_nohu_village
@@ -1301,16 +1301,16 @@ init python:
         "nohu_ch24_well_bottom": "water_well",   # bg_nohu_well_bottom
         "nohu_ch24_tunnel": "water_well",   # cg_nohu_tunnel
         "nohu_ch24_well_woman": "water_well",   # cg_nohu_well_woman
-        "nohu_ch25_riverbed": "wind",   # cg_nohu_riverbed
-        "nohu_ch25_river": "wind",   # bg_nohu_river
+        "nohu_ch25_riverbed": "stream",   # cg_nohu_riverbed｜QA245→stream
+        "nohu_ch25_river": "stream",   # bg_nohu_river｜QA245→stream
         "nohu_ch25_jar_well": "water_well",   # cg_nohu_jar_well
         "nohu_ch26_palace": "wind",   # bg_nohu_palace
         "nohu_ch26_palace_fire": "fireplace",   # cg_nohu_palace_fire
-        "nohu_ch26_river": "wind",   # bg_nohu_river
+        "nohu_ch26_river": "stream",   # bg_nohu_river｜QA245→stream
         "nohu_ch26_palace_dusk": "wind",   # bg_nohu_palace_dusk
         "nohu_ch26_river_rain": "rain",   # bg_nohu_river_rain
         "nohu_ch26_jar_well": "water_well",   # cg_nohu_jar_well
-        "nohu_ch26_riverbed_end": "wind",   # cg_nohu_riverbed_end
+        "nohu_ch26_riverbed_end": "stream",   # cg_nohu_riverbed_end｜QA245→stream
         # ============================================================================
         # 《鸦》DLC 环境音层（2026-10-25）
         # ----------------------------------------------------------------------------
@@ -1325,7 +1325,7 @@ init python:
         # ---- 祭典人声远景 ----
         # ---- 风：户外/山路/林中 ----
         "nohu_ch02_palace_far":    "wind",
-        "nohu_ch23_river":         "wind",
+        "nohu_ch23_river":         "stream",   # 河岸/河床（QA245→stream）
         # ---- 雨 ----
         # ---- 井底滴水 ----
         "nohu_well":               "water_well",
