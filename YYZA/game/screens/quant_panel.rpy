@@ -82,11 +82,16 @@ screen quant_panel():
                 vbox:
                     xsize _qp_left_w
                     spacing _qp_gap_left
-                    for _cid in quant_sorted_cids():
-                        $ _qc = quant_get(_cid)
-                        textbutton "{}".format(_qc.get("label") or "一条线索"):
-                            action Function(qr_open, _cid)
-                            text_size _qp_fs_item
+                    if quant_available_cids():
+                        for _cid in quant_available_cids():
+                            $ _qc = quant_get(_cid)
+                            textbutton "{}".format(_qc.get("label") or "一条线索"):
+                                action Function(qr_open, _cid)
+                                text_size _qp_fs_item
+                    else:
+                        text "（还没有能拿来算的物证。）":
+                            size _qp_fs_small
+                            color "#8a8075"
 
                 # ---- 右列：题面 + 填数 + 提交 + 回执 ----
                 vbox:
@@ -132,6 +137,10 @@ screen quant_panel():
                             text quant_reply_text(store.qr_reply):
                                 size _qp_fs_reply
                                 color quant_reply_color(store.qr_reply)
+                    elif not quant_available_cids():
+                        text "（先找到对得上的物证，再回来算。）":
+                            size _qp_fs_small
+                            color "#8a8075"
                     else:
                         text "（先在左边选一条。）":
                             size _qp_fs_small

@@ -326,7 +326,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
             $ _hs_quote_card = SOLUTION_CARDS.get(_hs_quote_sid) or {}
             $ _hs_quote_ok = bool(store.hs_resonance_text and _hs_quote_card and _hs_quote_card.get("case") != "C1" and hs_visible(_hs_quote_sid) and (store.hs_results or {}).get(_hs_quote_sid) in ("rejected", "verified", "partial") and store.hs_resonance_text.startswith("「{}」".format(hs_escape(hs_player_title(_hs_quote_card.get("title", ""))))))
             $ _hs_visible_resonance_toast = hs_visible_resonance_toast()
-            $ _hs_summary_blocks = (1 if _hs_conflict_pairs else 0) + (1 if _hs_rba_items else 0) + (1 if quant_has_any() else 0) + (1 if hs_chain_link_toast else 0) + (1 if _hs_clue_hints else 0) + (1 if store.hs_style_label else 0) + (1 if store.hs_style_reaction else 0) + (1 if _hs_visible_resonance_toast else 0) + (1 if _hs_quote_ok else 0)
+            $ _hs_summary_blocks = (1 if _hs_conflict_pairs else 0) + (1 if _hs_rba_items else 0) + (1 if quant_has_available() else 0) + (1 if hs_chain_link_toast else 0) + (1 if _hs_clue_hints else 0) + (1 if store.hs_style_label else 0) + (1 if store.hs_style_reaction else 0) + (1 if _hs_visible_resonance_toast else 0) + (1 if _hs_quote_ok else 0)
             $ _hs_summary_h = min(210, 80 + 50 * max(0, _hs_summary_blocks - 1)) if _hs_summary_blocks else 0
             viewport:
                 id "hs_summary_scroll"
@@ -392,7 +392,7 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                     #   P0-A 陈列"同一条现象你碰了几次"；本区块让玩家**自己填一个数**，
                     #   系统只回三态之一（说得通／对不上／还不够），⛔ 不解释、不给答案。
                     # ⛔ 它不是升层钥匙：不碰层门、不判分、不显示总数（A.5 神秘感守则）。
-                    if quant_has_any():
+                    if quant_has_available():
                         frame:
                             xfill True
                             background Solid("#1a1712")

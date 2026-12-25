@@ -60,7 +60,7 @@ init python:
         return sorted(quant_constraints().keys())
 
     def quant_has_any():
-        """是否存在已登记约束（UI 用它决定是否显示入口）。"""
+        """是否存在已登记约束（数据层判定；入口显隐请用 quant_has_available）。"""
         return len(quant_constraints()) > 0
 
     def quant_question_available(cid):
@@ -70,6 +70,10 @@ init python:
 
     def quant_available_cids():
         return [cid for cid in quant_sorted_cids() if quant_question_available(cid)]
+
+    def quant_has_available():
+        """当前是否有可作答的已登记量（需持有承载该量的已揭示线索）。"""
+        return bool(quant_available_cids())
 
     def quant_source_entry(cid):
         if not quant_question_available(cid):

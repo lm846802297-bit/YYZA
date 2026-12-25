@@ -872,6 +872,52 @@ testsuite yyza_smoke:
         assert eval _qa262_rt_success is True
         assert eval _qa262_rt_done_after is True
 
+    testcase quant_panel_lists_only_available_constraints:
+        description "QA269：定量反证只列出有当前线索支撑的条目，无相关物证时不显示入口与旧条目"
+        $ _qa269_collected = list(store.collected)
+        $ _qa269_order = list(store.clue_order)
+        $ _qa269_side = (store.qr_sel, store.qr_input, store.qr_reply)
+        $ store.collected = []
+        $ store.clue_order = []
+        assert eval quant_available_cids() == []
+        assert eval quant_has_available() is False
+        $ store.collected = ["H34"]
+        $ store.clue_order = ["H34"]
+        assert eval quant_available_cids() == ["QC_ITTO_CUT_DELAY"]
+        assert eval quant_has_available() is True
+        run Start("yyza_test_quant_panel_view")
+        pause until screen "quant_panel" timeout 8.0
+        pause 0.3
+        assert screen "quant_panel"
+        click "伊都双脚被切下的时点"
+        pause 0.2
+        assert eval store.qr_sel == "QC_ITTO_CUT_DELAY"
+        $ _qa269_panel_file = renpy.open_file("screens/quant_panel.rpy")
+        $ _qa269_panel_src = _qa269_panel_file.read()
+        $ _qa269_panel_src = _qa269_panel_src.decode("utf-8") if isinstance(_qa269_panel_src, bytes) else _qa269_panel_src
+        assert eval "for _cid in quant_available_cids():" in _qa269_panel_src
+        assert eval "for _cid in quant_sorted_cids():" not in _qa269_panel_src
+        $ _qa269_hyp_file = renpy.open_file("screens/hypothesis_ui.rpy")
+        $ _qa269_hyp_src = _qa269_hyp_file.read()
+        $ _qa269_hyp_src = _qa269_hyp_src.decode("utf-8") if isinstance(_qa269_hyp_src, bytes) else _qa269_hyp_src
+        assert eval "quant_has_available()" in _qa269_hyp_src
+        assert eval "quant_has_any()" not in _qa269_hyp_src
+        $ renpy.hide_screen("quant_panel")
+        pause 0.2
+        $ store.collected[:] = _qa269_collected
+        $ store.clue_order[:] = _qa269_order
+        $ store.qr_sel, store.qr_input, store.qr_reply = _qa269_side
+
+    testcase quant_panel_empty_state_closes_cleanly:
+        description "QA269：没有可作答的量时定量反证面板可正常打开并关闭，不残留旧选中"
+        run Start("yyza_test_quant_panel_empty_view")
+        pause until screen "quant_panel" timeout 8.0
+        pause 0.3
+        assert screen "quant_panel"
+        click "关闭"
+        pause until eval renpy.get_screen("quant_panel") is None timeout 5.0
+        assert eval store.qr_sel == ""
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -1328,6 +1374,20 @@ label yyza_test_co_conspiracy_locked_view:
     $ _qa266_layer = store.layer
     $ store.layer = 1
     show screen co_conspiracy_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_quant_panel_view:
+    $ store.collected = ["H34"]
+    $ store.clue_order = ["H34"]
+    show screen quant_panel
+    call screen _qa262_test_host
+    return
+
+label yyza_test_quant_panel_empty_view:
+    $ store.collected = []
+    $ store.clue_order = []
+    show screen quant_panel
     call screen _qa262_test_host
     return
 
