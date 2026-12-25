@@ -618,6 +618,24 @@ testsuite yyza_smoke:
         $ store.journal_day_filter = _jrc_day_filter_before
         $ persistent.unlocked_achievements[:] = _jrc_ach_before
 
+    testcase co_conspiracy_relay_tab_hides_matrix_controls:
+        description "QA264：共犯潜力切到「死者接力」页签后不显示矩阵专属反查筛选与格子详情提示"
+        run Start("yyza_test_co_conspiracy_relay_tab")
+        pause until screen "co_conspiracy_player" timeout 8.0
+        pause 0.3
+        assert screen "co_conspiracy_player"
+        click "死者接力"
+        pause 0.3
+        assert eval renpy.get_screen_variable("_tab", screen="co_conspiracy_player") == "relay_tab"
+        $ _qa264_file = renpy.open_file("screens/co_conspiracy_player.rpy")
+        $ _qa264_src = _qa264_file.read()
+        $ _qa264_src = _qa264_src.decode("utf-8") if isinstance(_qa264_src, bytes) else _qa264_src
+        assert eval _qa264_src.count('        if _tab == "co_tab":') == 2
+        assert eval '        if _tab == "co_tab":\n            hbox:\n                xalign 0.5\n                spacing 4\n                text "反查角色：":' in _qa264_src
+        assert eval '        if _tab == "co_tab":\n            # ── 选中格详情' in _qa264_src
+        $ renpy.hide_screen("co_conspiracy_player")
+        pause 0.2
+
     testcase archive_library_hides_search_count:
         description "档案库玩家面不再显示检索次数，内部检索历史仍保留供 L6 收据使用"
         $ _alc_hist_before = list(store.archive_search_history)
@@ -1176,6 +1194,11 @@ testsuite yyza_legacy_story_day:
 
 label yyza_test_unit_combinations_switch:
     call screen unit_combinations_player
+    return
+
+label yyza_test_co_conspiracy_relay_tab:
+    show screen co_conspiracy_player(_as_overlay=True)
+    call screen _qa262_test_host
     return
 
 screen _qa262_test_host():

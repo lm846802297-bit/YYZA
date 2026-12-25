@@ -88,28 +88,31 @@ screen co_conspiracy_player(_as_overlay=False):
             color "#8d9a88"
             xalign 0.5
 
-        hbox:
-            xalign 0.5
-            spacing 4
-            text "反查角色：":
-                size max(int(13 * _ui_s), 12)
-                color "#9a8f78"
-                yalign 0.5
-            for _tid in _ids:
-                textbutton COCONSPIRACY_NAMES.get(_tid, "某人"):
-                    background Solid("#8f6f3b" if _subject_filter == _tid else "#241d15")
-                    text_size max(int(11 * _ui_s), 10)
-                    action SetScreenVariable("_subject_filter", _tid)
-            textbutton "清除":
-                text_size max(int(11 * _ui_s), 10)
-                action SetScreenVariable("_subject_filter", None)
-        if _feedback:
-            text _feedback:
-                size max(int(13 * _ui_s), 12)
-                color "#d98a7a"
+        # QA264：反查筛选与反馈只属于共犯潜力矩阵；死者接力页签不显示矩阵控件
+        if _tab == "co_tab":
+            hbox:
                 xalign 0.5
-                xmaximum (_grid_w + 24)
-                text_align 0.5
+                spacing 4
+                text "反查角色：":
+                    size max(int(13 * _ui_s), 12)
+                    color "#9a8f78"
+                    yalign 0.5
+                for _tid in _ids:
+                    textbutton COCONSPIRACY_NAMES.get(_tid, "某人"):
+                        background Solid("#8f6f3b" if _subject_filter == _tid else "#241d15")
+                        text_size max(int(11 * _ui_s), 10)
+                        action SetScreenVariable("_subject_filter", _tid)
+                textbutton "清除":
+                    text_size max(int(11 * _ui_s), 10)
+                    action SetScreenVariable("_subject_filter", None)
+            if _feedback:
+                text _feedback:
+                    size max(int(13 * _ui_s), 12)
+                    color "#d98a7a"
+                    xalign 0.5
+                    xmaximum (_grid_w + 24)
+                    text_align 0.5
+
 
         # ── 死者接力 tab 内容（§6.9.2.3）────────────────────────
         if _tab == "relay_tab":
@@ -202,28 +205,30 @@ screen co_conspiracy_player(_as_overlay=False):
 
         null height 4
 
-        # ── 选中格详情 ────────────────────────────────────────────
-        if _sel:
-            frame:
-                xalign 0.5
-                xminimum min(520, _grid_w)
-                xmaximum (_grid_w + 18)
-                background Solid("#1d2129f2")
-                padding (16, 10)
-                vbox:
-                    xfill True
-                    spacing 4
-                    # 🔴 2026-12-11：ref／evidence 编号／note 均为开发注记，⛔ 不上屏（C1/C4）
-                    text "%s（类型：%s）" % (co_conspiracy_player_label(_sel.get("label", "?")),
-                                               COCONSPIRACY_TYPE_LABEL.get(_sel.get("type", "?"), "?")):
-                        size max(int(17 * _ui_s), 13)
-                        color "#e8ddc8"
+        # ── 选中格详情（仅共犯潜力矩阵；QA264：死者接力无矩阵格）────
+        if _tab == "co_tab":
+            # ── 选中格详情 ────────────────────────────────────────────
+            if _sel:
+                frame:
+                    xalign 0.5
+                    xminimum min(520, _grid_w)
+                    xmaximum (_grid_w + 18)
+                    background Solid("#1d2129f2")
+                    padding (16, 10)
+                    vbox:
                         xfill True
-        else:
-            text "点击亮起的格子查看详情":
-                size max(int(13 * _ui_s), 12)
-                color "#5c6470"
-                xalign 0.5
+                        spacing 4
+                        # 🔴 2026-12-11：ref／evidence 编号／note 均为开发注记，⛔ 不上屏（C1/C4）
+                        text "%s（类型：%s）" % (co_conspiracy_player_label(_sel.get("label", "?")),
+                                                   COCONSPIRACY_TYPE_LABEL.get(_sel.get("type", "?"), "?")):
+                            size max(int(17 * _ui_s), 13)
+                            color "#e8ddc8"
+                            xfill True
+            else:
+                text "点击亮起的格子查看详情":
+                    size max(int(13 * _ui_s), 12)
+                    color "#5c6470"
+                    xalign 0.5
 
         null height 6
 
