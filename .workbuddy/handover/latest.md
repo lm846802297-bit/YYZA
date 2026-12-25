@@ -11,7 +11,7 @@
 - 上一轮 QA260 已推送：`main e58c9a44`／`public-full f1ed9ea2`（其中实现提交 `main 6d05ffb6`／`public-full fbfb485b`）。
 - 本轮改 `YYZA/game/screens/reasoning_chain_ui.rpy`（598→600 行）、`YYZA/game/tests_yyza.rpy`（1058→1073 行），纯 LF 无 BOM。
 - 回归：`python tools/run_yyza_tests.py --timeout 180 yyza_smoke` → 33 passed／162 assertions PASSED（12.1 s）；`python tools/check_lint.py` → PASS（硬错 0／警告 0）；`run_checks.py --closeout --quiet --summary-json` → PASS 258／REVIEW 1（既有 `check_deps.py` 可选包缺失）／ENV 0／FAIL 0（202.3 s）。
-- QA261 实现提交：`main __QA261_MAIN__`／`public-full __QA261_PUB__`。
+- QA261 实现提交：`main 814c2aa9`／`public-full c08ac144`。
 
 ## 下一步（未获授权前⛔ 不动手）
 
