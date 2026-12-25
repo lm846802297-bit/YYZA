@@ -103,6 +103,21 @@ init python:
         """按钮封装：⛔ 吞掉 remove_player_link 的布尔返回值。同 add_player_link_ui。"""
         remove_player_link(from_id, to_id)
 
+    def player_link_add_feedback(from_id, to_id, link_type, note=""):
+        """返回点击「创建关联」后应显示的玩家面提示（只读判定，⛔ 不写数据）。"""
+        if (not from_id or not to_id or from_id == to_id
+                or not has(from_id) or not has(to_id)
+                or link_type not in LINK_TYPES):
+            return "没能建立关联"
+        if link_exists(from_id, to_id):
+            return "这两条线索已经连过了"
+        return "关联已创建"
+
+    def clear_player_links():
+        """清空玩家关联并同步 persistent（按钮封装，⛔ 返回 None）。"""
+        player_links[:] = []
+        persistent.saved_player_links = []
+
     def get_link_count():
         """当前关联总数。"""
         return len(player_links)

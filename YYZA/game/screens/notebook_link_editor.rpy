@@ -212,8 +212,8 @@ screen notebook_link_editor():
                 spacing _nl_gap
 
                 textbutton "创建关联" action [
+                    SetScreenVariable("_msg", player_link_add_feedback(_sel_a, _sel_b, _sel_type)),
                     Function(add_player_link_ui, _sel_a, _sel_b, _sel_type, ""),
-                    SetScreenVariable("_msg", "关联已创建"),
                 ]:
                     text_size nl_fs(16, 13, 24)
                     text_color "#6a8542"
@@ -224,8 +224,8 @@ screen notebook_link_editor():
                     sensitive _sel_a and _sel_b and (_sel_a != _sel_b)
 
                 textbutton "清空" action [
-                    Function(lambda: setattr(store, "player_links", [])),
-                    SetScreenVariable("_msg", ""),
+                    Function(clear_player_links),
+                    SetScreenVariable("_msg", "已清空关联"),
                 ]:
                     text_size nl_fs(16, 13, 24)
                     text_color "#8a5050"

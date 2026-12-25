@@ -938,6 +938,38 @@ testsuite yyza_smoke:
         assert eval "action NullAction()" in _qa270_src
         assert eval 'Return(("objection",))' in _qa270_src
 
+    testcase link_editor_clear_persists_and_duplicate_feedback:
+        description "QA271：手帐关联编辑器的清空同步写入 persistent，重复关联不再谎报已创建"
+        $ _qa271_links = [dict(_x) for _x in store.player_links]
+        $ _qa271_saved = list(persistent.saved_player_links or [])
+        $ _qa271_order = list(store.clue_order)
+        $ _qa271_collected = list(store.collected)
+        run Start("yyza_test_link_editor_view")
+        pause until screen "notebook_link_editor" timeout 8.0
+        pause 0.3
+        assert screen "notebook_link_editor"
+        assert eval len(store.player_links) == 1 and len(persistent.saved_player_links) == 1
+        assert eval player_link_add_feedback("H34", "H34", "support") == "没能建立关联"
+        assert eval player_link_add_feedback("H34", "H35", "support") == "这两条线索已经连过了"
+        click "清空"
+        pause 0.3
+        assert eval store.player_links == []
+        assert eval persistent.saved_player_links == []
+        assert eval player_link_add_feedback("H34", "H35", "support") == "关联已创建"
+        $ _restore_player_links()
+        assert eval store.player_links == []
+        $ _qa271_src = renpy.open_file("screens/notebook_link_editor.rpy").read()
+        $ _qa271_src = _qa271_src.decode("utf-8") if isinstance(_qa271_src, bytes) else _qa271_src
+        assert eval "Function(clear_player_links)" in _qa271_src
+        assert eval "player_link_add_feedback(_sel_a, _sel_b, _sel_type)" in _qa271_src
+        assert eval 'setattr(store, "player_links", [])' not in _qa271_src
+        $ renpy.hide_screen("notebook_link_editor")
+        pause 0.2
+        $ store.player_links[:] = _qa271_links
+        $ persistent.saved_player_links = _qa271_saved
+        $ store.clue_order[:] = _qa271_order
+        $ store.collected[:] = _qa271_collected
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -1370,6 +1402,15 @@ testsuite yyza_legacy_story_day:
         $ renpy.store.__dict__.pop("_legacy_chapter_before_test", None)
         $ renpy.store.__dict__.pop("_legacy_ai_day_before_test", None)
 
+
+label yyza_test_link_editor_view:
+    $ store.clue_order = ["H34", "H35"]
+    $ store.collected = ["H34", "H35"]
+    $ store.player_links[:] = [{"from": "H34", "to": "H35", "type": "support", "note": ""}]
+    $ persistent.saved_player_links = list(store.player_links)
+    show screen notebook_link_editor
+    call screen _qa262_test_host
+    return
 
 label yyza_test_unit_combinations_switch:
     call screen unit_combinations_player
