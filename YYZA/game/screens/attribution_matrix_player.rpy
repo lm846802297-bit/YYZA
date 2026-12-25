@@ -3,7 +3,7 @@
 # ----------------------------------------------------------------------------
 # ★ 定位：给玩家看的"嫁祸方向矩阵"。行列均为角色，单元格 = 方向边（行→列）。
 #   已解锁边显示类型字（替/设/影/接/共/互/借/指/误）与方向标签；未解锁边
-#   一律显示「?」，不泄露类型与对象。
+#   一律显示「?」，不泄露类型、对象及该方向是否存在（QA267）。
 # ★ 数据源：data/attribution_dlc.rpy（persistent 跨周目记录层）；
 #   全量骨架来自 data/attribution_matrix.rpy 的 ATTRIBUTION_EDGES（只读）。
 # ★ 打开方式：show screen attribution_matrix_player / call screen ...；
@@ -150,22 +150,20 @@ screen attribution_matrix_player(_as_overlay=False):
                                     text "―" size ap_fs(13, 10, 17) color "#444a55" xalign 0.5 yalign 0.5
                             else:
                                 $ _unlocked = (s, t) in _visible
-                                $ _known = (s, t) in ATTRIBUTION_EDGES
                                 $ _e = _visible.get((s, t)) if _unlocked else None
-                                $ _typ = _e.get("type", "?") if _e else ("?" if _known else "")
+                                $ _typ = _e.get("type", "?") if _e else "?"
                                 $ _selected = _sel_key == (s, t)
                                 $ _filtered = (_target_filter is None or _target_filter == t)
                                 button:
                                     xysize (_ap_cell_w, _ap_cell_h)
-                                    background Solid("#b8924a" if _selected else ("#2a2620" if _unlocked and _filtered else ("#191c22" if _known else "#12151b")))
+                                    background Solid("#b8924a" if _selected else ("#2a2620" if _unlocked and _filtered else "#12151b"))
                                     hover_background Solid("#3a342a")
-                                    action ([SetScreenVariable("_sel", dict(_e)), SetScreenVariable("_sel_key", (s, t)), SetScreenVariable("_feedback", attribution_guess_feedback(s, t).get("text", ""))] if _unlocked else SetScreenVariable("_feedback", attribution_guess_feedback(s, t).get("text", "")))
-                                    if _known or _unlocked:
-                                        text _typ:
-                                            size ap_fs(14, 11, 18)
-                                            color (ATTRIBUTION_DLC_TYPE_COLORS.get(_typ, "#e8ddc8") if _unlocked else "#5c6470")
-                                            xalign 0.5
-                                            yalign 0.5
+                                    action ([SetScreenVariable("_sel", dict(_e)), SetScreenVariable("_sel_key", (s, t)), SetScreenVariable("_feedback", attribution_guess_feedback(s, t).get("text", ""))] if _unlocked else [SetScreenVariable("_sel", None), SetScreenVariable("_sel_key", None), SetScreenVariable("_feedback", attribution_guess_feedback(s, t).get("text", ""))])
+                                    text _typ:
+                                        size ap_fs(14, 11, 18)
+                                        color (ATTRIBUTION_DLC_TYPE_COLORS.get(_typ, "#e8ddc8") if _unlocked else "#5c6470")
+                                        xalign 0.5
+                                        yalign 0.5
 
         null height 4
 

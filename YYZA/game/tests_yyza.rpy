@@ -700,6 +700,42 @@ testsuite yyza_smoke:
         pause 0.2
         $ store.layer = _qa266_layer
 
+    testcase attribution_locked_cells_mask_feedback_and_clear_selection:
+        description "QA267：嫁祸关系图未解锁格统一显示「?」，点击不泄露关系存在性并清空旧选中"
+        run Start("yyza_test_attribution_locked_view")
+        pause until screen "attribution_matrix_player" timeout 8.0
+        pause 0.3
+        assert screen "attribution_matrix_player"
+        assert "?" timeout 5.0
+        click "共"
+        pause 0.2
+        assert eval renpy.get_screen_variable("_sel_key", screen="attribution_matrix_player") == (1, 3)
+        click "?"
+        pause 0.2
+        assert eval renpy.get_screen_variable("_sel", screen="attribution_matrix_player") is None
+        assert eval renpy.get_screen_variable("_sel_key", screen="attribution_matrix_player") is None
+        assert eval renpy.get_screen_variable("_feedback", screen="attribution_matrix_player") == "这个方向，眼下还看不清。"
+        $ _qa267_unknown = attribution_guess_feedback(1, 2)
+        $ _qa267_locked = attribution_guess_feedback(4, 1)
+        $ _qa267_locked_typed = attribution_guess_feedback(4, 1, guessed_type="替")
+        $ _qa267_open = attribution_guess_feedback(1, 3, guessed_type="共")
+        $ _qa267_wrong_type = attribution_guess_feedback(1, 3, guessed_type="替")
+        assert eval _qa267_unknown["kind"] == "unknown" and _qa267_locked["kind"] == "unknown"
+        assert eval _qa267_unknown["text"] == _qa267_locked["text"] == "这个方向，眼下还看不清。"
+        assert eval "存在" not in _qa267_locked["text"] and "不成立" not in _qa267_unknown["text"]
+        assert eval _qa267_locked_typed["kind"] == "unknown"
+        assert eval _qa267_open["ok"] is True and "香月→麦卡托" in _qa267_open["text"]
+        assert eval _qa267_wrong_type["kind"] == "type"
+        $ _qa267_file = renpy.open_file("screens/attribution_matrix_player.rpy")
+        $ _qa267_src = _qa267_file.read()
+        $ _qa267_src = _qa267_src.decode("utf-8") if isinstance(_qa267_src, bytes) else _qa267_src
+        assert eval "_known = " not in _qa267_src
+        assert eval 'if _known or _unlocked:' not in _qa267_src
+        assert eval '_typ = _e.get("type", "?") if _e else "?"' in _qa267_src
+        $ renpy.hide_screen("attribution_matrix_player")
+        pause 0.2
+        $ persistent.attribution_dlc_edges = _qa267_edges_before
+
     testcase archive_library_hides_search_count:
         description "档案库玩家面不再显示检索次数，内部检索历史仍保留供 L6 收据使用"
         $ _alc_hist_before = list(store.archive_search_history)
@@ -1279,6 +1315,14 @@ label yyza_test_co_conspiracy_locked_view:
     $ _qa266_layer = store.layer
     $ store.layer = 1
     show screen co_conspiracy_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_attribution_locked_view:
+    $ _qa267_edges_before = dict(persistent.attribution_dlc_edges or {})
+    $ persistent.attribution_dlc_edges = {}
+    $ attribution_dlc_record_edge(1, 3, week=1, unlocked=True)
+    show screen attribution_matrix_player(_as_overlay=True)
     call screen _qa262_test_host
     return
 

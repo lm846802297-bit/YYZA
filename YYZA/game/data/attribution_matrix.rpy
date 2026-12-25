@@ -51,18 +51,17 @@ init -1 python:
                 if key in ATTRIBUTION_EDGES]
 
     def attribution_guess_feedback(subject, target, guessed_type=None):
-        """玩家归因提交反馈：区分方向不存在、类型错误、关系成立但尚未揭示。"""
+        """玩家点击/归因反馈：未解锁格与不存在方向给同一句中性反馈；
+        仅已解锁边才校验类型并回显标签（QA267）。"""
         try:
             key = (int(subject), int(target))
         except (TypeError, ValueError):
             return {"ok": False, "kind": "invalid", "text": "这不是有效的角色方向。"}
-        if key not in ATTRIBUTION_EDGES:
-            return {"ok": False, "kind": "direction", "text": "这个方向不成立：这两个人之间没有可指认的嫁祸关系。"}
-        edge = ATTRIBUTION_EDGES[key]
+        edge = ATTRIBUTION_EDGES.get(key)
+        if edge is None or not attribution_dlc_is_unlocked(*key):
+            return {"ok": False, "kind": "unknown", "text": "这个方向，眼下还看不清。"}
         if guessed_type and guessed_type != edge.get("type"):
             return {"ok": False, "kind": "type", "text": "方向对了，但关系的性质不对——再想想是替罪、设计、影子身份，还是接力。"}
-        if not attribution_dlc_is_unlocked(*key):
-            return {"ok": False, "kind": "locked", "text": "这条关系确实存在，只是眼下的证据还说不清。"}
         return {"ok": True, "kind": "confirmed", "text": "这一处，说得通：" + edge.get("label", "?")}
 
     def attribution_p3_is_trap():
