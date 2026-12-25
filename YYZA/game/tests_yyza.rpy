@@ -635,6 +635,54 @@ testsuite yyza_smoke:
         assert eval store.rc_result is None
         $ store.rc_viewing, store.rc_sel, store.rc_result = _qa261_before
 
+    testcase memory_recon_success_switches_to_done_view:
+        description "QA262：记忆重构提交成功后同屏立即切到已完成态，不残留排序界面"
+        run Start("yyza_test_mr_done_refresh")
+        pause until screen "memory_recon_panel" timeout 8.0
+        pause 0.3
+        assert eval renpy.get_screen("memory_recon_panel").scope.get("done") is False
+        click "提交次序"
+        pause until eval store.mr_result is not None timeout 5.0
+        pause 0.2
+        $ _qa262_mr_done_after = renpy.get_screen("memory_recon_panel").scope.get("done")
+        $ _qa262_mr_success = bool(store.mr_result and store.mr_result.get("success"))
+        $ store.collected = _qa262_mr_collected
+        $ store.completed_memory_scenarios = _qa262_mr_completed
+        $ store.mr_attempts = _qa262_mr_attempts
+        $ persistent.total_memory_scenarios_completed = _qa262_mr_persist_done
+        $ MEMORY_SCENARIOS["MR_L1_001"].clear()
+        $ MEMORY_SCENARIOS["MR_L1_001"].update(renpy.store._qa262_mr_cfg_saved)
+        $ store.mr_viewing, store.mr_seq, store.mr_result = _qa262_mr_side
+        $ store.layer = _qa262_mr_layer
+        $ renpy.hide_screen("memory_recon_panel")
+        pause 0.2
+        assert eval _qa262_mr_success is True
+        assert eval _qa262_mr_done_after is True
+
+    testcase retrial_success_switches_to_done_view:
+        description "QA262：重审提交成功后同屏立即切到重结视图，不残留排序与提交界面"
+        run Start("yyza_test_retrial_done_refresh")
+        pause until screen "retrial_panel" timeout 8.0
+        pause 0.3
+        assert eval renpy.get_screen("retrial_panel").scope.get("done") is False
+        click "提交重审"
+        pause until eval store.rt_result is not None timeout 5.0
+        pause 0.2
+        $ _qa262_rt_done_after = renpy.get_screen("retrial_panel").scope.get("done")
+        $ _qa262_rt_success = bool(store.rt_result and store.rt_result.get("success"))
+        $ store.collected = _qa262_rt_collected
+        $ store.completed_retrials = _qa262_rt_completed
+        $ store.rt_attempts = _qa262_rt_attempts
+        $ persistent.total_retrials_completed = _qa262_rt_persist_done
+        $ store.week_count = _qa262_rt_week
+        $ RETRIAL_UNITS["RT_d3_sequence"].clear()
+        $ RETRIAL_UNITS["RT_d3_sequence"].update(renpy.store._qa262_rt_cfg_saved)
+        $ store.rt_viewing, store.rt_seq, store.rt_overturn_pick, store.rt_result = _qa262_rt_side
+        $ renpy.hide_screen("retrial_panel")
+        pause 0.2
+        assert eval _qa262_rt_success is True
+        assert eval _qa262_rt_done_after is True
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -1070,4 +1118,53 @@ testsuite yyza_legacy_story_day:
 
 label yyza_test_unit_combinations_switch:
     call screen unit_combinations_player
+    return
+
+screen _qa262_test_host():
+    zorder -100
+    timer 30.0 action Return()
+
+
+label yyza_test_mr_done_refresh:
+    $ _qa262_mr_cfg = MEMORY_SCENARIOS["MR_L1_001"]
+    $ _qa262_mr_cfg_saved = dict(_qa262_mr_cfg)
+    $ _qa262_mr_cfg["reward_clue"] = None
+    $ _qa262_mr_cfg["reward_exp"] = 0
+    $ _qa262_mr_collected = list(store.collected)
+    $ _qa262_mr_completed = set(store.completed_memory_scenarios)
+    $ _qa262_mr_attempts = dict(store.mr_attempts)
+    $ _qa262_mr_persist_done = getattr(persistent, "total_memory_scenarios_completed", 0)
+    $ _qa262_mr_side = (store.mr_viewing, list(store.mr_seq), store.mr_result)
+    $ _qa262_mr_layer = store.layer
+    $ store.layer = 1
+    $ store.collected = list(store.collected) + [c for c in ("H01", "H03") if c not in store.collected]
+    $ store.completed_memory_scenarios = set(store.completed_memory_scenarios) - {"MR_L1_001"}
+    $ mr_open_panel("MR_L1_001")
+    $ _qa262_mr_lines = {f["id"]: f["line"] for f in _qa262_mr_cfg["fragments"]}
+    $ store.mr_seq = [_qa262_mr_lines[i] for i in _qa262_mr_cfg["canonical_orders"][0]]
+    $ renpy.show_screen("memory_recon_panel")
+    call screen _qa262_test_host
+    return
+
+label yyza_test_retrial_done_refresh:
+    $ _qa262_rt_cfg = RETRIAL_UNITS["RT_d3_sequence"]
+    $ _qa262_rt_cfg_saved = dict(_qa262_rt_cfg)
+    $ _qa262_rt_cfg["reward_clue"] = None
+    $ _qa262_rt_cfg["reward_exp"] = 0
+    $ _qa262_rt_collected = list(store.collected)
+    $ _qa262_rt_completed = set(store.completed_retrials)
+    $ _qa262_rt_attempts = dict(store.rt_attempts)
+    $ _qa262_rt_persist_done = getattr(persistent, "total_retrials_completed", 0)
+    $ _qa262_rt_week = getattr(store, "week_count", 1)
+    $ _qa262_rt_side = (store.rt_viewing, list(store.rt_seq), store.rt_overturn_pick, store.rt_result)
+    $ store.week_count = 2
+    $ store.collected = list(store.collected) + ([] if "C_时差七十分钟" in store.collected else ["C_时差七十分钟"])
+    $ store.completed_retrials = set(store.completed_retrials) - {"RT_d3_sequence"}
+    $ rt_open_panel("RT_d3_sequence")
+    $ _qa262_rt_sid = _qa262_rt_cfg["evidence_sid"]
+    $ _qa262_rt_lines = {f["id"]: f["line"] for f in MEMORY_SCENARIOS[_qa262_rt_sid]["fragments"]}
+    $ store.rt_seq = [_qa262_rt_lines[i] for i in MEMORY_SCENARIOS[_qa262_rt_sid]["canonical_orders"][0]]
+    $ rt_set_pick(next(op["id"] for op in _qa262_rt_cfg["overturn_points"] if op.get("correct")))
+    $ renpy.show_screen("retrial_panel")
+    call screen _qa262_test_host
     return

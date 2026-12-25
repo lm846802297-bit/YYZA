@@ -235,7 +235,8 @@ screen memory_recon_panel():
     #     一旦新账要接推理链面板，必须同样补 zorder。
     zorder 250
 
-    default done = mr_panel_done()
+    # QA262：每次渲染重算完成态；default 只在首次显示时求值，提交成功后会滞留旧界面。
+    $ done = mr_panel_done()
 
     $ _mr_sc = mr_ui_scale()
     $ _mr_g = max(0.0, min(1.0, (_mr_sc - 1.0) / 0.75))

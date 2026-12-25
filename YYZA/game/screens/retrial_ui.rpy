@@ -133,7 +133,8 @@ screen retrial_panel():
     # 250 = 高于 notebook_3d(200)，低于 mr_toast/rc_toast(300)（对齐 memory_recon_panel）
     zorder 250
 
-    default done = rt_panel_done()
+    # QA262：每次渲染重算完成态；default 只在首次显示时求值，提交成功后会滞留旧界面。
+    $ done = rt_panel_done()
 
     key "K_ESCAPE" action Hide("retrial_panel")
 
