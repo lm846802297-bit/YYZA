@@ -11,7 +11,7 @@
 - 上一轮 QA259 已推送：`main c9d053bc`／`public-full 5295fb2f`（其中实现提交 `main 37844785`／`public-full b4441ed2`）。
 - 本轮改 `YYZA/game/screens/unit_combinations_player.rpy`（229→231 行）、`unit_2d_matrices_player.rpy`（295→296 行）、`co_conspiracy_player.rpy`（235 行）、`YYZA/game/tests_yyza.rpy`（1020→1058 行），纯 LF 无 BOM。
 - 回归：`python tools/run_yyza_tests.py --timeout 180 yyza_smoke` → 32 passed／159 assertions PASSED（12.2 s）；`run_checks.py --closeout --quiet --summary-json` → PASS 258／REVIEW 1（既有 `check_deps.py` 可选包缺失）／ENV 0／FAIL 0（202.6 s）。
-- QA260 提交推送：待回填。
+- QA260 已推送：`main 6d05ffb6`／`public-full fbfb485b`。
 
 ## 下一步（未获授权前⛔ 不动手）
 
