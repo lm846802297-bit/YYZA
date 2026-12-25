@@ -177,31 +177,30 @@ screen co_conspiracy_player(_as_overlay=False):
                                 else:
                                     $ _key = (s, t) if s <= t else (t, s)
                                     $ _unlocked = _key in _visible
-                                    $ _known = _key in COCONSPIRACY_EDGES
                                     $ _e = _visible.get(_key) if _unlocked else None
-                                    $ _typ = COCONSPIRACY_TYPE_LABEL.get(_e.get("type", "?"), "?") if _e else ("?" if _known else "")
+                                    $ _typ = COCONSPIRACY_TYPE_LABEL.get(_e.get("type", "?"), "?") if _e else "?"
                                     $ _selected = _sel_key == _key
                                     $ _filtered = (_subject_filter is None
                                                   or _subject_filter == s or _subject_filter == t)
                                     button:
                                         xysize (_cell_w, _cell_h)
                                         background Solid("#b8924a" if _selected else
-                                                        ("#2a2620" if _unlocked and _filtered else
-                                                         ("#191c22" if _known else "#12151b")))
+                                                        ("#2a2620" if _unlocked and _filtered else "#12151b"))
                                         hover_background Solid("#3a342a")
                                         action ([SetScreenVariable("_sel", dict(_e)),
                                                  SetScreenVariable("_sel_key", _key),
                                                  SetScreenVariable("_feedback",
-                                                                    co_conspiracy_guess_feedback(s, t).get("text", ""))]
+                                                                    co_conspiracy_guess_feedback(s, t, _cur_layer).get("text", ""))]
                                                 if _unlocked else
-                                                SetScreenVariable("_feedback",
-                                                                 co_conspiracy_guess_feedback(s, t).get("text", "")))
-                                        if _known or _unlocked:
-                                            text _typ:
-                                                size max(int(14 * _ui_s), 12)
-                                                color ("#e8ddc8" if _unlocked else "#5c6470")
-                                                xalign 0.5
-                                                yalign 0.5
+                                                [SetScreenVariable("_sel", None),
+                                                 SetScreenVariable("_sel_key", None),
+                                                 SetScreenVariable("_feedback",
+                                                                    co_conspiracy_guess_feedback(s, t, _cur_layer).get("text", ""))])
+                                        text _typ:
+                                            size max(int(14 * _ui_s), 12)
+                                            color ("#e8ddc8" if _unlocked else "#5c6470")
+                                            xalign 0.5
+                                            yalign 0.5
 
         null height 4
 

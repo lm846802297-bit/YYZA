@@ -668,6 +668,38 @@ testsuite yyza_smoke:
         else:
             $ store._u2d_current_unit = _u2dl_cur
 
+    testcase co_conspiracy_locked_cells_mask_feedback_and_clear_selection:
+        description "QA266：共犯潜力未揭示格统一显示「?」，点击不泄露真实标签并清空旧选中"
+        run Start("yyza_test_co_conspiracy_locked_view")
+        pause until screen "co_conspiracy_player" timeout 8.0
+        pause 0.3
+        assert screen "co_conspiracy_player"
+        assert "?" timeout 5.0
+        click "共谋"
+        pause 0.2
+        assert eval renpy.get_screen_variable("_sel_key", screen="co_conspiracy_player") is not None
+        click "?"
+        pause 0.2
+        assert eval renpy.get_screen_variable("_sel", screen="co_conspiracy_player") is None
+        assert eval renpy.get_screen_variable("_sel_key", screen="co_conspiracy_player") is None
+        assert eval renpy.get_screen_variable("_feedback", screen="co_conspiracy_player") == "这两个人之间，眼下还看不清。"
+        $ _qa266_locked = co_conspiracy_guess_feedback(1, 1, layer=1)
+        $ _qa266_locked_edge = co_conspiracy_guess_feedback(1, 3, layer=1)
+        $ _qa266_unknown = co_conspiracy_guess_feedback(1, 2, layer=1)
+        $ _qa266_open = co_conspiracy_guess_feedback(2, 2, layer=1)
+        assert eval _qa266_locked["kind"] == "unknown" and "香月" not in _qa266_locked["text"]
+        assert eval _qa266_locked_edge["kind"] == "unknown" and "麦卡托" not in _qa266_locked_edge["text"]
+        assert eval _qa266_unknown["text"] == _qa266_locked["text"]
+        assert eval _qa266_open["ok"] is True and "木更津" in _qa266_open["text"]
+        $ _qa266_file = renpy.open_file("screens/co_conspiracy_player.rpy")
+        $ _qa266_src = _qa266_file.read()
+        $ _qa266_src = _qa266_src.decode("utf-8") if isinstance(_qa266_src, bytes) else _qa266_src
+        assert eval "_known = " not in _qa266_src
+        assert eval '_typ = COCONSPIRACY_TYPE_LABEL.get(_e.get("type", "?"), "?") if _e else "?"' in _qa266_src
+        $ renpy.hide_screen("co_conspiracy_player")
+        pause 0.2
+        $ store.layer = _qa266_layer
+
     testcase archive_library_hides_search_count:
         description "档案库玩家面不再显示检索次数，内部检索历史仍保留供 L6 收据使用"
         $ _alc_hist_before = list(store.archive_search_history)
@@ -1240,6 +1272,13 @@ label yyza_test_unit_2d_locked_view:
     $ store.revealed_units = []
     $ store._u2d_current_unit = 1
     show screen unit_2d_matrices_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_co_conspiracy_locked_view:
+    $ _qa266_layer = store.layer
+    $ store.layer = 1
+    show screen co_conspiracy_player(_as_overlay=True)
     call screen _qa262_test_host
     return
 

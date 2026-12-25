@@ -135,15 +135,23 @@ init -1 python:
         _s = _s.replace("主谋+执行", "主谋与执行")
         return _s
 
-    def co_conspiracy_guess_feedback(subject, target):
-        """玩家点击格子的反馈：区分方向镜像、未知格、已揭示格。"""
+    def co_conspiracy_guess_feedback(subject, target, layer=None):
+        """玩家点击格子的反馈：区分方向镜像、未揭示格、已揭示格。
+
+        未揭示格（含数据里存在但当前层还不能亮的格）与本表没有的格给同一句
+        中性反馈，不泄露对象、类型或该关系是否存在（QA266）。"""
         try:
             a, b = int(subject), int(target)
         except (TypeError, ValueError):
             return {"ok": False, "kind": "invalid", "text": "这不是有效的角色组合。"}
         key = (a, b) if a <= b else (b, a)
         cell = COCONSPIRACY_EDGES.get(key)
-        if cell is None:
+        if layer is None:
+            try:
+                layer = current_layer()
+            except Exception:
+                layer = 0
+        if cell is None or not co_conspiracy_edge_unlocked(key, cell, layer):
             return {"ok": False, "kind": "unknown", "text": "这两个人之间，眼下还看不清。"}
         if a == b:
             return {"ok": True, "kind": "solo", "text": co_conspiracy_player_label(cell["label"])}
