@@ -563,6 +563,19 @@ testsuite yyza_smoke:
         $ store.journal_status_filter = _jdb_status_filter_before
 
 
+    testcase archive_library_hides_search_count:
+        description "档案库玩家面不再显示检索次数，内部检索历史仍保留供 L6 收据使用"
+        $ _alc_hist_before = list(store.archive_search_history)
+        $ _alc_file = renpy.open_file("systems/archive_library.rpy")
+        $ _alc_src = _alc_file.read()
+        $ _alc_src = _alc_src.decode("utf-8") if isinstance(_alc_src, bytes) else _alc_src
+        assert eval "已翻检" not in _alc_src
+        $ archive_log_search("QA258")
+        assert eval archive_search_history[-1]["query"] == "QA258"
+        assert eval archive_get_search_count() == len(_alc_hist_before) + 1
+        $ store.archive_search_history[:] = _alc_hist_before
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")

@@ -188,7 +188,6 @@ screen archive_library():
     $ _title_fs = arl_fs(32, 24, 42)
     $ _input_fs = arl_fs(20, 15, 28)
     $ _btn_fs = arl_fs(18, 15, 26)
-    $ _hist_fs = arl_fs(14, 11, 20)
     $ _empty_fs = arl_fs(20, 15, 28)
     $ _cat_fs = arl_fs(20, 15, 28)
     $ _row_title_fs = arl_fs(20, 15, 28)
@@ -197,7 +196,6 @@ screen archive_library():
     $ _footer_fs = arl_fs(33, 25, 42)
     $ _title_y = int(round(60 + 4 * _g))
     $ _search_y = int(round(120 + 26 * _g))
-    $ _hist_y = int(round(178 + 42 * _g))
     $ _res_y = int(round(260 + 52 * _g))
     $ _field_pad = int(round(8 + 6 * _g))
     $ _input_w = int(round(580 + 240 * _g))
@@ -245,15 +243,9 @@ screen archive_library():
             text_color "#cdbfa0"
             text_size _btn_fs
 
-    # 最近搜索记录（供 L6 收据系统展示）
-    if len(store.archive_search_history) > 0:
-        # 2026-10-07：原内联 [color='#6b5335']%d[/color] 会被 substitute 当
-        #   Python 表达式求值 → SyntaxError 崩屏。改纯文本（外层 color #888）。
-        text "已翻检 %d 次" % len(store.archive_search_history):
-            xalign 0.5
-            ypos _hist_y
-            size _hist_fs
-            color "#888"
+    # 2026-12-25 QA258：去掉玩家面的检索次数计数（《开发要求》§一·补2 b3.3
+    #   总数表达；与私人手札不显示条数同口径）。检索行为仍由 archive_log_search 记入
+    #   store.archive_search_history 供 L6 收据系统读取，只是不再把次数摊给玩家。
 
     # 结果区域
     frame:
