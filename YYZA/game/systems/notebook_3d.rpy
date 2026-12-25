@@ -423,7 +423,7 @@ init python:
             "kicker": "卷三 · 线索",
             "icon": "images/ui/icons/icon_clue_h.png",  # G7（2026-09-18）
             "filter_days": True,  # 线索页带按日筛选条（Week 2）
-            "filter_status": True,  # 线索页带状态筛选条（已解/未解）
+            # QA259：状态筛选条已撤（手帐只列已收集线索，没有可按状态筛的条目）
             "content": [{"type": "clues", "cat": "H"}],
         })
         
@@ -434,7 +434,6 @@ init python:
             "title": "推理钥匙",
             "kicker": "卷三 · 线索",
             "icon": "images/ui/icons/icon_clue_r.png",  # G7（2026-09-18）
-            "filter_status": True,  # 线索页带状态筛选条（已解/未解）
             "content": [{"type": "clues", "cat": "R"}],
         })
 
@@ -796,7 +795,6 @@ default journal_flip_deadline = 0.0  # 翻页动画墙钟截止（epoch 秒）�
 default journal_dir = 1           # 1=下一页 -1=上一页
 default journal_target = 0        # 动画中才更新的目标页
 default journal_day_filter = -1   # 线索按日筛选（-1=全部；0-9=按案件日）
-default journal_status_filter = -1 # 线索按收集状态筛选（-1=全部；0=未收集；1=已收集）
 default journal_sel_node = None   # 关联图当前选中节点 cid（None=未选）
 default journal_forced_hint = ""  # 剧情强制开手账时的提示语（journal_forced label 用）
 default journal_sel_clue = None   # 线索详情视图当前选中 cid（None=列表视图；2026-09-18 旧账搬迁）
@@ -889,7 +887,6 @@ init python:
         return (
             page.get("type"), page.get("title"), page.get("kicker"), detail,
             store.journal_day_filter if page.get("filter_days") and detail is None else None,
-            store.journal_status_filter if page.get("filter_status") and detail is None else None,
         )
 
     def _journal_force_close():
@@ -1125,15 +1122,13 @@ init python:
         ("逻辑课堂", "逻辑课堂", None, None),
     ]
 
-    def _journal_filter_clue_rows(rows, page_data, day_filter, status_filter):
+    def _journal_filter_clue_rows(rows, page_data, day_filter):
         """Use one filter for the clue list and its previous/next sequence."""
         filter_day = page_data.get("filter_days") and day_filter >= 0
-        filter_status = page_data.get("filter_status") and status_filter >= 0
         return [
             row for row in rows
             if row["hidden"] or (
-                (not filter_day or store.CLUE_DAYS.get(row["cid"], -1) == day_filter)
-                and (not filter_status or (status_filter == 1) == bool(has(row["cid"])))
+                not filter_day or store.CLUE_DAYS.get(row["cid"], -1) == day_filter
             )
         ]
 
@@ -1211,7 +1206,6 @@ init python:
                     rows,
                     page_data,
                     store.journal_day_filter,
-                    store.journal_status_filter,
                 )
                 known_cids = {row["cid"] for row in rows if not row["hidden"]}
                 if cid not in known_cids:
@@ -2506,36 +2500,6 @@ screen journal_page_content(page_data, side):
                                 action SetVariable("journal_day_filter", _d)
                     null height 10
                 
-                # 按状态筛选条（仅线索页启用）
-                if page_data.get("filter_status"):
-                    hbox:
-                        spacing 5
-                        textbutton "全部":
-                            padding (9, 5)
-                            text_size max(min(int(13 * preferences.text_size_scale), 16), 15)
-                            text_font "fonts/SourceHanSerifSC-Regular.otf"
-                            text_color ("#17110a" if journal_status_filter == -1 else jtext_sub)
-                            background (Solid(jgold) if journal_status_filter == -1 else Solid("#241d15"))
-                            hover_background Solid("#3a2f18")
-                            action SetVariable("journal_status_filter", -1)
-                        textbutton "未收集":
-                            padding (9, 5)
-                            text_size max(min(int(13 * preferences.text_size_scale), 16), 15)
-                            text_font "fonts/SourceHanSerifSC-Regular.otf"
-                            text_color ("#17110a" if journal_status_filter == 0 else jtext_sub)
-                            background (Solid(jgold) if journal_status_filter == 0 else Solid("#241d15"))
-                            hover_background Solid("#3a2f18")
-                            action SetVariable("journal_status_filter", 0)
-                        textbutton "已收集":
-                            padding (9, 5)
-                            text_size max(min(int(13 * preferences.text_size_scale), 16), 15)
-                            text_font "fonts/SourceHanSerifSC-Regular.otf"
-                            text_color ("#17110a" if journal_status_filter == 1 else jtext_sub)
-                            background (Solid(jgold) if journal_status_filter == 1 else Solid("#241d15"))
-                            hover_background Solid("#3a2f18")
-                            action SetVariable("journal_status_filter", 1)
-                    null height 10
-                
                 # 内容区（滚动）
                 viewport:
                     xsize 480
@@ -2786,7 +2750,7 @@ screen journal_page_content(page_data, side):
                                     #     journal_clue_spread_layer 跨页档案接管（本分支只渲染列表）
                                     $ _cat = item.get("cat", "")
                                     $ _rows = clue_rows_by_cat(_cat) if _cat else []
-                                    $ _filtered_rows = _journal_filter_clue_rows(_rows, page_data, journal_day_filter, journal_status_filter)
+                                    $ _filtered_rows = _journal_filter_clue_rows(_rows, page_data, journal_day_filter)
                                     ## ---- 列表视图 ----
                                     vbox:
                                         spacing 12

@@ -1508,7 +1508,7 @@ screen navigation(in_menu=False, standalone=False):
                 #   **保留**上次浏览页与线索详情视图，符合"重开继续看"直觉。
                 # ⛔ 2026-10-21 修 Bug #6：去掉 journal_sel_clue / journal_sel_node
                 #   归零——它们本就被 L115「合上手账时清选中态」纪律在会话内清掉，
-                #   主菜单入口时值已为 None，归零属多余；仅 day/status_filter
+                #   主菜单入口时值已为 None，归零属多余；仅 day_filter
                 #   无合上清理机制、会跨会话残留，才需主菜单入口归零。
                 # ⛔ 2026-10-21 修 Bug #8：补归零 journal_dir——剧本 ESC（Return()
                 #   路径）不走 _journal_force_close，journal_dir 残留 -1 会让主菜单
@@ -1520,7 +1520,6 @@ screen navigation(in_menu=False, standalone=False):
                     SetVariable("journal_closed", True),
                     SetVariable("journal_current", 0),
                     SetVariable("journal_day_filter", -1),
-                    SetVariable("journal_status_filter", -1),
                     SetVariable("journal_dir", 1),
                     Function(renpy.show_screen, "notebook_3d_screen", _standalone=True, _tag="journal_ovl"),
                 ]

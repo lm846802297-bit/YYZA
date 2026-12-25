@@ -519,7 +519,6 @@ testsuite yyza_smoke:
         $ _jdb_dir_before = store.journal_dir
         $ _jdb_deadline_before = store.journal_flip_deadline
         $ _jdb_day_filter_before = store.journal_day_filter
-        $ _jdb_status_filter_before = store.journal_status_filter
         $ store.clue_meta["H01"] = {"title": CLUES_H["H01"]["title"], "text": CLUES_H["H01"]["text"], "category": "H"}
         if eval "H01" not in store.collected:
             $ store.collected.append("H01")
@@ -529,7 +528,6 @@ testsuite yyza_smoke:
         $ _jdb_idx = next(i for i, p in enumerate(_jdb_pages) if any(it.get("type") == "clues" and it.get("cat") == "H" for it in p.get("content", [])))
         $ store.journal_current = _jdb_idx
         $ store.journal_day_filter = -1
-        $ store.journal_status_filter = -1
         $ store.journal_sel_clue = "H01"
         $ store.journal_closed = False
         $ store.journal_flipping = False
@@ -560,7 +558,6 @@ testsuite yyza_smoke:
         $ store.journal_dir = _jdb_dir_before
         $ store.journal_flip_deadline = _jdb_deadline_before
         $ store.journal_day_filter = _jdb_day_filter_before
-        $ store.journal_status_filter = _jdb_status_filter_before
 
 
     testcase archive_library_hides_search_count:
@@ -574,6 +571,20 @@ testsuite yyza_smoke:
         assert eval archive_search_history[-1]["query"] == "QA258"
         assert eval archive_get_search_count() == len(_alc_hist_before) + 1
         $ store.archive_search_history[:] = _alc_hist_before
+
+    testcase journal_clue_list_has_no_dead_status_filter:
+        description "QA259：手帐线索页撤掉无条目可筛的「未收集/已收集」状态筛选条"
+        $ _jql_file = renpy.open_file("systems/notebook_3d.rpy")
+        $ _jql_src = _jql_file.read()
+        $ _jql_src = _jql_src.decode("utf-8") if isinstance(_jql_src, bytes) else _jql_src
+        assert eval "journal_status_filter" not in _jql_src
+        assert eval "未收集" not in _jql_src
+        $ _jql_screen_file = renpy.open_file("screens.rpy")
+        $ _jql_screen_src = _jql_screen_file.read()
+        $ _jql_screen_src = _jql_screen_src.decode("utf-8") if isinstance(_jql_screen_src, bytes) else _jql_screen_src
+        assert eval "journal_status_filter" not in _jql_screen_src
+        $ _jql_rows = _journal_filter_clue_rows([{"cid": "H01", "hidden": False}, {"cid": "HX", "hidden": True}], {"filter_days": True}, -1)
+        assert eval len(_jql_rows) == 2
 
 
 testsuite yyza_evidence_present:

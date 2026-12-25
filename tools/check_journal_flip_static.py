@@ -10,7 +10,7 @@ check_journal_flip_static.py —— 手账翻页 Bug#5/#6/#7 静态语义回归�
       漏了负数下界——pages[-1] 不崩而是静默取末项（endpaper），负数残留时
       页脚显示「封底」但画面实际渲染 pages[0]，两面对不上。
     · Bug#6：screens.rpy 主菜单入口 L1183 的归零范围——只应归零
-      journal_current + day_filter + status_filter（页码与筛选跨会话残留）；
+      journal_current + day_filter（页码与筛选跨会话残留；status_filter 已随 QA259 撤除）；
       不应归零 sel_clue/sel_node（这俩自带合上时清 None 的既有纪律，
       见 L115）。误归零会让"重开继续看详情"直觉失效。
     · Bug#7：_journal_force_close 必须同步归零 journal_dir（默认右翻 1），
@@ -168,7 +168,7 @@ def main():
     # 判据 3：screens.rpy 主菜单入口归零范围（Bug#6 回退）
     #   · 应含：SetVariable("journal_current", 0)
     #          SetVariable("journal_day_filter", -1)
-    #          SetVariable("journal_status_filter", -1)
+    #   · QA259：status_filter 状态筛选条已撤 → 不应再出现 SetVariable("journal_status_filter", -1)
     #   · 应**不**含：SetVariable("journal_sel_clue", None)
     #          SetVariable("journal_sel_node", None)
     # ============================================================
@@ -177,7 +177,7 @@ def main():
     for needle, should, label in [
         ('SetVariable("journal_current", 0)',   True,  "应归零页码"),
         ('SetVariable("journal_day_filter", -1)', True, "应归零按日筛选"),
-        ('SetVariable("journal_status_filter", -1)', True, "应归零状态筛选"),
+        ('SetVariable("journal_status_filter", -1)', False, "状态筛选条已撤（QA259）不应再归零"),
         ('SetVariable("journal_dir", 1)', True, "应归零叶片方向（Bug#8）"),
         ('SetVariable("journal_sel_clue", None)', False, "不应归零 sel_clue（自带合上清 None 纪律）"),
         ('SetVariable("journal_sel_node", None)', False, "不应归零 sel_node（自带合上清 None 纪律）"),

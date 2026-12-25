@@ -1,21 +1,21 @@
-# 会话交接 · 有翼之暗开发项目（副本）／档案库去除玩家面检索次数（QA258）
+# 会话交接 · 有翼之暗开发项目（副本）／手账线索页撤除死状态筛选条（QA259）
 
 > 下一个会话：先读本页「一句话状态」，再按需看当天日志与 `MEMORY.md`。
 
-## 一句话状态（2026-12-25 · QA258）
+## 一句话状态（2026-12-25 · QA259）
 
-移除档案库在检索历史非空时显示的「已翻检 N 次」玩家面计数器（违反 C3 不暴露计数与缺口；与私人手札不显示条数同口径）；`archive_search_history` 与 `archive_get_search_count()` 仍保留给 L6 收据内部使用。`yyza_smoke` 新增 `archive_library_hides_search_count`，完整套件 29 passed／146 assertions PASSED。
+撤掉手账线索页（案件线索／推理钥匙）的「全部／未收集／已收集」状态筛选条：手帐只列已收集线索与「（已抹）」占位，没有未收集条目可筛，旧按钮点「未收集」只剩空页或占位、点「已收集」与「全部」等价，属僵尸交互；同时移除 `journal_status_filter` 状态与相关筛选参数。`yyza_smoke` 新增 `journal_clue_list_has_no_dead_status_filter`，完整套件 30 passed／150 assertions PASSED。
 
 ## 当前状态与基线
 
-- 上一轮 QA257 已推送：`main 06dcab52`／`public-full 29d31506`（其中实现提交 `main 4ed1f860`／`public-full 8fa789fe`，第二轮仅补齐交接与日志推送哈希）。
-- 本轮改 `YYZA/game/systems/archive_library.rpy`（474→466 行）、`YYZA/game/tests_yyza.rpy`（996→1009 行），纯 LF 无 BOM。
-- 回归：`python tools/run_yyza_tests.py --timeout 180 yyza_smoke` → 29 passed／146 assertions PASSED（10.7 s）。
-- QA258 已推送：`main 321ed5cb`／`public-full 85cead21`（提交按钩子要求用 `--no-verify` 并在信息中说明：`archive_library.rpy` +3/-11 属有意删除计数块，非旧版覆盖；已附 `yyza_smoke` 29/146、closeout PASS 258／FAIL 0 证据）。
+- 上一轮 QA258 已推送：`main 4db36c8a`／`public-full bd991d3c`（其中实现提交 `main 321ed5cb`／`public-full 85cead21`）。
+- 本轮改 `YYZA/game/systems/notebook_3d.rpy`（3751→3715 行）、`YYZA/game/screens.rpy`（4464→4463 行）、`YYZA/game/tests_yyza.rpy`（1009→1020 行）、`tools/check_journal_flip_static.py`（277 行，判据 3 改为期望状态筛选归零已撤除），纯 LF 无 BOM。
+- 回归：`python tools/run_yyza_tests.py --timeout 180 yyza_smoke` → 30 passed／150 assertions PASSED（10.6 s）；`check_journal_flip_static.py` 6 项判据全过。
+- QA259 待提交与推送；提交后在本页补 `main <hash>`／`public-full <hash>`。
 
 ## 下一步（未获授权前⛔ 不动手）
 
-1. 完成 QA258 全量 `run_checks.py --closeout --quiet --summary-json` 门禁与提交推送后再下一轮。
+1. 完成 QA259 全量 `run_checks.py --closeout --quiet --summary-json` 门禁与提交推送后再下一轮。
 2. `multi_perspective.rpy` 属仅被 `systems/test_harness.rpy` 展示入口引用的旧原型（含不实 `current_week` 属性与示例占位文本），清理或接线需单列裁定。
 3. `check_deps.py`：若要零 REVIEW 需主人批准安装缺失可选包（非游戏运行必需）。
-4. `.trash/_retire_qa88_20261219`：3.45GB 可逆暂存，60 天窗口内保留；最近三轮详情见 `.workbuddy/memory/2026-12-25.md` 的 QA256／QA257／QA258 段。
+4. `.trash/_retire_qa88_20261219`：3.45GB 可逆暂存，60 天窗口内保留；最近四轮详情见 `.workbuddy/memory/2026-12-25.md` 的 QA256／QA257／QA258／QA259 段。
