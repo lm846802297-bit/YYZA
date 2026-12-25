@@ -8,7 +8,7 @@
 
 ## 当前状态与基线
 
-- 上一轮 QA256 已推送：`main 2cc705e9`／`public-full cd7df69e`。
+- 本轮 QA257 已推送：`main 4ed1f860`／`public-full 8fa789fe`（上一轮 QA256：`main 2cc705e9`／`public-full cd7df69e`）。
 - 本轮改 `YYZA/game/systems/notebook_3d.rpy`（3732→3751 行）、`YYZA/game/tests_yyza.rpy`（943→996 行），纯 LF 无 BOM。
 - 回归：`python tools/run_yyza_tests.py --timeout 150 yyza_smoke` → 28 passed／143 assertions PASSED（10.6 s）；`python tools/run_yyza_tests.py --inject tests/renpy_n4_journal_roundtrip_regression.rpy --timeout 120 dot_n4_journal_roundtrip_suite` → 2 passed／8 assertions PASSED（3.6 s）。
 - 门禁：`run_checks.py --closeout --quiet --summary-json` → PASS 258／REVIEW 1（`check_deps.py`，既有可选包缺失，不装）／ENV 0／FAIL 0，208.0 s；`archive_baks.py` 待归档 11 项（含并行会话备份），未 `--apply`。
