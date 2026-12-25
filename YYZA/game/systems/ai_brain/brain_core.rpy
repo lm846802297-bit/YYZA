@@ -391,8 +391,10 @@ init -1 python:
         if _coc:
             hits.append((43, _coc, "normal", "before_discipline"))
         # 文件22.3逐单元二维矩阵：玩家问"共犯/搭伙"时注入（未揭示单元不泄露）。
+        # QA272：旧写法把 timeline_marks 的日历日当作单元号传入（day2 永无埋点、
+        # day3 会提前注入尚未揭示的单元3/4）——改走 unit2d_visible_units() 同源口径。
         try:
-            _revealed_units = set((getattr(store, "timeline_marks", {}) or {}).keys())
+            _revealed_units = set(unit2d_visible_units())
         except Exception:
             _revealed_units = set()
         _u2d = unit2d_kg_context(player_text, revealed_units=_revealed_units)

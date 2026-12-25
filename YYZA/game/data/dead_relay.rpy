@@ -23,6 +23,15 @@ init -1 python:
         1: "伊都·有马", 3: "畝傍", 4: "静马",
         5: "双子", 6: "日纱",
     }
+    # 后案死者 → 玩家已知其死亡的案发现线索（任一即可）。
+    # QA272：只按前案日揭示会把后案死者（畝傍/静马/最后一人）提前摆到首日玩家面前；
+    # 必须同时拿到后案案发现线索，才允许显示该行。
+    DEAD_RELAY_LATER_CLUE_GATES = {
+        2: ("H08",),               # 畝傍的白粉
+        3: ("H09", "H41"),         # 静马之死 / 同一处的头与身
+        4: ("H10",),               # 棺中的头（多侍摩开棺）
+        7: ("H13", "H14", "H15"),  # U-7 三死者（麦卡托 / 菅彦 / 雾绘）
+    }
 
     # 22.4 死者接力矩阵（生成器 gen_dead_relay.py 维护，勿手改）
     DEAD_RELAY_EDGES = {
@@ -58,16 +67,38 @@ init -1 python:
             out.append(dict(c, later_case=later, earlier_day=earlier))
         return out
 
-    def dead_relay_player_cells(revealed_days=()):
-        """玩家屏：只返回前案日已被玩家揭示（store.timeline_marks 埋点）的接力格。
+    def dead_relay_later_known(later_case, known_clues=None):
+        """后案死者是否已被玩家知悉（已拿到对应案发现线索之一）。"""
+        try:
+            later = int(later_case)
+        except (TypeError, ValueError):
+            return False
+        gate = DEAD_RELAY_LATER_CLUE_GATES.get(later)
+        if not gate:
+            return False
+        if known_clues is None:
+            try:
+                known = set(getattr(store, "collected", ()) or ())
+            except NameError:
+                return False
+        else:
+            known = set(known_clues or ())
+        return any(cid in known for cid in gate)
 
-        与 dead_relay_kg_context 同一口径；未揭示前案不显示——避免开局全量
-        泄露「U-6（日纱＝椎月）」身份、U-7 三死者名与时间反演结构。
+    def dead_relay_player_cells(revealed_days=(), known_clues=None):
+        """玩家屏：只返回前案日已揭示、且后案死者已揭晓的接力格。
+
+        与 dead_relay_kg_context 同一口径；未揭示前案不显示，后案尚未案发
+        （没拿到该案案发现线索）也不显示——避免开局全量泄露后案死者名、
+        「U-6（日纱＝椎月）」身份、U-7 三死者名与时间反演结构。
+        known_clues 省略时读取 store.collected；测试可显式传入。
         """
         rev = set(int(c) for c in (revealed_days or ()))
         out = []
         for (later, earlier), c in DEAD_RELAY_EDGES.items():
             if int(earlier) not in rev:
+                continue
+            if not dead_relay_later_known(later, known_clues):
                 continue
             out.append(dict(c, later_case=later, earlier_day=earlier))
         return out
@@ -84,14 +115,15 @@ init -1 python:
     def dead_relay_kg_context(player_text, revealed_cases=()):
         """AI 知识查询：玩家问"死者能不能是前案凶手/接力"时注入。
         revealed_cases＝玩家已揭示的案件集合（如 {1, 3}）；
-        只注入 revealed 案件对应的接力格，未揭示的前案不泄露。"""
+        只注入 revealed 案件对应的接力格，且后案死者必须已揭晓（拿到其案发现
+        线索），未揭示的前案与未案发的后案都不泄露。"""
         if not player_text or not any(k in player_text for k in
                                       ("死者", "接力", "后死者", "前案凶手", "生前布置")):
             return ""
         revealed = set(int(c) for c in (revealed_cases or ()))
         rows = []
         for (later, earlier), c in DEAD_RELAY_EDGES.items():
-            if earlier not in revealed:
+            if earlier not in revealed or not dead_relay_later_known(later):
                 continue
             later_name = DEAD_RELAY_LATER_NAMES.get(later, str(later))
             earlier_name = DEAD_RELAY_EARLIER_NAMES.get(earlier, str(earlier))
@@ -100,5 +132,7 @@ init -1 python:
             else:
                 rows.append("%s 能与 %s 接上" % (later_name, earlier_name))
         if not rows:
-            return "【旧手记·接力】你尚未揭示任何前案的真相，无法核对接力关系。"
+            if not revealed:
+                return "【旧手记·接力】你尚未揭示任何前案的真相，无法核对接力关系。"
+            return ""
         return "【旧手记·接力】" + "；".join(rows)

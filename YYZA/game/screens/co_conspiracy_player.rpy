@@ -46,6 +46,11 @@ screen co_conspiracy_player(_as_overlay=False):
     $ _grid_w = _label_w + len(_ids) * (_cell_w + _gap) + 12
     $ _grid_h = len(_ids) * (_cell_h + _gap) + 8
     $ _grid_max_h = min(_grid_h, int(380 + 130 * _ui_s))
+    # QA272：死者接力只展示「前案已揭示＋后案死者已揭晓」的格；全空时整枚页签不出现
+    $ _relay_rows = dead_relay_player_cells(
+        set((getattr(store, "timeline_marks", {}) or {}).keys()),
+        set(getattr(store, "collected", ()) or ()))
+    $ _tab = "relay_tab" if (_tab == "relay_tab" and _relay_rows) else "co_tab"
 
     key "K_ESCAPE" action (Hide("co_conspiracy") if _as_overlay else [Hide("co_conspiracy"), Return(True)])
     key "dismiss" action (Hide("co_conspiracy") if _as_overlay else [Hide("co_conspiracy"), Return(True)])
@@ -79,9 +84,10 @@ screen co_conspiracy_player(_as_overlay=False):
             textbutton "共犯潜力" action [SetScreenVariable("_tab", "co_tab"), SetScreenVariable("_sel", None), SetScreenVariable("_sel_key", None), SetScreenVariable("_feedback", "")]:
                 text_size max(int(14 * _ui_s), 12)
                 text_color ("#e8ddc8" if _tab == "co_tab" else "#6b7280")
-            textbutton "死者接力" action [SetScreenVariable("_tab", "relay_tab"), SetScreenVariable("_sel", None), SetScreenVariable("_sel_key", None), SetScreenVariable("_feedback", "")]:
-                text_size max(int(14 * _ui_s), 12)
-                text_color ("#e8ddc8" if _tab == "relay_tab" else "#6b7280")
+            if _relay_rows:
+                textbutton "死者接力" action [SetScreenVariable("_tab", "relay_tab"), SetScreenVariable("_sel", None), SetScreenVariable("_sel_key", None), SetScreenVariable("_feedback", "")]:
+                    text_size max(int(14 * _ui_s), 12)
+                    text_color ("#e8ddc8" if _tab == "relay_tab" else "#6b7280")
 
         text "有些东西已经对上了。":
             size max(int(13 * _ui_s), 12)
@@ -116,7 +122,6 @@ screen co_conspiracy_player(_as_overlay=False):
 
         # ── 死者接力 tab 内容（§6.9.2.3）────────────────────────
         if _tab == "relay_tab":
-            $ _relay_rows = dead_relay_player_cells(set((getattr(store, "timeline_marks", {}) or {}).keys()))
             text "后面的人，死前能不能对前面的案子动过手" size max(int(13 * _ui_s), 12) color "#9a8f78" xalign 0.5
             for _rc in _relay_rows:
                 $ _later_name = DEAD_RELAY_LATER_NAMES.get(_rc["later_case"], "一人")
@@ -127,10 +132,10 @@ screen co_conspiracy_player(_as_overlay=False):
                     size max(int(13 * _ui_s), 12)
                     color ("#c9b98a" if _rc["status"] == "designer" else "#d8c9a3")
                     xalign 0.5
-            if _relay_rows:
+            if any(_rc["status"] != "designer" for _rc in _relay_rows):
                 text "多侍摩一个月前就死了，只能看着别人布置；其他后面死的人，死前都来得及对前面的案子动手。" size max(int(12 * _ui_s), 11) color "#6b7280" xalign 0.5
             else:
-                text "还看不出死者之间的接力，先从前面的案子里找线索。" size max(int(12 * _ui_s), 11) color "#6b7280" xalign 0.5
+                text "多侍摩一个月前就死了，只能看着别人布置。" size max(int(12 * _ui_s), 11) color "#6b7280" xalign 0.5
             null height 6
         else:
             hbox:

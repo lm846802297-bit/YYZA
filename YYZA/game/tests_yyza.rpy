@@ -1160,6 +1160,57 @@ testsuite yyza_knowledge_context:
         assert eval "U-" not in _dr_names
         assert eval "＝" not in _dr_names
 
+    testcase dead_relay_later_dead_only_after_known:
+        description "QA272：死者接力只显示前案已揭示且后案死者已揭晓的行；首日不泄露畝傍/静马/最后一人"
+        $ _dr_old_marks = getattr(store, "timeline_marks", {})
+        $ _dr_old_collected = list(store.collected)
+        $ store.timeline_marks = {1: {0: True}}
+        $ _dr_day1_none = dead_relay_player_cells({1}, set())
+        $ _dr_day1_early = dead_relay_player_cells({1}, {"H01", "H02"})
+        $ _dr_day1_h08 = dead_relay_player_cells({1}, {"H08"})
+        $ _dr_day3_h08 = dead_relay_player_cells({1, 3}, {"H08"})
+        $ _dr_day3_h09 = dead_relay_player_cells({1, 3}, {"H08", "H09"})
+        $ _dr_day4_h10 = dead_relay_player_cells({1, 3, 4}, {"H08", "H09", "H10"})
+        $ _dr_day7 = dead_relay_player_cells({1, 3, 4, 5, 6}, {"H08", "H09", "H10", "H15"})
+        $ store.collected = []
+        $ _dr_kg_day1 = dead_relay_kg_context("死者接力", {1})
+        $ store.collected = ["H08"]
+        $ _dr_kg_day1_h08 = dead_relay_kg_context("死者接力", {1})
+        $ store.timeline_marks = _dr_old_marks
+        $ store.collected = _dr_old_collected
+        assert eval _dr_day1_none == []
+        assert eval _dr_day1_early == []
+        assert eval [(r["later_case"], r["earlier_day"]) for r in _dr_day1_h08] == [(2, 1)]
+        assert eval [(r["later_case"], r["earlier_day"]) for r in _dr_day3_h08] == [(2, 1)]
+        assert eval sorted((r["later_case"], r["earlier_day"]) for r in _dr_day3_h09) == [(2, 1), (3, 1), (3, 3)]
+        assert eval (4, 4) in [(r["later_case"], r["earlier_day"]) for r in _dr_day4_h10]
+        assert eval all(r["later_case"] != 7 for r in _dr_day4_h10)
+        assert eval any(r["later_case"] == 7 for r in _dr_day7)
+        assert eval _dr_kg_day1 == ""
+        assert eval "畝傍" in _dr_kg_day1_h08 and "静马" not in _dr_kg_day1_h08 and "最后一人" not in _dr_kg_day1_h08
+        $ _qa272_relay_src = renpy.open_file("screens/co_conspiracy_player.rpy").read()
+        $ _qa272_relay_src = _qa272_relay_src.decode("utf-8") if isinstance(_qa272_relay_src, bytes) else _qa272_relay_src
+        assert eval "if _relay_rows:" in _qa272_relay_src
+        assert eval "dead_relay_player_cells(" in _qa272_relay_src
+
+    testcase ai_unit2d_context_uses_revealed_units:
+        description "QA272：AI 共犯矩阵知识门按 revealed_units 注入，不把 timeline_marks 日历日当单元号"
+        $ _au_old_marks = getattr(store, "timeline_marks", {})
+        $ _au_old_revealed = list(getattr(store, "revealed_units", []))
+        $ _au_old_collected = list(store.collected)
+        $ store.timeline_marks = {1: {0: True}, 3: {0: True}}
+        $ store.revealed_units = [1, 2]
+        $ store.collected = []
+        $ _au_ctx = ai_gate_inject("kisarazu", "共犯")
+        $ store.timeline_marks = _au_old_marks
+        $ store.revealed_units = _au_old_revealed
+        $ store.collected = _au_old_collected
+        assert eval "香月×木更津（平等共谋" in _au_ctx
+        assert eval "香月×木更津（主谋与执行" not in _au_ctx
+        $ _qa272_brain_src = renpy.open_file("systems/ai_brain/brain_core.rpy").read()
+        $ _qa272_brain_src = _qa272_brain_src.decode("utf-8") if isinstance(_qa272_brain_src, bytes) else _qa272_brain_src
+        assert eval "_revealed_units = set(unit2d_visible_units())" in _qa272_brain_src
+
 
 testsuite yyza_ending_records:
     after testcase:
@@ -1417,6 +1468,9 @@ label yyza_test_unit_combinations_switch:
     return
 
 label yyza_test_co_conspiracy_relay_tab:
+    # QA272：死者接力页签须前案已揭示＋后案死者已揭晓才出现
+    $ store.timeline_marks = {1: {0: True}}
+    $ store.collected = ["H08"]
     show screen co_conspiracy_player(_as_overlay=True)
     call screen _qa262_test_host
     return
