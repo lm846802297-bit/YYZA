@@ -68,7 +68,7 @@ screen testimony_church(line, allow_objection):
                 background "#5a1818"
                 hover_background "#7a2424"
             else:
-                action Return(("noop",))
+                action NullAction()
                 background "#1c1c1c"
                 hover_background "#1c1c1c"
             padding _tst_pad
