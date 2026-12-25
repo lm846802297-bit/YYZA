@@ -61,6 +61,19 @@ init -1 python:
         except Exception:
             pass
 
+    def unit2d_player_cell(unit, a, b, visible_units):
+        """QA265：玩家矩阵单格渲染判定。
+        未揭示单元整格统一返回 (None, True) 显示「?」，不泄露该格是否存在；
+        已揭示单元返回 (unit2d_cell(...), False)，无数据格返回 (None, False) 显示空位。
+        """
+        try:
+            u = int(unit)
+        except (TypeError, ValueError):
+            return None, True
+        if u not in (visible_units or set()):
+            return None, True
+        return unit2d_cell(u, a, b), False
+
 screen unit_2d_matrices_player(_as_overlay=False):
     tag unit2d
     modal True
@@ -195,23 +208,33 @@ screen unit_2d_matrices_player(_as_overlay=False):
                             text_align 0.5
                             yalign 0.5
                         for _t in _ids:
-                            $ _cell = unit2d_cell(_current_unit, _s, _t) if _current_unit in _revealed else None
-                            $ _known = unit2d_cell(_current_unit, _s, _t) is not None
-                            $ _unlocked = _current_unit in _revealed
+                            $ _cell, _locked_cell = unit2d_player_cell(_current_unit, _s, _t, _revealed)
+                            $ _unlocked = not _locked_cell
                             $ _selected = _sel and _sel.get("a") == min(_s, _t) and _sel.get("b") == max(_s, _t)
                             if _s == _t:
                                 # 对角线
-                                if _cell:
+                                if _unlocked and _cell:
                                     $ _icon = UNIT2D_STATUS_ICONS.get(_cell.get("status", ""), "?")
-                                    $ _color = UNIT2D_TYPE_COLORS.get(_cell.get("type", "独"), "#e8ddc8") if _unlocked else "#5c6470"
+                                    $ _color = UNIT2D_TYPE_COLORS.get(_cell.get("type", "独"), "#e8ddc8")
                                     button:
                                         xysize (_cell_w, _cell_h)
-                                        background Solid("#b8924a" if _selected else ("#2a2620" if _unlocked else "#191c22"))
+                                        background Solid("#b8924a" if _selected else "#2a2620")
                                         hover_background Solid("#3a342a")
-                                        action ([SetScreenVariable("_sel", dict(_cell, a=_s, b=_t)), SetScreenVariable("_feedback", _cell.get("label", "?"))] if _unlocked else SetScreenVariable("_feedback", "这一格还隔着一层雾"))
+                                        action [SetScreenVariable("_sel", dict(_cell, a=_s, b=_t)), SetScreenVariable("_feedback", _cell.get("label", "?"))]
                                         text _icon:
                                             size max(int(12 * _ui_s), 11)
                                             color _color
+                                            xalign 0.5
+                                            yalign 0.5
+                                elif _locked_cell:
+                                    button:
+                                        xysize (_cell_w, _cell_h)
+                                        background Solid("#191c22")
+                                        hover_background Solid("#3a342a")
+                                        action SetScreenVariable("_feedback", "这一格还隔着一层雾")
+                                        text "?":
+                                            size max(int(12 * _ui_s), 11)
+                                            color "#5c6470"
                                             xalign 0.5
                                             yalign 0.5
                                 else:
@@ -220,23 +243,33 @@ screen unit_2d_matrices_player(_as_overlay=False):
                                         background Solid("#1a1d24")
                                         text "❌" size max(int(11 * _ui_s), 10) color "#444a55" xalign 0.5 yalign 0.5
                             else:
-                                # 上三角
-                                if _cell:
+                                # 非对角线（对称格共用同一数据）
+                                if _unlocked and _cell:
                                     $ _icon = UNIT2D_STATUS_ICONS.get(_cell.get("status", ""), "?")
                                     $ _type = _cell.get("type", "?")
-                                    $ _color = UNIT2D_TYPE_COLORS.get(_type, "#e8ddc8") if _unlocked else "#5c6470"
+                                    $ _color = UNIT2D_TYPE_COLORS.get(_type, "#e8ddc8")
                                     button:
                                         xysize (_cell_w, _cell_h)
-                                        background Solid("#b8924a" if _selected else ("#2a2620" if _unlocked else "#191c22"))
+                                        background Solid("#b8924a" if _selected else "#2a2620")
                                         hover_background Solid("#3a342a")
-                                        action ([SetScreenVariable("_sel", dict(_cell, a=min(_s,_t), b=max(_s,_t))), SetScreenVariable("_feedback", _icon + " " + _cell.get("label", "?"))] if _unlocked else SetScreenVariable("_feedback", "这一格还隔着一层雾"))
-                                        text (_type if _unlocked else "?"):
+                                        action [SetScreenVariable("_sel", dict(_cell, a=min(_s,_t), b=max(_s,_t))), SetScreenVariable("_feedback", _icon + " " + _cell.get("label", "?"))]
+                                        text _type:
                                             size max(int(11 * _ui_s), 10)
                                             color _color
                                             xalign 0.5
                                             yalign 0.5
+                                elif _locked_cell:
+                                    button:
+                                        xysize (_cell_w, _cell_h)
+                                        background Solid("#191c22")
+                                        hover_background Solid("#3a342a")
+                                        action SetScreenVariable("_feedback", "这一格还隔着一层雾")
+                                        text "?":
+                                            size max(int(11 * _ui_s), 10)
+                                            color "#5c6470"
+                                            xalign 0.5
+                                            yalign 0.5
                                 else:
-                                    # 下三角或空
                                     frame:
                                         xysize (_cell_w, _cell_h)
                                         background Solid("#1a1d24")
@@ -268,7 +301,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                         size max(int(12 * _ui_s), 11)
                         color "#9a8f78"
                         xfill True
-        else:
+        elif _current_unit in _revealed:
             text "点击格子查看详情":
                 size max(int(12 * _ui_s), 11)
                 color "#5c6470"

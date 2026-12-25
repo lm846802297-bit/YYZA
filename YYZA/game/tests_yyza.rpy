@@ -636,6 +636,38 @@ testsuite yyza_smoke:
         $ renpy.hide_screen("co_conspiracy_player")
         pause 0.2
 
+    testcase unit_2d_locked_view_shows_unknown_cells:
+        description "QA265：未揭示单元统一显示「?」且点击给遮挡反馈，不把未知格画成 —/❌，详情提示仅已揭示单元出现"
+        run Start("yyza_test_unit_2d_locked_view")
+        pause until screen "unit_2d_matrices_player" timeout 8.0
+        pause 0.3
+        assert screen "unit_2d_matrices_player"
+        assert "?" timeout 5.0
+        click "?"
+        pause 0.2
+        assert eval renpy.get_screen_variable("_feedback", screen="unit_2d_matrices_player") == "这一格还隔着一层雾"
+        assert eval renpy.get_screen_variable("_sel", screen="unit_2d_matrices_player") is None
+        assert eval len(renpy.get_screen_variable("_revealed", screen="unit_2d_matrices_player")) == 0
+        $ _qa265_locked = unit2d_player_cell(1, 0, 3, set())
+        assert eval _qa265_locked == (None, True)
+        $ _qa265_visible_known = unit2d_player_cell(1, 0, 3, {1})
+        assert eval _qa265_visible_known[1] is False and _qa265_visible_known[0] is not None
+        $ _qa265_visible_empty = unit2d_player_cell(1, 0, 1, {1})
+        assert eval _qa265_visible_empty == (None, False)
+        $ _qa265_file = renpy.open_file("screens/unit_2d_matrices_player.rpy")
+        $ _qa265_src = _qa265_file.read()
+        $ _qa265_src = _qa265_src.decode("utf-8") if isinstance(_qa265_src, bytes) else _qa265_src
+        assert eval _qa265_src.count('elif _locked_cell:') == 2
+        assert eval _qa265_src.count('SetScreenVariable("_feedback", "这一格还隔着一层雾")') == 2
+        assert eval 'elif _current_unit in _revealed:' in _qa265_src
+        $ renpy.hide_screen("unit_2d_matrices_player")
+        pause 0.2
+        $ store.revealed_units = _u2dl_revealed
+        if eval not _u2dl_had_cur:
+            $ renpy.store.__dict__.pop("_u2d_current_unit", None)
+        else:
+            $ store._u2d_current_unit = _u2dl_cur
+
     testcase archive_library_hides_search_count:
         description "档案库玩家面不再显示检索次数，内部检索历史仍保留供 L6 收据使用"
         $ _alc_hist_before = list(store.archive_search_history)
@@ -1198,6 +1230,16 @@ label yyza_test_unit_combinations_switch:
 
 label yyza_test_co_conspiracy_relay_tab:
     show screen co_conspiracy_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_unit_2d_locked_view:
+    $ _u2dl_revealed = list(store.revealed_units)
+    $ _u2dl_had_cur = "_u2d_current_unit" in renpy.store.__dict__
+    $ _u2dl_cur = getattr(store, "_u2d_current_unit", None)
+    $ store.revealed_units = []
+    $ store._u2d_current_unit = 1
+    show screen unit_2d_matrices_player(_as_overlay=True)
     call screen _qa262_test_host
     return
 
