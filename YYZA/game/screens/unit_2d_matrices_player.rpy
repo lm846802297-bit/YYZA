@@ -129,7 +129,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                     )
                     text_color _unit_text_color
                     hover_background Solid("#3a342a")
-                    action SetScreenVariable("_current_unit", _u)
+                    action [SetScreenVariable("_current_unit", _u), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
 
         # ── 统计 ──────────────────────────────────────────────
         # 🔴 2026-10-11 修（宪法 C3·不暴露计数与缺口）：
@@ -245,7 +245,8 @@ screen unit_2d_matrices_player(_as_overlay=False):
         null height 3
 
         # ── 选中详情 ──────────────────────────────────────────
-        if _sel:
+        # QA260：切到另一组后不得残留上一组的格子详情；未揭示组不显示详情。
+        if _sel and _current_unit in _revealed:
             frame:
                 xalign 0.5
                 xminimum min(520, _grid_w)

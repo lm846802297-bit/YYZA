@@ -587,6 +587,39 @@ testsuite yyza_smoke:
         assert eval len(_jql_rows) == 2
 
 
+    testcase unit_combinations_tab_switch_clears_selection:
+        description "QA260：共犯穷举切页签清空旧组合选中，避免详情越界崩溃"
+        run Start("yyza_test_unit_combinations_switch")
+        pause until screen "unit_combinations_player" timeout 8.0
+        click "香月 × 日纱位"
+        pause 0.3
+        assert eval renpy.get_screen_variable("_sel", screen="unit_combinations_player") == (0, 7)
+        click "三人组"
+        pause 0.3
+        assert screen "unit_combinations_player"
+        assert eval renpy.get_screen_variable("_sel", screen="unit_combinations_player") is None
+        click "夕颜 × 日纱位 × 宫古"
+        pause 0.3
+        assert eval renpy.get_screen_variable("_sel", screen="unit_combinations_player") == (5, 7, 11)
+        click "四人组"
+        pause 0.3
+        assert screen "unit_combinations_player"
+        assert eval renpy.get_screen_variable("_sel", screen="unit_combinations_player") is None
+        click "关闭"
+        pause until eval renpy.get_screen("unit_combinations_player") is None timeout 5.0
+
+    testcase sibling_matrix_switches_clear_stale_selection:
+        description "QA260：可行性矩阵切单元、共犯潜力切页签同样清空旧选中与反馈"
+        $ _qa260_mat_file = renpy.open_file("screens/unit_2d_matrices_player.rpy")
+        $ _qa260_mat = _qa260_mat_file.read()
+        $ _qa260_mat = _qa260_mat.decode("utf-8") if isinstance(_qa260_mat, bytes) else _qa260_mat
+        $ _qa260_co_file = renpy.open_file("screens/co_conspiracy_player.rpy")
+        $ _qa260_co = _qa260_co_file.read()
+        $ _qa260_co = _qa260_co.decode("utf-8") if isinstance(_qa260_co, bytes) else _qa260_co
+        assert eval 'SetScreenVariable("_current_unit", _u), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")' in _qa260_mat
+        assert eval 'if _sel and _current_unit in _revealed:' in _qa260_mat
+        assert eval _qa260_co.count('SetScreenVariable("_sel", None), SetScreenVariable("_sel_key", None), SetScreenVariable("_feedback", "")') == 2
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -1018,3 +1051,8 @@ testsuite yyza_legacy_story_day:
         $ renpy.store.__dict__.pop("_legacy_day_before_test", None)
         $ renpy.store.__dict__.pop("_legacy_chapter_before_test", None)
         $ renpy.store.__dict__.pop("_legacy_ai_day_before_test", None)
+
+
+label yyza_test_unit_combinations_switch:
+    call screen unit_combinations_player
+    return

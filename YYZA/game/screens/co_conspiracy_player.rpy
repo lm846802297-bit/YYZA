@@ -76,10 +76,10 @@ screen co_conspiracy_player(_as_overlay=False):
         hbox:
             xalign 0.5
             spacing 6
-            textbutton "共犯潜力" action SetScreenVariable("_tab", "co_tab"):
+            textbutton "共犯潜力" action [SetScreenVariable("_tab", "co_tab"), SetScreenVariable("_sel", None), SetScreenVariable("_sel_key", None), SetScreenVariable("_feedback", "")]:
                 text_size max(int(14 * _ui_s), 12)
                 text_color ("#e8ddc8" if _tab == "co_tab" else "#6b7280")
-            textbutton "死者接力" action SetScreenVariable("_tab", "relay_tab"):
+            textbutton "死者接力" action [SetScreenVariable("_tab", "relay_tab"), SetScreenVariable("_sel", None), SetScreenVariable("_sel_key", None), SetScreenVariable("_feedback", "")]:
                 text_size max(int(14 * _ui_s), 12)
                 text_color ("#e8ddc8" if _tab == "relay_tab" else "#6b7280")
 

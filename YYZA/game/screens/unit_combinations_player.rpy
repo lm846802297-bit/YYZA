@@ -65,6 +65,7 @@ screen unit_combinations_player(_as_overlay=False):
         text "把所有可能的搭伙组合列出来，看哪些能解释这全部七起命案。" size uc_fs(13, 10, 18) color COMBO_COLORS["sub"] xalign 0.5
 
         # -- 标签页 --
+        # QA260：切页签必须清空上一页的选中组合，否则详情按新页签长度取下标会越界。
         hbox:
             xalign 0.5
             spacing 8
@@ -73,19 +74,19 @@ screen unit_combinations_player(_as_overlay=False):
                 background Solid("#8f6f3b" if _tab == "pair" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "pair" else "#5c6470")
                 hover_background Solid("#3a342a")
-                action SetScreenVariable("_tab", "pair")
+                action [SetScreenVariable("_tab", "pair"), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
             textbutton "三人组":
                 text_size uc_fs(14, 11, 21)
                 background Solid("#8f6f3b" if _tab == "triple" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "triple" else "#5c6470")
                 hover_background Solid("#3a342a")
-                action SetScreenVariable("_tab", "triple")
+                action [SetScreenVariable("_tab", "triple"), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
             textbutton "四人组":
                 text_size uc_fs(14, 11, 21)
                 background Solid("#8f6f3b" if _tab == "quad" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "quad" else "#5c6470")
                 hover_background Solid("#3a342a")
-                action SetScreenVariable("_tab", "quad")
+                action [SetScreenVariable("_tab", "quad"), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
 
         # -- 内容区 --
         viewport:
@@ -180,7 +181,8 @@ screen unit_combinations_player(_as_overlay=False):
                                     color "#5c6470"
 
         # -- 选中详情 --
-        if _sel:
+        # QA260：防御性校验组合长度与当前页签匹配，避免异常旧状态把屏幕撑崩。
+        if _sel and len(_sel) == {"pair": 2, "triple": 3, "quad": 4}.get(_tab, 0):
             frame:
                 xalign 0.5
                 xminimum _uc_detail_w
