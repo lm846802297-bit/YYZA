@@ -620,6 +620,21 @@ testsuite yyza_smoke:
         assert eval 'if _sel and _current_unit in _revealed:' in _qa260_mat
         assert eval _qa260_co.count('SetScreenVariable("_sel", None), SetScreenVariable("_sel_key", None), SetScreenVariable("_feedback", "")') == 2
 
+    testcase reasoning_chain_toggle_clears_stale_result:
+        description "QA261：推理链改选/取消线索后清掉上次判定反馈，避免旧结果残留"
+        $ _qa261_before = (store.rc_viewing, list(store.rc_sel), store.rc_result)
+        $ rc_open("RC_L4_001")
+        $ _qa261_req = list(REASONING_CHAINS["RC_L4_001"]["required_clues"])
+        $ rc_toggle(_qa261_req[0])
+        $ rc_toggle(_qa261_req[1])
+        $ rc_submit()
+        assert eval store.rc_result is not None
+        $ rc_toggle(_qa261_req[0])
+        assert eval store.rc_result is None
+        $ rc_toggle(_qa261_req[0])
+        assert eval store.rc_result is None
+        $ store.rc_viewing, store.rc_sel, store.rc_result = _qa261_before
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")

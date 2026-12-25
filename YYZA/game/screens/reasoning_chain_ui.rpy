@@ -30,6 +30,8 @@ init python:
             if len(sel) < len(_req):
                 sel.append(cid)
         store.rc_sel = sel
+        # QA261：改选/取消线索后清掉上次判定反馈，避免旧提示配着新选择残留。
+        store.rc_result = None
 
     def rc_clear():
         store.rc_sel = []
