@@ -51,7 +51,7 @@
 > | `.workbuddy/memory/MEMORY.md` | 3,102 | 46 | 8 | 1 次 |
 > | `.workbuddy/memory/MEMORY_DETAIL.md` | 1,550,199 | 29,167 | 709 | 60 次 |
 > | `docs/00_看板与总览/开发进度.md` | 2,477,765 | 43,054 | 1,396 | 96 次 |
-> | `.workbuddy/handover/latest.md` | 1,278 | 21 | 3 | 1 次 |
+> | `.workbuddy/handover/latest.md` | 1,318 | 21 | 3 | 1 次 |
 > | `AGENTS.md`（本文件，含本块） | 5,681 | 83 | 7 | 1 次｜注入上限 1,048,576 B |
 >
 > ⚠️ 体量数字**只此一处**：正文⛔ 不得再手抄（`tools/verify_agents_inject.py` 第 ⑧ 段会 FAIL）。

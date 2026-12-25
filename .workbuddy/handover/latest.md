@@ -11,7 +11,7 @@
 - 上一轮 QA258 已推送：`main 4db36c8a`／`public-full bd991d3c`（其中实现提交 `main 321ed5cb`／`public-full 85cead21`）。
 - 本轮改 `YYZA/game/systems/notebook_3d.rpy`（3751→3715 行）、`YYZA/game/screens.rpy`（4464→4463 行）、`YYZA/game/tests_yyza.rpy`（1009→1020 行）、`tools/check_journal_flip_static.py`（277 行，判据 3 改为期望状态筛选归零已撤除），纯 LF 无 BOM。
 - 回归：`python tools/run_yyza_tests.py --timeout 180 yyza_smoke` → 30 passed／150 assertions PASSED（10.6 s）；`check_journal_flip_static.py` 6 项判据全过。
-- QA259 待提交与推送；提交后在本页补 `main <hash>`／`public-full <hash>`。
+- QA259 已推送：`main 37844785`／`public-full b4441ed2`（其中实现提交 `main 37844785`／`public-full b4441ed2`）。
 
 ## 下一步（未获授权前⛔ 不动手）
 
