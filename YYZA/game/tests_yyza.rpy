@@ -701,7 +701,7 @@ testsuite yyza_smoke:
         $ store.layer = _qa266_layer
 
     testcase attribution_locked_cells_mask_feedback_and_clear_selection:
-        description "QA267：嫁祸关系图未解锁格统一显示「?」，点击不泄露关系存在性并清空旧选中"
+        description "QA267：嫁祸关系图未揭示格统一显示「?」，点击不泄露关系存在性并清空旧选中"
         run Start("yyza_test_attribution_locked_view")
         pause until screen "attribution_matrix_player" timeout 8.0
         pause 0.3
