@@ -58,6 +58,8 @@ label open_journal_3d:
     #   开发注释并拦住流程（真机截图取证）。全部改 # 注释。
     # 🔴 2026-09-20 对齐 HTML 原型：自由模式打开 → 封面闭合态（点击翻开）
     $ store.journal_closed = True
+    # QA263：自由打开从封面开始，不继承上一次残留的线索详情选中态
+    $ store.journal_sel_clue = None
     call screen notebook_3d_screen
     return
 
@@ -82,11 +84,15 @@ label journal_forced(page=0, hint="", page_title=None):
     $ store.journal_current = _journal_page_index(page_title, page)
     $ store.journal_forced_hint = hint
     # 🔴 2026-09-20 剧情直达跳过封面闭合态（推理节奏不打断，直接展开到指定页）
+    # QA263：强制开页只展示目标页，清掉上次残留的线索详情选中态
+    $ store.journal_sel_clue = None
     $ store.journal_closed = False
     call screen notebook_3d_screen
     # 合上动作：关闭手账时书页再响一声（翻页仪式收束）
     play sound "audio/sfx/sfx_book_flip.ogg"
     $ store.journal_forced_hint = ""
+    # QA263：call 模式退出后清掉详情选中态，避免下一次进手账弹回旧档案
+    $ store.journal_sel_clue = None
     return
 
 
@@ -864,6 +870,8 @@ init python:
             renpy.play("audio/sfx/sfx_book_flip.ogg")
             store.journal_closed = False
             store.journal_dir = 1
+            # QA263：从闭合态翻开时清掉残留详情，避免旧档案跨次弹出
+            _journal_clear_reading_state()
             # 2026-12-10：成就——第一次翻开手账
             try:
                 unlock_achievement("journal_open")
@@ -889,6 +897,11 @@ init python:
             store.journal_day_filter if page.get("filter_days") and detail is None else None,
         )
 
+    def _journal_clear_reading_state():
+        """QA263：合上手账时清掉线索详情选中态与强制提示，避免下次打开弹回旧详情。"""
+        store.journal_sel_clue = None
+        store.journal_forced_hint = ""
+
     def _journal_force_close():
         """standalone 模式的「立即合上手帐」（2026-09-18 新增）。
 
@@ -911,6 +924,10 @@ init python:
            万一它自己抛异常，就落回下面这段原逻辑——⛔ 绝不因为动画把玩家卡在手帐里。
            总闸：`systems/notebook.rpy` 的 `NB_FOLD_ENABLED = False` ⇒ 完全等价旧行为。
         """
+        try:
+            _journal_clear_reading_state()
+        except Exception:
+            pass
         try:
             return nb_journal_close()
         except Exception:
@@ -1353,7 +1370,8 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
         if _journal_spread_open_now:
             key "K_ESCAPE" action SetVariable("journal_sel_clue", None)
         else:
-            key "K_ESCAPE" action Return()
+            # QA263：call 模式退出前清详情选中态，防下次打开残留旧档案
+            key "K_ESCAPE" action [SetVariable("journal_sel_clue", None), SetVariable("journal_forced_hint", ""), Return()]
     key "K_LEFT" action Function(_journal_start_flip, -1)
     key "K_RIGHT" action Function(_journal_start_flip, 1)
     # 🔴 2026-10-03 优化：键盘导航快捷键（提升无障碍与操作效率）
@@ -2017,7 +2035,8 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
                 text_hover_color "#ffffff"
                 background Solid(jgold)
                 hover_background Solid("#d4b86a")
-                action (Function(_journal_force_close) if _standalone else Return())
+                # QA263：call 模式合上手账前清详情选中态，防下次打开残留旧档案
+                action ([Function(_journal_force_close)] if _standalone else [SetVariable("journal_sel_clue", None), SetVariable("journal_forced_hint", ""), Return()])
 
         # 🔴 2026-09-20 封面闭合态（对齐 HTML 原型「封面合上→点击翻开」）：
         #   整本书呈合上状态——封面朝上、四角花纹、书名大字、引言、署名、

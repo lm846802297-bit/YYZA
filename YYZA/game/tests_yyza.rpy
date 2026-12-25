@@ -560,6 +560,64 @@ testsuite yyza_smoke:
         $ store.journal_day_filter = _jdb_day_filter_before
 
 
+    testcase journal_close_resets_detail_spread_state:
+        description "QA263：合上手账（standalone 关闭 / 翻开封面）清掉线索详情选中态，call 模式退出动作同口径"
+        $ _jrc_collected_before = list(store.collected)
+        $ _jrc_clue_order_before = list(store.clue_order)
+        $ _jrc_h01_before = store.clue_meta.get("H01")
+        $ _jrc_current_before = store.journal_current
+        $ _jrc_sel_before = store.journal_sel_clue
+        $ _jrc_hint_before = store.journal_forced_hint
+        $ _jrc_closed_before = store.journal_closed
+        $ _jrc_flip_before = store.journal_flipping
+        $ _jrc_dir_before = store.journal_dir
+        $ _jrc_deadline_before = store.journal_flip_deadline
+        $ _jrc_day_filter_before = store.journal_day_filter
+        $ _jrc_ach_before = list(getattr(persistent, "unlocked_achievements", []))
+        $ store.clue_meta["H01"] = {"title": CLUES_H["H01"]["title"], "text": CLUES_H["H01"]["text"], "category": "H"}
+        if eval "H01" not in store.collected:
+            $ store.collected.append("H01")
+        if eval "H01" not in store.clue_order:
+            $ store.clue_order.append("H01")
+        $ _jrc_pages = get_journal_pages()
+        $ _jrc_idx = next(i for i, p in enumerate(_jrc_pages) if any(it.get("type") == "clues" and it.get("cat") == "H" for it in p.get("content", [])))
+        $ store.journal_current = _jrc_idx
+        $ store.journal_day_filter = -1
+        $ store.journal_closed = False
+        $ store.journal_sel_clue = "H01"
+        $ store.journal_forced_hint = "QA263"
+        assert eval _journal_spread_open() is True
+        $ _jrc_close_ret = _journal_force_close()
+        assert eval _jrc_close_ret is None
+        assert eval store.journal_sel_clue is None
+        assert eval store.journal_forced_hint == ""
+        assert eval _journal_spread_open() is False
+        $ store.journal_sel_clue = "H01"
+        $ store.journal_closed = True
+        $ _journal_open()
+        assert eval store.journal_closed is False
+        assert eval store.journal_sel_clue is None
+        assert eval _journal_spread_open() is False
+        $ _jrc_file = renpy.open_file("systems/notebook_3d.rpy")
+        $ _jrc_src = _jrc_file.read()
+        $ _jrc_src = _jrc_src.decode("utf-8") if isinstance(_jrc_src, bytes) else _jrc_src
+        assert eval _jrc_src.count('SetVariable("journal_sel_clue", None), SetVariable("journal_forced_hint", ""), Return()') >= 2
+        $ store.collected[:] = _jrc_collected_before
+        $ store.clue_order[:] = _jrc_clue_order_before
+        if eval _jrc_h01_before is None:
+            $ store.clue_meta.pop("H01", None)
+        else:
+            $ store.clue_meta["H01"] = _jrc_h01_before
+        $ store.journal_current = _jrc_current_before
+        $ store.journal_sel_clue = _jrc_sel_before
+        $ store.journal_forced_hint = _jrc_hint_before
+        $ store.journal_closed = _jrc_closed_before
+        $ store.journal_flipping = _jrc_flip_before
+        $ store.journal_dir = _jrc_dir_before
+        $ store.journal_flip_deadline = _jrc_deadline_before
+        $ store.journal_day_filter = _jrc_day_filter_before
+        $ persistent.unlocked_achievements[:] = _jrc_ach_before
+
     testcase archive_library_hides_search_count:
         description "档案库玩家面不再显示检索次数，内部检索历史仍保留供 L6 收据使用"
         $ _alc_hist_before = list(store.archive_search_history)
