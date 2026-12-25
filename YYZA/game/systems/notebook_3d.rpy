@@ -977,6 +977,8 @@ init python:
         """
         if getattr(store, "journal_closed", False):
             return
+        if _journal_spread_open():
+            return
         _journal_flip_selfheal()
         if store.journal_flipping:
             return
@@ -1005,6 +1007,8 @@ init python:
         """
         if getattr(store, "journal_closed", False):
             return
+        if _journal_spread_open():
+            return
         _journal_flip_selfheal()
         if store.journal_flipping:
             return
@@ -1032,6 +1036,8 @@ init python:
     def _journal_jump_to_note_clue(title, cid):
         """Select the note's clue only when its page navigation succeeds."""
         if getattr(store, "journal_closed", False):
+            return
+        if _journal_spread_open():
             return
         _journal_flip_selfheal()
         if store.journal_flipping:
@@ -1232,6 +1238,10 @@ init python:
 
         return None
 
+    def _journal_spread_open():
+        """跨页线索详情当前是否正在覆盖书页。"""
+        return _journal_clue_spread_context(getattr(store, "journal_sel_clue", None)) is not None
+
     def _journal_eat_spread_click():
         """吞掉跨页档案空白处点击，避免穿透到下层翻页热区。"""
         return None
@@ -1337,12 +1347,19 @@ screen notebook_3d_screen(_standalone=False, _open_on_clue=False):
     # 🔴 2026-10-03：原写 `HideScreen`——Ren'Py 无此名（只有 class Hide／renpy.hide_screen）。
     # ⛔ standalone 由入口以 _tag="journal_ovl" 显示（避免与主菜单 tag=menu 互斥
     #    顶掉宿主屏），故 Hide 也必须按该 tag。
+    $ _journal_spread_open_now = _journal_spread_open()
     if _standalone:
         # 🔴 2026-09-18：同「合上手帐」按钮——Hide 在本屏无效，改用
         #   hide_screen(immediately=True)（详见 _journal_force_close 注释）。
-        key "K_ESCAPE" action Function(_journal_force_close)
+        if _journal_spread_open_now:
+            key "K_ESCAPE" action SetVariable("journal_sel_clue", None)
+        else:
+            key "K_ESCAPE" action Function(_journal_force_close)
     else:
-        key "K_ESCAPE" action Return()
+        if _journal_spread_open_now:
+            key "K_ESCAPE" action SetVariable("journal_sel_clue", None)
+        else:
+            key "K_ESCAPE" action Return()
     key "K_LEFT" action Function(_journal_start_flip, -1)
     key "K_RIGHT" action Function(_journal_start_flip, 1)
     # 🔴 2026-10-03 优化：键盘导航快捷键（提升无障碍与操作效率）

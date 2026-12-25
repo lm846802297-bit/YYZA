@@ -507,6 +507,61 @@ testsuite yyza_smoke:
         $ store.archive_has_searched = _abs_searched_before
         $ store.archive_search_results = _abs_results_before
 
+    testcase journal_detail_spread_blocks_background_page_turn:
+        description "跨页线索详情打开时，翻页/直达入口不改底页，ESC 先返回列表态"
+        $ _jdb_collected_before = list(store.collected)
+        $ _jdb_clue_order_before = list(store.clue_order)
+        $ _jdb_h01_before = store.clue_meta.get("H01")
+        $ _jdb_current_before = store.journal_current
+        $ _jdb_sel_before = store.journal_sel_clue
+        $ _jdb_closed_before = store.journal_closed
+        $ _jdb_flip_before = store.journal_flipping
+        $ _jdb_dir_before = store.journal_dir
+        $ _jdb_deadline_before = store.journal_flip_deadline
+        $ _jdb_day_filter_before = store.journal_day_filter
+        $ _jdb_status_filter_before = store.journal_status_filter
+        $ store.clue_meta["H01"] = {"title": CLUES_H["H01"]["title"], "text": CLUES_H["H01"]["text"], "category": "H"}
+        if eval "H01" not in store.collected:
+            $ store.collected.append("H01")
+        if eval "H01" not in store.clue_order:
+            $ store.clue_order.append("H01")
+        $ _jdb_pages = get_journal_pages()
+        $ _jdb_idx = next(i for i, p in enumerate(_jdb_pages) if any(it.get("type") == "clues" and it.get("cat") == "H" for it in p.get("content", [])))
+        $ store.journal_current = _jdb_idx
+        $ store.journal_day_filter = -1
+        $ store.journal_status_filter = -1
+        $ store.journal_sel_clue = "H01"
+        $ store.journal_closed = False
+        $ store.journal_flipping = False
+        $ store.journal_flip_deadline = 0.0
+        assert eval _journal_spread_open() is True
+        $ _jdb_before = store.journal_current
+        $ _journal_start_flip(1)
+        assert eval store.journal_current == _jdb_before
+        assert eval store.journal_flipping is False
+        $ _journal_jump_to(0)
+        assert eval store.journal_current == _jdb_before
+        $ _journal_jump_to_title("封面")
+        assert eval store.journal_current == _jdb_before
+        $ _journal_jump_to_note_clue("案件线索", "H01")
+        assert eval store.journal_current == _jdb_before
+        $ store.journal_sel_clue = None
+        assert eval _journal_spread_open() is False
+        $ store.collected[:] = _jdb_collected_before
+        $ store.clue_order[:] = _jdb_clue_order_before
+        if eval _jdb_h01_before is None:
+            $ store.clue_meta.pop("H01", None)
+        else:
+            $ store.clue_meta["H01"] = _jdb_h01_before
+        $ store.journal_current = _jdb_current_before
+        $ store.journal_sel_clue = _jdb_sel_before
+        $ store.journal_closed = _jdb_closed_before
+        $ store.journal_flipping = _jdb_flip_before
+        $ store.journal_dir = _jdb_dir_before
+        $ store.journal_flip_deadline = _jdb_deadline_before
+        $ store.journal_day_filter = _jdb_day_filter_before
+        $ store.journal_status_filter = _jdb_status_filter_before
+
 
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
