@@ -736,6 +736,19 @@ testsuite yyza_smoke:
         pause 0.2
         $ persistent.attribution_dlc_edges = _qa267_edges_before
 
+    testcase unused_screen_defaults_removed:
+        description "QA268：清理 CG 鉴赏与共犯穷举中未被消费的屏幕默认变量"
+        $ _qa268_gal_file = renpy.open_file("systems/gallery.rpy")
+        $ _qa268_gal = _qa268_gal_file.read()
+        $ _qa268_gal = _qa268_gal.decode("utf-8") if isinstance(_qa268_gal, bytes) else _qa268_gal
+        assert eval "sel_idx" not in _qa268_gal
+        assert eval "default sel = initial_sel" in _qa268_gal
+        $ _qa268_uc_file = renpy.open_file("screens/unit_combinations_player.rpy")
+        $ _qa268_uc = _qa268_uc_file.read()
+        $ _qa268_uc = _qa268_uc.decode("utf-8") if isinstance(_qa268_uc, bytes) else _qa268_uc
+        assert eval "_feedback" not in _qa268_uc
+        assert eval _qa268_uc.count('SetScreenVariable("_sel", None)') == 3
+
     testcase archive_library_hides_search_count:
         description "档案库玩家面不再显示检索次数，内部检索历史仍保留供 L6 收据使用"
         $ _alc_hist_before = list(store.archive_search_history)

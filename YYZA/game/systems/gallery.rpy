@@ -884,7 +884,6 @@ screen cg_gallery(initial_chapter="全部", initial_role="全部", initial_sel=N
 
     default chapter = initial_chapter   # 2026-09-15 G-06：直达参数（默认"全部"向后兼容）
     default sel = initial_sel   # 2026-10-15：补直达参数（默认 None 向后兼容）
-    default sel_idx = 0
     default role_filter = initial_role   # 角色特写分类的角色筛选（"全部"/role code）
 
     $ _xs = getattr(preferences, "text_size_scale", 1.0)

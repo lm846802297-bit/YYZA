@@ -48,7 +48,6 @@ screen unit_combinations_player(_as_overlay=False):
 
     default _tab = getattr(store, "_uc_tab", "pair")  # pair / triple / quad
     default _sel = getattr(store, "_uc_sel", None)
-    default _feedback = ""
 
     key "K_ESCAPE" action (Hide("combo") if _as_overlay else [Hide("combo"), Return(True)])
     key "dismiss" action (Hide("combo") if _as_overlay else [Hide("combo"), Return(True)])
@@ -74,19 +73,19 @@ screen unit_combinations_player(_as_overlay=False):
                 background Solid("#8f6f3b" if _tab == "pair" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "pair" else "#5c6470")
                 hover_background Solid("#3a342a")
-                action [SetScreenVariable("_tab", "pair"), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
+                action [SetScreenVariable("_tab", "pair"), SetScreenVariable("_sel", None)]
             textbutton "三人组":
                 text_size uc_fs(14, 11, 21)
                 background Solid("#8f6f3b" if _tab == "triple" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "triple" else "#5c6470")
                 hover_background Solid("#3a342a")
-                action [SetScreenVariable("_tab", "triple"), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
+                action [SetScreenVariable("_tab", "triple"), SetScreenVariable("_sel", None)]
             textbutton "四人组":
                 text_size uc_fs(14, 11, 21)
                 background Solid("#8f6f3b" if _tab == "quad" else "#191c22")
                 text_color ("#e8ddc8" if _tab == "quad" else "#5c6470")
                 hover_background Solid("#3a342a")
-                action [SetScreenVariable("_tab", "quad"), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
+                action [SetScreenVariable("_tab", "quad"), SetScreenVariable("_sel", None)]
 
         # -- 内容区 --
         viewport:
