@@ -11,7 +11,7 @@
 - 上一轮 QA257 已推送：`main 06dcab52`／`public-full 29d31506`（其中实现提交 `main 4ed1f860`／`public-full 8fa789fe`，第二轮仅补齐交接与日志推送哈希）。
 - 本轮改 `YYZA/game/systems/archive_library.rpy`（474→466 行）、`YYZA/game/tests_yyza.rpy`（996→1009 行），纯 LF 无 BOM。
 - 回归：`python tools/run_yyza_tests.py --timeout 180 yyza_smoke` → 29 passed／146 assertions PASSED（10.7 s）。
-- QA258 提交与推送：待提交并推送（本文件随提交更新）。
+- QA258 已推送：`main 321ed5cb`／`public-full 85cead21`（提交按钩子要求用 `--no-verify` 并在信息中说明：`archive_library.rpy` +3/-11 属有意删除计数块，非旧版覆盖；已附 `yyza_smoke` 29/146、closeout PASS 258／FAIL 0 证据）。
 
 ## 下一步（未获授权前⛔ 不动手）
 
