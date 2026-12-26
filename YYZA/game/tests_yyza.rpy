@@ -1261,6 +1261,32 @@ testsuite yyza_smoke:
         assert eval len(_qa278_hits) == 0
 
 
+    testcase reasoning_chain_submit_requires_two_clues:
+        description "QA279：推理链未选满两条线索时「开始推理」与空选「清空」禁用，不产生失败回执"
+        $ _qa279_src_file = renpy.open_file("screens/reasoning_chain_ui.rpy")
+        $ _qa279_src = _qa279_src_file.read()
+        $ _qa279_src = _qa279_src.decode("utf-8") if isinstance(_qa279_src, bytes) else _qa279_src
+        assert eval "sensitive _submit_ok" in _qa279_src
+        assert eval "sensitive bool(_sel)" in _qa279_src
+        $ _qa279_before = (store.rc_viewing, list(store.rc_sel), store.rc_result)
+        run Start("yyza_test_reasoning_chain_view")
+        pause until screen "reasoning_chain_panel" timeout 8.0
+        pause 0.3
+        assert eval renpy.get_screen("reasoning_chain_panel").scope.get("_submit_ok") is False
+        $ _qa279_req = list(REASONING_CHAINS["RC_L4_001"]["required_clues"])
+        $ store.rc_sel = [_qa279_req[0]]
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("reasoning_chain_panel").scope.get("_submit_ok") is False
+        $ store.rc_sel = list(_qa279_req[:2])
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("reasoning_chain_panel").scope.get("_submit_ok") is True
+        $ renpy.hide_screen("reasoning_chain_panel")
+        pause 0.2
+        $ store.rc_viewing, store.rc_sel, store.rc_result = _qa279_before
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -1891,6 +1917,13 @@ label yyza_test_attribution_cast_view:
     show screen attribution_matrix_player(_as_overlay=True)
     call screen _qa262_test_host
     return
+
+label yyza_test_reasoning_chain_view:
+    $ rc_open("RC_L4_001")
+    $ renpy.show_screen("reasoning_chain_panel")
+    call screen _qa262_test_host
+    return
+
 
 screen _qa262_test_host():
     zorder -100

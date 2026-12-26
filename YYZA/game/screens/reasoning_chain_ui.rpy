@@ -559,23 +559,25 @@ screen reasoning_chain_panel(_script_call=False):
                         xsize 220
                         background _submit_bg
                         hover_background Solid("#4a6530")
+                        sensitive _submit_ok
                         action Function(rc_submit)
                         text "开始推理":
                             xalign 0.5
                             yalign 0.5
                             size _rc_fs_btn
-                            color "#e8e0d0"
+                            color ("#e8e0d0" if _submit_ok else "#6a6258")
                     button:
                         ysize _rc_action_h
                         xsize 160
                         background Solid("#2a241c")
                         hover_background Solid("#3a352c")
+                        sensitive bool(_sel)
                         action Function(rc_clear)
                         text "清空":
                             xalign 0.5
                             yalign 0.5
                             size _rc_fs_btn2
-                            color "#a09588"
+                            color ("#a09588" if _sel else "#4a4438")
 
 # ============================================================
 # 新推理链通知（克制 toast：剧本触发器置位后显示）
