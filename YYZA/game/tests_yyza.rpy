@@ -1211,6 +1211,31 @@ testsuite yyza_knowledge_context:
         $ _qa272_brain_src = _qa272_brain_src.decode("utf-8") if isinstance(_qa272_brain_src, bytes) else _qa272_brain_src
         assert eval "_revealed_units = set(unit2d_visible_units())" in _qa272_brain_src
 
+    testcase dead_relay_footer_respects_designer_gate:
+        description "QA273：仅 ok 行时页脚不出现「生前布置」定性；designer 行可见时才保留"
+        $ _drf_ok_only = dead_relay_footer_text([{"status": "ok"}])
+        $ _drf_designer_only = dead_relay_footer_text([{"status": "designer"}])
+        $ _drf_mixed = dead_relay_footer_text([{"status": "ok"}, {"status": "designer"}])
+        $ _drf_none = dead_relay_footer_text([])
+        $ _drf_h08_rows = dead_relay_player_cells({1}, {"H08"})
+        $ _drf_h08_footer = dead_relay_footer_text(_drf_h08_rows)
+        $ _drf_h10_rows = dead_relay_player_cells({1, 3, 4}, {"H08", "H09", "H10"})
+        $ _drf_h10_footer = dead_relay_footer_text(_drf_h10_rows)
+        $ _qa273_src = renpy.open_file("screens/co_conspiracy_player.rpy").read()
+        $ _qa273_src = _qa273_src.decode("utf-8") if isinstance(_qa273_src, bytes) else _qa273_src
+        assert eval all(r["status"] == "ok" for r in _drf_h08_rows)
+        assert eval "布置" not in _drf_h08_footer
+        assert eval "不在场" in _drf_h08_footer
+        assert eval any(r["status"] == "designer" for r in _drf_h10_rows)
+        assert eval "只能看着别人布置" in _drf_h10_footer
+        assert eval "布置" not in _drf_ok_only and "不在场" in _drf_ok_only
+        assert eval "只能看着别人布置" in _drf_designer_only
+        assert eval "其他后面死的人" not in _drf_designer_only
+        assert eval "只能看着别人布置" in _drf_mixed and "其他后面死的人" in _drf_mixed
+        assert eval _drf_none == ""
+        assert eval "dead_relay_footer_text(_relay_rows)" in _qa273_src
+        assert eval 'text "多侍摩一个月前就死了' not in _qa273_src
+
 
 testsuite yyza_ending_records:
     after testcase:

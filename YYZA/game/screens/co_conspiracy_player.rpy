@@ -20,6 +20,20 @@ init 64 python:
     def _coconspiracy_matrix_ids():
         return co_conspiracy_ids()
 
+    def dead_relay_footer_text(rows):
+        """QA273：死者接力页脚。designer 行（需 H10 已解锁）才可用「生前布置」定性；
+        仅 ok 行时只说已公开的「早已去世、不在场」，不提前泄露设计者身份。"""
+        rows = list(rows or ())
+        has_designer = any(r.get("status") == "designer" for r in rows)
+        has_ok = any(r.get("status") != "designer" for r in rows)
+        if has_designer and has_ok:
+            return "多侍摩一个月前就死了，只能看着别人布置；其他后面死的人，死前都来得及对前面的案子动手。"
+        if has_designer:
+            return "多侍摩一个月前就死了，只能看着别人布置。"
+        if has_ok:
+            return "多侍摩一个月前就死了，案发时已经不在场；后面死的人，死前都来得及对前面的案子动手。"
+        return ""
+
 screen co_conspiracy_player(_as_overlay=False):
     tag co_conspiracy
     modal True
@@ -132,10 +146,9 @@ screen co_conspiracy_player(_as_overlay=False):
                     size max(int(13 * _ui_s), 12)
                     color ("#c9b98a" if _rc["status"] == "designer" else "#d8c9a3")
                     xalign 0.5
-            if any(_rc["status"] != "designer" for _rc in _relay_rows):
-                text "多侍摩一个月前就死了，只能看着别人布置；其他后面死的人，死前都来得及对前面的案子动手。" size max(int(12 * _ui_s), 11) color "#6b7280" xalign 0.5
-            else:
-                text "多侍摩一个月前就死了，只能看着别人布置。" size max(int(12 * _ui_s), 11) color "#6b7280" xalign 0.5
+            $ _relay_footer = dead_relay_footer_text(_relay_rows)
+            if _relay_footer:
+                text _relay_footer size max(int(12 * _ui_s), 11) color "#6b7280" xalign 0.5
             null height 6
         else:
             hbox:
