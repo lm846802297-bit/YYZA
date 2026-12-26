@@ -781,14 +781,14 @@ testsuite yyza_smoke:
         description "QA260：共犯穷举切页签清空旧组合选中，避免详情越界崩溃"
         run Start("yyza_test_unit_combinations_switch")
         pause until screen "unit_combinations_player" timeout 8.0
-        click "香月 × 日纱位"
+        click "香月 × 日纱"
         pause 0.3
         assert eval renpy.get_screen_variable("_sel", screen="unit_combinations_player") == (0, 7)
         click "三人组"
         pause 0.3
         assert screen "unit_combinations_player"
         assert eval renpy.get_screen_variable("_sel", screen="unit_combinations_player") is None
-        click "夕颜 × 日纱位 × 宫古"
+        click "夕颜 × 日纱 × 宫古"
         pause 0.3
         assert eval renpy.get_screen_variable("_sel", screen="unit_combinations_player") == (5, 7, 11)
         click "四人组"
@@ -1220,6 +1220,45 @@ testsuite yyza_smoke:
         pause 0.2
         $ persistent.attribution_dlc_edges = _qa276_attr_edges
         $ store.saved_story_day = _qa276_attr_day
+
+
+    testcase qa278_player_facing_hiasa_slot_normalized:
+        description "QA278：共犯穷举与解答/证明显示层不再出现研发称位「日纱位」，统一显示为「日纱」"
+        assert eval COMBO_NAMES.get(7) == "日纱"
+        assert eval "日纱位" not in "".join(str(_v) for _v in COMBO_NAMES.values())
+        assert eval "日纱位" not in hs_player_text("第一发现人（日纱位）的证言")
+        assert eval "日纱" in hs_player_text("第一发现人（日纱位）的证言")
+        assert eval "日纱位" not in hs_player_title('两人联手："日纱位 ＋ 某人"')
+        assert eval "日纱位" not in solution_proof_player_text("日纱位＝绢代执行全部七案")
+        assert eval "日纱位" not in solution_proof_player_step("日纱位＋X 共犯")
+        python:
+            _qa278_hits = []
+            for _cid, _card in SOLUTION_CARDS.items():
+                for _fld in ("title", "summary"):
+                    _raw = str(_card.get(_fld, "") or "")
+                    _out = hs_player_title(_raw) if _fld == "title" else hs_player_text(_raw)
+                    if "日纱位" in _out:
+                        _qa278_hits.append((_cid, _fld))
+                for _i, _rb in enumerate(_card.get("rebuttals", []) or []):
+                    if "日纱位" in hs_player_text(str(_rb)):
+                        _qa278_hits.append((_cid, "rebuttal%d" % _i))
+            for _pfid, _pf in SOLUTION_PROOFS.items():
+                _outs = [solution_proof_player_conclusion(_pf),
+                         solution_proof_player_text(_pf.get("conclusion", ""))]
+                for _v in (_pf.get("symbols", {}) or {}).values():
+                    _outs.append(solution_proof_player_text(_v))
+                for _a in (_pf.get("axioms", []) or []):
+                    _outs.append(solution_proof_player_text(_a))
+                for _d in (_pf.get("derivation", []) or []):
+                    _outs.append(solution_proof_player_text(_d))
+                for _s in (_pf.get("steps", []) or []):
+                    _outs.append(solution_proof_player_step(_s))
+                if any("日纱位" in _o for _o in _outs):
+                    _qa278_hits.append((_pfid, "proof"))
+            for _it in B_FAMILY_ITEMS:
+                if "日纱位" in hs_player_title(_it.get("name", "")):
+                    _qa278_hits.append((_it.get("id"), "b_name"))
+        assert eval len(_qa278_hits) == 0
 
 
 testsuite yyza_evidence_present:

@@ -1072,6 +1072,8 @@ init python:
         _s = _s.replace("归因挂起", "缘由暂且悬着")
         _s = _s.replace("归因", "缘由")
         _s = _s.replace("裁定", "定论")
+        # QA278：玩家面统一显示「日纱」；「日纱位」是研发口径（原作文本 0 命中）。
+        _s = _s.replace("日纱位", "日纱")
         return _s
 
     def solution_proof_player_conclusion(pf):
