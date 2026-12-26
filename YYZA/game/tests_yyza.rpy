@@ -1287,6 +1287,38 @@ testsuite yyza_smoke:
         $ store.rc_viewing, store.rc_sel, store.rc_result = _qa279_before
 
 
+
+    testcase memory_recon_submit_requires_all_fragments:
+        description "QA280：记忆重构未排齐全部碎片时「提交次序」与空序「清空」禁用，灰底按钮不产生无效判定回执"
+        $ _qa280_src_file = renpy.open_file("screens/memory_reconstruction_ui.rpy")
+        $ _qa280_src = _qa280_src_file.read()
+        $ _qa280_src = _qa280_src.decode("utf-8") if isinstance(_qa280_src, bytes) else _qa280_src
+        assert eval "sensitive _full" in _qa280_src
+        assert eval "sensitive bool(_seq) or (_res is not None)" in _qa280_src
+        $ _qa280_before = (store.mr_viewing, list(store.mr_seq), store.mr_result,
+            set(store.completed_memory_scenarios), dict(store.mr_attempts),
+            getattr(persistent, "total_memory_scenarios_completed", 0))
+        $ store.completed_memory_scenarios = set(store.completed_memory_scenarios) - {"MR_L1_001"}
+        run Start("yyza_test_memory_recon_partial_view")
+        pause until screen "memory_recon_panel" timeout 8.0
+        pause 0.3
+        assert eval renpy.get_screen("memory_recon_panel").scope.get("_full") is False
+        $ _qa280_lines = list(mr_all_lines())
+        $ store.mr_seq = [_qa280_lines[0]]
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("memory_recon_panel").scope.get("_full") is False
+        $ store.mr_seq = list(_qa280_lines)
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("memory_recon_panel").scope.get("_full") is True
+        $ renpy.hide_screen("memory_recon_panel")
+        pause 0.2
+        $ (store.mr_viewing, store.mr_seq, store.mr_result,
+           store.completed_memory_scenarios, store.mr_attempts,
+           persistent.total_memory_scenarios_completed) = _qa280_before
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -1921,6 +1953,13 @@ label yyza_test_attribution_cast_view:
 label yyza_test_reasoning_chain_view:
     $ rc_open("RC_L4_001")
     $ renpy.show_screen("reasoning_chain_panel")
+    call screen _qa262_test_host
+    return
+
+
+label yyza_test_memory_recon_partial_view:
+    $ mr_open_panel("MR_L1_001")
+    $ renpy.show_screen("memory_recon_panel")
     call screen _qa262_test_host
     return
 

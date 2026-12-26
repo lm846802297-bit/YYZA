@@ -448,18 +448,20 @@ screen memory_recon_panel():
                         ysize _mr_btn_h
                         background Solid("#2a241c")
                         hover_background Solid("#3a352c")
+                        sensitive bool(_seq) or (_res is not None)
                         action Function(mr_reset_seq)
                         text "清空":
                             xalign 0.5
                             yalign 0.5
                             size mr_fs(20, 15, 32)
-                            color "#cdbfa0"
+                            color ("#cdbfa0" if (bool(_seq) or (_res is not None)) else "#4a4438")
 
                     button:
                         xsize _mr_btn_w2
                         ysize _mr_btn_h
                         background _full_bg
                         hover_background Solid("#3a352c")
+                        sensitive _full
                         action Function(mr_submit_seq_ui)
                         text "提交次序":
                             xalign 0.5
