@@ -1409,6 +1409,35 @@ testsuite yyza_smoke:
         $ store.rt_seq = _qa282_rt_before
 
 
+    testcase logic_lesson_quiz_options_disable_after_answer:
+        description "QA284：逻辑课堂练习揭晓答案后选项按钮应禁用（sensitive=False），答错重试时仍可再选"
+        $ _qa284_ll_viewing = store.ll_viewing
+        $ _qa284_ll_show = store.ll_show_answer
+        $ _qa284_ll_result = store.ll_result
+        run Start("yyza_test_logic_lesson_view")
+        pause until screen "logic_lesson_panel" timeout 8.0
+        pause 0.3
+        assert screen "logic_lesson_panel"
+        $ _qa284_ll_src = renpy.open_file("screens/logic_lesson_ui.rpy").read()
+        $ _qa284_ll_src = _qa284_ll_src.decode("utf-8") if isinstance(_qa284_ll_src, bytes) else _qa284_ll_src
+        assert eval _qa284_ll_src.count("sensitive not store.ll_show_answer") == 2
+        assert eval renpy.get_screen("logic_lesson_panel").widgets["ll_quiz_opt_1"].is_sensitive() is True
+        click "1　学过高中逻辑"
+        pause 0.3
+        assert eval store.ll_result == "retry" and store.ll_show_answer is False
+        assert eval renpy.get_screen("logic_lesson_panel").widgets["ll_quiz_opt_1"].is_sensitive() is True
+        click "2　没学过逻辑学，从零开始"
+        pause 0.3
+        assert eval store.ll_show_answer is True and store.ll_result == "ok"
+        assert eval renpy.get_screen("logic_lesson_panel").widgets["ll_quiz_opt_1"].is_sensitive() is False
+        assert eval renpy.get_screen("logic_lesson_panel").widgets["ll_quiz_opt_2"].is_sensitive() is False
+        assert eval renpy.get_screen("logic_lesson_panel").widgets["ll_quiz_opt_3"].is_sensitive() is False
+        assert eval renpy.get_screen("logic_lesson_panel").widgets["ll_quiz_opt_4"].is_sensitive() is False
+        $ store.ll_viewing = _qa284_ll_viewing
+        $ store.ll_show_answer = _qa284_ll_show
+        $ store.ll_result = _qa284_ll_result
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -2063,6 +2092,15 @@ label yyza_test_memory_recon_partial_view:
 label yyza_test_retrial_partial_view:
     $ rt_open_panel("RT_d3_sequence")
     $ renpy.show_screen("retrial_panel")
+    call screen _qa262_test_host
+    return
+
+
+label yyza_test_logic_lesson_view:
+    $ store.ll_viewing = "LG_00"
+    $ store.ll_show_answer = False
+    $ store.ll_result = None
+    show screen logic_lesson_panel
     call screen _qa262_test_host
     return
 

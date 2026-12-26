@@ -248,11 +248,13 @@ screen logic_lesson_panel():
                                 yspacing 8
                                 for _i, _opt in enumerate(_q.get("options", []), 1):
                                     button:
+                                        id "ll_quiz_opt_%d" % _i
                                         xsize 486
                                         ysize _opt_h
                                         background Solid("#2a241c")
                                         hover_background Solid("#3a352c")
                                         action Function(ll_quiz_check, _lid, _i)
+                                        sensitive not store.ll_show_answer
                                         text "{}　{}".format(_i, _opt):
                                             xalign 0.5
                                             yalign 0.5
@@ -263,11 +265,13 @@ screen logic_lesson_panel():
                                 spacing 8
                                 for _i, _opt in enumerate(_q.get("options", []), 1):
                                     button:
+                                        id "ll_quiz_opt_%d" % _i
                                         xsize 248
                                         ysize _opt_h
                                         background Solid("#2a241c")
                                         hover_background Solid("#3a352c")
                                         action Function(ll_quiz_check, _lid, _i)
+                                        sensitive not store.ll_show_answer
                                         text "{}　{}".format(_i, _opt):
                                             xalign 0.5
                                             yalign 0.5
