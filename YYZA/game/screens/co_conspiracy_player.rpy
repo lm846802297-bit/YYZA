@@ -122,9 +122,13 @@ screen co_conspiracy_player(_as_overlay=False):
                         background Solid("#8f6f3b" if _subject_filter == _tid else "#241d15")
                         text_size max(int(11 * _ui_s), 10)
                         action SetScreenVariable("_subject_filter", _tid)
-                textbutton "清除":
-                    text_size max(int(11 * _ui_s), 10)
+                button:
+                    id "coc_filter_clear_btn"
                     action SetScreenVariable("_subject_filter", None)
+                    sensitive _subject_filter is not None
+                    text "清除":
+                        size max(int(11 * _ui_s), 10)
+                        color ("#c9b98a" if _subject_filter is not None else "#5c6470")
             if _feedback:
                 text _feedback:
                     size max(int(13 * _ui_s), 12)

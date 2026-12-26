@@ -104,9 +104,13 @@ screen attribution_matrix_player(_as_overlay=False):
                     background Solid("#8f6f3b" if _target_filter == _tid else "#241d15")
                     text_size ap_fs(11, 10, 16)
                     action SetScreenVariable("_target_filter", _tid)
-            textbutton "清除":
-                text_size ap_fs(11, 10, 16)
+            button:
+                id "attr_filter_clear_btn"
                 action SetScreenVariable("_target_filter", None)
+                sensitive _target_filter is not None
+                text "清除":
+                    size ap_fs(11, 10, 16)
+                    color ("#c9b98a" if _target_filter is not None else "#5c6470")
         if _target_filter:
             text "对象%s：%s" % (
                 matrix_cast_name(_target_filter),

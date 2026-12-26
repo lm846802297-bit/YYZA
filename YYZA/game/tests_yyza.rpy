@@ -1462,6 +1462,45 @@ testsuite yyza_smoke:
         $ store.hs_combo_result = _qa285_res
 
 
+    testcase matrix_filter_clear_disabled_when_no_filter:
+        description "QA286：嫁祸关系图反查对象为空时「清除」按钮应禁用（sensitive=False），选中后可点并清除"
+        run Start("yyza_test_matrix_filter_view")
+        pause until screen "attribution_matrix_player" timeout 8.0
+        pause 0.3
+        assert screen "attribution_matrix_player"
+        $ _qa286_attr_src = renpy.open_file("screens/attribution_matrix_player.rpy").read()
+        $ _qa286_attr_src = _qa286_attr_src.decode("utf-8") if isinstance(_qa286_attr_src, bytes) else _qa286_attr_src
+        assert eval 'sensitive _target_filter is not None' in _qa286_attr_src
+        assert eval renpy.get_screen("attribution_matrix_player").widgets["attr_filter_clear_btn"].is_sensitive() is False
+        $ renpy.set_screen_variable("_target_filter", 1, screen="attribution_matrix_player")
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("attribution_matrix_player").widgets["attr_filter_clear_btn"].is_sensitive() is True
+        click "清除"
+        pause 0.2
+        assert eval renpy.get_screen_variable("_target_filter", screen="attribution_matrix_player") is None
+        assert eval renpy.get_screen("attribution_matrix_player").widgets["attr_filter_clear_btn"].is_sensitive() is False
+
+    testcase coconspiracy_filter_clear_disabled_when_no_filter:
+        description "QA286：共犯潜力反查角色为空时「清除」按钮应禁用（sensitive=False），选中后可点并清除"
+        run Start("yyza_test_coc_filter_view")
+        pause until screen "co_conspiracy_player" timeout 8.0
+        pause 0.3
+        assert screen "co_conspiracy_player"
+        $ _qa286_coc_src = renpy.open_file("screens/co_conspiracy_player.rpy").read()
+        $ _qa286_coc_src = _qa286_coc_src.decode("utf-8") if isinstance(_qa286_coc_src, bytes) else _qa286_coc_src
+        assert eval 'sensitive _subject_filter is not None' in _qa286_coc_src
+        assert eval renpy.get_screen("co_conspiracy_player").widgets["coc_filter_clear_btn"].is_sensitive() is False
+        $ renpy.set_screen_variable("_subject_filter", 1, screen="co_conspiracy_player")
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("co_conspiracy_player").widgets["coc_filter_clear_btn"].is_sensitive() is True
+        click "清除"
+        pause 0.2
+        assert eval renpy.get_screen_variable("_subject_filter", screen="co_conspiracy_player") is None
+        assert eval renpy.get_screen("co_conspiracy_player").widgets["coc_filter_clear_btn"].is_sensitive() is False
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -2134,6 +2173,17 @@ label yyza_test_hypothesis_combo_view:
     $ store.hs_combo_sel = []
     $ store.hs_combo_result = None
     show screen hypothesis_panel
+    call screen _qa262_test_host
+    return
+
+
+label yyza_test_matrix_filter_view:
+    show screen attribution_matrix_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_coc_filter_view:
+    show screen co_conspiracy_player(_as_overlay=True)
     call screen _qa262_test_host
     return
 
