@@ -6,6 +6,7 @@
 #   对角线 = 单人可行性。
 # ★ 数据源：data/unit_2d_matrices.rpy 的 UNIT2D_CELLS（只读）。
 # ★ 揭示节奏：玩家推进到 U-N → 解锁该单元整张表；未解锁显示「?」。
+#   QA275：未揭示单元不在顶部选择器露名／不占位，只能看到已揭示的单元页签。
 # ============================================================================
 
 init -1 python:
@@ -74,16 +75,45 @@ init -1 python:
             return None, True
         return unit2d_cell(u, a, b), False
 
+    def unit2d_player_tab_units(visible_units=None):
+        """QA275：单元选择器只列已揭示单元（按编号排序，不泄露未揭示组名）。"""
+        try:
+            vis = set(int(u) for u in (visible_units if visible_units is not None else unit2d_visible_units()))
+        except Exception:
+            vis = set()
+        return [u for u in sorted(UNIT2D_UNIT_NAMES) if u in vis]
+
+    def unit2d_player_default_unit(wanted, visible_units=None):
+        """QA275：默认选中单元只落在已揭示集合里。
+
+        store 残留的 _u2d_current_unit 若指向未揭示组，回落到第一个已揭示组；
+        一个已揭示组都没有时保持原值（供空态／测试渲染统一的雾面网格）。
+        """
+        try:
+            w = int(wanted)
+        except (TypeError, ValueError):
+            w = 1
+        vis = set(unit2d_player_tab_units(visible_units))
+        if w in vis:
+            return w
+        for u in sorted(UNIT2D_UNIT_NAMES):
+            if u in vis:
+                return u
+        return w
+
 screen unit_2d_matrices_player(_as_overlay=False):
     tag unit2d
     modal True
     zorder 320
 
     default _ids = _unit2d_player_ids()
-    default _current_unit = getattr(store, "_u2d_current_unit", 1)
     default _revealed = unit2d_visible_units()
+    default _current_unit = unit2d_player_default_unit(getattr(store, "_u2d_current_unit", 1), _revealed)
     default _sel = getattr(store, "_u2d_sel", None)
     default _feedback = ""
+
+    # QA275：选择器只列已揭示单元（每次重绘按 _revealed 现算；非 default 状态变量）
+    $ _tab_units = unit2d_player_tab_units(_revealed)
 
     $ _ui_s = preferences.text_size_scale
     $ _label_w = int(56 * _ui_s)
@@ -120,29 +150,19 @@ screen unit_2d_matrices_player(_as_overlay=False):
             color "#9a8f78"
             xalign 0.5
 
-        # ── 单元选择器 ────────────────────────────────────────
-        hbox:
-            xalign 0.5
-            spacing 4
-            for _u in [1, 2, 3, 4, 5, 6, 7]:
-                $ _unit_name = UNIT2D_UNIT_NAMES.get(_u, "一组")
-                $ _is_revealed = _u in _revealed
-                $ _is_current = _u == _current_unit
-                if _is_current:
-                    $ _unit_text_color = "#e8ddc8"
-                elif _is_revealed:
-                    $ _unit_text_color = "#b8a27c"
-                else:
-                    $ _unit_text_color = "#5c6470"
-                textbutton _unit_name:
-                    text_size max(int(12 * _ui_s), 11)
-                    background Solid(
-                        "#8f6f3b" if _is_current
-                        else ("#2a3a2a" if _is_revealed else "#191c22")
-                    )
-                    text_color _unit_text_color
-                    hover_background Solid("#3a342a")
-                    action [SetScreenVariable("_current_unit", _u), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
+        # ── 单元选择器（QA275：只列已揭示单元，未揭示组不露名也不占位）────
+        if _tab_units:
+            hbox:
+                xalign 0.5
+                spacing 4
+                for _u in _tab_units:
+                    $ _unit_name = UNIT2D_UNIT_NAMES.get(_u, "一组")
+                    textbutton _unit_name:
+                        text_size max(int(12 * _ui_s), 11)
+                        background Solid("#8f6f3b" if _u == _current_unit else "#2a3a2a")
+                        text_color ("#e8ddc8" if _u == _current_unit else "#b8a27c")
+                        hover_background Solid("#3a342a")
+                        action [SetScreenVariable("_current_unit", _u), SetScreenVariable("_sel", None), SetScreenVariable("_feedback", "")]
 
         # ── 统计 ──────────────────────────────────────────────
         # 🔴 2026-10-11 修（宪法 C3·不暴露计数与缺口）：

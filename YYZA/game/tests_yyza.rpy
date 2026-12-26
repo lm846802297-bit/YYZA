@@ -1013,6 +1013,66 @@ testsuite yyza_smoke:
         $ store.qr_solved.update(_qa274_solved)
         $ store.qr_attempts_log = _qa274_log
 
+    testcase unit_2d_tabs_list_only_revealed_units:
+        description "QA275：共犯可行性矩阵的单元选择器只列已揭示单元，未揭示单元不露名、不占位"
+        run Start("yyza_test_unit_2d_day1_view")
+        pause until screen "unit_2d_matrices_player" timeout 8.0
+        pause 0.3
+        assert screen "unit_2d_matrices_player"
+        $ _qa275_tabs = list(renpy.get_screen_variable("_tab_units", screen="unit_2d_matrices_player") or [])
+        assert eval _qa275_tabs == [1]
+        assert eval renpy.get_screen_variable("_current_unit", screen="unit_2d_matrices_player") == 1
+        assert "伊都·有马" timeout 3.0
+        assert not "畝傍"
+        assert not "多侍摩开棺"
+        $ _qa275_tab_helper = unit2d_player_tab_units([1, 2, 99])
+        assert eval _qa275_tab_helper == [1, 2]
+        $ _qa275_pick_hidden = unit2d_player_default_unit(4, {1, 2})
+        assert eval _qa275_pick_hidden == 1
+        $ _qa275_pick_ok = unit2d_player_default_unit(2, {1, 2})
+        assert eval _qa275_pick_ok == 2
+        $ _qa275_pick_empty = unit2d_player_default_unit(1, set())
+        assert eval _qa275_pick_empty == 1
+        $ _qa275_file = renpy.open_file("screens/unit_2d_matrices_player.rpy")
+        $ _qa275_src = _qa275_file.read()
+        $ _qa275_src = _qa275_src.decode("utf-8") if isinstance(_qa275_src, bytes) else _qa275_src
+        assert eval "for _u in [1, 2, 3, 4, 5, 6, 7]:" not in _qa275_src
+        assert eval "for _u in _tab_units:" in _qa275_src
+        assert eval "if _tab_units:" in _qa275_src
+        assert eval "def unit2d_player_default_unit(" in _qa275_src
+        assert eval "def unit2d_player_tab_units(" in _qa275_src
+        $ renpy.hide_screen("unit_2d_matrices_player")
+        pause 0.2
+        $ store.revealed_units = _u2dd1_revealed
+        if eval not _u2dd1_had_cur:
+            $ renpy.store.__dict__.pop("_u2d_current_unit", None)
+        else:
+            $ store._u2d_current_unit = _u2dd1_cur
+
+    testcase unit_2d_tabs_fallback_and_switch_revealed:
+        description "QA275：store 残留选中项指向未揭示组时回落到首个已揭示组；点已揭示页签可正常切换"
+        run Start("yyza_test_unit_2d_day3_view")
+        pause until screen "unit_2d_matrices_player" timeout 8.0
+        pause 0.3
+        assert screen "unit_2d_matrices_player"
+        $ _qa275_tabs2 = list(renpy.get_screen_variable("_tab_units", screen="unit_2d_matrices_player") or [])
+        assert eval _qa275_tabs2 == [1, 2]
+        assert eval renpy.get_screen_variable("_current_unit", screen="unit_2d_matrices_player") == 1
+        assert "畝傍" timeout 3.0
+        assert not "多侍摩开棺"
+        click "畝傍"
+        pause 0.3
+        assert eval renpy.get_screen_variable("_current_unit", screen="unit_2d_matrices_player") == 2
+        assert eval renpy.get_screen_variable("_sel", screen="unit_2d_matrices_player") is None
+        assert eval renpy.get_screen_variable("_feedback", screen="unit_2d_matrices_player") == ""
+        $ renpy.hide_screen("unit_2d_matrices_player")
+        pause 0.2
+        $ store.revealed_units = _u2dd3_revealed
+        if eval not _u2dd3_had_cur:
+            $ renpy.store.__dict__.pop("_u2d_current_unit", None)
+        else:
+            $ store._u2d_current_unit = _u2dd3_cur
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -1549,6 +1609,28 @@ label yyza_test_unit_2d_locked_view:
     $ _u2dl_cur = getattr(store, "_u2d_current_unit", None)
     $ store.revealed_units = []
     $ store._u2d_current_unit = 1
+    show screen unit_2d_matrices_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_unit_2d_day1_view:
+    # QA275：只揭示了 U-1 的推进态（d1 首获 unit2d_reveal_unit(1) 时）
+    $ _u2dd1_revealed = list(store.revealed_units)
+    $ _u2dd1_had_cur = "_u2d_current_unit" in renpy.store.__dict__
+    $ _u2dd1_cur = getattr(store, "_u2d_current_unit", 1)
+    $ store.revealed_units = [1]
+    $ store._u2d_current_unit = 1
+    show screen unit_2d_matrices_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_unit_2d_day3_view:
+    # QA275：揭示了 U-1/U-2，但 store 残留选中项指向未揭示的 U-4（模拟旧存档/别处入口留下的值）
+    $ _u2dd3_revealed = list(store.revealed_units)
+    $ _u2dd3_had_cur = "_u2d_current_unit" in renpy.store.__dict__
+    $ _u2dd3_cur = getattr(store, "_u2d_current_unit", 1)
+    $ store.revealed_units = [1, 2]
+    $ store._u2d_current_unit = 4
     show screen unit_2d_matrices_player(_as_overlay=True)
     call screen _qa262_test_host
     return
