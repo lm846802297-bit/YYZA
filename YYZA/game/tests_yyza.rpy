@@ -1319,6 +1319,44 @@ testsuite yyza_smoke:
            persistent.total_memory_scenarios_completed) = _qa280_before
 
 
+
+    testcase retrial_submit_requires_full_sequence_and_pick:
+        description "QA281：重审未排齐碎片或未指认击穿点时「提交重审」与空态「清空」禁用，不再用 NullAction 兜底"
+        $ _qa281_src_file = renpy.open_file("screens/retrial_ui.rpy")
+        $ _qa281_src = _qa281_src_file.read()
+        $ _qa281_src = _qa281_src.decode("utf-8") if isinstance(_qa281_src, bytes) else _qa281_src
+        assert eval "sensitive _can_submit" in _qa281_src
+        assert eval "sensitive bool(_seq) or (_pick is not None) or (_res is not None)" in _qa281_src
+        assert eval "action Function(rt_submit_ui)" in _qa281_src
+        $ _qa281_before = (store.rt_viewing, list(store.rt_seq), store.rt_overturn_pick,
+            store.rt_result, set(store.completed_retrials), dict(store.rt_attempts),
+            getattr(persistent, "total_retrials_completed", 0))
+        $ store.completed_retrials = set(store.completed_retrials) - {"RT_d3_sequence"}
+        run Start("yyza_test_retrial_partial_view")
+        pause until screen "retrial_panel" timeout 8.0
+        pause 0.3
+        assert eval renpy.get_screen("retrial_panel").scope.get("_can_submit") is False
+        $ _qa281_lines = list(rt_all_lines())
+        $ store.rt_seq = list(_qa281_lines)
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("retrial_panel").scope.get("_full") is True
+        assert eval renpy.get_screen("retrial_panel").scope.get("_can_submit") is False
+        $ store.rt_overturn_pick = rt_overturn_options("RT_d3_sequence")[0][0]
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("retrial_panel").scope.get("_can_submit") is True
+        $ store.rt_seq = []
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("retrial_panel").scope.get("_can_submit") is False
+        $ renpy.hide_screen("retrial_panel")
+        pause 0.2
+        $ (store.rt_viewing, store.rt_seq, store.rt_overturn_pick, store.rt_result,
+           store.completed_retrials, store.rt_attempts,
+           persistent.total_retrials_completed) = _qa281_before
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -1960,6 +1998,13 @@ label yyza_test_reasoning_chain_view:
 label yyza_test_memory_recon_partial_view:
     $ mr_open_panel("MR_L1_001")
     $ renpy.show_screen("memory_recon_panel")
+    call screen _qa262_test_host
+    return
+
+
+label yyza_test_retrial_partial_view:
+    $ rt_open_panel("RT_d3_sequence")
+    $ renpy.show_screen("retrial_panel")
     call screen _qa262_test_host
     return
 

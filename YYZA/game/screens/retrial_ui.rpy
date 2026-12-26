@@ -416,19 +416,21 @@ screen retrial_panel():
                         ysize _btn_h
                         background Solid("#2a241c")
                         hover_background Solid("#3a352c")
+                        sensitive bool(_seq) or (_pick is not None) or (_res is not None)
                         action Function(rt_reset_seq)
                         text "清空":
                             xalign 0.5
                             yalign 0.5
                             size max(min(int(20 * _s), 28), 20)
-                            color "#cdbfa0"
+                            color ("#cdbfa0" if (bool(_seq) or (_pick is not None) or (_res is not None)) else "#4a4438")
 
                     button:
                         xsize 220 + int(round(60 * _k))
                         ysize _btn_h
                         background (Solid("#2a3c1c") if _can_submit else Solid("#2a241c"))
                         hover_background Solid("#3a352c")
-                        action (Function(rt_submit_ui) if _can_submit else NullAction())
+                        sensitive _can_submit
+                        action Function(rt_submit_ui)
                         text "提交重审":
                             xalign 0.5
                             yalign 0.5
