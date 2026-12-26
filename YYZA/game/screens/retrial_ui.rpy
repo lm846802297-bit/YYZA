@@ -71,12 +71,18 @@ init python:
         store.rt_seq = [ln for ln in (store.rt_seq or []) if ln != line]
         store.rt_result = None
 
-    def rt_move_line(idx, delta):
-        """次序内移动一位（delta=-1 上移 / +1 下移）。越界静默不动。"""
+    def rt_can_move(idx, delta):
+        """QA282：该位置的碎片能否向 delta 方向移动（供调序箭头禁用态）。"""
         _seq = list(store.rt_seq or [])
         j = idx + delta
-        if idx < 0 or idx >= len(_seq) or j < 0 or j >= len(_seq):
+        return 0 <= idx < len(_seq) and 0 <= j < len(_seq)
+
+    def rt_move_line(idx, delta):
+        """次序内移动一位（delta=-1 上移 / +1 下移）。越界静默不动。"""
+        if not rt_can_move(idx, delta):
             return
+        _seq = list(store.rt_seq or [])
+        j = idx + delta
         _seq[idx], _seq[j] = _seq[j], _seq[idx]
         store.rt_seq = _seq
         store.rt_result = None
@@ -335,10 +341,12 @@ screen retrial_panel():
                                                                 xalign 0.0
                                                                 textbutton "↑" action Function(rt_move_line, _i, -1):
                                                                     text_size max(min(int(18 * _s), 26), 18)
-                                                                    text_color "#cdbfa0"
+                                                                    sensitive rt_can_move(_i, -1)
+                                                                    text_color ("#cdbfa0" if rt_can_move(_i, -1) else "#4a4438")
                                                                 textbutton "↓" action Function(rt_move_line, _i, 1):
                                                                     text_size max(min(int(18 * _s), 26), 18)
-                                                                    text_color "#cdbfa0"
+                                                                    sensitive rt_can_move(_i, 1)
+                                                                    text_color ("#cdbfa0" if rt_can_move(_i, 1) else "#4a4438")
                                                                 textbutton "×" action Function(rt_drop_line, _ln):
                                                                     text_size max(min(int(18 * _s), 26), 18)
                                                                     text_color "#8a8075"

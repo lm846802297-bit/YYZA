@@ -84,12 +84,18 @@ init python:
         store.mr_seq = [ln for ln in (store.mr_seq or []) if ln != line]
         store.mr_result = None
 
-    def mr_move_line(idx, delta):
-        """次序内移动一位（delta=-1 上移 / +1 下移）。越界静默不动。"""
+    def mr_can_move(idx, delta):
+        """QA282：该位置的碎片能否向 delta 方向移动（供调序箭头禁用态）。"""
         _seq = list(store.mr_seq or [])
         j = idx + delta
-        if idx < 0 or idx >= len(_seq) or j < 0 or j >= len(_seq):
+        return 0 <= idx < len(_seq) and 0 <= j < len(_seq)
+
+    def mr_move_line(idx, delta):
+        """次序内移动一位（delta=-1 上移 / +1 下移）。越界静默不动。"""
+        if not mr_can_move(idx, delta):
             return
+        _seq = list(store.mr_seq or [])
+        j = idx + delta
         _seq[idx], _seq[j] = _seq[j], _seq[idx]
         store.mr_seq = _seq
         store.mr_result = None
@@ -416,10 +422,12 @@ screen memory_recon_panel():
                                                     xfill True
                                                 textbutton "↑" action Function(mr_move_line, _i, -1):
                                                     text_size mr_fs(18, 14, 30)
-                                                    text_color "#cdbfa0"
+                                                    sensitive mr_can_move(_i, -1)
+                                                    text_color ("#cdbfa0" if mr_can_move(_i, -1) else "#4a4438")
                                                 textbutton "↓" action Function(mr_move_line, _i, 1):
                                                     text_size mr_fs(18, 14, 30)
-                                                    text_color "#cdbfa0"
+                                                    sensitive mr_can_move(_i, 1)
+                                                    text_color ("#cdbfa0" if mr_can_move(_i, 1) else "#4a4438")
                                                 textbutton "×" action Function(mr_drop_line, _ln):
                                                     text_size mr_fs(18, 14, 30)
                                                     text_color "#8a8075"

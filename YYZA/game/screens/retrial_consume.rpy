@@ -135,7 +135,8 @@ screen rt_entry():
                                 xfill True
                                 background _bg
                                 hover_background _hbg
-                                action (NullAction() if _done else [Function(rt_open_panel, _uid), Show("retrial_panel")])
+                                sensitive not _done
+                                action [Function(rt_open_panel, _uid), Show("retrial_panel")]
                                 padding (18, 12)
 
                                 hbox:

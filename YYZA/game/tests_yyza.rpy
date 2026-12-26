@@ -1357,6 +1357,47 @@ testsuite yyza_smoke:
            persistent.total_retrials_completed) = _qa281_before
 
 
+
+    testcase dead_controls_sensitive_in_sort_and_retrial_list:
+        description "QA282：重审列表已完成条目不可再悬停点击；记忆重构／重审排序的首尾箭头禁用空操作"
+        $ _qa282_rtc_file = renpy.open_file("screens/retrial_consume.rpy")
+        $ _qa282_rtc = _qa282_rtc_file.read()
+        $ _qa282_rtc = _qa282_rtc.decode("utf-8") if isinstance(_qa282_rtc, bytes) else _qa282_rtc
+        $ _qa282_mr_file = renpy.open_file("screens/memory_reconstruction_ui.rpy")
+        $ _qa282_mr = _qa282_mr_file.read()
+        $ _qa282_mr = _qa282_mr.decode("utf-8") if isinstance(_qa282_mr, bytes) else _qa282_mr
+        $ _qa282_rt_file = renpy.open_file("screens/retrial_ui.rpy")
+        $ _qa282_rt = _qa282_rt_file.read()
+        $ _qa282_rt = _qa282_rt.decode("utf-8") if isinstance(_qa282_rt, bytes) else _qa282_rt
+        assert eval "sensitive not _done" in _qa282_rtc
+        assert eval 'action [Function(rt_open_panel, _uid), Show("retrial_panel")]' in _qa282_rtc
+        assert eval "NullAction() if _done" not in _qa282_rtc
+        assert eval "sensitive mr_can_move(_i, -1)" in _qa282_mr
+        assert eval "sensitive mr_can_move(_i, 1)" in _qa282_mr
+        assert eval "sensitive rt_can_move(_i, -1)" in _qa282_rt
+        assert eval "sensitive rt_can_move(_i, 1)" in _qa282_rt
+        $ _qa282_mr_before = list(store.mr_seq or [])
+        $ _qa282_rt_before = list(store.rt_seq or [])
+        $ store.mr_seq = ["__qa282_a__", "__qa282_b__"]
+        assert eval mr_can_move(0, -1) is False
+        assert eval mr_can_move(0, 1) is True
+        assert eval mr_can_move(1, -1) is True
+        assert eval mr_can_move(1, 1) is False
+        $ store.mr_seq = ["__qa282_a__"]
+        assert eval mr_can_move(0, -1) is False
+        assert eval mr_can_move(0, 1) is False
+        $ store.rt_seq = ["__qa282_a__", "__qa282_b__"]
+        assert eval rt_can_move(0, -1) is False
+        assert eval rt_can_move(0, 1) is True
+        assert eval rt_can_move(1, -1) is True
+        assert eval rt_can_move(1, 1) is False
+        $ store.rt_seq = ["__qa282_a__"]
+        assert eval rt_can_move(0, -1) is False
+        assert eval rt_can_move(0, 1) is False
+        $ store.mr_seq = _qa282_mr_before
+        $ store.rt_seq = _qa282_rt_before
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
