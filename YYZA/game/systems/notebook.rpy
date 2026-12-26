@@ -1242,8 +1242,8 @@ screen notebook_timeline(max_day=None):
             for _day in _shown_days:
                 $ _act = presence_actionable(_day, "ok_warn")
                 $ _abs = presence_absent(_day)
-                $ _act_txt = "、".join(PRESENCE_NAMES.get(p, str(p)) for p in _act) if _act else "—"
-                $ _abs_txt = "、".join(PRESENCE_NAMES.get(p, str(p)) for p in _abs) if _abs else "—"
+                $ _act_txt = "、".join(matrix_cast_name(p) for p in _act) if _act else "—"
+                $ _abs_txt = "、".join(matrix_cast_name(p) for p in _abs) if _abs else "—"
                 if _nt_sc > 1.0:
                     vbox:
                         spacing _nt_pres_gap

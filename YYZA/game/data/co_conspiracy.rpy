@@ -133,6 +133,7 @@ init -1 python:
         _s = _s.replace("alibi", "不在场证明")
         _s = _s.replace("（独·", "（单独·")
         _s = _s.replace("主谋+执行", "主谋与执行")
+        _s = _s.replace("日纱位", "日纱")
         return _s
 
     def co_conspiracy_guess_feedback(subject, target, layer=None):
@@ -173,6 +174,8 @@ init -1 python:
         rows = []
         for (a, b), c in COCONSPIRACY_EDGES.items():
             ref = c.get("ref", "")
+            if not matrix_cast_is_revealed(a) or not matrix_cast_is_revealed(b):
+                continue
             # 揭示节奏：
             #  · 有 ref（已入库解 L2/L3/L5/P1/P2/P4/Q1/Q4/Q7/Q9）→ 需 current_layer 达到
             #    该解所属层（近似：ref 含 L2/L3 → 层1+；L5 → 层5；P4 → 层4；Q9 → 二周目）
@@ -190,8 +193,8 @@ init -1 python:
                 continue
             if not ref and current_layer < 1:
                 continue
-            name_a = COCONSPIRACY_NAMES.get(a, str(a))
-            name_b = COCONSPIRACY_NAMES.get(b, str(b))
+            name_a = matrix_cast_name(a)
+            name_b = matrix_cast_name(b)
             _type_text = {
                 "独": "单独行动", "证": "互为不在场证明", "接": "接力", "使": "指使",
                 "=": "平等共谋", "M": "主谋与执行", "替": "顶替", "扮": "冒充", "轮": "轮演",

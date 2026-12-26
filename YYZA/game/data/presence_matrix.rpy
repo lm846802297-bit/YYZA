@@ -140,13 +140,13 @@ init -1 python:
         cells = presence_day_cells(day)
         ok_set = {"ok", "warn"} if min_status == "ok_warn" else {"ok"}
         return sorted(p for p, c in cells.items()
-                      if c.get("status") in ok_set)
+                      if c.get("status") in ok_set and matrix_cast_is_revealed(p))
 
     def presence_absent(day):
         """返回第 day 天不在场（❌）的角色 ID 列表（排除法核心）。"""
         cells = presence_day_cells(day)
         return sorted(p for p, c in cells.items()
-                      if c.get("status") == "no" and int(p) != 5)
+                      if c.get("status") == "no" and int(p) != 5 and matrix_cast_is_revealed(p))
 
     def presence_kg_context(player_text, current_day=1):
         """AI 知识查询：按角色日期过滤；仅注入玩家已推进到的日（未揭示的日后行不泄露）。
@@ -163,8 +163,8 @@ init -1 python:
             ok = presence_actionable(d, "ok_warn")
             no = presence_absent(d)
             if ok or no:
-                ok_txt = "、".join(PRESENCE_NAMES.get(p, str(p)) for p in ok) if ok else "—"
-                no_txt = "、".join(PRESENCE_NAMES.get(p, str(p)) for p in no) if no else "—"
+                ok_txt = "、".join(matrix_cast_name(p) for p in ok) if ok else "—"
+                no_txt = "、".join(matrix_cast_name(p) for p in no) if no else "—"
                 rows.append("第 %d 天：可动手 %s；不在场 %s" % (d, ok_txt, no_txt))
         if not rows:
             return ""

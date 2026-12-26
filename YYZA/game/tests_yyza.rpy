@@ -699,6 +699,7 @@ testsuite yyza_smoke:
         $ renpy.hide_screen("co_conspiracy_player")
         pause 0.2
         $ store.layer = _qa266_layer
+        $ store.saved_story_day = _qa266_day
 
     testcase attribution_locked_cells_mask_feedback_and_clear_selection:
         description "QA267：嫁祸关系图未揭示格统一显示「?」，点击不泄露关系存在性并清空旧选中"
@@ -1072,6 +1073,110 @@ testsuite yyza_smoke:
             $ renpy.store.__dict__.pop("_u2d_current_unit", None)
         else:
             $ store._u2d_current_unit = _u2dd3_cur
+
+    testcase matrix_cast_gate_hides_unmet_characters:
+        description "QA276：矩阵家族角色名按剧情揭示门控；日纱位统一显为日纱；欣子随 L4 末卡/尾声揭示"
+        $ _qa276_day_before = store.saved_story_day
+        $ _qa276_collected_before = list(store.collected)
+        $ _qa276_order_before = list(store.clue_order)
+        $ _qa276_meta_before = store.clue_meta.get("U95")
+        $ store.collected[:] = [c for c in _qa276_collected_before if c != "U95"]
+        $ store.clue_order[:] = [c for c in _qa276_order_before if c != "U95"]
+        $ store.saved_story_day = 1
+        assert eval matrix_cast_is_revealed(5, day=1) is False
+        assert eval matrix_cast_is_revealed(5, day=2) is True
+        assert eval matrix_cast_is_revealed(9, day=2) is False
+        assert eval matrix_cast_is_revealed(9, day=3) is True
+        assert eval matrix_cast_is_revealed(12, day=2) is False
+        assert eval matrix_cast_is_revealed(12, day=3) is True
+        assert eval matrix_cast_is_revealed(10, day=7) is False
+        assert eval matrix_cast_name(8) == "日纱"
+        assert eval matrix_cast_player_label("香月×日纱位（平等共谋）") == "香月×日纱（平等共谋）"
+        assert eval co_conspiracy_player_label("香月×日纱位（平等共谋）") == "香月×日纱（平等共谋）"
+        assert eval matrix_cast_revealed_ids(co_conspiracy_ids(), day=1) == [1, 2, 3, 4, 6, 7, 8, 11]
+        assert eval matrix_cast_revealed_ids(co_conspiracy_ids(), day=3) == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]
+        assert eval 10 not in presence_absent(1) and 5 not in presence_absent(1) and 9 not in presence_absent(1)
+        assert eval 12 not in presence_actionable(1, "ok_warn")
+        $ _qa276_coc = co_conspiracy_kg_context("香月和麦卡托能共犯吗", current_layer=1)
+        $ _qa276_u2d = unit2d_kg_context("共犯", revealed_units=[1])
+        $ _qa276_pres = presence_kg_context("谁在场", current_day=1)
+        assert eval "香月 × 麦卡托" in _qa276_coc
+        assert eval "欣子" not in _qa276_coc and "御诸" not in _qa276_coc and "日纱位" not in _qa276_coc
+        assert eval "欣子" not in _qa276_u2d and "椎月" not in _qa276_u2d and "宫古" not in _qa276_u2d
+        assert eval "御诸" not in _qa276_u2d and "日纱位" not in _qa276_u2d
+        assert eval "欣子" not in _qa276_pres and "椎月" not in _qa276_pres and "宫古" not in _qa276_pres
+        assert eval "御诸" not in _qa276_pres and "日纱位" not in _qa276_pres
+        $ add_clue("U95", silent=True)
+        assert eval matrix_cast_is_revealed(10, day=1) is True
+        assert eval matrix_cast_revealed_ids(co_conspiracy_ids(), day=3) == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        $ store.collected[:] = _qa276_collected_before
+        $ store.clue_order[:] = _qa276_order_before
+        if eval _qa276_meta_before is None:
+            $ store.clue_meta.pop("U95", None)
+        else:
+            $ store.clue_meta["U95"] = _qa276_meta_before
+        $ store.saved_story_day = _qa276_day_before
+
+    testcase matrix_cast_day1_unit_2d_hides_unmet_names:
+        description "QA276：首日共犯可行性矩阵只列已知人物，不出现御诸/椎月/欣子/宫古/日纱位"
+        run Start("yyza_test_matrix_cast_day1_view")
+        pause until screen "unit_2d_matrices_player" timeout 8.0
+        pause 0.3
+        assert screen "unit_2d_matrices_player"
+        assert "日纱" timeout 3.0
+        assert not "日纱位"
+        assert not "御诸"
+        assert not "椎月"
+        assert not "欣子"
+        assert not "宫古"
+        $ _qa276_u2d_ids = list(renpy.get_screen_variable("_ids", screen="unit_2d_matrices_player") or [])
+        assert eval _qa276_u2d_ids == [0, 1, 2, 3, 5, 6, 7, 10]
+        $ renpy.hide_screen("unit_2d_matrices_player")
+        pause 0.2
+        $ store.revealed_units = _qa276_u2d_revealed
+        $ store.saved_story_day = _qa276_u2d_day
+        if eval not _qa276_u2d_had_cur:
+            $ renpy.store.__dict__.pop("_u2d_current_unit", None)
+        else:
+            $ store._u2d_current_unit = _qa276_u2d_cur
+
+    testcase matrix_cast_day1_co_conspiracy_hides_unmet_names:
+        description "QA276：首日共犯潜力只列已知人物，不出现御诸/椎月/欣子/宫古/日纱位"
+        run Start("yyza_test_co_conspiracy_cast_view")
+        pause until screen "co_conspiracy_player" timeout 8.0
+        pause 0.3
+        assert screen "co_conspiracy_player"
+        assert "日纱" timeout 3.0
+        assert not "日纱位"
+        assert not "御诸"
+        assert not "椎月"
+        assert not "欣子"
+        assert not "宫古"
+        $ _qa276_coc_ids = list(renpy.get_screen_variable("_ids", screen="co_conspiracy_player") or [])
+        assert eval _qa276_coc_ids == [1, 2, 3, 4, 6, 7, 8, 11]
+        $ renpy.hide_screen("co_conspiracy_player")
+        pause 0.2
+        $ store.layer = _qa276_coc_layer
+        $ store.saved_story_day = _qa276_coc_day
+
+    testcase matrix_cast_day1_attribution_uses_only_edge_cast:
+        description "QA276：首日嫁祸关系图只列已解锁关系边两端人物，不显示未登场人物与未登记占位"
+        run Start("yyza_test_attribution_cast_view")
+        pause until screen "attribution_matrix_player" timeout 8.0
+        pause 0.3
+        assert screen "attribution_matrix_player"
+        assert "香月" timeout 3.0
+        assert "麦卡托" timeout 3.0
+        assert not "椎月"
+        assert not "未登记"
+        assert not "日纱位"
+        $ _qa276_attr_ids = list(renpy.get_screen_variable("_ids", screen="attribution_matrix_player") or [])
+        assert eval _qa276_attr_ids == [1, 3]
+        $ renpy.hide_screen("attribution_matrix_player")
+        pause 0.2
+        $ persistent.attribution_dlc_edges = _qa276_attr_edges
+        $ store.saved_story_day = _qa276_attr_day
+
 
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
@@ -1637,7 +1742,9 @@ label yyza_test_unit_2d_day3_view:
 
 label yyza_test_co_conspiracy_locked_view:
     $ _qa266_layer = store.layer
+    $ _qa266_day = saved_story_day
     $ store.layer = 1
+    $ store.saved_story_day = 4
     show screen co_conspiracy_player(_as_overlay=True)
     call screen _qa262_test_host
     return
@@ -1666,6 +1773,38 @@ label yyza_test_attribution_locked_view:
     $ _qa267_edges_before = dict(persistent.attribution_dlc_edges or {})
     $ persistent.attribution_dlc_edges = {}
     $ attribution_dlc_record_edge(1, 3, week=1, unlocked=True)
+    show screen attribution_matrix_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_matrix_cast_day1_view:
+    $ _qa276_u2d_day = saved_story_day
+    $ _qa276_u2d_revealed = list(store.revealed_units)
+    $ _qa276_u2d_had_cur = "_u2d_current_unit" in renpy.store.__dict__
+    $ _qa276_u2d_cur = getattr(store, "_u2d_current_unit", 1)
+    $ store.saved_story_day = 1
+    $ store.revealed_units = [1]
+    $ store._u2d_current_unit = 1
+    show screen unit_2d_matrices_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_co_conspiracy_cast_view:
+    $ _qa276_coc_day = saved_story_day
+    $ _qa276_coc_layer = store.layer
+    $ store.saved_story_day = 1
+    $ store.layer = 1
+    show screen co_conspiracy_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+label yyza_test_attribution_cast_view:
+    $ _qa276_attr_day = saved_story_day
+    $ _qa276_attr_edges = dict(persistent.attribution_dlc_edges or {})
+    $ persistent.attribution_dlc_edges = {}
+    $ attribution_dlc_record_edge(1, 3, week=1, unlocked=True)
+    $ attribution_dlc_record_edge(4, 9, week=1, unlocked=True)
+    $ store.saved_story_day = 1
     show screen attribution_matrix_player(_as_overlay=True)
     call screen _qa262_test_host
     return

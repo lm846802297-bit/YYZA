@@ -42,7 +42,7 @@ init -1 python:
 
     # 12 个角色 ID（0-11）
     def _unit2d_player_ids():
-        return list(range(12))
+        return [i for i in range(12) if matrix_cast_is_revealed(i + 1)]
 
     # 添加单元到已揭示集合（由剧情调用）
     def unit2d_reveal_unit(unit):
@@ -197,7 +197,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
             spacing _gap
             null width _label_w
             for _t in _ids:
-                $ _short = UNIT2D_NAMES.get(_t, "某")[:2]
+                $ _short = matrix_cast_name(_t + 1)[:2]
                 text _short:
                     size max(int(11 * _ui_s), 10)
                     color "#b8a27c"
@@ -218,7 +218,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                 for _s in _ids:
                     hbox:
                         spacing _gap
-                        $ _short = UNIT2D_NAMES.get(_s, "某")[:2]
+                        $ _short = matrix_cast_name(_s + 1)[:2]
                         text _short:
                             size max(int(11 * _ui_s), 10)
                             color "#b8a27c"
@@ -240,7 +240,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                                         xysize (_cell_w, _cell_h)
                                         background Solid("#b8924a" if _selected else "#2a2620")
                                         hover_background Solid("#3a342a")
-                                        action [SetScreenVariable("_sel", dict(_cell, a=_s, b=_t)), SetScreenVariable("_feedback", _cell.get("label", "?"))]
+                                        action [SetScreenVariable("_sel", dict(_cell, a=_s, b=_t)), SetScreenVariable("_feedback", matrix_cast_player_label(_cell.get("label", "?")))]
                                         text _icon:
                                             size max(int(12 * _ui_s), 11)
                                             color _color
@@ -272,7 +272,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                                         xysize (_cell_w, _cell_h)
                                         background Solid("#b8924a" if _selected else "#2a2620")
                                         hover_background Solid("#3a342a")
-                                        action [SetScreenVariable("_sel", dict(_cell, a=min(_s,_t), b=max(_s,_t))), SetScreenVariable("_feedback", _icon + " " + _cell.get("label", "?"))]
+                                        action [SetScreenVariable("_sel", dict(_cell, a=min(_s,_t), b=max(_s,_t))), SetScreenVariable("_feedback", _icon + " " + matrix_cast_player_label(_cell.get("label", "?")))]
                                         text _type:
                                             size max(int(11 * _ui_s), 10)
                                             color _color
@@ -311,7 +311,7 @@ screen unit_2d_matrices_player(_as_overlay=False):
                     spacing 3
                     $ _icon = UNIT2D_STATUS_ICONS.get(_sel.get("status", ""), "?")
                     $ _type_name = UNIT2D_TYPE_NAMES.get(_sel.get("type", ""), _sel.get("type", "?"))
-                    $ _detail_text = _icon + " " + _sel.get("label", "?")
+                    $ _detail_text = _icon + " " + matrix_cast_player_label(_sel.get("label", "?"))
                     text _detail_text:
                         size max(int(15 * _ui_s), 13)
                         color UNIT2D_TYPE_COLORS.get(_sel.get("type", "?"), "#e8ddc8")

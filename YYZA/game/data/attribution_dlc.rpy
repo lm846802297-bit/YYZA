@@ -17,7 +17,7 @@ init -1 python:
     # 角色 ID → 显示名（独立维护，避免依赖 Character 对象；仅用于本模块 UI/校验日志）
     ATTRIBUTION_DLC_NAMES = {
         1: "香月", 2: "木更津", 3: "麦卡托", 4: "多侍摩", 5: "未登记", 6: "夕颜",
-        7: "雾绘", 8: "日纱位", 9: "椎月", 10: "未登记", 11: "菅彦", 12: "宫古",
+        7: "雾绘", 8: "日纱", 9: "椎月", 10: "未登记", 11: "菅彦", 12: "宫古",
     }
 
     def _attribution_dlc_key(subject, target):
@@ -121,6 +121,8 @@ init -1 python:
                 s, t = int(e.get("subject")), int(e.get("target"))
             except (TypeError, ValueError):
                 continue
+            if not matrix_cast_is_revealed(s) or not matrix_cast_is_revealed(t):
+                continue
             base = ATTRIBUTION_EDGES.get((s, t))
             if not base or not e.get("unlocked"):
                 continue
@@ -207,7 +209,7 @@ init -1 python:
         rows = attribution_dlc_reverse_candidates(target)
         if not rows:
             return "目前没有已确认的嫁祸主体。"
-        names = [e.get("label", "?").split("→", 1)[0] for e in rows]
+        names = [matrix_cast_player_label(e.get("label", "?")).split("→", 1)[0] for e in rows]
         return "已确认的嫁祸主体：" + "、".join(names)
 
     def attribution_dlc_reset():

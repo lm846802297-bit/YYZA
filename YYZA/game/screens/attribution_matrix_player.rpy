@@ -13,8 +13,15 @@
 init -1 python:
     # 矩阵出现的角色集合：静态矩阵与持久记录的并集，稳定排序
     def _attribution_dlc_matrix_ids():
-        # 玩家图固定展示文件25的12个角色位；持久化异常边不扩展UI骨架。
-        return list(range(1, 13))
+        # QA276：只列已有已解锁关系边两端的人物；不再摆未登记的固定占位。
+        ids = set()
+        for e in attribution_dlc_visible_edges():
+            try:
+                ids.add(int(e.get("subject")))
+                ids.add(int(e.get("target")))
+            except (TypeError, ValueError):
+                continue
+        return sorted(ids)
 
     ATTRIBUTION_DLC_TYPE_COLORS = {
         "替": "#d98a7a", "设": "#c9a35c", "影": "#9a86c8", "接": "#7fa8c9",
@@ -55,8 +62,8 @@ screen attribution_matrix_player(_as_overlay=False):
     $ _ap_head_w = 56 if _ap_sc <= 1.0 else int(round(56 + 14 * _ap_g))
     $ _ap_gap = 6 if _ap_sc <= 1.0 else int(round(6 + 2 * _ap_g))
     $ _ap_detail_w = 520 if _ap_sc <= 1.0 else int(round(520 + 160 * _ap_g))
-    $ _ap_grid_w = _ap_head_w + 12 * _ap_cell_w + 24
-    $ _ap_grid_h = 12 * _ap_cell_h + 22
+    $ _ap_grid_w = _ap_head_w + len(_ids) * _ap_cell_w + 24
+    $ _ap_grid_h = len(_ids) * _ap_cell_h + 22
 
     key "K_ESCAPE" action (Hide("attribution_dlc") if _as_overlay else [Hide("attribution_dlc"), Return(True)])
     key "dismiss" action (Hide("attribution_dlc") if _as_overlay else [Hide("attribution_dlc"), Return(True)])
@@ -93,7 +100,7 @@ screen attribution_matrix_player(_as_overlay=False):
             spacing 4
             text "反查对象：" size ap_fs(13, 10, 17) color "#9a8f78" yalign 0.5
             for _tid in _ids:
-                textbutton (ATTRIBUTION_DLC_NAMES.get(_tid) or "某人"):
+                textbutton matrix_cast_name(_tid):
                     background Solid("#8f6f3b" if _target_filter == _tid else "#241d15")
                     text_size ap_fs(11, 10, 16)
                     action SetScreenVariable("_target_filter", _tid)
@@ -102,7 +109,7 @@ screen attribution_matrix_player(_as_overlay=False):
                 action SetScreenVariable("_target_filter", None)
         if _target_filter:
             text "对象%s：%s" % (
-                (ATTRIBUTION_DLC_NAMES.get(_target_filter) or "某人"),
+                matrix_cast_name(_target_filter),
                 attribution_dlc_unlock_hint(_target_filter)):
                 size ap_fs(13, 10, 17)
                 color "#c9b98a"
@@ -118,7 +125,7 @@ screen attribution_matrix_player(_as_overlay=False):
             for t in _ids:
                 fixed:
                     xysize (_ap_cell_w, _ap_cell_h)
-                    text (ATTRIBUTION_DLC_NAMES.get(t) or "某人"):
+                    text matrix_cast_name(t):
                         size ap_fs(13, 10, 17)
                         color "#b8a27c"
                         xalign 0.5
@@ -137,7 +144,7 @@ screen attribution_matrix_player(_as_overlay=False):
                 for s in _ids:
                     hbox:
                         spacing 2
-                        text ATTRIBUTION_DLC_NAMES.get(s, "某人"):
+                        text matrix_cast_name(s):
                             size ap_fs(13, 10, 17)
                             color "#b8a27c"
                             xminimum _ap_head_w
@@ -176,7 +183,7 @@ screen attribution_matrix_player(_as_overlay=False):
                 padding (16, 10)
                 vbox:
                     spacing 4
-                    text "%s（类型：%s）" % (_sel.get("label", "?"), _sel.get("type", "?")):
+                    text "%s（类型：%s）" % (matrix_cast_player_label(_sel.get("label", "?")), _sel.get("type", "?")):
                         size ap_fs(17, 13, 22)
                         color ATTRIBUTION_DLC_TYPE_COLORS.get(_sel.get("type", "?"), "#e8ddc8")
                     # 🔴 2026-12-11：evidence 是 H/R/U/L 内部编号，⛔ 不上屏（C1/C4）
@@ -195,7 +202,7 @@ screen attribution_matrix_player(_as_overlay=False):
                 xalign 0.5
                 spacing 10
                 for _e in _week_rows:
-                    text "%s（%s）" % (_e.get("label", "?"), _e.get("type", "?")) size ap_fs(12, 10, 16) color ATTRIBUTION_DLC_TYPE_COLORS.get(_e.get("type", "?"), "#9a8f78")
+                    text "%s（%s）" % (matrix_cast_player_label(_e.get("label", "?")), _e.get("type", "?")) size ap_fs(12, 10, 16) color ATTRIBUTION_DLC_TYPE_COLORS.get(_e.get("type", "?"), "#9a8f78")
         null height 6
 
         if config.developer:

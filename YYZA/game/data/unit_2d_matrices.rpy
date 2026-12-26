@@ -549,8 +549,10 @@ init -1 python:
         for (u, a, b), c in UNIT2D_CELLS.items():
             if u not in revealed:
                 continue
-            name_a = UNIT2D_NAMES.get(a, str(a))
-            name_b = UNIT2D_NAMES.get(b, str(b))
+            if not matrix_cast_is_revealed(a + 1) or not matrix_cast_is_revealed(b + 1):
+                continue
+            name_a = matrix_cast_name(a + 1)
+            name_b = matrix_cast_name(b + 1)
             type_name = UNIT2D_TYPE_NAMES.get(c.get("type", ""), c.get("type", ""))
             status_text = UNIT2D_STATUS_NAMES.get(c.get("status"), "")
             if status_text == "—":

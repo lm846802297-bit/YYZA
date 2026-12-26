@@ -18,7 +18,7 @@ init 64 python:
         "=": "共谋", "M": "主谋", "替": "顶替", "扮": "冒充", "轮": "轮演",
     }
     def _coconspiracy_matrix_ids():
-        return co_conspiracy_ids()
+        return matrix_cast_revealed_ids(co_conspiracy_ids())
 
     def dead_relay_footer_text(rows):
         """QA273：死者接力页脚。designer 行（需 H10 已解锁）才可用「生前布置」定性；
@@ -118,7 +118,7 @@ screen co_conspiracy_player(_as_overlay=False):
                     color "#9a8f78"
                     yalign 0.5
                 for _tid in _ids:
-                    textbutton COCONSPIRACY_NAMES.get(_tid, "某人"):
+                    textbutton matrix_cast_name(_tid):
                         background Solid("#8f6f3b" if _subject_filter == _tid else "#241d15")
                         text_size max(int(11 * _ui_s), 10)
                         action SetScreenVariable("_subject_filter", _tid)
@@ -156,7 +156,7 @@ screen co_conspiracy_player(_as_overlay=False):
                 spacing _gap
                 null width _label_w
                 for t in _ids:
-                    text COCONSPIRACY_NAMES.get(t, "某人"):
+                    text matrix_cast_name(t):
                         size max(int(13 * _ui_s), 11)
                         color "#b8a27c"
                         xminimum _cell_w
@@ -177,7 +177,7 @@ screen co_conspiracy_player(_as_overlay=False):
                     for s in _ids:
                         hbox:
                             spacing _gap
-                            text COCONSPIRACY_NAMES.get(s, "某人"):
+                            text matrix_cast_name(s):
                                 size max(int(13 * _ui_s), 11)
                                 color "#b8a27c"
                                 xminimum _label_w

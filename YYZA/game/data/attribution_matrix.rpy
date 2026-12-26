@@ -62,7 +62,7 @@ init -1 python:
             return {"ok": False, "kind": "unknown", "text": "这个方向，眼下还看不清。"}
         if guessed_type and guessed_type != edge.get("type"):
             return {"ok": False, "kind": "type", "text": "方向对了，但关系的性质不对——再想想是替罪、设计、影子身份，还是接力。"}
-        return {"ok": True, "kind": "confirmed", "text": "这一处，说得通：" + edge.get("label", "?")}
+        return {"ok": True, "kind": "confirmed", "text": "这一处，说得通：" + matrix_cast_player_label(edge.get("label", "?"))}
 
     def attribution_p3_is_trap():
         """P3 的硬保护：只能作为陷阱/误导，不能成为正式解答终点。"""
