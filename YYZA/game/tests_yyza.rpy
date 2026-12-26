@@ -940,7 +940,7 @@ testsuite yyza_smoke:
         assert eval 'Return(("objection",))' in _qa270_src
 
     testcase link_editor_clear_persists_and_duplicate_feedback:
-        description "QA271：手帐关联编辑器的清空同步写入 persistent，重复关联不再谎报已创建"
+        description "QA271/QA277：手帐关联编辑器清空须二次确认并同步写入 persistent，重复关联不再谎报已创建"
         $ _qa271_links = [dict(_x) for _x in store.player_links]
         $ _qa271_saved = list(persistent.saved_player_links or [])
         $ _qa271_order = list(store.clue_order)
@@ -954,8 +954,15 @@ testsuite yyza_smoke:
         assert eval player_link_add_feedback("H34", "H35", "support") == "这两条线索已经连过了"
         click "清空"
         pause 0.3
+        assert eval len(store.player_links) == 1 and len(persistent.saved_player_links) == 1
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_confirm_clear") is True
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_msg_is_ok") is False
+        click "确认清空？"
+        pause 0.3
         assert eval store.player_links == []
         assert eval persistent.saved_player_links == []
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_confirm_clear") is False
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_msg") == "已清空关联"
         assert eval player_link_add_feedback("H34", "H35", "support") == "关联已创建"
         $ _restore_player_links()
         assert eval store.player_links == []
@@ -963,6 +970,8 @@ testsuite yyza_smoke:
         $ _qa271_src = _qa271_src.decode("utf-8") if isinstance(_qa271_src, bytes) else _qa271_src
         assert eval "Function(clear_player_links)" in _qa271_src
         assert eval "player_link_add_feedback(_sel_a, _sel_b, _sel_type)" in _qa271_src
+        assert eval "nl_clear_label(_confirm_clear)" in _qa271_src
+        assert eval "sensitive bool(player_links)" in _qa271_src
         assert eval 'setattr(store, "player_links", [])' not in _qa271_src
         $ renpy.hide_screen("notebook_link_editor")
         pause 0.2
@@ -970,6 +979,41 @@ testsuite yyza_smoke:
         $ persistent.saved_player_links = _qa271_saved
         $ store.clue_order[:] = _qa271_order
         $ store.collected[:] = _qa271_collected
+
+    testcase link_editor_row_delete_requires_second_click:
+        description "QA277：手帐关联编辑器点击已有行先待确认，第二次点击才删除；错误与待确认提示不再用成功绿"
+        $ _qa277_links = [dict(_x) for _x in store.player_links]
+        $ _qa277_saved = list(persistent.saved_player_links or [])
+        $ _qa277_order = list(store.clue_order)
+        $ _qa277_collected = list(store.collected)
+        run Start("yyza_test_link_editor_view")
+        pause until screen "notebook_link_editor" timeout 8.0
+        pause 0.3
+        assert screen "notebook_link_editor"
+        assert eval len(store.player_links) == 1 and len(persistent.saved_player_links) == 1
+        click "地毯上的血"
+        pause 0.3
+        assert eval len(store.player_links) == 1 and len(persistent.saved_player_links) == 1
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_confirm_del") == "H34|H35"
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_msg") == "再点一次这条关联即可删除"
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_msg_is_ok") is False
+        click "再点确认删除"
+        pause 0.3
+        assert eval store.player_links == []
+        assert eval persistent.saved_player_links == []
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_confirm_del") == ""
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_msg") == "已删除关联"
+        assert eval renpy.get_screen("notebook_link_editor").scope.get("_msg_is_ok") is True
+        $ _qa277_src = renpy.open_file("screens/notebook_link_editor.rpy").read()
+        $ _qa277_src = _qa277_src.decode("utf-8") if isinstance(_qa277_src, bytes) else _qa277_src
+        assert eval "再点确认删除" in _qa277_src
+        assert eval "nl_msg_color(_msg_is_ok)" in _qa277_src
+        $ renpy.hide_screen("notebook_link_editor")
+        pause 0.2
+        $ store.player_links[:] = _qa277_links
+        $ persistent.saved_player_links = _qa277_saved
+        $ store.clue_order[:] = _qa277_order
+        $ store.collected[:] = _qa277_collected
 
     testcase quant_solved_state_locks_resubmission:
         description "QA274：已算对的定量条目收起输入与提交，重复提交不改回执也不追加尝试记录"

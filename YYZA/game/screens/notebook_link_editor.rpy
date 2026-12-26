@@ -39,6 +39,14 @@ init python:
             _v = min(_v, maximum)
         return max(minimum, _v)
 
+    def nl_clear_label(armed):
+        """QA277：清空按钮的两段式确认文案（首点待确认，再点才执行）。"""
+        return "确认清空？" if armed else "清空"
+
+    def nl_msg_color(ok):
+        """QA277：成功提示用绿色，待确认／失败提示用暖红，避免错误提示也显示绿色。"""
+        return "#6a8542" if ok else "#c07a6a"
+
 
 screen notebook_link_editor():
     # Keep the notebook and its selection underneath this modal editor.
@@ -51,6 +59,9 @@ screen notebook_link_editor():
     default _sel_b = None
     default _sel_type = "support"
     default _msg = ""
+    default _msg_is_ok = True
+    default _confirm_del = ""
+    default _confirm_clear = False
 
     $ _nl_sc = nl_ui_scale()
     $ _nl_g = max(0.0, min(1.0, (_nl_sc - 1.0) / 0.75))
@@ -98,23 +109,48 @@ screen notebook_link_editor():
                             $ _type_color = _type_info.get("color", "#888888")
                             $ _from_title = _clue_title(_link["from"])
                             $ _to_title = _clue_title(_link["to"])
-                            button:
-                                xsize _nl_link_row_w
-                                ysize _nl_link_row_h
-                                background Solid("#1a1814", alpha=0.8)
-                                hover_background Solid("#2a2418", alpha=0.9)
-                                padding (12, 8)
-                                action [
-                                    Function(remove_player_link_ui, _link["from"], _link["to"]),
-                                    SetScreenVariable("_msg", "已删除关联"),
-                                ]
-                                hbox:
-                                    spacing nl_fs(10, 8, 14)
-                                    yalign 0.5
-                                    text "[_from_title]" size nl_fs(15, 12, 24) color "#d0c8b8" yalign 0.5
-                                    text "→" size nl_fs(15, 12, 24) color _type_color yalign 0.5
-                                    text "[_to_title]" size nl_fs(15, 12, 24) color "#d0c8b8" yalign 0.5
-                                    text "[_type_info.get('label', '?')]" size nl_fs(13, 11, 20) color _type_color yalign 0.5
+                            $ _link_key = str(_link["from"]) + "|" + str(_link["to"])
+                            if _confirm_del == _link_key:
+                                button:
+                                    xsize _nl_link_row_w
+                                    ysize _nl_link_row_h
+                                    background Solid("#3a201c", alpha=0.95)
+                                    hover_background Solid("#4a2822", alpha=0.95)
+                                    padding (12, 8)
+                                    action [
+                                        SetScreenVariable("_confirm_clear", False),
+                                        Function(remove_player_link_ui, _link["from"], _link["to"]),
+                                        SetScreenVariable("_confirm_del", ""),
+                                        SetScreenVariable("_msg", "已删除关联"),
+                                        SetScreenVariable("_msg_is_ok", True),
+                                    ]
+                                    hbox:
+                                        spacing nl_fs(10, 8, 14)
+                                        yalign 0.5
+                                        text "[_from_title]" size nl_fs(15, 12, 24) color "#d0c8b8" yalign 0.5
+                                        text "→" size nl_fs(15, 12, 24) color _type_color yalign 0.5
+                                        text "[_to_title]" size nl_fs(15, 12, 24) color "#d0c8b8" yalign 0.5
+                                        text "再点确认删除" size nl_fs(13, 11, 20) color "#f0a08a" yalign 0.5
+                            else:
+                                button:
+                                    xsize _nl_link_row_w
+                                    ysize _nl_link_row_h
+                                    background Solid("#1a1814", alpha=0.8)
+                                    hover_background Solid("#2a2418", alpha=0.9)
+                                    padding (12, 8)
+                                    action [
+                                        SetScreenVariable("_confirm_clear", False),
+                                        SetScreenVariable("_confirm_del", _link_key),
+                                        SetScreenVariable("_msg", "再点一次这条关联即可删除"),
+                                        SetScreenVariable("_msg_is_ok", False),
+                                    ]
+                                    hbox:
+                                        spacing nl_fs(10, 8, 14)
+                                        yalign 0.5
+                                        text "[_from_title]" size nl_fs(15, 12, 24) color "#d0c8b8" yalign 0.5
+                                        text "→" size nl_fs(15, 12, 24) color _type_color yalign 0.5
+                                        text "[_to_title]" size nl_fs(15, 12, 24) color "#d0c8b8" yalign 0.5
+                                        text "[_type_info.get('label', '?')]" size nl_fs(13, 11, 20) color _type_color yalign 0.5
                     else:
                         text "（还没有关联，请在下方创建）" size nl_fs(14, 12, 22) color "#4a4438"
 
@@ -212,7 +248,10 @@ screen notebook_link_editor():
                 spacing _nl_gap
 
                 textbutton "创建关联" action [
+                    SetScreenVariable("_confirm_clear", False),
+                    SetScreenVariable("_confirm_del", ""),
                     SetScreenVariable("_msg", player_link_add_feedback(_sel_a, _sel_b, _sel_type)),
+                    SetScreenVariable("_msg_is_ok", player_link_add_feedback(_sel_a, _sel_b, _sel_type) == "关联已创建"),
                     Function(add_player_link_ui, _sel_a, _sel_b, _sel_type, ""),
                 ]:
                     text_size nl_fs(16, 13, 24)
@@ -223,15 +262,25 @@ screen notebook_link_editor():
                     selected_background Solid("#2a2c24")
                     sensitive _sel_a and _sel_b and (_sel_a != _sel_b)
 
-                textbutton "清空" action [
-                    Function(clear_player_links),
-                    SetScreenVariable("_msg", "已清空关联"),
+                textbutton nl_clear_label(_confirm_clear) action [
+                    SetScreenVariable("_confirm_del", ""),
+                    If(_confirm_clear, [
+                        Function(clear_player_links),
+                        SetScreenVariable("_confirm_clear", False),
+                        SetScreenVariable("_msg", "已清空关联"),
+                        SetScreenVariable("_msg_is_ok", True),
+                    ], [
+                        SetScreenVariable("_confirm_clear", True),
+                        SetScreenVariable("_msg", "再点一次确认清空全部关联"),
+                        SetScreenVariable("_msg_is_ok", False),
+                    ]),
                 ]:
                     text_size nl_fs(16, 13, 24)
                     text_color "#8a5050"
                     text_hover_color "#b06060"
                     background Solid("#1c1410")
                     hover_background Solid("#2a1818")
+                    sensitive bool(player_links)
 
                 textbutton "关闭" action Hide("notebook_link_editor"):
                     text_size nl_fs(16, 13, 24)
@@ -242,6 +291,6 @@ screen notebook_link_editor():
 
             # ---- 消息提示 ----
             if _msg:
-                text "[_msg]" size nl_fs(14, 12, 22) color "#6a8542"
+                text "[_msg]" size nl_fs(14, 12, 22) color nl_msg_color(_msg_is_ok)
             else:
                 text "选择两条线索后点击「创建关联」" size nl_fs(14, 12, 22) color "#4a4438"
