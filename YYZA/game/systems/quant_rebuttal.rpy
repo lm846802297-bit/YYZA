@@ -267,11 +267,17 @@ init python:
         store.qr_reply = ""
 
     def qr_submit():
-        """提交当前输入 → 记录一次尝试 → 存回执（三态）。"""
-        if not quant_question_available(getattr(store, "qr_sel", "")):
+        """提交当前输入 → 记录一次尝试 → 存回执（三态）。
+
+        QA274：已算对的量不再接受提交——不追加尝试记录、不覆盖已得回执。
+        """
+        _cid = getattr(store, "qr_sel", "")
+        if not quant_question_available(_cid):
             store.qr_reply = ""
             return
-        store.qr_reply = quant_attempt(store.qr_sel, getattr(store, "qr_input", ""))
+        if quant_solved(_cid):
+            return
+        store.qr_reply = quant_attempt(_cid, getattr(store, "qr_input", ""))
 
     def qr_close_panel():
         """关闭填数面板：清空选中/输入/回执，避免下次打开残留上轮会话。"""

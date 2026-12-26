@@ -970,6 +970,49 @@ testsuite yyza_smoke:
         $ store.clue_order[:] = _qa271_order
         $ store.collected[:] = _qa271_collected
 
+    testcase quant_solved_state_locks_resubmission:
+        description "QA274：已算对的定量条目收起输入与提交，重复提交不改回执也不追加尝试记录"
+        $ _qa274_collected = list(store.collected)
+        $ _qa274_order = list(store.clue_order)
+        $ _qa274_side = (store.qr_sel, store.qr_input, store.qr_reply)
+        $ _qa274_solved = dict(store.qr_solved)
+        $ _qa274_log = list(getattr(store, "qr_attempts_log", None) or [])
+        run Start("yyza_test_quant_panel_view")
+        pause until screen "quant_panel" timeout 8.0
+        pause 0.3
+        assert screen "quant_panel"
+        $ store.qr_solved.clear()
+        $ store.qr_attempts_log = []
+        click "伊都双脚被切下的时点"
+        pause 0.2
+        assert eval store.qr_sel == "QC_ITTO_CUT_DELAY"
+        assert eval renpy.get_screen("quant_panel").scope.get("_qp_solved") is False
+        $ store.qr_input = "20"
+        click "提交"
+        pause until eval store.qr_reply == "consistent" timeout 5.0
+        pause 0.3
+        assert eval quant_solved("QC_ITTO_CUT_DELAY") is True
+        assert eval renpy.get_screen("quant_panel").scope.get("_qp_solved") is True
+        assert eval len(store.qr_attempts_log) == 1
+        $ _qa274_reply = store.qr_reply
+        $ store.qr_input = "90"
+        $ qr_submit()
+        assert eval store.qr_reply == _qa274_reply
+        assert eval len(store.qr_attempts_log) == 1
+        assert eval quant_solved("QC_ITTO_CUT_DELAY") is True
+        $ _qa274_src = renpy.open_file("screens/quant_panel.rpy").read()
+        $ _qa274_src = _qa274_src.decode("utf-8") if isinstance(_qa274_src, bytes) else _qa274_src
+        assert eval "if not _qp_solved:" in _qa274_src
+        assert eval "action Function(qr_submit)" in _qa274_src
+        $ renpy.hide_screen("quant_panel")
+        pause 0.2
+        $ store.collected[:] = _qa274_collected
+        $ store.clue_order[:] = _qa274_order
+        $ store.qr_sel, store.qr_input, store.qr_reply = _qa274_side
+        $ store.qr_solved.clear()
+        $ store.qr_solved.update(_qa274_solved)
+        $ store.qr_attempts_log = _qa274_log
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")

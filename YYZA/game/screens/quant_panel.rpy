@@ -55,6 +55,8 @@ screen quant_panel():
     $ _qp_fs_source_body = pref_fs(15, 12, 26)
     $ _qp_fs_reply = pref_fs(19, 15, 32)
     $ _qp_fs_btn = pref_fs(33, 24, 44)
+    # QA274：已算对的量只留回执与物证，不再露出输入与提交（防重复提交覆盖回执）。
+    $ _qp_solved = quant_solved(store.qr_sel)
 
     frame:
         xalign 0.5
@@ -104,13 +106,18 @@ screen quant_panel():
                             size _qp_fs_prompt
                             color "#d8cfc0"
                             xmaximum _qp_prompt_max
-                        hbox:
-                            spacing 6
-                            input value VariableInputValue("qr_input") length 10:
-                                size _qp_fs_input
-                            text "{}".format(_qsel.get("unit", "")):
-                                size _qp_fs_unit
-                                color "#8a8075"
+                        if _qp_solved:
+                            text "（这一条你已经算对了。）":
+                                size _qp_fs_small
+                                color "#6a8542"
+                        else:
+                            hbox:
+                                spacing 6
+                                input value VariableInputValue("qr_input") length 10:
+                                    size _qp_fs_input
+                                text "{}".format(_qsel.get("unit", "")):
+                                    size _qp_fs_unit
+                                    color "#8a8075"
                         if _qsource.get("text"):
                             textbutton ("收起物证" if _qr_show_source else "翻看物证"):
                                 action SetScreenVariable("_qr_show_source", not _qr_show_source)
@@ -126,13 +133,10 @@ screen quant_panel():
                                             size _qp_fs_source_title
                                         text hs_escape(_qsource["text"]):
                                             size _qp_fs_source_body
-                        if quant_solved(store.qr_sel):
-                            text "（这一条你已经算对了。）":
-                                size _qp_fs_small
-                                color "#6a8542"
-                        textbutton "提交":
-                            action Function(qr_submit)
-                            text_size _qp_fs_btn
+                        if not _qp_solved:
+                            textbutton "提交":
+                                action Function(qr_submit)
+                                text_size _qp_fs_btn
                         if store.qr_reply:
                             text quant_reply_text(store.qr_reply):
                                 size _qp_fs_reply
