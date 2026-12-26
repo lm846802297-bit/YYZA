@@ -1,17 +1,17 @@
-# 会话交接 · 有翼之暗开发项目（副本）／死者接力页脚设计者定性门（QA273）
+# 会话交接 · 有翼之暗开发项目（副本）／定量反证已算对条目锁定（QA274）
 
 > 下一个会话：先读本页「一句话状态」，再按需看当天日志与 `MEMORY.md`。
 
-## 一句话状态（2026-12-26 · QA273）
+## 一句话状态（2026-12-26 · QA274）
 
-「死者接力」页脚原来只要存在任意非 designer 行（如首获 H08、尚未得 H10）就显示「多侍摩一个月前就死了，只能看着别人布置；…」；「生前布置」与 designer（P4）定性绑定，会提前暗示设计者。已新增 `dead_relay_footer_text(rows)`：仅 ok 行时改说公开事实「案发时已经不在场」，只有 designer 行可见（H10 已解锁）才保留「只能看着别人布置」。
+「定量反证」面板在 `quant_solved(cid)` 为真（已算对）时仍露出可编辑输入框与「提交」按钮；重复提交会继续走 `quant_attempt()`，把回执从「说得通。」覆盖为「对不上。」／「还不够。」并追加 `qr_attempts_log`，同屏与「（这一条你已经算对了。）」矛盾。现已在已算对时收起输入与提交，并让 `qr_submit()` 对已算对的量直接返回。
 
 ## 当前状态与基线
 
-- QA273 实现提交已推送：`main d0b56658`／`public-full 11f58d8d`（`origin/public-full` 同为此哈希；本机 127.0.0.1:10090 代理未监听，推送用 `-c http.proxy= -c https.proxy=` 直连成功）。
-- 本轮改 `YYZA/game/screens/co_conspiracy_player.rpy`（244→257 行）、`YYZA/game/tests_yyza.rpy`（1570→1595 行），纯 LF 无 BOM；保留 4 份 `.bak_qa273_20261226` 备份（含日志/交接）。
-- 回归：`yyza_knowledge_context` 10 passed／69 assertions PASSED（2.59s）；`yyza_smoke` 45 passed／254 assertions PASSED（23.6s）；`gen_dead_relay.py --check` PASS（13 格）；`check_lint.py` PASS；`check_python_undefined.py` 与 `check_call_screen_exit.py` 均 0 候选；`check_lessons_compliance.py` 23 项全遵守；`check_zero_denominator.py --wide` 0 候选；`run_checks.py --closeout --quiet --summary-json` → PASS 258／REVIEW 1（既有 `check_deps.py` 可选包缺失，不装）／ENV 0／FAIL 0（200.0s）。
-- 收尾文档与本交接随后推送；`%TEMP%\qa273_patch.py`、`%TEMP%\qa273_docs.py` 与 `%TEMP%\yyza_qa273_pub` 临时 worktree 已清理。
+- QA274 实现提交已推送：`main bce823d4`／`public-full b39dd6cb`（`origin/public-full` 同为此哈希；本机 127.0.0.1:10090 代理未监听，推送用 `-c http.proxy= -c https.proxy=` 直连成功）。
+- 本轮改 `YYZA/game/screens/quant_panel.rpy`（151→155 行）、`YYZA/game/systems/quant_rebuttal.rpy`（281→287 行）、`YYZA/game/tests_yyza.rpy`（1595→1638 行），纯 LF 无 BOM；保留 5 份 `.bak_qa274_20261226` 备份（含日志/交接）。
+- 回归：基线 `yyza_smoke` 45 passed／1 failed（旧屏无 `_qp_solved` 完成态变量）；修复后 `yyza_smoke` 46 passed／265 assertions PASSED（26.0s）；`check_lint.py` PASS；`check_python_undefined.py` 与 `check_call_screen_exit.py` 均 0 候选；`check_lessons_compliance.py` 23 项全遵守；`check_zero_denominator.py --wide` 0 候选；`run_checks.py --closeout --quiet --summary-json` → PASS 258／REVIEW 1（既有 `check_deps.py` 可选包缺失，不装）／ENV 0／FAIL 0（210.9s）。
+- 收尾文档与本交接随后推送；`%TEMP%\qa274_patch.py`、`%TEMP%\qa274_docs.py`、`%TEMP%\qa274_*.log` 与 `%TEMP%\yyza_qa274_pub` 临时 worktree 已清理。
 
 ## 下一步（未获授权前⛔ 不动手）
 
