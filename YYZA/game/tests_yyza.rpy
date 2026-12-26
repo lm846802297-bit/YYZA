@@ -1438,6 +1438,30 @@ testsuite yyza_smoke:
         $ store.ll_result = _qa284_ll_result
 
 
+    testcase hypothesis_combo_clear_disabled_when_empty:
+        description "QA285：组合推理未选任何卡时「清空」按钮应禁用（sensitive=False），选了卡后仍可用"
+        $ _qa285_mode = store.hs_combo_mode
+        $ _qa285_sel = list(store.hs_combo_sel)
+        $ _qa285_res = store.hs_combo_result
+        run Start("yyza_test_hypothesis_combo_view")
+        pause until screen "hypothesis_panel" timeout 8.0
+        pause 0.3
+        assert screen "hypothesis_panel"
+        $ _qa285_src = renpy.open_file("screens/hypothesis_ui.rpy").read()
+        $ _qa285_src = _qa285_src.decode("utf-8") if isinstance(_qa285_src, bytes) else _qa285_src
+        assert eval _qa285_src.count("sensitive bool(_combo_sel)") == 1
+        assert eval renpy.get_screen("hypothesis_panel").widgets["hs_combo_clear_btn"].is_sensitive() is False
+        $ _qa285_vis = [_s for _s, _c in store.SOLUTION_CARDS.items() if hs_visible(_s)]
+        $ _qa285_sid = _qa285_vis[0] if _qa285_vis else ""
+        $ store.hs_combo_sel = [_qa285_sid]
+        $ renpy.restart_interaction()
+        pause 0.3
+        assert eval renpy.get_screen("hypothesis_panel").widgets["hs_combo_clear_btn"].is_sensitive() is True
+        $ store.hs_combo_mode = _qa285_mode
+        $ store.hs_combo_sel = _qa285_sel
+        $ store.hs_combo_result = _qa285_res
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -2101,6 +2125,15 @@ label yyza_test_logic_lesson_view:
     $ store.ll_show_answer = False
     $ store.ll_result = None
     show screen logic_lesson_panel
+    call screen _qa262_test_host
+    return
+
+
+label yyza_test_hypothesis_combo_view:
+    $ store.hs_combo_mode = True
+    $ store.hs_combo_sel = []
+    $ store.hs_combo_result = None
+    show screen hypothesis_panel
     call screen _qa262_test_host
     return
 

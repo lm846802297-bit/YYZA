@@ -881,16 +881,18 @@ screen hypothesis_panel(initial_sel=None, initial_proof=False):
                                                 size max(min(int(18 * _hs_scale), 24), 18)
                                                 color "#e8e0d0"
                                         button:
+                                            id "hs_combo_clear_btn"
                                             xsize 120
                                             ysize 42
                                             background Solid("#2a241c")
                                             hover_background Solid("#3a352c")
                                             action Function(hs_combo_clear)
+                                            sensitive bool(_combo_sel)
                                             text "清空":
                                                 xalign 0.5
                                                 yalign 0.5
                                                 size max(min(int(16 * _hs_scale), 22), 16)
-                                                color "#a09588"
+                                                color ("#a09588" if _combo_sel else "#4a4438")
                     # ---- 单卡模式详情 ----
                     $ _hs_selected_visible = any(_sid == hs_sel for _sid, _card in _cards)
                     if not _hs_tool and not _hs_selected_visible:
