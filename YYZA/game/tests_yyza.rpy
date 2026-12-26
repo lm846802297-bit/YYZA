@@ -1501,6 +1501,57 @@ testsuite yyza_smoke:
         assert eval renpy.get_screen("co_conspiracy_player").widgets["coc_filter_clear_btn"].is_sensitive() is False
 
 
+    testcase clue_combination_clear_disabled_when_empty:
+        description "QA287：线索组合台未选线索且无结果时「清空」按钮应禁用（sensitive=False），选中后可点并清空"
+        run Start("yyza_test_clue_combination_view")
+        pause until screen "clue_combination_screen" timeout 8.0
+        pause 0.3
+        assert screen "clue_combination_screen"
+        $ _qa287_cc_src = renpy.open_file("systems/clue_combination.rpy").read()
+        $ _qa287_cc_src = _qa287_cc_src.decode("utf-8") if isinstance(_qa287_cc_src, bytes) else _qa287_cc_src
+        assert eval "sensitive bool(combo_selected_a or combo_selected_b or combo_result_title)" in _qa287_cc_src
+        assert eval renpy.get_screen("clue_combination_screen").widgets["cc_clear_btn"].is_sensitive() is False
+        $ _qa287_cc_ids = list(clues_by_cat("H"))
+        $ store.combo_selected_a = (_qa287_cc_ids[0] if _qa287_cc_ids else "H01")
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("clue_combination_screen").widgets["cc_clear_btn"].is_sensitive() is True
+        click "清空"
+        pause 0.2
+        assert eval store.combo_selected_a is None and store.combo_selected_b is None and store.combo_result_title == ""
+        assert eval renpy.get_screen("clue_combination_screen").widgets["cc_clear_btn"].is_sensitive() is False
+        $ renpy.hide_screen("clue_combination_screen")
+        pause 0.2
+        $ store.combo_selected_a = _qa287_cc_a
+        $ store.combo_selected_b = _qa287_cc_b
+        $ store.combo_result_title = _qa287_cc_r
+
+    testcase chessboard_clear_disabled_when_empty:
+        description "QA287：棋盘推理未摆线索且未选格时「清空重填」按钮应禁用（sensitive=False），选中格后可点并清空"
+        run Start("yyza_test_chessboard_view")
+        pause until screen "chessboard_screen" timeout 8.0
+        pause 0.3
+        assert screen "chessboard_screen"
+        $ _qa287_cb_src = renpy.open_file("systems/chessboard_reasoning.rpy").read()
+        $ _qa287_cb_src = _qa287_cb_src.decode("utf-8") if isinstance(_qa287_cb_src, bytes) else _qa287_cb_src
+        assert eval "sensitive bool(current_board_selections) or (board_target is not None)" in _qa287_cb_src
+        assert eval renpy.get_screen("chessboard_screen").widgets["cb_clear_btn"].is_sensitive() is False
+        $ renpy.set_screen_variable("board_target", "concealment", screen="chessboard_screen")
+        $ renpy.restart_interaction()
+        pause 0.2
+        assert eval renpy.get_screen("chessboard_screen").widgets["cb_clear_btn"].is_sensitive() is True
+        click "清空重填"
+        pause 0.2
+        assert eval renpy.get_screen_variable("board_target", screen="chessboard_screen") is None
+        assert eval not store.current_board_selections
+        assert eval renpy.get_screen("chessboard_screen").widgets["cb_clear_btn"].is_sensitive() is False
+        $ renpy.hide_screen("chessboard_screen")
+        pause 0.2
+        $ store.current_board_level = _qa287_cb_level
+        $ store.current_board_slots = _qa287_cb_slots
+        $ store.current_board_selections = _qa287_cb_sel
+
+
 testsuite yyza_evidence_present:
     testcase d7_kisarazu_after_investigation:
         run Start("ch2_makkato_dead")
@@ -2184,6 +2235,29 @@ label yyza_test_matrix_filter_view:
 
 label yyza_test_coc_filter_view:
     show screen co_conspiracy_player(_as_overlay=True)
+    call screen _qa262_test_host
+    return
+
+
+label yyza_test_clue_combination_view:
+    $ _qa287_cc_a = store.combo_selected_a
+    $ _qa287_cc_b = store.combo_selected_b
+    $ _qa287_cc_r = store.combo_result_title
+    $ store.combo_selected_a = None
+    $ store.combo_selected_b = None
+    $ store.combo_result_title = ""
+    show screen clue_combination_screen
+    call screen _qa262_test_host
+    return
+
+label yyza_test_chessboard_view:
+    $ _qa287_cb_level = store.current_board_level
+    $ _qa287_cb_slots = list(store.current_board_slots)
+    $ _qa287_cb_sel = dict(store.current_board_selections)
+    $ store.current_board_level = "L1"
+    $ store.current_board_slots = CHESSBOARD_LEVELS["L1"]["slots"]
+    $ store.current_board_selections = {}
+    show screen chessboard_screen
     call screen _qa262_test_host
     return
 

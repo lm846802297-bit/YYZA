@@ -196,10 +196,13 @@ screen clue_combination_screen():
             text_color "#cdbfa0"
             text_size _cc_fs_btn
 
-        textbutton "清空":
+        button:
+            id "cc_clear_btn"
             action Function(clear_combo_selection)
-            text_color "#888"
-            text_size _cc_fs_btn2
+            sensitive bool(combo_selected_a or combo_selected_b or combo_result_title)
+            text "清空":
+                size _cc_fs_btn2
+                color ("#888" if (combo_selected_a or combo_selected_b or combo_result_title) else "#4a4438")
 
         textbutton "离开":
             action [Function(clear_combo_selection), Hide("clue_combination_screen")]

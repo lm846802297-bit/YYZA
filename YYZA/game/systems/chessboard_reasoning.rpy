@@ -201,10 +201,13 @@ screen chessboard_screen():
                 text_color "#cdbfa0"
                 text_size 18
 
-            textbutton "清空重填":
+            button:
+                id "cb_clear_btn"
                 action [SetVariable("current_board_selections", {}), SetScreenVariable("board_target", None)]
-                text_color "#888"
-                text_size 16
+                sensitive bool(current_board_selections) or (board_target is not None)
+                text "清空重填":
+                    size 16
+                    color ("#888" if (current_board_selections or board_target is not None) else "#4a4438")
 
             textbutton "离开":
                 action Return()
