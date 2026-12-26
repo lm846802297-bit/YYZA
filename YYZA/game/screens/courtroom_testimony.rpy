@@ -63,14 +63,11 @@ screen testimony_church(line, allow_objection):
                 color "#cdbfa0"
 
         button:
-            if allow_objection:
-                action Return(("objection",))
-                background "#5a1818"
-                hover_background "#7a2424"
-            else:
-                action NullAction()
-                background "#1c1c1c"
-                hover_background "#1c1c1c"
+            id "tst_objection_btn"
+            action Return(("objection",))
+            sensitive allow_objection
+            background ("#5a1818" if allow_objection else "#1c1c1c")
+            hover_background ("#7a2424" if allow_objection else "#1c1c1c")
             padding _tst_pad
             text "异议！":
                 size _tst_fs_btn

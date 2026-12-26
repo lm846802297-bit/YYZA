@@ -920,15 +920,13 @@ testsuite yyza_smoke:
         assert eval store.qr_sel == ""
 
     testcase testimony_locked_objection_is_inert:
-        description "QA270：证据不足时法庭证言屏的「异议！」应为无效按钮，不提前关闭也不落入追问分支"
+        description "QA270/QA283：证据不足时法庭证言屏的「异议！」按钮应真正禁用（sensitive=False），不提前关闭也不落入追问分支"
         $ store._qa270_result = None
         run Start("yyza_test_testimony_locked_view")
         pause until screen "testimony_church" timeout 8.0
         pause 0.3
         assert screen "testimony_church"
-        click "异议！"
-        pause 0.5
-        assert screen "testimony_church"
+        assert eval renpy.get_screen("testimony_church").widgets["tst_objection_btn"].is_sensitive() is False
         assert eval store._qa270_result is None
         click "追问"
         pause until eval store._qa270_result is not None timeout 5.0
@@ -936,8 +934,21 @@ testsuite yyza_smoke:
         $ _qa270_src = renpy.open_file("screens/courtroom_testimony.rpy").read()
         $ _qa270_src = _qa270_src.decode("utf-8") if isinstance(_qa270_src, bytes) else _qa270_src
         assert eval 'Return(("noop",))' not in _qa270_src
-        assert eval "action NullAction()" in _qa270_src
+        assert eval "sensitive allow_objection" in _qa270_src
+        assert eval "action NullAction()" not in _qa270_src
         assert eval 'Return(("objection",))' in _qa270_src
+
+    testcase testimony_unlocked_objection_clickable:
+        description "QA283：允许异议时法庭证言屏的「异议！」按钮仍可点击并返回 objection"
+        $ store._qa283_result = None
+        run Start("yyza_test_testimony_unlocked_view")
+        pause until screen "testimony_church" timeout 8.0
+        pause 0.3
+        assert screen "testimony_church"
+        assert eval renpy.get_screen("testimony_church").widgets["tst_objection_btn"].is_sensitive() is True
+        click "异议！"
+        pause until eval store._qa283_result is not None timeout 5.0
+        assert eval store._qa283_result == ("objection",)
 
     testcase link_editor_clear_persists_and_duplicate_feedback:
         description "QA271/QA277：手帐关联编辑器清空须二次确认并同步写入 persistent，重复关联不再谎报已创建"
@@ -1978,6 +1989,12 @@ label yyza_test_quant_panel_view:
 
 label yyza_test_testimony_locked_view:
     $ _qa270_result = renpy.call_screen("testimony_church", line="木更津从一楼的庭院，把人头抛进了二楼房间。", allow_objection=False)
+    show screen _qa262_test_host
+    call screen _qa262_test_host
+    return
+
+label yyza_test_testimony_unlocked_view:
+    $ _qa283_result = renpy.call_screen("testimony_church", line="木更津从一楼的庭院，把人头抛进了二楼房间。", allow_objection=True)
     show screen _qa262_test_host
     call screen _qa262_test_host
     return
